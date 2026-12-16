@@ -154,141 +154,106 @@
     </div>
   </div>
 
-  <!-- MODAL 3: EDITOR DO MESTRE -->
-  <div id="editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-black/85 no-print">
-    <div class="mmo-window-gold max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-4 py-3 mmo-titlebar-gold flex items-center justify-between">
-        <h3 id="editor-modal-title" class="font-display text-base sm:text-lg font-bold text-amber-300">Editor do Grimório</h3>
-        <button onclick="closeEditorModal()" class="w-7 h-7 rounded mmo-btn text-slate-200 text-xs cursor-pointer">✕</button>
+  <!-- MODAL 3: EDITOR DO MESTRE (partes dinâmicas: js/screens/editor.js) -->
+  <div id="editor-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="editor-modal-title">
+    <div class="modal__caixa modal__caixa--larga">
+      <div class="modal__topo">
+        <div class="modal__textos"><h3 id="editor-modal-title" class="modal__titulo">Editor do Grimório</h3></div>
+        <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="editor.fechar" aria-label="Fechar">✕</button>
       </div>
 
-      <form id="item-editor-form" class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs sm:text-sm bg-grimoire-900">
+      <form id="item-editor-form" class="modal__corpo editor">
         <input type="hidden" id="edit-item-id" />
         <input type="hidden" id="edit-section-id" />
 
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Nome / Título *</label>
-            <input type="text" id="field-title" required class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white focus:border-grimoire-gold focus:outline-none" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Ícone (Emoji ou Imagem)</label>
-            <div class="flex items-center gap-1.5">
-              <div id="field-icon-preview" class="bw-icon-field-preview">📜</div>
-              <input type="text" id="field-icon" oninput="refreshIconFieldPreview('field-icon', 'field-icon-preview')" class="flex-1 min-w-0 px-2 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white text-center text-base" value="📜" title="Digite um emoji ou envie uma imagem" />
-              <button type="button" onclick="iconFieldUpload('field-icon', 'field-icon-preview')" class="px-2 py-2 rounded mmo-btn text-[11px] text-cyan-200 cursor-pointer" title="Enviar imagem como ícone">🖼️</button>
-              <button type="button" onclick="iconFieldReframe('field-icon', 'field-icon-preview')" class="px-2 py-2 rounded mmo-btn text-[11px] text-amber-200 cursor-pointer" title="Reenquadrar ícone">🎯</button>
-              <button type="button" onclick="iconFieldClear('field-icon', 'field-icon-preview')" class="px-2 py-2 rounded bg-red-950 border border-red-700 text-[11px] text-red-300 cursor-pointer" title="Voltar para emoji">✕</button>
+        <div class="editor__grade editor__grade--2">
+          <label class="campo"><span class="campo__rotulo">Nome / título *</span>
+            <input type="text" id="field-title" required class="entrada" /></label>
+          <div class="campo"><span class="campo__rotulo">Ícone (emoji ou imagem)</span>
+            <div class="campo-icone">
+              <div id="field-icon-preview" class="campo-icone__previa">📜</div>
+              <input type="text" id="field-icon" class="entrada campo-icone__texto" value="📜" aria-label="Ícone do registro" title="Digite um emoji ou envie uma imagem" data-acao-digitar="icone.previa" data-arg="field-icon|field-icon-preview|📜" />
+              <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enviar" data-arg="field-icon|field-icon-preview|📜" title="Enviar imagem como ícone" aria-label="Enviar imagem como ícone">🖼️</button>
+              <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enquadrar" data-arg="field-icon|field-icon-preview|📜" title="Reenquadrar ícone" aria-label="Reenquadrar ícone">🎯</button>
+              <button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="icone.limpar" data-arg="field-icon|field-icon-preview|📜" title="Voltar para emoji" aria-label="Voltar para emoji">✕</button>
             </div>
           </div>
         </div>
 
-        <div class="p-2.5 rounded bg-grimoire-950 border border-purple-500/40 flex flex-wrap items-center gap-2">
-          <label for="field-target-section" class="text-[11px] font-mono uppercase text-purple-300">📦 Capítulo deste registro:</label>
-          <select id="field-target-section" class="flex-1 min-w-0 px-2.5 py-1.5 rounded bg-grimoire-900 border border-grimoire-border text-xs text-white"></select>
-          <span class="text-[10px] font-mono text-slate-400">Mude para mover o registro ao salvar.</span>
+        <label class="campo editor__mover"><span class="campo__rotulo">📦 Capítulo deste registro <span class="editor__dica">mude para mover o registro ao salvar</span></span>
+          <select id="field-target-section" class="entrada"></select></label>
+
+        <div class="editor__grade editor__grade--3">
+          <label class="campo"><span class="campo__rotulo">Subcategoria (aba, opcional)</span>
+            <input type="text" id="field-category" class="entrada" placeholder="Vazio = Geral" /></label>
+          <label class="campo"><span class="campo__rotulo">Selo / Rank</span>
+            <input type="text" id="field-badge" class="entrada" placeholder="Ex: Rank C, Humanoide..." /></label>
+          <label class="campo"><span class="campo__rotulo">Subtítulo / status rápido</span>
+            <input type="text" id="field-subtitle" class="entrada" /></label>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Subcategoria (Aba — Opcional)</label>
-            <input type="text" id="field-category" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white focus:border-grimoire-gold focus:outline-none" placeholder="Opcional (vazio = Geral)" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Badge / Rank</label>
-            <input type="text" id="field-badge" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white focus:border-grimoire-gold focus:outline-none" placeholder="Ex: Rank C, Humanoide..." />
-          </div>
-          <div>
-            <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Subtítulo / Status Rápido</label>
-            <input type="text" id="field-subtitle" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white focus:border-grimoire-gold focus:outline-none" />
-          </div>
-        </div>
-
-        <!-- Imagem do Registro (salva em IndexedDB) -->
-        <div class="p-3 rounded bg-grimoire-950 border border-grimoire-border space-y-2">
-          <label class="block text-[11px] font-mono uppercase text-cyan-300">🖼️ Imagem Ilustrativa do Registro (IndexedDB)</label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label class="py-2 px-3 rounded mmo-btn text-center text-xs font-semibold text-slate-200 cursor-pointer">
-              📁 Escolher Arquivo de Imagem
-              <input type="file" id="field-image-file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
-            </label>
-            <input type="text" id="field-image-url" class="px-3 py-1.5 rounded bg-grimoire-900 border border-grimoire-border text-xs text-slate-200" placeholder="Ou cole URL da imagem..." oninput="previewEditorImage(this.value)" />
-          </div>
-          <div id="image-preview-box" class="hidden mt-2 space-y-2">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-start">
-              <div class="space-y-1">
-                <span class="block text-[10px] font-mono uppercase text-slate-400">Imagem completa</span>
-                <div class="relative rounded border border-grimoire-border bg-black/40 p-2 flex justify-center">
-                  <img id="editor-image-preview" src="" alt="Prévia" class="max-h-40 object-contain" />
-                  <button type="button" onclick="clearEditorImage()" class="absolute top-2 right-2 px-2 py-0.5 rounded bg-red-700 text-white text-[11px] cursor-pointer">Remover</button>
+        <!-- Imagem do registro (salva no IndexedDB) -->
+        <section class="janela">
+          <h4 class="janela__titulo">🖼️ Imagem do registro <span class="janela__dica">guardada no navegador (IndexedDB)</span></h4>
+          <div class="janela__corpo editor__pilha">
+            <div class="editor__grade editor__grade--2">
+              <label class="btn btn--bloco">📁 Escolher arquivo de imagem
+                <input type="file" id="field-image-file" accept="image/*" class="hidden" data-acao-mudar="editor.imagemArquivo" /></label>
+              <input type="text" id="field-image-url" class="entrada" placeholder="Ou cole o endereço (URL) da imagem..." aria-label="Endereço da imagem" data-acao-digitar="editor.imagemUrl" />
+            </div>
+            <div id="image-preview-box" class="editor__grade editor__grade--2 hidden">
+              <div class="campo"><span class="campo__rotulo">Imagem completa</span>
+                <div class="editor__previa">
+                  <img id="editor-image-preview" src="" alt="Prévia" />
+                  <button type="button" class="btn btn--pequeno btn--perigo editor__previa-tirar" data-acao="editor.imagemLimpar">Remover</button>
                 </div>
               </div>
-              <div class="space-y-1">
-                <span class="block text-[10px] font-mono uppercase text-amber-300">Como aparece no card</span>
-                <div class="bw-card-image rounded border border-grimoire-gold/60"><img id="editor-image-card-preview" src="" alt="" /></div>
-                <button type="button" onclick="openEditorImageFramer()" class="w-full py-1.5 px-3 rounded mmo-btn-gold text-xs font-bold cursor-pointer">🎯 Escolher Área Exibida</button>
+              <div class="campo"><span class="campo__rotulo">Como aparece no cartão</span>
+                <div class="verbete__imagem editor__cartao"><img id="editor-image-card-preview" src="" alt="" /></div>
+                <button type="button" class="btn btn--primario btn--pequeno" data-acao="editor.enquadrar">🎯 Escolher área exibida</button>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div>
-          <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Resumo Curto (Exibido no Card e Dropdowns da Ficha) *</label>
-          <textarea id="field-summary" rows="2" required class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white focus:border-grimoire-gold focus:outline-none"></textarea>
-        </div>
+        <label class="campo"><span class="campo__rotulo">Resumo curto (cartão e listas da ficha) *</span>
+          <textarea id="field-summary" rows="2" required class="entrada entrada--texto bw-no-autosize"></textarea></label>
+        <label class="campo"><span class="campo__rotulo">Lore / história / descrição geral</span>
+          <textarea id="field-lore" rows="3" class="entrada entrada--texto bw-no-autosize editor__lore"></textarea></label>
+        <label class="campo"><span class="campo__rotulo">Características / regras (uma por linha; "• Nome: texto" ganha destaque)</span>
+          <textarea id="field-stats" rows="4" class="entrada entrada--texto bw-no-autosize editor__regras"></textarea></label>
 
-        <div>
-          <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Lore / História / Descrição Geral</label>
-          <textarea id="field-lore" rows="3" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-slate-100 font-lore text-base focus:border-grimoire-gold focus:outline-none"></textarea>
-        </div>
+        <!-- Dados mecânicos do capítulo (Classes, Subclasses, Raças) -->
+        <section id="structured-mechanical-editor" class="janela editor__mecanica hidden"></section>
 
-        <div>
-          <label class="block text-[11px] font-mono uppercase text-cyan-300 mb-1">Características Básicas / Regras / Atributos</label>
-          <textarea id="field-stats" rows="4" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-slate-100 font-mono text-xs focus:border-grimoire-gold focus:outline-none"></textarea>
-        </div>
+        <!-- Tabela de atributos (raças) -->
+        <section class="janela">
+          <h4 class="janela__titulo">📊 Tabela de modificadores <span class="janela__dica">a ficha e o Wizard puxam sozinhos</span>
+            <button type="button" class="btn btn--pequeno editor__acao-titulo" data-acao="editor.tabelaBase">＋ Preencher 10 linhas</button></h4>
+          <div id="race-attr-editor-grid" class="janela__corpo editor__grade editor__grade--5"></div>
+        </section>
 
-        <!-- Dados Mecânicos Estruturados (Classes, Raças, Competências, Vantagens, Maestrias) -->
-        <div id="structured-mechanical-editor" class="hidden p-3.5 rounded bg-grimoire-950 border border-emerald-500/40 space-y-2.5"></div>
-
-        <!-- Tabela de Atributos Raciais Editável -->
-        <div class="p-3.5 rounded bg-grimoire-950 border border-cyan-500/40 space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="block text-[11px] font-mono uppercase text-cyan-300 font-bold">📊 Tabela de Modificadores Raciais (Puxados Automaticamente na Ficha/Wizard)</label>
-            <button type="button" onclick="populateDefaultRaceAttrEditor()" class="px-2 py-0.5 rounded mmo-btn text-[10px] text-cyan-200 font-mono cursor-pointer">＋ Preencher 10 Linhas Base</button>
+        <!-- Habilidades -->
+        <section class="janela">
+          <h4 class="janela__titulo">✨ Habilidades base <span class="janela__dica">aparecem nas listas da ficha</span>
+            <button type="button" class="btn btn--pequeno btn--primario editor__acao-titulo" data-acao="editor.habNova">＋ Adicionar habilidade</button></h4>
+          <div class="janela__corpo editor__pilha">
+            <label class="campo"><span class="campo__rotulo">📌 Regra de escolha no nível 1</span>
+              <input type="text" id="field-skill-choice-note" class="entrada" placeholder="Ex: Escolha 1 Habilidade Racial no Nível 1..." /></label>
+            <div id="main-skills-editor-list" class="editor__lista"></div>
           </div>
-          <div id="race-attr-editor-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
-        </div>
+        </section>
 
-        <!-- Editor Estruturado de Habilidades -->
-        <div class="p-3.5 rounded bg-grimoire-950 border border-amber-500/50 space-y-3">
-          <div>
-            <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">📌 Regra de Escolha no Nível 1</label>
-            <input type="text" id="field-skill-choice-note" class="w-full px-3 py-2 rounded bg-grimoire-900 border border-grimoire-border text-amber-200 text-xs focus:border-grimoire-gold focus:outline-none" placeholder="Ex: Escolha 1 Habilidade Racial no Nível 1..." />
-          </div>
+        <!-- Sub-raças / linhagens -->
+        <section class="janela editor-sub">
+          <h4 class="janela__titulo">🧬 Sub-raças &amp; linhagens variantes
+            <button type="button" class="btn btn--pequeno editor__acao-titulo" data-acao="editor.srNova">＋ Adicionar sub-raça / variante</button></h4>
+          <div id="subraces-editor-list" class="janela__corpo editor__lista"></div>
+        </section>
 
-          <div class="flex items-center justify-between pt-1">
-            <label class="block text-[11px] font-mono uppercase text-amber-300 font-bold">✨ Grimório de Habilidades Base (Sincronizado com Dropdown da Ficha)</label>
-            <button type="button" onclick="addMainSkillEditorBlock()" class="px-2.5 py-1 rounded mmo-btn-gold text-xs font-bold cursor-pointer">
-              ＋ Adicionar Habilidade
-            </button>
-          </div>
-          <div id="main-skills-editor-list" class="space-y-3"></div>
-        </div>
-
-        <!-- Editor de Sub-Raças / Linhagens Variantes -->
-        <div class="p-3.5 rounded bg-grimoire-950 border border-purple-500/50 space-y-3">
-          <div class="flex items-center justify-between">
-            <label class="block text-[11px] font-mono uppercase text-purple-300 font-bold">🧬 Sub-Raças &amp; Linhagens Variantes</label>
-            <button type="button" onclick="addSubraceEditorBlock()" class="px-2.5 py-1 rounded mmo-btn text-purple-200 text-xs font-bold cursor-pointer">
-              ＋ Adicionar Sub-Raça / Variante
-            </button>
-          </div>
-          <div id="subraces-editor-list" class="space-y-4"></div>
-        </div>
-
-        <div class="pt-3 border-t border-grimoire-border flex justify-end gap-2">
-          <button type="button" onclick="closeEditorModal()" class="px-4 py-2 rounded mmo-btn text-slate-300 cursor-pointer">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded mmo-btn-gold font-bold cursor-pointer">💾 Salvar no Grimório</button>
+        <div class="modal__rodape modal__rodape--solto editor__rodape">
+          <button type="button" class="btn" data-acao="editor.fechar">Cancelar</button>
+          <button type="submit" class="btn btn--primario">💾 Salvar no Grimório</button>
         </div>
       </form>
     </div>

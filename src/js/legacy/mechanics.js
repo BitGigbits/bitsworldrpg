@@ -94,63 +94,7 @@ function bwFxRemove(fx, key) { if (fx) delete fx[key]; }
 
 function bwFxSet(obj, key, value) { if (obj) obj[key] = value; }
 
-function bwFxRow(label, inner, removeCall) {
-  return `
-    <div class="bw-fx-row">
-      <span class="bw-fx-label">${label}</span>
-      <div class="bw-fx-body">${inner}</div>
-      <button type="button" onclick="${removeCall}" class="bw-fx-del" aria-label="Remover efeito ${esc(label.replace(/^\S+\s/, ''))}" title="Remover efeito">✕</button>
-    </div>`;
-}
-
-// expr: expressão JS que devolve o objeto de efeitos (já garantido) • rerender: chamada para redesenhar
-function renderFxEditor(fx, expr, scope, rerender) {
-  fx = fx || {};
-  const types = BW_FX_TYPES.filter(t => t.scope === 'all' || scope === 'class');
-  const num = (sub, key, v, extra = '') => `<input type="number" value="${Number(v) || 0}" ${extra} onchange="bwFxSet(${sub}, '${key}', Number(this.value) || 0)" class="sheet-input w-14 text-center" aria-label="${key}" />`;
-  const rows = [];
-  const rm = (key) => `bwFxRemove(${expr}, '${key}'); ${rerender}`;
-  if (fx.attrs) rows.push(bwFxRow('💪 Atributos', BW_FX_ATTRS.map(k => `<label class="bw-fx-mini">${k}${num(`bwFxEnsure(${expr}, 'attrs')`, k, fx.attrs[k])}</label>`).join(''), rm('attrs')));
-  if (Array.isArray(fx.superior)) {
-    rows.push(bwFxRow('💠 Elemento Superior', `${fx.superior.map((s, i) => `
-      <span class="bw-fx-item">
-        <input type="text" value="${esc(s.name || '')}" placeholder="Ex.: Energia Negativa" onchange="bwFxSet(${expr}.superior[${i}], 'name', this.value)" class="sheet-input w-36" aria-label="Nome do elemento superior" />
-        <label class="bw-fx-mini">Ctrl${num(`${expr}.superior[${i}]`, 'control', s.control)}</label>
-        <select onchange="bwFxSet(${expr}.superior[${i}], 'affinity', this.value)" class="sheet-input text-[11px]" aria-label="Afinidade">${BW_FX_AFFINITIES.map(a => `<option ${a === (s.affinity || 'Neutro') ? 'selected' : ''}>${a}</option>`).join('')}</select>
-        <button type="button" onclick="${expr}.superior.splice(${i}, 1); ${rerender}" class="bw-fx-del" aria-label="Remover este elemento">−</button>
-      </span>`).join('')}
-      <button type="button" onclick="bwFxAdd(${expr}, 'superior'); ${rerender}" class="bw-fx-add">＋ elemento</button>`, rm('superior')));
-  }
-  if (fx.advantage !== undefined) rows.push(bwFxRow('🌟 Vantagem', `<input type="text" list="bw-fx-adv-list" value="${esc(fx.advantage || '')}" placeholder="Nome da vantagem" onchange="bwFxSet(${expr}, 'advantage', this.value)" class="sheet-input w-48" aria-label="Vantagem" />`, rm('advantage')));
-  if (fx.socialPoints !== undefined) rows.push(bwFxRow('🗣️ Pontos Sociais', `${num(expr, 'socialPoints', fx.socialPoints, 'min="0"')}<small>o jogador distribui (máx. +6)</small>`, rm('socialPoints')));
-  if (fx.socialFixed) rows.push(bwFxRow('🔒 Social Fixo', Object.keys(BW_FX_SOCIAL).map(k => `<label class="bw-fx-mini">${BW_FX_SOCIAL[k]}<input type="text" value="${fx.socialFixed[k] ?? ''}" placeholder="—" onchange="const o = bwFxEnsure(${expr}, 'socialFixed'); if (this.value.trim() === '') delete o['${k}']; else o['${k}'] = Number(this.value) || 0;" class="sheet-input w-12 text-center" aria-label="${BW_FX_SOCIAL[k]} fixo" /></label>`).join('') + '<small>vazio = livre</small>', rm('socialFixed')));
-  if (fx.attrSwing) rows.push(bwFxRow('🎲 +2/−2 Aleatório', '<small>+2 em 1 atributo aleatório e −2 em outro, rolado na criação</small>', rm('attrSwing')));
-  if (fx.hpPerLevel !== undefined) rows.push(bwFxRow('❤️ HP por Nível', `${num(expr, 'hpPerLevel', fx.hpPerLevel)}<small>a cada nível subido (o do Nv 1 fica na tabela de atributos)</small>`, rm('hpPerLevel')));
-  if (Array.isArray(fx.slots)) {
-    rows.push(bwFxRow('📦 Slots Extras', `${fx.slots.map((sl, i) => `
-      <span class="bw-fx-item">
-        <select onchange="bwFxSet(${expr}.slots[${i}], 'kind', this.value)" class="sheet-input text-[11px]" aria-label="Tipo de slot"><option value="spell" ${sl.kind === 'spell' ? 'selected' : ''}>Magia</option><option value="tech" ${sl.kind === 'tech' ? 'selected' : ''}>Técnica</option></select>
-        <select onchange="bwFxSet(${expr}.slots[${i}], 'rank', this.value)" class="sheet-input text-[11px]" aria-label="Rank do slot">${['F', 'E', 'D', 'C', 'B', 'A', 'S'].map(r => `<option ${r === sl.rank ? 'selected' : ''}>${r}</option>`).join('')}</select>
-        <button type="button" onclick="${expr}.slots.splice(${i}, 1); ${rerender}" class="bw-fx-del" aria-label="Remover este slot">−</button>
-      </span>`).join('')}
-      <button type="button" onclick="bwFxAdd(${expr}, 'slots'); ${rerender}" class="bw-fx-add">＋ slot</button>`, rm('slots')));
-  }
-  if (scope === 'class') {
-    if (fx.ctrl) rows.push(bwFxRow('🔮 Controle à Escolha', `<label class="bw-fx-mini">pontos${num(`bwFxEnsure(${expr}, 'ctrl')`, 'n', fx.ctrl.n, 'min="1"')}</label><label class="bw-fx-mini">até N elementos${num(`bwFxEnsure(${expr}, 'ctrl')`, 'maxEls', fx.ctrl.maxEls, 'min="1"')}</label>`, rm('ctrl')));
-    if (fx.resist) rows.push(bwFxRow('🛡️ Resistência à Escolha', `<label class="bw-fx-mini">elementos${num(`bwFxEnsure(${expr}, 'resist')`, 'n', fx.resist.n, 'min="1"')}</label><small>só afinidade, sem controle</small>`, rm('resist')));
-    if (fx.extraWeaponMasteries !== undefined) rows.push(bwFxRow('⚔️ Maestrias de Arma Extras', num(expr, 'extraWeaponMasteries', fx.extraWeaponMasteries, 'min="0"'), rm('extraWeaponMasteries')));
-    if (fx.masteryUp) rows.push(bwFxRow('⬆️ Maestria de Arma no Nv 2', '<small>o jogador escolhe 1 maestria de arma que começa no Nível 2</small>', rm('masteryUp')));
-  }
-  const free = types.filter(t => t.key === 'superior' || t.key === 'slots' || fx[t.key] === undefined || fx[t.key] === false);
-  return `
-    <div class="bw-fx-editor">
-      ${rows.join('') || '<p class="text-[10px] text-slate-500 italic">Sem efeito automático: o app só mostra o texto.</p>'}
-      <select onchange="if (this.value) { bwFxAdd(${expr}, this.value); ${rerender} }" class="sheet-input text-[11px] text-emerald-300" aria-label="Adicionar efeito mecânico">
-        <option value="">＋ efeito…</option>
-        ${free.map(t => `<option value="${t.key}">${t.label}</option>`).join('')}
-      </select>
-    </div>`;
-}
+// O formulário guiado de efeitos é desenhado por screens/editor.js (BW.telas.editor.efeitos).
 
 // Lista de vantagens do livro para o campo "Vantagem" (datalist único no documento)
 function ensureFxAdvantageDatalist() {

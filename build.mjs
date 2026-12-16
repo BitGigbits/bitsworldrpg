@@ -41,6 +41,7 @@ const jsOrder = [
   'screens/ficha-impressa.js', // ficha A4 para imprimir / PDF
   'screens/mesa.js',    // Modo Mesa (#mesa)
   'screens/livro.js',   // Livro, Compêndio e Grimório: verbetes e janela de leitura
+  'screens/editor.js',  // Editor do Mestre: mecânica, atributos, habilidades, sub-raças e efeitos
   // ---- código antigo, migrado tela a tela nas fases F2–F6 ----
   'legacy/a11y.js',     // acessibilidade: observa a página desde o início
   'legacy/storage.js',

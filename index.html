@@ -32,7 +32,6 @@
 .bg-emerald-950\/60{background-color:rgb(2 44 34 / 0.6)}
 .bg-emerald-950\/70{background-color:rgb(2 44 34 / 0.7)}
 .bg-grimoire-950\/40{background-color:rgb(20 10 38 / 0.4)}
-.bg-grimoire-950\/70{background-color:rgb(20 10 38 / 0.7)}
 .bg-indigo-950{background-color:rgb(30 27 75)}
 .bg-purple-950\/30{background-color:rgb(59 7 100 / 0.3)}
 .bg-purple-950\/80{background-color:rgb(59 7 100 / 0.8)}
@@ -66,7 +65,6 @@
 .border-rose-600{border-color:rgb(225 29 72)}
 .border-sky-500\/50{border-color:rgb(14 165 233 / 0.5)}
 .border-slate-600{border-color:rgb(71 85 105)}
-.col-span-full{grid-column:1 / -1}
 .cursor-help{cursor:help}
 .from-purple-600{--tw-gradient-from:rgb(147 51 234);--tw-gradient-to:rgb(0 0 0 / 0);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}
 .from-purple-950{--tw-gradient-from:rgb(59 7 100);--tw-gradient-to:rgb(0 0 0 / 0);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}
@@ -84,7 +82,6 @@
 @media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}}
 @media (min-width: 1024px){.lg\:col-span-7{grid-column:span 7 / span 7}}
 @media (min-width: 1024px){.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}
-@media (min-width: 1024px){.lg\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}}
 .max-h-56{max-height:14rem}
 .max-h-72{max-height:18rem}
 .max-h-\[540px\]{max-height:540px}
@@ -107,14 +104,11 @@
 .py-6{padding-top:1.5rem;padding-bottom:1.5rem}
 .rounded-xl{border-radius:0.75rem}
 .shadow-2xl{box-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25)}
-@media (min-width: 640px){.sm\:col-span-4{grid-column:span 4 / span 4}}
-@media (min-width: 640px){.sm\:col-span-5{grid-column:span 5 / span 5}}
 @media (min-width: 640px){.sm\:col-span-6{grid-column:span 6 / span 6}}
 @media (min-width: 640px){.sm\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}
 @media (min-width: 640px){.sm\:grid-cols-8{grid-template-columns:repeat(8, minmax(0, 1fr))}}
 @media (min-width: 640px){.sm\:p-4{padding:1rem}}
 @media (min-width: 640px){.sm\:text-\[17px\]{font-size:17px}}
-@media (min-width: 640px){.sm\:w-auto{width:auto}}
 .text-2xl{font-size:1.5rem;line-height:2rem}
 .text-4xl{font-size:2.25rem;line-height:2.5rem}
 .text-\[10px\]{font-size:10px}
@@ -141,9 +135,7 @@
 .w-14{width:3.5rem}
 .w-20{width:5rem}
 .w-24{width:6rem}
-.w-36{width:9rem}
 .w-40{width:10rem}
-.w-48{width:12rem}
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: #140a26; }
 ::-webkit-scrollbar-thumb { background: #223861; border: 1px solid #35548c; border-radius: 3px; }
@@ -3026,6 +3018,111 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
   .conteudo { max-width: none; padding: 0; }
 }
 
+/* === styles/screens/editor.css === */
+/* =========================================================================
+   TELA: EDITOR DO MESTRE (#editor-modal · screens/editor.js)
+   .editor                     formulário (corpo da janela)
+     __grade(--2|3|5|6|8)       colunas de campos (no celular, menos colunas)
+     __pilha                    blocos empilhados com espaço
+     __lista                    lista de cartões (habilidades, sub-raças)
+     __cabeca                   título + botão na mesma linha
+     __subtitulo                título interno de um bloco
+     __acao-titulo              botão encostado à direita da barra de título
+     __dica __vazio __centro __corta  textos auxiliares
+     __mover                    escolha do capítulo (mover ao salvar)
+     __previa(-tirar) __cartao  prévia da imagem e de como fica no cartão
+     __lore __regras            caixas de texto com a fonte da leitura
+     __mecanica                 janela verde dos dados mecânicos
+     __afinidades __afinidade __elemento  afinidades fixas da raça
+     __rascunho                 marca "Em escrita"
+     __efeitos                  <details> da mecânica de habilidade/sub-raça
+     __rodape                   Cancelar / Salvar presos no fim
+   .editor-hab[data-tom=ouro|roxo]  cartão de habilidade
+     __icone __moldura __corpo __linha __nome __tipo __tirar
+   .editor-sub(__tirar)        sub-raça (moldura roxa)
+   .efeitos / .efeitos__novo   formulário guiado de efeitos + "＋ efeito…"
+   .efeito                     uma linha: __nome __corpo __tirar
+     __item __mini __nota __num __texto __lista
+   ========================================================================= */
+.editor .janela__titulo { flex-wrap: wrap; justify-content: flex-start; font-size: var(--t-md); }
+.editor__acao-titulo { margin-left: auto; }
+.editor__grade { display: grid; gap: var(--e-3); align-items: end; }
+.editor__grade--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.editor__grade--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.editor__grade--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.editor__grade--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.editor__grade--8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.editor__grade.hidden { display: none; }
+.editor__pilha { display: grid; gap: var(--e-3); }
+.editor__lista { display: grid; gap: var(--e-3); }
+.editor__cabeca { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
+.editor__subtitulo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); margin: 0; font: 700 var(--t-sm)/1.2 var(--f-hud); color: var(--ouro-300); text-transform: uppercase; letter-spacing: .04em; }
+.editor__dica { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-3); text-transform: none; letter-spacing: 0; }
+.editor__vazio { grid-column: 1 / -1; margin: 0; font: italic 400 var(--t-sm)/1.5 var(--f-texto); color: var(--tinta-3); }
+.editor__centro { text-align: center; }
+.editor__corta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.editor__mover { padding: var(--e-3); border: 2px solid #a855f7; border-radius: var(--r-2); background: var(--roxo-950); }
+
+.editor__previa { position: relative; display: flex; justify-content: center; padding: var(--e-2); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); }
+.editor__previa img { max-height: 160px; max-width: 100%; object-fit: contain; }
+.editor__previa-tirar { position: absolute; top: var(--e-2); right: var(--e-2); }
+.editor__cartao { border: 2px solid var(--latao); border-radius: var(--r-2); }
+
+.editor .editor__lore { font: italic 400 var(--t-md)/1.7 var(--f-texto); }
+.editor .editor__regras { font: 400 var(--t-sm)/1.6 var(--f-hud); }
+
+.editor__mecanica { border-color: var(--sucesso); }
+.editor__afinidades { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--e-2); }
+.editor__afinidade { display: grid; gap: var(--e-1); align-content: start; padding: var(--e-2); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); }
+.editor__elemento { display: flex; align-items: center; gap: var(--e-1); overflow: hidden; font: 700 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta); white-space: nowrap; text-overflow: ellipsis; }
+.editor__rascunho { align-items: flex-start; }
+.editor__rascunho strong { color: var(--ouro-300); }
+
+.editor__efeitos { border: 1px dashed var(--sucesso); border-radius: var(--r-2); background: rgba(0, 0, 0, .18); }
+.editor__efeitos > summary { padding: var(--e-2) var(--e-3); font: 700 var(--t-sm)/1.2 var(--f-hud); color: #a7f3c4; cursor: pointer; }
+.editor__efeitos[open] > summary { border-bottom: 1px dashed var(--roxo-linha); }
+.editor__efeitos > .efeitos { padding: var(--e-3); }
+
+.editor__rodape { position: sticky; bottom: calc(-1 * var(--e-4)); z-index: 1; margin: 0 calc(-1 * var(--e-4)) calc(-1 * var(--e-4)); background: var(--roxo-900); }
+
+/* ---- Cartão de habilidade ---- */
+.editor-hab { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: var(--e-3); padding: var(--e-3); border: 2px solid var(--ouro-700); border-radius: var(--r-2); background: var(--roxo-800); }
+.editor-hab[data-tom="roxo"] { border-color: #7e3fc4; }
+.editor-hab__icone { display: grid; justify-items: center; align-content: start; gap: var(--e-1); }
+.editor-hab__moldura { display: grid; place-items: center; width: 64px; height: 64px; overflow: hidden; border: 2px solid var(--latao); border-radius: var(--r-2); background: var(--roxo-950); font-size: 24px; }
+.editor-hab__moldura img { width: 100%; height: 100%; object-fit: cover; }
+.editor-hab__corpo { display: grid; gap: var(--e-2); min-width: 0; }
+.editor-hab__linha { display: grid; grid-template-columns: minmax(0, 5fr) 76px minmax(0, 4fr) auto; gap: var(--e-2); align-items: end; }
+
+.editor-sub { border-color: #a855f7; }
+.editor-sub__tirar { margin-left: auto; }
+
+/* ---- Efeitos ---- */
+.efeitos { display: grid; gap: var(--e-2); }
+.efeitos__novo { justify-self: start; width: auto; color: #a7f3c4; }
+.efeito { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: var(--e-2); align-items: center; padding: var(--e-2); border-radius: var(--r-1); background: var(--roxo-700); box-shadow: inset 0 0 0 1px var(--roxo-500); }
+.efeito__nome { font: 700 var(--t-xs)/1.2 var(--f-hud); color: var(--ouro-300); }
+.efeito__corpo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); min-width: 0; }
+.efeito__item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); padding: var(--e-1); border-radius: var(--r-1); background: var(--roxo-900); }
+.efeito__mini { display: inline-flex; align-items: center; gap: var(--e-1); font: 700 var(--t-xs)/1 var(--f-hud); color: var(--tinta-2); }
+.efeito__nota { font: 400 var(--t-xs)/1.3 var(--f-texto); color: var(--tinta-3); }
+.efeito__num { width: 64px; }
+.efeito__texto { width: 200px; max-width: 100%; }
+.efeito__lista { width: auto; }
+
+@media (max-width: 760px) {
+  .editor__grade--2, .editor__grade--3 { grid-template-columns: minmax(0, 1fr); }
+  .editor__grade--5, .editor__grade--6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .editor__grade--8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .editor__afinidades { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .editor-hab { grid-template-columns: minmax(0, 1fr); }
+  .editor-hab__icone { grid-auto-flow: column; justify-content: start; align-items: center; }
+  .editor-hab__linha { grid-template-columns: 76px minmax(0, 1fr) auto; }
+  .editor-hab__nome { grid-column: 1 / -1; }
+  .efeito { grid-template-columns: minmax(0, 1fr) auto; }
+  .efeito__corpo { grid-column: 1 / -1; grid-row: 2; }
+}
+
 /* === styles/screens/estilo.css === */
 /* =========================================================================
    TELA: GUIA DE ESTILO (#estilo)
@@ -4264,141 +4361,106 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
     </div>
   </div>
 
-  <!-- MODAL 3: EDITOR DO MESTRE -->
-  <div id="editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-black/85 no-print">
-    <div class="mmo-window-gold max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-4 py-3 mmo-titlebar-gold flex items-center justify-between">
-        <h3 id="editor-modal-title" class="font-display text-base sm:text-lg font-bold text-amber-300">Editor do Grimório</h3>
-        <button onclick="closeEditorModal()" class="w-7 h-7 rounded mmo-btn text-slate-200 text-xs cursor-pointer">✕</button>
+  <!-- MODAL 3: EDITOR DO MESTRE (partes dinâmicas: js/screens/editor.js) -->
+  <div id="editor-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="editor-modal-title">
+    <div class="modal__caixa modal__caixa--larga">
+      <div class="modal__topo">
+        <div class="modal__textos"><h3 id="editor-modal-title" class="modal__titulo">Editor do Grimório</h3></div>
+        <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="editor.fechar" aria-label="Fechar">✕</button>
       </div>
 
-      <form id="item-editor-form" class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs sm:text-sm bg-grimoire-900">
+      <form id="item-editor-form" class="modal__corpo editor">
         <input type="hidden" id="edit-item-id" />
         <input type="hidden" id="edit-section-id" />
 
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Nome / Título *</label>
-            <input type="text" id="field-title" required class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white focus:border-grimoire-gold focus:outline-none" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Ícone (Emoji ou Imagem)</label>
-            <div class="flex items-center gap-1.5">
-              <div id="field-icon-preview" class="bw-icon-field-preview">📜</div>
-              <input type="text" id="field-icon" oninput="refreshIconFieldPreview('field-icon', 'field-icon-preview')" class="flex-1 min-w-0 px-2 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white text-center text-base" value="📜" title="Digite um emoji ou envie uma imagem" />
-              <button type="button" onclick="iconFieldUpload('field-icon', 'field-icon-preview')" class="px-2 py-2 rounded mmo-btn text-[11px] text-cyan-200 cursor-pointer" title="Enviar imagem como ícone">🖼️</button>
-              <button type="button" onclick="iconFieldReframe('field-icon', 'field-icon-preview')" class="px-2 py-2 rounded mmo-btn text-[11px] text-amber-200 cursor-pointer" title="Reenquadrar ícone">🎯</button>
-              <button type="button" onclick="iconFieldClear('field-icon', 'field-icon-preview')" class="px-2 py-2 rounded bg-red-950 border border-red-700 text-[11px] text-red-300 cursor-pointer" title="Voltar para emoji">✕</button>
+        <div class="editor__grade editor__grade--2">
+          <label class="campo"><span class="campo__rotulo">Nome / título *</span>
+            <input type="text" id="field-title" required class="entrada" /></label>
+          <div class="campo"><span class="campo__rotulo">Ícone (emoji ou imagem)</span>
+            <div class="campo-icone">
+              <div id="field-icon-preview" class="campo-icone__previa">📜</div>
+              <input type="text" id="field-icon" class="entrada campo-icone__texto" value="📜" aria-label="Ícone do registro" title="Digite um emoji ou envie uma imagem" data-acao-digitar="icone.previa" data-arg="field-icon|field-icon-preview|📜" />
+              <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enviar" data-arg="field-icon|field-icon-preview|📜" title="Enviar imagem como ícone" aria-label="Enviar imagem como ícone">🖼️</button>
+              <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enquadrar" data-arg="field-icon|field-icon-preview|📜" title="Reenquadrar ícone" aria-label="Reenquadrar ícone">🎯</button>
+              <button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="icone.limpar" data-arg="field-icon|field-icon-preview|📜" title="Voltar para emoji" aria-label="Voltar para emoji">✕</button>
             </div>
           </div>
         </div>
 
-        <div class="p-2.5 rounded bg-grimoire-950 border border-purple-500/40 flex flex-wrap items-center gap-2">
-          <label for="field-target-section" class="text-[11px] font-mono uppercase text-purple-300">📦 Capítulo deste registro:</label>
-          <select id="field-target-section" class="flex-1 min-w-0 px-2.5 py-1.5 rounded bg-grimoire-900 border border-grimoire-border text-xs text-white"></select>
-          <span class="text-[10px] font-mono text-slate-400">Mude para mover o registro ao salvar.</span>
+        <label class="campo editor__mover"><span class="campo__rotulo">📦 Capítulo deste registro <span class="editor__dica">mude para mover o registro ao salvar</span></span>
+          <select id="field-target-section" class="entrada"></select></label>
+
+        <div class="editor__grade editor__grade--3">
+          <label class="campo"><span class="campo__rotulo">Subcategoria (aba, opcional)</span>
+            <input type="text" id="field-category" class="entrada" placeholder="Vazio = Geral" /></label>
+          <label class="campo"><span class="campo__rotulo">Selo / Rank</span>
+            <input type="text" id="field-badge" class="entrada" placeholder="Ex: Rank C, Humanoide..." /></label>
+          <label class="campo"><span class="campo__rotulo">Subtítulo / status rápido</span>
+            <input type="text" id="field-subtitle" class="entrada" /></label>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Subcategoria (Aba — Opcional)</label>
-            <input type="text" id="field-category" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white focus:border-grimoire-gold focus:outline-none" placeholder="Opcional (vazio = Geral)" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Badge / Rank</label>
-            <input type="text" id="field-badge" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white focus:border-grimoire-gold focus:outline-none" placeholder="Ex: Rank C, Humanoide..." />
-          </div>
-          <div>
-            <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Subtítulo / Status Rápido</label>
-            <input type="text" id="field-subtitle" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white focus:border-grimoire-gold focus:outline-none" />
-          </div>
-        </div>
-
-        <!-- Imagem do Registro (salva em IndexedDB) -->
-        <div class="p-3 rounded bg-grimoire-950 border border-grimoire-border space-y-2">
-          <label class="block text-[11px] font-mono uppercase text-cyan-300">🖼️ Imagem Ilustrativa do Registro (IndexedDB)</label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label class="py-2 px-3 rounded mmo-btn text-center text-xs font-semibold text-slate-200 cursor-pointer">
-              📁 Escolher Arquivo de Imagem
-              <input type="file" id="field-image-file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
-            </label>
-            <input type="text" id="field-image-url" class="px-3 py-1.5 rounded bg-grimoire-900 border border-grimoire-border text-xs text-slate-200" placeholder="Ou cole URL da imagem..." oninput="previewEditorImage(this.value)" />
-          </div>
-          <div id="image-preview-box" class="hidden mt-2 space-y-2">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-start">
-              <div class="space-y-1">
-                <span class="block text-[10px] font-mono uppercase text-slate-400">Imagem completa</span>
-                <div class="relative rounded border border-grimoire-border bg-black/40 p-2 flex justify-center">
-                  <img id="editor-image-preview" src="" alt="Prévia" class="max-h-40 object-contain" />
-                  <button type="button" onclick="clearEditorImage()" class="absolute top-2 right-2 px-2 py-0.5 rounded bg-red-700 text-white text-[11px] cursor-pointer">Remover</button>
+        <!-- Imagem do registro (salva no IndexedDB) -->
+        <section class="janela">
+          <h4 class="janela__titulo">🖼️ Imagem do registro <span class="janela__dica">guardada no navegador (IndexedDB)</span></h4>
+          <div class="janela__corpo editor__pilha">
+            <div class="editor__grade editor__grade--2">
+              <label class="btn btn--bloco">📁 Escolher arquivo de imagem
+                <input type="file" id="field-image-file" accept="image/*" class="hidden" data-acao-mudar="editor.imagemArquivo" /></label>
+              <input type="text" id="field-image-url" class="entrada" placeholder="Ou cole o endereço (URL) da imagem..." aria-label="Endereço da imagem" data-acao-digitar="editor.imagemUrl" />
+            </div>
+            <div id="image-preview-box" class="editor__grade editor__grade--2 hidden">
+              <div class="campo"><span class="campo__rotulo">Imagem completa</span>
+                <div class="editor__previa">
+                  <img id="editor-image-preview" src="" alt="Prévia" />
+                  <button type="button" class="btn btn--pequeno btn--perigo editor__previa-tirar" data-acao="editor.imagemLimpar">Remover</button>
                 </div>
               </div>
-              <div class="space-y-1">
-                <span class="block text-[10px] font-mono uppercase text-amber-300">Como aparece no card</span>
-                <div class="bw-card-image rounded border border-grimoire-gold/60"><img id="editor-image-card-preview" src="" alt="" /></div>
-                <button type="button" onclick="openEditorImageFramer()" class="w-full py-1.5 px-3 rounded mmo-btn-gold text-xs font-bold cursor-pointer">🎯 Escolher Área Exibida</button>
+              <div class="campo"><span class="campo__rotulo">Como aparece no cartão</span>
+                <div class="verbete__imagem editor__cartao"><img id="editor-image-card-preview" src="" alt="" /></div>
+                <button type="button" class="btn btn--primario btn--pequeno" data-acao="editor.enquadrar">🎯 Escolher área exibida</button>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div>
-          <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Resumo Curto (Exibido no Card e Dropdowns da Ficha) *</label>
-          <textarea id="field-summary" rows="2" required class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white focus:border-grimoire-gold focus:outline-none"></textarea>
-        </div>
+        <label class="campo"><span class="campo__rotulo">Resumo curto (cartão e listas da ficha) *</span>
+          <textarea id="field-summary" rows="2" required class="entrada entrada--texto bw-no-autosize"></textarea></label>
+        <label class="campo"><span class="campo__rotulo">Lore / história / descrição geral</span>
+          <textarea id="field-lore" rows="3" class="entrada entrada--texto bw-no-autosize editor__lore"></textarea></label>
+        <label class="campo"><span class="campo__rotulo">Características / regras (uma por linha; "• Nome: texto" ganha destaque)</span>
+          <textarea id="field-stats" rows="4" class="entrada entrada--texto bw-no-autosize editor__regras"></textarea></label>
 
-        <div>
-          <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Lore / História / Descrição Geral</label>
-          <textarea id="field-lore" rows="3" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-slate-100 font-lore text-base focus:border-grimoire-gold focus:outline-none"></textarea>
-        </div>
+        <!-- Dados mecânicos do capítulo (Classes, Subclasses, Raças) -->
+        <section id="structured-mechanical-editor" class="janela editor__mecanica hidden"></section>
 
-        <div>
-          <label class="block text-[11px] font-mono uppercase text-cyan-300 mb-1">Características Básicas / Regras / Atributos</label>
-          <textarea id="field-stats" rows="4" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-slate-100 font-mono text-xs focus:border-grimoire-gold focus:outline-none"></textarea>
-        </div>
+        <!-- Tabela de atributos (raças) -->
+        <section class="janela">
+          <h4 class="janela__titulo">📊 Tabela de modificadores <span class="janela__dica">a ficha e o Wizard puxam sozinhos</span>
+            <button type="button" class="btn btn--pequeno editor__acao-titulo" data-acao="editor.tabelaBase">＋ Preencher 10 linhas</button></h4>
+          <div id="race-attr-editor-grid" class="janela__corpo editor__grade editor__grade--5"></div>
+        </section>
 
-        <!-- Dados Mecânicos Estruturados (Classes, Raças, Competências, Vantagens, Maestrias) -->
-        <div id="structured-mechanical-editor" class="hidden p-3.5 rounded bg-grimoire-950 border border-emerald-500/40 space-y-2.5"></div>
-
-        <!-- Tabela de Atributos Raciais Editável -->
-        <div class="p-3.5 rounded bg-grimoire-950 border border-cyan-500/40 space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="block text-[11px] font-mono uppercase text-cyan-300 font-bold">📊 Tabela de Modificadores Raciais (Puxados Automaticamente na Ficha/Wizard)</label>
-            <button type="button" onclick="populateDefaultRaceAttrEditor()" class="px-2 py-0.5 rounded mmo-btn text-[10px] text-cyan-200 font-mono cursor-pointer">＋ Preencher 10 Linhas Base</button>
+        <!-- Habilidades -->
+        <section class="janela">
+          <h4 class="janela__titulo">✨ Habilidades base <span class="janela__dica">aparecem nas listas da ficha</span>
+            <button type="button" class="btn btn--pequeno btn--primario editor__acao-titulo" data-acao="editor.habNova">＋ Adicionar habilidade</button></h4>
+          <div class="janela__corpo editor__pilha">
+            <label class="campo"><span class="campo__rotulo">📌 Regra de escolha no nível 1</span>
+              <input type="text" id="field-skill-choice-note" class="entrada" placeholder="Ex: Escolha 1 Habilidade Racial no Nível 1..." /></label>
+            <div id="main-skills-editor-list" class="editor__lista"></div>
           </div>
-          <div id="race-attr-editor-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
-        </div>
+        </section>
 
-        <!-- Editor Estruturado de Habilidades -->
-        <div class="p-3.5 rounded bg-grimoire-950 border border-amber-500/50 space-y-3">
-          <div>
-            <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">📌 Regra de Escolha no Nível 1</label>
-            <input type="text" id="field-skill-choice-note" class="w-full px-3 py-2 rounded bg-grimoire-900 border border-grimoire-border text-amber-200 text-xs focus:border-grimoire-gold focus:outline-none" placeholder="Ex: Escolha 1 Habilidade Racial no Nível 1..." />
-          </div>
+        <!-- Sub-raças / linhagens -->
+        <section class="janela editor-sub">
+          <h4 class="janela__titulo">🧬 Sub-raças &amp; linhagens variantes
+            <button type="button" class="btn btn--pequeno editor__acao-titulo" data-acao="editor.srNova">＋ Adicionar sub-raça / variante</button></h4>
+          <div id="subraces-editor-list" class="janela__corpo editor__lista"></div>
+        </section>
 
-          <div class="flex items-center justify-between pt-1">
-            <label class="block text-[11px] font-mono uppercase text-amber-300 font-bold">✨ Grimório de Habilidades Base (Sincronizado com Dropdown da Ficha)</label>
-            <button type="button" onclick="addMainSkillEditorBlock()" class="px-2.5 py-1 rounded mmo-btn-gold text-xs font-bold cursor-pointer">
-              ＋ Adicionar Habilidade
-            </button>
-          </div>
-          <div id="main-skills-editor-list" class="space-y-3"></div>
-        </div>
-
-        <!-- Editor de Sub-Raças / Linhagens Variantes -->
-        <div class="p-3.5 rounded bg-grimoire-950 border border-purple-500/50 space-y-3">
-          <div class="flex items-center justify-between">
-            <label class="block text-[11px] font-mono uppercase text-purple-300 font-bold">🧬 Sub-Raças &amp; Linhagens Variantes</label>
-            <button type="button" onclick="addSubraceEditorBlock()" class="px-2.5 py-1 rounded mmo-btn text-purple-200 text-xs font-bold cursor-pointer">
-              ＋ Adicionar Sub-Raça / Variante
-            </button>
-          </div>
-          <div id="subraces-editor-list" class="space-y-4"></div>
-        </div>
-
-        <div class="pt-3 border-t border-grimoire-border flex justify-end gap-2">
-          <button type="button" onclick="closeEditorModal()" class="px-4 py-2 rounded mmo-btn text-slate-300 cursor-pointer">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded mmo-btn-gold font-bold cursor-pointer">💾 Salvar no Grimório</button>
+        <div class="modal__rodape modal__rodape--solto editor__rodape">
+          <button type="button" class="btn" data-acao="editor.fechar">Cancelar</button>
+          <button type="submit" class="btn btn--primario">💾 Salvar no Grimório</button>
         </div>
       </form>
     </div>
@@ -11674,6 +11736,406 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
 </script>
 
 <script>
+// === screens/editor.js ===
+// =========================================================================
+// TELA: EDITOR DO MESTRE (#editor-modal)
+// Partes que mudam conforme o registro: dados mecânicos (classe, subclasse,
+// raça), tabela de atributos, habilidades, sub-raças e o formulário guiado de
+// mecânica (efeitos). Os campos fixos (título, imagem, textos) estão no HTML;
+// abrir, salvar e a imagem continuam em grimoire.js / app.js.
+//
+//   BW.telas.editor.desenhar(capId)   redesenha todas as partes
+//   BW.telas.editor.efeitos(caminho, escopo)  formulário de efeitos (HTML)
+//
+// O estado é o mesmo de antes (storage.js): currentEditingMechData,
+// currentEditingAttrTable, currentEditingSkills, currentEditingSubraces.
+// Cada campo aponta para o dado por um caminho curto, no data-arg:
+//   m       mecânica da raça (currentEditingMechData.effects)
+//   h:i     habilidade base i
+//   r:i     sub-raça i            (efeitos em mechanicalData.effects)
+//   s:i:j   habilidade j da sub-raça i
+// Desenhar não cria nada: "mechanics" só nasce quando o Mestre mexe
+// (um "{}" salvo quer dizer "o Mestre tirou tudo de propósito").
+// =========================================================================
+(() => {
+  const { html, cru } = BW.ui;
+  const $ = id => document.getElementById(id);
+  const E = BW.telas.editor = {};
+
+  const RANKS = ['F', 'E', 'D', 'C', 'B', 'A', 'S'];
+  const ATRIBUTOS = ['FOR', 'VIT', 'AGI', 'DES', 'INT', 'MEN', 'CON', 'SOR'];
+  const PASSOS_AFINIDADE = [
+    { val: 0, label: 'Neutro (0)' },
+    { val: -1, label: 'Fraqueza (-1)' },
+    { val: 0.5, label: 'Meia-Resist. (+0.5)' },
+    { val: 1, label: 'Resistência (+1)' },
+    { val: 2, label: 'Resist. Sup. (+2)' },
+    { val: 3, label: 'Nulificação (+3)' },
+    { val: 4, label: 'Absorção (+4)' }
+  ];
+  E.TABELA_RACA = [
+    'Pontos de Vida (HP)', 'Pontos de Mana (MP)', 'Força (FOR)', 'Vitalidade (VIT)', 'Agilidade (AGI)',
+    'Destreza (DES)', 'Inteligência (INT)', 'Mentalidade (MEN)', 'Conhecimento (CON)', 'Sorte (SOR)'
+  ];
+  E.tabelaRacaPadrao = () => E.TABELA_RACA.map((attr, i) => ({ attr, bonus: i < 2 ? '+2' : '+0' }));
+
+  const capitulo = () => $('edit-section-id')?.value || '';
+  // Escopo da mecânica das habilidades pelo capítulo: classe, raça ou nenhum
+  E.escopoHabilidades = () => (capitulo() === 'classes' ? 'class' : capitulo() === 'racas' ? 'race' : '');
+
+  // ------------------------------------------------------------------ caminhos
+  function habilidade(c) {
+    const p = c.split(':');
+    if (p[0] === 'h') return currentEditingSkills[Number(p[1])];
+    if (p[0] === 's') return (currentEditingSubraces[Number(p[1])]?.skills || [])[Number(p[2])];
+    return null;
+  }
+  // Lê os efeitos sem criar nada
+  function efeitosLer(c) {
+    if (c === 'm') return bwFxOfRace({ mechanicalData: currentEditingMechData });
+    if (c.startsWith('r:')) return bwFxOfRace(currentEditingSubraces[Number(c.slice(2))]);
+    return bwFxOfSkill(habilidade(c));
+  }
+  // Garante o objeto de efeitos (só quando o Mestre mexe)
+  function efeitosGarantir(c) {
+    if (c === 'm') return bwFxEnsure(currentEditingMechData, 'effects');
+    if (c.startsWith('r:')) return bwFxEnsure(bwFxEnsure(currentEditingSubraces[Number(c.slice(2))], 'mechanicalData'), 'effects');
+    return bwFxEnsure(habilidade(c), 'mechanics');
+  }
+  function redesenharDe(c) {
+    if (c === 'm') E.mecanica(capitulo());
+    else if (c.startsWith('h:')) E.habilidades();
+    else E.subracas();
+  }
+
+  // ------------------------------------------------------------------ efeitos (formulário guiado)
+  const numero = (acao, arg, valor, rotulo, extra = {}) => html`<input type="number" class="entrada entrada--mini entrada--num bw-step efeito__num" value="${Number(valor) || 0}" ${extra.min !== undefined ? html`min="${extra.min}"` : ''} data-acao-mudar="${acao}" data-arg="${arg}" aria-label="${rotulo}">`;
+  const linha = (c, chave, rotulo, corpo) => html`<div class="efeito">
+    <span class="efeito__nome">${rotulo}</span>
+    <div class="efeito__corpo">${corpo}</div>
+    <button type="button" class="btn btn--pequeno btn--icone btn--perigo efeito__tirar" data-acao="editor.fxTirar" data-arg="${c}|${chave}" title="Remover efeito" aria-label="Remover efeito ${rotulo.replace(/^\S+\s/, '')}">✕</button>
+  </div>`;
+
+  E.efeitos = (c, escopo) => {
+    const fx = efeitosLer(c);
+    const tipos = BW_FX_TYPES.filter(t => t.scope === 'all' || escopo === 'class');
+    const L = [];
+    if (fx.attrs) L.push(linha(c, 'attrs', '💪 Atributos', ATRIBUTOS.map(k => html`<label class="efeito__mini">${k}${numero('editor.fxAttr', `${c}|${k}`, fx.attrs[k], `${k}`)}</label>`)));
+    if (Array.isArray(fx.superior)) L.push(linha(c, 'superior', '💠 Elemento Superior', html`
+      ${fx.superior.map((s, i) => html`<span class="efeito__item">
+        <input type="text" class="entrada entrada--mini efeito__texto" value="${s.name || ''}" placeholder="Ex.: Energia Negativa" data-acao-mudar="editor.fxItem" data-arg="${c}|superior|${i}|name|texto" aria-label="Nome do elemento superior">
+        <label class="efeito__mini">Ctrl${numero('editor.fxItem', `${c}|superior|${i}|control|num`, s.control, 'Controle')}</label>
+        <select class="entrada entrada--mini efeito__lista" data-acao-mudar="editor.fxItem" data-arg="${c}|superior|${i}|affinity|texto" aria-label="Afinidade">${BW_FX_AFFINITIES.map(a => html`<option ${a === (s.affinity || 'Neutro') ? 'selected' : ''}>${a}</option>`)}</select>
+        <button type="button" class="btn btn--pequeno btn--icone btn--fantasma" data-acao="editor.fxItemTirar" data-arg="${c}|superior|${i}" aria-label="Remover este elemento">−</button>
+      </span>`)}
+      <button type="button" class="btn btn--pequeno" data-acao="editor.fxItemNovo" data-arg="${c}|superior">＋ elemento</button>`));
+    if (fx.advantage !== undefined) L.push(linha(c, 'advantage', '🌟 Vantagem', html`<input type="text" list="bw-fx-adv-list" class="entrada entrada--mini efeito__texto" value="${fx.advantage || ''}" placeholder="Nome da vantagem" data-acao-mudar="editor.fxTexto" data-arg="${c}|advantage" aria-label="Vantagem">`));
+    if (fx.socialPoints !== undefined) L.push(linha(c, 'socialPoints', '🗣️ Pontos Sociais', html`${numero('editor.fxNum', `${c}|socialPoints`, fx.socialPoints, 'Pontos sociais', { min: 0 })}<small class="efeito__nota">o jogador distribui (máx. +6)</small>`));
+    if (fx.socialFixed) L.push(linha(c, 'socialFixed', '🔒 Social Fixo', html`${Object.keys(BW_FX_SOCIAL).map(k => html`<label class="efeito__mini">${BW_FX_SOCIAL[k]}<input type="text" class="entrada entrada--mini entrada--num efeito__num" value="${fx.socialFixed[k] ?? ''}" placeholder="—" data-acao-mudar="editor.fxSocial" data-arg="${c}|${k}" aria-label="${BW_FX_SOCIAL[k]} fixo"></label>`)}<small class="efeito__nota">vazio = livre</small>`));
+    if (fx.attrSwing) L.push(linha(c, 'attrSwing', '🎲 +2/−2 Aleatório', html`<small class="efeito__nota">+2 em 1 atributo aleatório e −2 em outro, rolado na criação</small>`));
+    if (fx.hpPerLevel !== undefined) L.push(linha(c, 'hpPerLevel', '❤️ HP por Nível', html`${numero('editor.fxNum', `${c}|hpPerLevel`, fx.hpPerLevel, 'HP por nível')}<small class="efeito__nota">a cada nível subido (o do Nv 1 fica na tabela de atributos)</small>`));
+    if (Array.isArray(fx.slots)) L.push(linha(c, 'slots', '📦 Slots Extras', html`
+      ${fx.slots.map((sl, i) => html`<span class="efeito__item">
+        <select class="entrada entrada--mini efeito__lista" data-acao-mudar="editor.fxItem" data-arg="${c}|slots|${i}|kind|texto" aria-label="Tipo de slot"><option value="spell" ${sl.kind === 'spell' ? 'selected' : ''}>Magia</option><option value="tech" ${sl.kind === 'tech' ? 'selected' : ''}>Técnica</option></select>
+        <select class="entrada entrada--mini entrada--rank" data-acao-mudar="editor.fxItem" data-arg="${c}|slots|${i}|rank|texto" aria-label="Rank do slot">${RANKS.map(r => html`<option ${r === sl.rank ? 'selected' : ''}>${r}</option>`)}</select>
+        <button type="button" class="btn btn--pequeno btn--icone btn--fantasma" data-acao="editor.fxItemTirar" data-arg="${c}|slots|${i}" aria-label="Remover este slot">−</button>
+      </span>`)}
+      <button type="button" class="btn btn--pequeno" data-acao="editor.fxItemNovo" data-arg="${c}|slots">＋ slot</button>`));
+    if (escopo === 'class') {
+      if (fx.ctrl) L.push(linha(c, 'ctrl', '🔮 Controle à Escolha', html`<label class="efeito__mini">pontos${numero('editor.fxSub', `${c}|ctrl|n`, fx.ctrl.n, 'Pontos de controle', { min: 1 })}</label><label class="efeito__mini">até N elementos${numero('editor.fxSub', `${c}|ctrl|maxEls`, fx.ctrl.maxEls, 'Máximo de elementos', { min: 1 })}</label>`));
+      if (fx.resist) L.push(linha(c, 'resist', '🛡️ Resistência à Escolha', html`<label class="efeito__mini">elementos${numero('editor.fxSub', `${c}|resist|n`, fx.resist.n, 'Elementos', { min: 1 })}</label><small class="efeito__nota">só afinidade, sem controle</small>`));
+      if (fx.extraWeaponMasteries !== undefined) L.push(linha(c, 'extraWeaponMasteries', '⚔️ Maestrias de Arma Extras', numero('editor.fxNum', `${c}|extraWeaponMasteries`, fx.extraWeaponMasteries, 'Maestrias de arma extras', { min: 0 })));
+      if (fx.masteryUp) L.push(linha(c, 'masteryUp', '⬆️ Maestria de Arma no Nv 2', html`<small class="efeito__nota">o jogador escolhe 1 maestria de arma que começa no Nível 2</small>`));
+    }
+    const livres = tipos.filter(t => t.key === 'superior' || t.key === 'slots' || fx[t.key] === undefined || fx[t.key] === false);
+    return html`<div class="efeitos">
+      ${L.length ? L : html`<p class="editor__vazio">Sem efeito automático: o app só mostra o texto.</p>`}
+      <select class="entrada entrada--mini efeitos__novo" data-acao-mudar="editor.fxNovo" data-arg="${c}" aria-label="Adicionar efeito mecânico">
+        <option value="">＋ efeito…</option>
+        ${livres.map(t => html`<option value="${t.key}">${t.label}</option>`)}
+      </select>
+    </div>`;
+  };
+
+  const blocoEfeitos = (c, escopo, rotulo) => {
+    const n = Object.keys(efeitosLer(c)).length;
+    return html`<details class="editor__efeitos" ${n ? 'open' : ''}>
+      <summary>⚙️ ${rotulo}${n ? ` (${n} efeito${n > 1 ? 's' : ''})` : ''}</summary>
+      ${E.efeitos(c, escopo)}
+    </details>`;
+  };
+
+  // ------------------------------------------------------------------ dados mecânicos do capítulo
+  const campoMec = (rotulo, prop, valor, tipo = 'num', dica = '', extra = {}) => html`<label class="campo" ${dica ? html`title="${dica}"` : ''}>
+    <span class="campo__rotulo">${rotulo}</span>
+    ${tipo === 'texto'
+      ? html`<input type="text" class="entrada entrada--num" value="${valor}" data-acao-digitar="editor.mec" data-arg="${prop}|texto">`
+      : html`<input type="number" class="entrada entrada--num bw-step" value="${valor}" ${extra.min !== undefined ? html`min="${extra.min}"` : ''} ${extra.max !== undefined ? html`max="${extra.max}"` : ''} data-acao-mudar="editor.mec" data-arg="${prop}|${tipo}">`}
+  </label>`;
+
+  const rascunho = () => html`<label class="marca editor__rascunho">
+    <input type="checkbox" ${currentEditingMechData && currentEditingMechData.draft ? 'checked' : ''} data-acao-mudar="editor.rascunho">
+    <span>🚧 <strong>Em escrita (rascunho)</strong>: aparece no livro para referência, mas não pode ser escolhida na criação, no Gerador nem no Level Up.</span>
+  </label>`;
+
+  E.mecanica = capId => {
+    const caixa = $('structured-mechanical-editor');
+    if (!caixa) return;
+    let corpo = '';
+    if (capId === 'classes') {
+      if (!currentEditingMechData) currentEditingMechData = { hpBase: 10, mpBase: 10, defBase: 10, esqBase: 10, extraMasteries: 0, attrs: { FOR: 0, VIT: 0, AGI: 0, DES: 0, INT: 0, MEN: 0, CON: 0, SOR: 0 } };
+      const md = currentEditingMechData;
+      corpo = html`<h4 class="janela__titulo">⚙️ Dados mecânicos da classe <span class="janela__dica">Wizard e ficha leem daqui</span></h4>
+        <div class="janela__corpo editor__pilha">
+          <div class="editor__grade editor__grade--5">
+            ${campoMec('HP base (+VIT)', 'hpBase', md.hpBase ?? 10)}
+            ${campoMec('MP base (+MEN)', 'mpBase', md.mpBase ?? 10)}
+            ${campoMec('DEF base', 'defBase', md.defBase ?? 10)}
+            ${campoMec('ESQ base', 'esqBase', md.esqBase ?? 10)}
+            ${campoMec('Maestrias extras', 'extraMasteries', md.extraMasteries ?? 0, 'num', '', { min: 0 })}
+          </div>
+          <div class="editor__grade editor__grade--8">
+            ${ATRIBUTOS.map(k => html`<label class="campo"><span class="campo__rotulo editor__centro">+${k}</span>
+              <input type="number" class="entrada entrada--num bw-step" value="${md.attrs?.[k] ?? 0}" data-acao-mudar="editor.mecAttr" data-arg="${k}"></label>`)}
+          </div>
+          ${rascunho()}
+        </div>`;
+    } else if (capId === 'subclasses') {
+      corpo = html`<h4 class="janela__titulo">⚙️ Situação da subclasse</h4><div class="janela__corpo">${rascunho()}</div>`;
+    } else if (capId === 'racas') {
+      if (!currentEditingMechData) currentEditingMechData = { speed: '2m', basePP: 8, isUndead: false, hasATP: false, birthResistCount: 1, birthWeaknessCount: 1, affinities: {} };
+      const md = currentEditingMechData;
+      if (!md.affinities) md.affinities = {};
+      if (typeof md.birthResistCount !== 'number') md.birthResistCount = 1;
+      if (typeof md.birthWeaknessCount !== 'number') md.birthWeaknessCount = 1;
+      const elementos = [...BASE_ELEMENTS_LIST, { id: 'fisico', name: 'Físico', icon: '🗡️', physical: true }];
+      corpo = html`<h4 class="janela__titulo">🧬 Dados mecânicos da raça <span class="janela__dica">Wizard, Gerador e Level Up leem daqui</span></h4>
+        <div class="janela__corpo editor__pilha">
+          <div class="editor__grade editor__grade--6">
+            ${campoMec('Deslocamento', 'speed', md.speed || '2m', 'texto')}
+            ${campoMec('PP base', 'basePP', md.basePP ?? 8)}
+            ${campoMec('Nasc. resist.', 'birthResistCount', md.birthResistCount ?? 1, 'cont', 'Quantas resistências de nascença o Wizard rola para esta raça', { min: 0, max: 10 })}
+            ${campoMec('Nasc. fraq.', 'birthWeaknessCount', md.birthWeaknessCount ?? 1, 'cont', 'Quantas fraquezas de nascença o Wizard rola para esta raça', { min: 0, max: 10 })}
+            <label class="marca"><input type="checkbox" ${md.hasATP ? 'checked' : ''} data-acao-mudar="editor.mecMarca" data-arg="hasATP"> Barra ATP</label>
+            <label class="marca"><input type="checkbox" ${md.isUndead ? 'checked' : ''} data-acao-mudar="editor.mecMarca" data-arg="isUndead"> Morto-vivo (base)</label>
+          </div>
+          <h5 class="editor__subtitulo">🔥 Afinidades elementais fixas da raça <span class="janela__dica">opcional, somadas à nascença</span></h5>
+          <div class="editor__afinidades">
+            ${elementos.map(el => {
+              const atual = md.affinities?.[el.id] || { step: 0, control: 0 };
+              return html`<div class="editor__afinidade">
+                <span class="editor__elemento">${el.physical ? el.icon : cru(renderElementIconHTML(el, 16))} ${el.name}</span>
+                <select class="entrada entrada--mini" data-acao-mudar="editor.afinidade" data-arg="${el.id}|step" aria-label="Afinidade a ${el.name}">
+                  ${PASSOS_AFINIDADE.map(op => html`<option value="${op.val}" ${Number(atual.step || 0) === op.val ? 'selected' : ''}>${op.label}</option>`)}
+                </select>
+                ${el.physical
+                  ? html`<small class="efeito__nota">sem Controle (só afinidade)</small>`
+                  : html`<label class="efeito__mini">Ctrl<input type="number" class="entrada entrada--mini entrada--num bw-step efeito__num" value="${atual.control || 0}" data-acao-mudar="editor.afinidade" data-arg="${el.id}|control" aria-label="Controle de ${el.name}"></label>`}
+              </div>`;
+            })}
+          </div>
+          <h5 class="editor__subtitulo">⚙️ Mecânica da raça <span class="janela__dica">aplicada pelo Wizard, Gerador e Level Up</span></h5>
+          ${E.efeitos('m', 'race')}
+        </div>`;
+    }
+    caixa.classList.toggle('hidden', !corpo);
+    caixa.innerHTML = String(corpo);
+  };
+
+  // ------------------------------------------------------------------ tabela de atributos
+  E.atributos = () => {
+    const grade = $('race-attr-editor-grid');
+    if (!grade) return;
+    if (!currentEditingAttrTable || !currentEditingAttrTable.length) {
+      grade.innerHTML = String(html`<p class="editor__vazio">Sem tabela de bônus de atributos (use "Preencher 10 linhas" se estiver criando uma Raça).</p>`);
+      return;
+    }
+    grade.innerHTML = String(currentEditingAttrTable.map((row, i) => html`<label class="campo">
+      <span class="campo__rotulo editor__corta" title="${row.attr}">${row.attr}</span>
+      <input type="text" class="entrada entrada--num" value="${row.bonus}" data-acao-digitar="editor.tabela" data-arg="${i}">
+    </label>`).join(''));
+  };
+
+  // ------------------------------------------------------------------ habilidades
+  function cartaoHabilidade(c, sk, tom) {
+    const icone = sanitizeImageSrc(sk.icon);
+    const escopo = E.escopoHabilidades();
+    return html`<article class="editor-hab" data-tom="${tom}">
+      <div class="editor-hab__icone">
+        <div class="editor-hab__moldura">${icone ? html`<img src="${icone}" alt="">` : html`<span aria-hidden="true">⚔️</span>`}</div>
+        <label class="btn btn--pequeno">🖼️ Ícone<input type="file" accept="image/*" class="hidden" data-acao-mudar="editor.habIcone" data-arg="${c}"></label>
+        ${icone ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="editor.habIconeLimpar" data-arg="${c}">Limpar</button>` : ''}
+      </div>
+      <div class="editor-hab__corpo">
+        <div class="editor-hab__linha">
+          <label class="campo editor-hab__nome"><span class="campo__rotulo">Nome da habilidade *</span>
+            <input type="text" class="entrada entrada--mini" value="${sk.name || ''}" placeholder="Ex: Bola de Fogo" data-acao-digitar="editor.hab" data-arg="${c}|name"></label>
+          <label class="campo"><span class="campo__rotulo">Rank</span>
+            <select class="entrada entrada--mini entrada--rank" data-acao-mudar="editor.hab" data-arg="${c}|rank">${RANKS.map(r => html`<option value="${r}" ${(sk.rank || 'E').toUpperCase() === r ? 'selected' : ''}>${r}</option>`)}</select></label>
+          <label class="campo editor-hab__tipo"><span class="campo__rotulo">Tipo / tag</span>
+            <input type="text" class="entrada entrada--mini" value="${sk.type || ''}" placeholder="Ex: Habilidade Inata" data-acao-digitar="editor.hab" data-arg="${c}|type"></label>
+          <button type="button" class="btn btn--icone btn--perigo editor-hab__tirar" data-acao="editor.habTirar" data-arg="${c}" title="Remover habilidade" aria-label="Remover habilidade ${sk.name || ''}">🗑️</button>
+        </div>
+        <input type="text" class="entrada entrada--mini" value="${sk.icon || ''}" placeholder="Ou cole o endereço (URL) do ícone da habilidade..." data-acao-digitar="editor.hab" data-arg="${c}|icon" aria-label="Endereço do ícone">
+        <textarea class="entrada entrada--texto bw-no-autosize" rows="2" placeholder="Descrição, custo de PA/MP, alcance e efeitos..." aria-label="Descrição da habilidade" data-acao-digitar="editor.hab" data-arg="${c}|desc">${sk.desc || ''}</textarea>
+        ${escopo ? blocoEfeitos(c, escopo, 'Mecânica') : ''}
+      </div>
+    </article>`;
+  }
+
+  E.habilidades = () => {
+    const lista = $('main-skills-editor-list');
+    if (!lista) return;
+    lista.innerHTML = String(currentEditingSkills.length
+      ? html`${currentEditingSkills.map((sk, i) => cartaoHabilidade(`h:${i}`, sk, 'ouro'))}`
+      : html`<p class="editor__vazio">Nenhuma habilidade base cadastrada. Use "＋ Adicionar habilidade".</p>`);
+  };
+
+  // ------------------------------------------------------------------ sub-raças
+  E.subracas = () => {
+    const lista = $('subraces-editor-list');
+    if (!lista) return;
+    if (!currentEditingSubraces.length) {
+      lista.innerHTML = String(html`<p class="editor__vazio">Nenhuma sub-raça ou linhagem variante cadastrada.</p>`);
+      return;
+    }
+    lista.innerHTML = String(currentEditingSubraces.map((sr, i) => html`<section class="janela editor-sub">
+      <h4 class="janela__titulo">⚜️ Sub-raça / variante #${i + 1}
+        <button type="button" class="btn btn--pequeno btn--perigo editor-sub__tirar" data-acao="editor.srTirar" data-arg="${i}">Remover sub-raça</button></h4>
+      <div class="janela__corpo editor__pilha">
+        <div class="editor__grade editor__grade--2">
+          <label class="campo"><span class="campo__rotulo">Nome da sub-raça / variante *</span>
+            <input type="text" class="entrada" value="${sr.name || ''}" placeholder="Ex: Sub-Raça 1: Lagarto da Montanha" data-acao-digitar="editor.sr" data-arg="${i}|name"></label>
+          <label class="campo"><span class="campo__rotulo">Selo / afinidade</span>
+            <input type="text" class="entrada" value="${sr.badge || ''}" placeholder="Ex: Afinidade: Terra &amp; Metálico" data-acao-digitar="editor.sr" data-arg="${i}|badge"></label>
+        </div>
+        <label class="campo"><span class="campo__rotulo">Lore / características da sub-raça</span>
+          <textarea class="entrada entrada--texto bw-no-autosize" rows="2" data-acao-digitar="editor.sr" data-arg="${i}|desc">${sr.desc || ''}</textarea></label>
+        ${blocoEfeitos(`r:${i}`, 'race', 'Mecânica da sub-raça')}
+        <label class="campo"><span class="campo__rotulo">📌 Regra de escolha da sub-raça (opcional)</span>
+          <input type="text" class="entrada" value="${sr.skillChoiceNote || ''}" data-acao-digitar="editor.sr" data-arg="${i}|skillChoiceNote"></label>
+        <div class="editor__cabeca">
+          <h5 class="editor__subtitulo">✨ Habilidades da sub-raça <span class="janela__conta">${(sr.skills || []).length}</span></h5>
+          <button type="button" class="btn btn--pequeno" data-acao="editor.srHabNova" data-arg="${i}">＋ Habilidade na sub-raça</button>
+        </div>
+        ${(sr.skills || []).length
+          ? html`<div class="editor__lista">${sr.skills.map((sk, j) => cartaoHabilidade(`s:${i}:${j}`, sk, 'roxo'))}</div>`
+          : html`<p class="editor__vazio">Nenhuma habilidade nesta sub-raça.</p>`}
+      </div>
+    </section>`).join(''));
+  };
+
+  E.desenhar = capId => {
+    ensureFxAdvantageDatalist();
+    E.mecanica(capId);
+    E.atributos();
+    E.habilidades();
+    E.subracas();
+  };
+
+  // ------------------------------------------------------------------ ações
+  const A = BW.ui.acao;
+  const partes = arg => String(arg).split('|');
+  const num = v => Number(v) || 0;
+
+  // Janela e imagem do registro
+  A('editor.fechar', () => closeEditorModal());
+  A('editor.imagemArquivo', (_, el, ev) => handleImageUpload(ev));
+  A('editor.imagemUrl', (_, el) => previewEditorImage(el.value));
+  A('editor.imagemLimpar', () => clearEditorImage());
+  A('editor.enquadrar', () => openEditorImageFramer());
+
+  // Dados mecânicos do capítulo
+  A('editor.mec', (arg, el) => {
+    const [prop, tipo] = partes(arg);
+    if (!currentEditingMechData) return;
+    currentEditingMechData[prop] = tipo === 'texto' ? el.value : tipo === 'cont' ? Math.max(0, Math.floor(num(el.value))) : Number(el.value);
+  });
+  A('editor.mecAttr', (k, el) => {
+    if (!currentEditingMechData) return;
+    if (!currentEditingMechData.attrs) currentEditingMechData.attrs = {};
+    currentEditingMechData.attrs[k] = Number(el.value);
+  });
+  A('editor.mecMarca', (prop, el) => { if (currentEditingMechData) currentEditingMechData[prop] = el.checked; });
+  A('editor.rascunho', (_, el) => {
+    if (el.checked) { currentEditingMechData = currentEditingMechData || {}; currentEditingMechData.draft = true; }
+    else if (currentEditingMechData) delete currentEditingMechData.draft;
+  });
+  A('editor.afinidade', (arg, el) => {
+    const [id, prop] = partes(arg);
+    if (!currentEditingMechData) return;
+    if (!currentEditingMechData.affinities) currentEditingMechData.affinities = {};
+    const atual = currentEditingMechData.affinities[id] || { step: 0, control: 0 };
+    atual[prop] = num(el.value);
+    if (atual.step === 0 && atual.control === 0) delete currentEditingMechData.affinities[id];
+    else currentEditingMechData.affinities[id] = atual;
+  });
+
+  // Tabela de atributos
+  A('editor.tabela', (i, el) => { if (currentEditingAttrTable[Number(i)]) currentEditingAttrTable[Number(i)].bonus = el.value; });
+  A('editor.tabelaBase', () => { currentEditingAttrTable = E.tabelaRacaPadrao(); E.atributos(); });
+
+  // Habilidades (base e de sub-raça)
+  A('editor.hab', (arg, el) => { const [c, prop] = partes(arg); const sk = habilidade(c); if (sk) sk[prop] = el.value; });
+  A('editor.habNova', () => { currentEditingSkills.push({ name: '', rank: 'E', type: 'Habilidade', icon: '', desc: '' }); E.habilidades(); });
+  A('editor.habTirar', c => {
+    const p = c.split(':');
+    if (p[0] === 'h') { currentEditingSkills.splice(Number(p[1]), 1); E.habilidades(); }
+    else { currentEditingSubraces[Number(p[1])].skills.splice(Number(p[2]), 1); E.subracas(); }
+  });
+  A('editor.habIcone', (c, el) => {
+    const arquivo = el.files && el.files[0];
+    if (!arquivo) return;
+    compressSquareIcon(arquivo, ref => {
+      const sk = habilidade(c);
+      if (sk) sk.icon = ref;
+      redesenharDe(c);
+      showToast('🖼️ Ícone salvo no IndexedDB!', 'success');
+    });
+  });
+  A('editor.habIconeLimpar', c => { const sk = habilidade(c); if (sk) sk.icon = ''; redesenharDe(c); });
+
+  // Sub-raças
+  A('editor.sr', (arg, el) => { const [i, prop] = partes(arg); const sr = currentEditingSubraces[Number(i)]; if (sr) sr[prop] = el.value; });
+  A('editor.srNova', () => { currentEditingSubraces.push({ name: '', badge: '', desc: '', skillChoiceNote: '', attributesTable: [], skills: [] }); E.subracas(); });
+  A('editor.srTirar', i => { currentEditingSubraces.splice(Number(i), 1); E.subracas(); });
+  A('editor.srHabNova', i => {
+    const sr = currentEditingSubraces[Number(i)];
+    if (!sr) return;
+    if (!sr.skills) sr.skills = [];
+    sr.skills.push({ name: '', rank: 'E', type: 'Habilidade Inata', icon: '', desc: '' });
+    E.subracas();
+  });
+
+  // Efeitos
+  A('editor.fxNovo', (c, el) => { if (!el.value) return; bwFxAdd(efeitosGarantir(c), el.value); redesenharDe(c); });
+  A('editor.fxTirar', arg => { const [c, chave] = partes(arg); bwFxRemove(efeitosGarantir(c), chave); redesenharDe(c); });
+  A('editor.fxNum', (arg, el) => { const [c, chave] = partes(arg); efeitosGarantir(c)[chave] = num(el.value); });
+  A('editor.fxTexto', (arg, el) => { const [c, chave] = partes(arg); efeitosGarantir(c)[chave] = el.value; });
+  A('editor.fxAttr', (arg, el) => { const [c, k] = partes(arg); bwFxEnsure(efeitosGarantir(c), 'attrs')[k] = num(el.value); });
+  A('editor.fxSub', (arg, el) => { const [c, grupo, campo] = partes(arg); bwFxEnsure(efeitosGarantir(c), grupo)[campo] = num(el.value); });
+  A('editor.fxSocial', (arg, el) => {
+    const [c, k] = partes(arg);
+    const fixo = bwFxEnsure(efeitosGarantir(c), 'socialFixed');
+    if (el.value.trim() === '') delete fixo[k]; else fixo[k] = num(el.value);
+  });
+  A('editor.fxItem', (arg, el) => {
+    const [c, lista, i, campo, tipo] = partes(arg);
+    const item = (efeitosGarantir(c)[lista] || [])[Number(i)];
+    if (item) item[campo] = tipo === 'num' ? num(el.value) : el.value;
+  });
+  A('editor.fxItemNovo', arg => { const [c, lista] = partes(arg); bwFxAdd(efeitosGarantir(c), lista); redesenharDe(c); });
+  A('editor.fxItemTirar', arg => {
+    const [c, lista, i] = partes(arg);
+    const fx = efeitosGarantir(c);
+    if (Array.isArray(fx[lista])) fx[lista].splice(Number(i), 1);
+    redesenharDe(c);
+  });
+})();
+
+</script>
+
+<script>
 // === legacy/a11y.js ===
 // =========================================================================
 // ACESSIBILIDADE (camada única para o app inteiro)
@@ -14910,63 +15372,7 @@ function bwFxRemove(fx, key) { if (fx) delete fx[key]; }
 
 function bwFxSet(obj, key, value) { if (obj) obj[key] = value; }
 
-function bwFxRow(label, inner, removeCall) {
-  return `
-    <div class="bw-fx-row">
-      <span class="bw-fx-label">${label}</span>
-      <div class="bw-fx-body">${inner}</div>
-      <button type="button" onclick="${removeCall}" class="bw-fx-del" aria-label="Remover efeito ${esc(label.replace(/^\S+\s/, ''))}" title="Remover efeito">✕</button>
-    </div>`;
-}
-
-// expr: expressão JS que devolve o objeto de efeitos (já garantido) • rerender: chamada para redesenhar
-function renderFxEditor(fx, expr, scope, rerender) {
-  fx = fx || {};
-  const types = BW_FX_TYPES.filter(t => t.scope === 'all' || scope === 'class');
-  const num = (sub, key, v, extra = '') => `<input type="number" value="${Number(v) || 0}" ${extra} onchange="bwFxSet(${sub}, '${key}', Number(this.value) || 0)" class="sheet-input w-14 text-center" aria-label="${key}" />`;
-  const rows = [];
-  const rm = (key) => `bwFxRemove(${expr}, '${key}'); ${rerender}`;
-  if (fx.attrs) rows.push(bwFxRow('💪 Atributos', BW_FX_ATTRS.map(k => `<label class="bw-fx-mini">${k}${num(`bwFxEnsure(${expr}, 'attrs')`, k, fx.attrs[k])}</label>`).join(''), rm('attrs')));
-  if (Array.isArray(fx.superior)) {
-    rows.push(bwFxRow('💠 Elemento Superior', `${fx.superior.map((s, i) => `
-      <span class="bw-fx-item">
-        <input type="text" value="${esc(s.name || '')}" placeholder="Ex.: Energia Negativa" onchange="bwFxSet(${expr}.superior[${i}], 'name', this.value)" class="sheet-input w-36" aria-label="Nome do elemento superior" />
-        <label class="bw-fx-mini">Ctrl${num(`${expr}.superior[${i}]`, 'control', s.control)}</label>
-        <select onchange="bwFxSet(${expr}.superior[${i}], 'affinity', this.value)" class="sheet-input text-[11px]" aria-label="Afinidade">${BW_FX_AFFINITIES.map(a => `<option ${a === (s.affinity || 'Neutro') ? 'selected' : ''}>${a}</option>`).join('')}</select>
-        <button type="button" onclick="${expr}.superior.splice(${i}, 1); ${rerender}" class="bw-fx-del" aria-label="Remover este elemento">−</button>
-      </span>`).join('')}
-      <button type="button" onclick="bwFxAdd(${expr}, 'superior'); ${rerender}" class="bw-fx-add">＋ elemento</button>`, rm('superior')));
-  }
-  if (fx.advantage !== undefined) rows.push(bwFxRow('🌟 Vantagem', `<input type="text" list="bw-fx-adv-list" value="${esc(fx.advantage || '')}" placeholder="Nome da vantagem" onchange="bwFxSet(${expr}, 'advantage', this.value)" class="sheet-input w-48" aria-label="Vantagem" />`, rm('advantage')));
-  if (fx.socialPoints !== undefined) rows.push(bwFxRow('🗣️ Pontos Sociais', `${num(expr, 'socialPoints', fx.socialPoints, 'min="0"')}<small>o jogador distribui (máx. +6)</small>`, rm('socialPoints')));
-  if (fx.socialFixed) rows.push(bwFxRow('🔒 Social Fixo', Object.keys(BW_FX_SOCIAL).map(k => `<label class="bw-fx-mini">${BW_FX_SOCIAL[k]}<input type="text" value="${fx.socialFixed[k] ?? ''}" placeholder="—" onchange="const o = bwFxEnsure(${expr}, 'socialFixed'); if (this.value.trim() === '') delete o['${k}']; else o['${k}'] = Number(this.value) || 0;" class="sheet-input w-12 text-center" aria-label="${BW_FX_SOCIAL[k]} fixo" /></label>`).join('') + '<small>vazio = livre</small>', rm('socialFixed')));
-  if (fx.attrSwing) rows.push(bwFxRow('🎲 +2/−2 Aleatório', '<small>+2 em 1 atributo aleatório e −2 em outro, rolado na criação</small>', rm('attrSwing')));
-  if (fx.hpPerLevel !== undefined) rows.push(bwFxRow('❤️ HP por Nível', `${num(expr, 'hpPerLevel', fx.hpPerLevel)}<small>a cada nível subido (o do Nv 1 fica na tabela de atributos)</small>`, rm('hpPerLevel')));
-  if (Array.isArray(fx.slots)) {
-    rows.push(bwFxRow('📦 Slots Extras', `${fx.slots.map((sl, i) => `
-      <span class="bw-fx-item">
-        <select onchange="bwFxSet(${expr}.slots[${i}], 'kind', this.value)" class="sheet-input text-[11px]" aria-label="Tipo de slot"><option value="spell" ${sl.kind === 'spell' ? 'selected' : ''}>Magia</option><option value="tech" ${sl.kind === 'tech' ? 'selected' : ''}>Técnica</option></select>
-        <select onchange="bwFxSet(${expr}.slots[${i}], 'rank', this.value)" class="sheet-input text-[11px]" aria-label="Rank do slot">${['F', 'E', 'D', 'C', 'B', 'A', 'S'].map(r => `<option ${r === sl.rank ? 'selected' : ''}>${r}</option>`).join('')}</select>
-        <button type="button" onclick="${expr}.slots.splice(${i}, 1); ${rerender}" class="bw-fx-del" aria-label="Remover este slot">−</button>
-      </span>`).join('')}
-      <button type="button" onclick="bwFxAdd(${expr}, 'slots'); ${rerender}" class="bw-fx-add">＋ slot</button>`, rm('slots')));
-  }
-  if (scope === 'class') {
-    if (fx.ctrl) rows.push(bwFxRow('🔮 Controle à Escolha', `<label class="bw-fx-mini">pontos${num(`bwFxEnsure(${expr}, 'ctrl')`, 'n', fx.ctrl.n, 'min="1"')}</label><label class="bw-fx-mini">até N elementos${num(`bwFxEnsure(${expr}, 'ctrl')`, 'maxEls', fx.ctrl.maxEls, 'min="1"')}</label>`, rm('ctrl')));
-    if (fx.resist) rows.push(bwFxRow('🛡️ Resistência à Escolha', `<label class="bw-fx-mini">elementos${num(`bwFxEnsure(${expr}, 'resist')`, 'n', fx.resist.n, 'min="1"')}</label><small>só afinidade, sem controle</small>`, rm('resist')));
-    if (fx.extraWeaponMasteries !== undefined) rows.push(bwFxRow('⚔️ Maestrias de Arma Extras', num(expr, 'extraWeaponMasteries', fx.extraWeaponMasteries, 'min="0"'), rm('extraWeaponMasteries')));
-    if (fx.masteryUp) rows.push(bwFxRow('⬆️ Maestria de Arma no Nv 2', '<small>o jogador escolhe 1 maestria de arma que começa no Nível 2</small>', rm('masteryUp')));
-  }
-  const free = types.filter(t => t.key === 'superior' || t.key === 'slots' || fx[t.key] === undefined || fx[t.key] === false);
-  return `
-    <div class="bw-fx-editor">
-      ${rows.join('') || '<p class="text-[10px] text-slate-500 italic">Sem efeito automático: o app só mostra o texto.</p>'}
-      <select onchange="if (this.value) { bwFxAdd(${expr}, this.value); ${rerender} }" class="sheet-input text-[11px] text-emerald-300" aria-label="Adicionar efeito mecânico">
-        <option value="">＋ efeito…</option>
-        ${free.map(t => `<option value="${t.key}">${t.label}</option>`).join('')}
-      </select>
-    </div>`;
-}
+// O formulário guiado de efeitos é desenhado por screens/editor.js (BW.telas.editor.efeitos).
 
 // Lista de vantagens do livro para o campo "Vantagem" (datalist único no documento)
 function ensureFxAdvantageDatalist() {
@@ -15356,7 +15762,6 @@ function showConfirmModal({ title = '⚠️ Confirmar Ação', message = 'Tem ce
   };
   const modal = document.getElementById('confirm-modal');
   modal.classList.remove('hidden');
-  modal.classList.add('flex');
 }
 
 function closeConfirmModal() {
@@ -15387,7 +15792,6 @@ function openGMPasswordModal(action = 'UNLOCK_GM') {
   document.getElementById('gm-password-input').value = '';
   const modal = document.getElementById('gm-password-modal');
   modal.classList.remove('hidden');
-  modal.classList.add('flex');
   setTimeout(() => document.getElementById('gm-password-input').focus(), 50);
 }
 
@@ -15649,344 +16053,7 @@ function compressSquareIcon(file, callback) {
   reader.readAsDataURL(file);
 }
 
-function renderStructuredMechanicalEditor(sectionId) {
-  const box = document.getElementById('structured-mechanical-editor');
-  if (!box) return;
-
-  if (sectionId === 'classes') {
-    if (!currentEditingMechData) {
-      currentEditingMechData = { hpBase: 10, mpBase: 10, defBase: 10, esqBase: 10, extraMasteries: 0, attrs: { FOR: 0, VIT: 0, AGI: 0, DES: 0, INT: 0, MEN: 0, CON: 0, SOR: 0 } };
-    }
-    const md = currentEditingMechData;
-    box.classList.remove('hidden');
-    box.innerHTML = `
-      <div class="text-[11px] font-mono uppercase text-emerald-300 font-bold">⚙️ Dados Mecânicos Estruturados da Classe (Sincronia Direta com Wizard &amp; Ficha)</div>
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-mono">
-        <div><label class="block text-[10px] text-slate-400">HP Base (+VIT)</label><input type="number" value="${md.hpBase ?? 10}" oninput="currentEditingMechData.hpBase = Number(this.value)" class="sheet-input w-full text-center" /></div>
-        <div><label class="block text-[10px] text-slate-400">MP Base (+MEN)</label><input type="number" value="${md.mpBase ?? 10}" oninput="currentEditingMechData.mpBase = Number(this.value)" class="sheet-input w-full text-center" /></div>
-        <div><label class="block text-[10px] text-slate-400">DEF Base</label><input type="number" value="${md.defBase ?? 10}" oninput="currentEditingMechData.defBase = Number(this.value)" class="sheet-input w-full text-center" /></div>
-        <div><label class="block text-[10px] text-slate-400">ESQ Base</label><input type="number" value="${md.esqBase ?? 10}" oninput="currentEditingMechData.esqBase = Number(this.value)" class="sheet-input w-full text-center" /></div>
-        <div><label class="block text-[10px] text-slate-400">Maestrias Extras</label><input type="number" min="0" value="${md.extraMasteries ?? 0}" oninput="currentEditingMechData.extraMasteries = Number(this.value)" class="sheet-input w-full text-center text-amber-300" /></div>
-      </div>
-      <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 text-xs font-mono">
-        ${['FOR','VIT','AGI','DES','INT','MEN','CON','SOR'].map(k => `
-          <div><label class="block text-[10px] text-center text-cyan-300">+${k}</label><input type="number" value="${md.attrs?.[k] ?? 0}" oninput="if(!currentEditingMechData.attrs) currentEditingMechData.attrs={}; currentEditingMechData.attrs['${k}']=Number(this.value)" class="sheet-input w-full text-center" /></div>
-        `).join('')}
-      </div>
-      ${renderDraftToggleHTML()}
-    `;
-  } else if (sectionId === 'subclasses') {
-    box.classList.remove('hidden');
-    box.innerHTML = `
-      <div class="text-[11px] font-mono uppercase text-emerald-300 font-bold">⚙️ Situação da Subclasse</div>
-      ${renderDraftToggleHTML()}
-    `;
-  } else if (sectionId === 'racas') {
-    if (!currentEditingMechData) {
-      currentEditingMechData = { speed: '2m', basePP: 8, isUndead: false, hasATP: false, birthResistCount: 1, birthWeaknessCount: 1, affinities: {} };
-    }
-    if (!currentEditingMechData.affinities) currentEditingMechData.affinities = {};
-    if (typeof currentEditingMechData.birthResistCount !== 'number') currentEditingMechData.birthResistCount = 1;
-    if (typeof currentEditingMechData.birthWeaknessCount !== 'number') currentEditingMechData.birthWeaknessCount = 1;
-    const md = currentEditingMechData;
-    const affStepOptions = [
-      { val: 0, label: 'Neutro (0)' },
-      { val: -1, label: 'Fraqueza (-1)' },
-      { val: 0.5, label: 'Meia-Resist. (+0.5)' },
-      { val: 1, label: 'Resistência (+1)' },
-      { val: 2, label: 'Resist. Sup. (+2)' },
-      { val: 3, label: 'Nulificação (+3)' },
-      { val: 4, label: 'Absorção (+4)' }
-    ];
-    box.classList.remove('hidden');
-    box.innerHTML = `
-      <div class="text-[11px] font-mono uppercase text-emerald-300 font-bold">🧬 Dados Mecânicos Estruturados da Raça</div>
-      <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs font-mono items-center">
-        <div><label class="block text-[10px] text-slate-400">Deslocamento</label><input type="text" value="${esc(md.speed || '2m')}" oninput="currentEditingMechData.speed = this.value" class="sheet-input w-full text-center" /></div>
-        <div><label class="block text-[10px] text-slate-400">PP Base</label><input type="number" value="${md.basePP ?? 8}" oninput="currentEditingMechData.basePP = Number(this.value)" class="sheet-input w-full text-center" /></div>
-        <div><label class="block text-[10px] text-emerald-300" title="Quantas resistências de nascença o Wizard rola para esta raça">Nasc. Resist.</label><input type="number" min="0" max="10" value="${md.birthResistCount ?? 1}" oninput="currentEditingMechData.birthResistCount = Math.max(0, Math.floor(Number(this.value) || 0))" class="sheet-input w-full text-center text-emerald-300 font-bold" /></div>
-        <div><label class="block text-[10px] text-rose-300" title="Quantas fraquezas de nascença o Wizard rola para esta raça">Nasc. Fraq.</label><input type="number" min="0" max="10" value="${md.birthWeaknessCount ?? 1}" oninput="currentEditingMechData.birthWeaknessCount = Math.max(0, Math.floor(Number(this.value) || 0))" class="sheet-input w-full text-center text-rose-300 font-bold" /></div>
-        <label class="flex items-center gap-1.5 pt-3 cursor-pointer"><input type="checkbox" ${md.hasATP ? 'checked' : ''} onchange="currentEditingMechData.hasATP = this.checked" /><span>Barra ATP</span></label>
-        <label class="flex items-center gap-1.5 pt-3 cursor-pointer"><input type="checkbox" ${md.isUndead ? 'checked' : ''} onchange="currentEditingMechData.isUndead = this.checked" /><span>Undead (Base)</span></label>
-      </div>
-      <div class="pt-2 border-t border-slate-800 space-y-1.5">
-        <div class="text-[10px] font-mono uppercase text-cyan-300 font-bold">🔥 Afinidades Elementais Fixas da Raça (Opcional — aplicadas além da nascença)</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-1.5 text-[11px] font-mono">
-          ${[...BASE_ELEMENTS_LIST, { id: 'fisico', name: 'Físico', icon: '🗡️', physical: true }].map(el => {
-            const curAff = md.affinities?.[el.id] || { step: 0, control: 0 };
-            return `
-              <div class="p-1.5 rounded bg-grimoire-950 border border-slate-800 space-y-1">
-                <div class="text-[10px] font-bold text-slate-200 truncate flex items-center gap-1">${el.physical ? el.icon : renderElementIconHTML(el, 14)} ${el.name}</div>
-                <select onchange="updateEditingRaceAffinity('${el.id}', 'step', Number(this.value))" class="sheet-input w-full text-[10px] py-0.5 px-1">
-                  ${affStepOptions.map(op => `<option value="${op.val}" ${Number(curAff.step || 0) === op.val ? 'selected' : ''}>${op.label}</option>`).join('')}
-                </select>
-                ${el.physical ? '<div class="text-[9px] text-slate-500 italic">sem Controle (só afinidade)</div>' : `
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-[9px] text-slate-400">Ctrl:</span>
-                  <input type="number" value="${curAff.control || 0}" oninput="updateEditingRaceAffinity('${el.id}', 'control', Number(this.value))" class="sheet-input w-14 text-center text-[10px] py-0.5 text-cyan-300" />
-                </div>`}
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
-      <div class="pt-2 border-t border-slate-800 space-y-1.5">
-        <div class="text-[10px] font-mono uppercase text-emerald-300 font-bold">⚙️ Mecânica da Raça (aplicada pelo Wizard, Gerador e Level Up)</div>
-        ${renderFxEditor(md.effects, "bwFxEnsure(currentEditingMechData, 'effects')", 'race', "renderStructuredMechanicalEditor('racas')")}
-      </div>
-    `;
-  } else {
-    box.classList.add('hidden');
-    box.innerHTML = '';
-  }
-}
-
-// "🚧 Em escrita": a classe/subclasse aparece no livro, mas ninguém consegue escolher
-function renderDraftToggleHTML() {
-  const on = Boolean(currentEditingMechData && currentEditingMechData.draft);
-  return `
-    <label class="flex items-center gap-2 text-xs cursor-pointer pt-1">
-      <input type="checkbox" ${on ? 'checked' : ''} onchange="if (this.checked) { currentEditingMechData = currentEditingMechData || {}; currentEditingMechData.draft = true; } else if (currentEditingMechData) { delete currentEditingMechData.draft; }" />
-      <span>🚧 <strong class="text-amber-300">Em escrita (rascunho)</strong>: aparece no livro para referência, mas não pode ser escolhida na criação, no Gerador nem no Level Up.</span>
-    </label>`;
-}
-
-// Escopo do formulário de mecânica pelo capítulo sendo editado
-function editingFxScope() {
-  const sec = document.getElementById('edit-section-id')?.value;
-  return sec === 'classes' ? 'class' : (sec === 'racas' ? 'race' : '');
-}
-
-function updateEditingRaceAffinity(elId, prop, val) {
-  if (!currentEditingMechData) return;
-  if (!currentEditingMechData.affinities) currentEditingMechData.affinities = {};
-  const cur = currentEditingMechData.affinities[elId] || { step: 0, control: 0 };
-  cur[prop] = Number(val) || 0;
-  if (cur.step === 0 && cur.control === 0) {
-    delete currentEditingMechData.affinities[elId];
-  } else {
-    currentEditingMechData.affinities[elId] = cur;
-  }
-}
-
-function renderRaceAttrEditorGrid() {
-  const container = document.getElementById('race-attr-editor-grid');
-  if (!container) return;
-  if (!currentEditingAttrTable || currentEditingAttrTable.length === 0) {
-    container.innerHTML = `<p class="col-span-full text-[11px] text-slate-400 italic">Sem tabela de bônus de atributos (clique no botão acima se estiver criando uma Raça).</p>`;
-    return;
-  }
-  container.innerHTML = currentEditingAttrTable.map((row, idx) => `
-    <div class="p-2 rounded bg-grimoire-900 border border-slate-800 text-xs">
-      <div class="text-[10px] font-mono text-slate-400 truncate">${esc(row.attr)}</div>
-      <input type="text" value="${esc(row.bonus)}" oninput="currentEditingAttrTable[${idx}].bonus = this.value" class="sheet-input w-full text-center font-mono font-bold text-emerald-300 mt-1" />
-    </div>
-  `).join('');
-}
-
-function populateDefaultRaceAttrEditor() {
-  currentEditingAttrTable = [
-    { attr: 'Pontos de Vida (HP)', bonus: '+2' },
-    { attr: 'Pontos de Mana (MP)', bonus: '+2' },
-    { attr: 'Força (FOR)', bonus: '+0' },
-    { attr: 'Vitalidade (VIT)', bonus: '+0' },
-    { attr: 'Agilidade (AGI)', bonus: '+0' },
-    { attr: 'Destreza (DES)', bonus: '+0' },
-    { attr: 'Inteligência (INT)', bonus: '+0' },
-    { attr: 'Mentalidade (MEN)', bonus: '+0' },
-    { attr: 'Conhecimento (CON)', bonus: '+0' },
-    { attr: 'Sorte (SOR)', bonus: '+0' }
-  ];
-  renderRaceAttrEditorGrid();
-}
-
-function renderSkillCardEditorBlock(sk, onUpdatePrefix, onRemoveCall, onIconUploadCall, borderColor = 'border-amber-500/40') {
-  const iconSrc = sanitizeImageSrc(sk.icon);
-  const hasIcon = iconSrc.length > 0;
-  return `
-    <div class="p-3 rounded bg-grimoire-900 border ${borderColor} space-y-2.5">
-      <div class="flex flex-col sm:flex-row gap-3 items-start">
-        <div class="flex flex-col items-center gap-1.5 shrink-0">
-          <div class="moba-skill-icon">
-            ${hasIcon
-              ? `<img src="${esc(iconSrc)}" alt="Ícone" />`
-              : `<span class="text-slate-500 text-lg">⚔️</span>`}
-          </div>
-          <label class="px-2 py-0.5 rounded mmo-btn text-[10px] text-cyan-300 font-mono cursor-pointer text-center">
-            🖼️ Ícone
-            <input type="file" accept="image/*" class="hidden" onchange="${onIconUploadCall}" />
-          </label>
-          ${hasIcon ? `<button type="button" onclick="${onUpdatePrefix}.icon = ''; renderMainSkillsEditorList(); renderSubracesEditorList();" class="text-[9px] text-red-400 hover:underline cursor-pointer">Limpar</button>` : ''}
-        </div>
-
-        <div class="flex-1 w-full space-y-2">
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <div class="sm:col-span-5">
-              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Nome da Habilidade *</label>
-              <input type="text" value="${esc(sk.name || '')}" oninput="${onUpdatePrefix}.name = this.value" placeholder="Ex: Bola de Fogo" class="w-full px-2.5 py-1.5 rounded bg-grimoire-950 border border-grimoire-border text-xs text-white" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Rank</label>
-              <select onchange="${onUpdatePrefix}.rank = this.value" class="w-full px-2 py-1.5 rounded bg-grimoire-950 border border-grimoire-border text-xs text-amber-300 font-mono font-bold">
-                ${['F','E','D','C','B','A','S'].map(r => `<option value="${r}" ${(sk.rank || 'E').toUpperCase() === r ? 'selected' : ''}>${r}</option>`).join('')}
-              </select>
-            </div>
-            <div class="sm:col-span-4">
-              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Tipo / Tag</label>
-              <input type="text" value="${esc(sk.type || '')}" oninput="${onUpdatePrefix}.type = this.value" placeholder="Ex: Habilidade Inata" class="w-full px-2.5 py-1.5 rounded bg-grimoire-950 border border-grimoire-border text-xs text-cyan-300" />
-            </div>
-            <div class="sm:col-span-1 flex items-end justify-end">
-              <button type="button" onclick="${onRemoveCall}" class="w-full sm:w-auto px-2 py-1.5 rounded bg-red-950 border border-red-700 text-red-300 text-xs cursor-pointer" title="Remover Habilidade">🗑️</button>
-            </div>
-          </div>
-
-          <div>
-            <input type="text" value="${esc(sk.icon || '')}" oninput="${onUpdatePrefix}.icon = this.value" placeholder="Ou cole URL do ícone da habilidade..." class="w-full px-2.5 py-1 rounded bg-grimoire-950/70 border border-slate-800 text-[11px] text-slate-300" />
-          </div>
-
-          <div>
-            <textarea rows="2" oninput="${onUpdatePrefix}.desc = this.value" placeholder="Descrição, custo de PA/MP, alcance e efeitos..." aria-label="Descrição da habilidade" class="w-full px-2.5 py-1.5 rounded bg-grimoire-950 border border-grimoire-border text-xs text-slate-100">${esc(sk.desc || '')}</textarea>
-          </div>
-          ${editingFxScope() ? `
-          <details class="bw-fx-details" ${Object.keys(bwFxOfSkill(sk)).length ? 'open' : ''}>
-            <summary>⚙️ Mecânica${Object.keys(bwFxOfSkill(sk)).length ? ` (${Object.keys(bwFxOfSkill(sk)).length} efeito${Object.keys(bwFxOfSkill(sk)).length > 1 ? 's' : ''})` : ''}</summary>
-            ${renderFxEditor(bwFxOfSkill(sk), `bwFxEnsure(${onUpdatePrefix}, 'mechanics')`, editingFxScope(), 'renderMainSkillsEditorList(); renderSubracesEditorList();')}
-          </details>` : ''}
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function renderMainSkillsEditorList() {
-  const container = document.getElementById('main-skills-editor-list');
-  if (!container) return;
-  if (currentEditingSkills.length === 0) {
-    container.innerHTML = `<p class="text-[11px] text-slate-400 italic">Nenhuma habilidade base cadastrada. Clique em "+ Adicionar Habilidade".</p>`;
-    return;
-  }
-  container.innerHTML = currentEditingSkills.map((sk, idx) =>
-    renderSkillCardEditorBlock(
-      sk,
-      `currentEditingSkills[${idx}]`,
-      `removeMainSkillEditorBlock(${idx})`,
-      `handleMainSkillIconUpload(event, ${idx})`,
-      'border-amber-500/40'
-    )
-  ).join('');
-}
-
-function addMainSkillEditorBlock() {
-  currentEditingSkills.push({ name: '', rank: 'E', type: 'Habilidade', icon: '', desc: '' });
-  renderMainSkillsEditorList();
-}
-
-function removeMainSkillEditorBlock(idx) {
-  currentEditingSkills.splice(idx, 1);
-  renderMainSkillsEditorList();
-}
-
-function handleMainSkillIconUpload(event, idx) {
-  const file = event.target.files[0];
-  if (!file) return;
-  compressSquareIcon(file, (storedRef) => {
-    currentEditingSkills[idx].icon = storedRef;
-    renderMainSkillsEditorList();
-    showToast('🖼️ Ícone salvo no IndexedDB!', 'success');
-  });
-}
-
-function renderSubracesEditorList() {
-  const container = document.getElementById('subraces-editor-list');
-  if (!container) return;
-  if (currentEditingSubraces.length === 0) {
-    container.innerHTML = `<p class="text-[11px] text-slate-400 italic">Nenhuma sub-raça ou linhagem variante cadastrada.</p>`;
-    return;
-  }
-  container.innerHTML = currentEditingSubraces.map((sr, idx) => `
-    <div class="p-3.5 rounded bg-grimoire-900 border-2 border-purple-500/50 space-y-3">
-      <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-purple-500/30">
-        <span class="text-xs font-display font-bold text-purple-300">⚜️ Sub-Raça / Variante #${idx + 1}</span>
-        <button type="button" onclick="removeSubraceEditorBlock(${idx})" class="px-2 py-0.5 rounded bg-red-950 border border-red-700 text-red-300 text-[10px] cursor-pointer">Remover Sub-Raça</button>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <div>
-          <label class="block text-[10px] font-mono uppercase text-purple-300 mb-1">Nome da Sub-Raça / Variante *</label>
-          <input type="text" value="${esc(sr.name || '')}" oninput="currentEditingSubraces[${idx}].name = this.value" placeholder="Ex: Sub-Raça 1: Lagarto da Montanha" class="w-full px-2.5 py-1.5 rounded bg-grimoire-950 border border-grimoire-border text-xs text-white" />
-        </div>
-        <div>
-          <label class="block text-[10px] font-mono uppercase text-purple-300 mb-1">Badge / Afinidade</label>
-          <input type="text" value="${esc(sr.badge || '')}" oninput="currentEditingSubraces[${idx}].badge = this.value" placeholder="Ex: Afinidade: Terra & Metálico" class="w-full px-2.5 py-1.5 rounded bg-grimoire-950 border border-grimoire-border text-xs text-purple-200" />
-        </div>
-      </div>
-      <div>
-        <label class="block text-[10px] font-mono uppercase text-purple-300 mb-1">Lore / Características da Sub-Raça</label>
-        <textarea rows="2" oninput="currentEditingSubraces[${idx}].desc = this.value" class="w-full px-2.5 py-1.5 rounded bg-grimoire-950 border border-grimoire-border text-xs text-slate-200">${esc(sr.desc || '')}</textarea>
-      </div>
-      <details class="bw-fx-details" ${Object.keys(bwFxOfRace(sr)).length ? 'open' : ''}>
-        <summary>⚙️ Mecânica da Sub-Raça${Object.keys(bwFxOfRace(sr)).length ? ` (${Object.keys(bwFxOfRace(sr)).length})` : ''}</summary>
-        ${renderFxEditor(bwFxOfRace(sr), `bwFxEnsure(bwFxEnsure(currentEditingSubraces[${idx}], 'mechanicalData'), 'effects')`, 'race', 'renderSubracesEditorList()')}
-      </details>
-      <div class="p-2.5 rounded bg-grimoire-950 border border-purple-500/40 space-y-2.5">
-        <div>
-          <label class="block text-[10px] font-mono uppercase text-amber-300 mb-1">📌 Regra de Escolha da Sub-Raça (Opcional)</label>
-          <input type="text" value="${esc(sr.skillChoiceNote || '')}" oninput="currentEditingSubraces[${idx}].skillChoiceNote = this.value" class="w-full px-2.5 py-1.5 rounded bg-grimoire-900 border border-grimoire-border text-amber-200 text-xs" />
-        </div>
-        <div class="flex items-center justify-between">
-          <span class="text-[10px] font-mono uppercase text-purple-300 font-bold">✨ Habilidades da Sub-Raça (${(sr.skills || []).length})</span>
-          <button type="button" onclick="addSubraceSkillEditorBlock(${idx})" class="px-2 py-0.5 rounded mmo-btn text-purple-200 text-[11px] font-bold cursor-pointer">
-            ＋ Adicionar Skill na Sub-Raça
-          </button>
-        </div>
-        <div class="space-y-2">
-          ${(sr.skills || []).length === 0
-            ? `<p class="text-[11px] text-slate-500 italic">Nenhuma habilidade nesta sub-raça.</p>`
-            : (sr.skills || []).map((sk, sIdx) =>
-                renderSkillCardEditorBlock(
-                  sk,
-                  `currentEditingSubraces[${idx}].skills[${sIdx}]`,
-                  `removeSubraceSkillEditorBlock(${idx}, ${sIdx})`,
-                  `handleSubraceSkillIconUpload(event, ${idx}, ${sIdx})`,
-                  'border-purple-500/40'
-                )
-              ).join('')
-          }
-        </div>
-      </div>
-    </div>
-  `).join('');
-}
-
-function addSubraceEditorBlock() {
-  currentEditingSubraces.push({ name: '', badge: '', desc: '', skillChoiceNote: '', attributesTable: [], skills: [] });
-  renderSubracesEditorList();
-}
-
-function removeSubraceEditorBlock(idx) {
-  currentEditingSubraces.splice(idx, 1);
-  renderSubracesEditorList();
-}
-
-function addSubraceSkillEditorBlock(srIdx) {
-  if (!currentEditingSubraces[srIdx].skills) currentEditingSubraces[srIdx].skills = [];
-  currentEditingSubraces[srIdx].skills.push({ name: '', rank: 'E', type: 'Habilidade Inata', icon: '', desc: '' });
-  renderSubracesEditorList();
-}
-
-function removeSubraceSkillEditorBlock(srIdx, skIdx) {
-  currentEditingSubraces[srIdx].skills.splice(skIdx, 1);
-  renderSubracesEditorList();
-}
-
-function handleSubraceSkillIconUpload(event, srIdx, skIdx) {
-  const file = event.target.files[0];
-  if (!file) return;
-  compressSquareIcon(file, (storedRef) => {
-    currentEditingSubraces[srIdx].skills[skIdx].icon = storedRef;
-    renderSubracesEditorList();
-    showToast('🖼️ Ícone salvo no IndexedDB!', 'success');
-  });
-}
+// Partes dinâmicas do editor (mecânica, atributos, habilidades, sub-raças): screens/editor.js
 
 let currentEditingImageFocus = null;
 
@@ -16069,11 +16136,7 @@ function openEditorModal(sectionId, itemId = null) {
       skills: getNormalizedSubraceSkills(sr).map(cloneSkill)
     }));
 
-    ensureFxAdvantageDatalist();
-    renderStructuredMechanicalEditor(sectionId);
-    renderRaceAttrEditorGrid();
-    renderMainSkillsEditorList();
-    renderSubracesEditorList();
+    BW.telas.editor.desenhar(sectionId);
     previewEditorImage(item.image || '');
   } else {
     document.getElementById('editor-modal-title').textContent = `✦ Novo Registro em "${section.title}"`;
@@ -16087,32 +16150,17 @@ function openEditorModal(sectionId, itemId = null) {
     currentEditingImageFocus = null;
     currentEditingMechData = null;
     currentEditingStructuredEntries = [];
-    currentEditingAttrTable = sectionId === 'racas' ? [
-      { attr: 'Pontos de Vida (HP)', bonus: '+2' },
-      { attr: 'Pontos de Mana (MP)', bonus: '+2' },
-      { attr: 'Força (FOR)', bonus: '+0' },
-      { attr: 'Vitalidade (VIT)', bonus: '+0' },
-      { attr: 'Agilidade (AGI)', bonus: '+0' },
-      { attr: 'Destreza (DES)', bonus: '+0' },
-      { attr: 'Inteligência (INT)', bonus: '+0' },
-      { attr: 'Mentalidade (MEN)', bonus: '+0' },
-      { attr: 'Conhecimento (CON)', bonus: '+0' },
-      { attr: 'Sorte (SOR)', bonus: '+0' }
-    ] : [];
+    currentEditingAttrTable = sectionId === 'racas' ? BW.telas.editor.tabelaRacaPadrao() : [];
     currentEditingSkills = [];
     currentEditingSubraces = [];
-    ensureFxAdvantageDatalist();
-    renderStructuredMechanicalEditor(sectionId);
-    renderRaceAttrEditorGrid();
-    renderMainSkillsEditorList();
-    renderSubracesEditorList();
+    BW.telas.editor.desenhar(sectionId);
     clearEditorImage();
   }
   refreshIconFieldPreview('field-icon', 'field-icon-preview');
 
   const modal = document.getElementById('editor-modal');
   modal.classList.remove('hidden');
-  modal.classList.add('flex');
+  modal.querySelector('.modal__corpo').scrollTop = 0; // reaberta começa do topo
 }
 
 function closeEditorModal() {
@@ -16203,7 +16251,6 @@ function openSectionModal(editSectionId = null) {
   refreshIconFieldPreview('sec-icon', 'sec-icon-preview', '✨');
   const modal = document.getElementById('section-modal');
   modal.classList.remove('hidden');
-  modal.classList.add('flex');
 }
 
 function closeSectionModal() {
@@ -16242,7 +16289,6 @@ function openMoveItemModal(sectionId, itemId) {
   document.getElementById('move-item-category').value = item.category || '';
   const modal = document.getElementById('move-item-modal');
   modal.classList.remove('hidden');
-  modal.classList.add('flex');
 }
 
 function closeMoveItemModal() {
