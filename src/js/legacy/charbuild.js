@@ -834,6 +834,8 @@ function buildCharacterSheetFromChoices(choices) {
     const info = affMap[el.id] || { step: 0, control: 0 };
     s.elements[el.id] = { control: info.control, affinity: stepToAffinityLabel(info.step) };
   });
+  // Afinidade física só quando a raça dá (sem Controle Elemental)
+  if (affMap.fisico && affMap.fisico.step !== 0) s.elements.fisico = { control: 0, affinity: stepToAffinityLabel(affMap.fisico.step), visible: true };
 
   // Vantagens (inicial + as da classe)
   [choices.selectedAdvantageIdx, ...choices.classAdvantages].forEach(i => {

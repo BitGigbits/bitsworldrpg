@@ -59,7 +59,7 @@ h2 span { color: var(--ouro-2); letter-spacing: .04em; }
 .caixa { border: 1.5px solid var(--roxo-2); border-radius: 6px; padding: 3px 4px; text-align: center; background: var(--lavanda-2); }
 .caixa .n { font-size: 15px; font-weight: 700; color: var(--roxo); min-height: 18px; }
 .caixa .n em { font-style: normal; font-size: 10px; color: var(--tinta-2); }
-.caixa--hp { border-top: 4px solid #e0a400; } .caixa--mp { border-top: 4px solid #3f8cff; } .caixa--pa { border-top: 4px solid #6fbf3a; } .caixa--heroi { border-top: 4px solid #e0559a; }
+.caixa--hp { border-top: 4px solid #e8141c; } .caixa--mp { border-top: 4px solid #1a6bff; } .caixa--pa { border-top: 4px solid #8fdc72; } .caixa--heroi { border-top: 4px solid #e0559a; }
 .atrs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
 .atr { text-align: center; border: 2px solid var(--roxo); border-radius: 50% 50% 8px 8px; padding: 4px 0 3px; background: var(--lavanda-2); }
 .atr small { display: block; font: 700 7px/1 'Chakra Petch', sans-serif; text-transform: uppercase; color: var(--tinta-2); }
@@ -93,7 +93,7 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
 `;
 
   // Cores das afinidades no papel (mais claras que na tela, para economizar tinta)
-  const COR_AFF = { fraqueza: '#f6a3ad', neutro: '#ffffff', meia: '#bfe3f5', res: '#b7ecd2', sup: '#bcd2fb', nul: '#ddc8f7', abs: '#f6dd8a' };
+  const COR_AFF = { fraqueza: '#f6a3ad', neutro: '#ffffff', meia: '#c8f3c9', res: '#7fdc9a', sup: '#2e9e57', nul: '#ffe14d', abs: '#7ff0ff' };
   const COR_CTRL = { '-2': '#9b111e', '-1': '#e0294a', 0: '#bdb5cf', 1: '#f5d76e', 2: '#eebc2f', 3: '#d99a00', 4: '#a87400' };
 
   FI.html = (s, { branca = false } = {}) => {
@@ -122,12 +122,13 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
         <span class="v">${semControle || branca ? '' : formatMod(Number(controle) || 0)}</span>
       </div>`;
     };
+    // Físico vai no fim e só quando existe (na ficha em branco, sempre, para preencher à mão)
     const elementos = [
-      linhaAfinidade('🗡️', 'Físico', s.elements?.fisico?.affinity || 'Neutro', 0, true),
       ...BASE_ELEMENTS_LIST.map(el => {
         const d = s.elements?.[el.id] || {};
         return linhaAfinidade(el.icon, el.name, d.affinity || 'Neutro', d.control);
-      })
+      }),
+      branca || BW.core.temAfinidadeFisica(s) ? linhaAfinidade('🗡️', 'Físico', s.elements?.fisico?.affinity || 'Neutro', 0, true) : ''
     ];
     const superiores = branca
       ? [1, 2].map(() => linhaAfinidade('💠', '____________', 'Neutro', 0))

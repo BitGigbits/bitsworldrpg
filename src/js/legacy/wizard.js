@@ -592,7 +592,9 @@ function renderWizardStep() {
     `;
   } else if (wizardStep === 3) {
     const fixedRaceAffs = getRaceAutomaticAffinities(raceObj, wizardData.subraceIdx, baseRaceObj);
-    const fixedEntries = BASE_ELEMENTS_LIST
+    // Físico só aparece quando a raça dá afinidade física
+    const affElems = fixedRaceAffs.fisico ? [...BASE_ELEMENTS_LIST, { id: 'fisico', name: 'Físico', icon: '🗡️', physical: true }] : BASE_ELEMENTS_LIST;
+    const fixedEntries = affElems
       .filter(el => fixedRaceAffs[el.id] && (fixedRaceAffs[el.id].step !== 0 || fixedRaceAffs[el.id].control !== 0))
       .map(el => {
         const info = fixedRaceAffs[el.id];
@@ -601,13 +603,13 @@ function renderWizardStep() {
 
     const previewMap = getRaceAutomaticAffinities(raceObj, wizardData.subraceIdx, baseRaceObj);
     applyBirthAffinities(previewMap, wizardData.birthResists, wizardData.birthWeaknesses);
-    const finalNonNeutral = BASE_ELEMENTS_LIST
+    const finalNonNeutral = affElems
       .filter(el => previewMap[el.id] && (previewMap[el.id].step !== 0 || previewMap[el.id].control !== 0))
       .map(el => {
         const info = previewMap[el.id];
         const lbl = stepToAffinityLabel(info.step);
         const badgeCls = info.step < 0 ? 'bg-red-950 border-red-500 text-red-200' : info.step >= 3 ? 'bg-purple-950 border-purple-400 text-purple-200' : 'bg-emerald-950 border-emerald-500 text-emerald-200';
-        return `<span class="px-2 py-0.5 rounded border text-[10px] font-mono ${badgeCls} inline-flex items-center gap-1">${renderElementIconHTML(el, 13)} ${el.name}: ${lbl}${info.control ? ` (${info.control > 0 ? '+' + info.control : info.control})` : ''}</span>`;
+        return `<span class="px-2 py-0.5 rounded border text-[10px] font-mono ${badgeCls} inline-flex items-center gap-1">${el.physical ? el.icon : renderElementIconHTML(el, 13)} ${el.name}: ${lbl}${info.control ? ` (${info.control > 0 ? '+' + info.control : info.control})` : ''}</span>`;
       });
 
     const totalRolls = birthCounts.resist + birthCounts.weakness;

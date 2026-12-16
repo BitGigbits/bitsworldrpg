@@ -78,13 +78,13 @@
   // ---- Afinidades ----
   // Escala oficial do livro (mesma lista e mesmos efeitos da ficha antiga).
   const AFF = {
-    'Fraqueza': { chave: 'fraqueza', sigla: 'Fr', efeito: '+50% dano recebido e −2 PA ao sofrer dano' },
-    'Neutro': { chave: 'neutro', sigla: '—', efeito: 'Dano normal (100%)' },
-    'Meia-Resistência': { chave: 'meia', sigla: '½', efeito: 'Reduz dano elemental em 25%' },
-    'Resistência (Re)': { chave: 'res', sigla: 'Re', efeito: 'Reduz dano elemental em 50%' },
-    'Resistência Superior (Rs)': { chave: 'sup', sigla: 'Rs', efeito: 'Reduz dano elemental em 75%' },
-    'Nulificação (Nl)': { chave: 'nul', sigla: 'Nl', efeito: 'Anula o dano (0%) e regenera +1 PA' },
-    'Absorção (Ab)': { chave: 'abs', sigla: 'Ab', efeito: 'Anula o dano e cura HP igual ao dano' }
+    'Fraqueza': { chave: 'fraqueza', sigla: 'Fr', curto: 'Fraqueza', efeito: '+50% dano recebido e −2 PA ao sofrer dano' },
+    'Neutro': { chave: 'neutro', sigla: '—', curto: 'Neutro', efeito: 'Dano normal (100%)' },
+    'Meia-Resistência': { chave: 'meia', sigla: '½', curto: 'Meia-Res.', efeito: 'Reduz dano elemental em 25%' },
+    'Resistência (Re)': { chave: 'res', sigla: 'Re', curto: 'Resistência', efeito: 'Reduz dano elemental em 50%' },
+    'Resistência Superior (Rs)': { chave: 'sup', sigla: 'Rs', curto: 'Res. Superior', efeito: 'Reduz dano elemental em 75%' },
+    'Nulificação (Nl)': { chave: 'nul', sigla: 'Nl', curto: 'Nulificação', efeito: 'Anula o dano (0%) e regenera +1 PA' },
+    'Absorção (Ab)': { chave: 'abs', sigla: 'Ab', curto: 'Absorção', efeito: 'Anula o dano e cura HP igual ao dano' }
   };
   C.AFINIDADES = Object.keys(AFF);
   C.afinidade = nome => AFF[nome] || AFF.Neutro;
@@ -99,7 +99,7 @@
         const a = AFF[nomeAff];
         const nivel = editavel
           ? html`<select class="afinidade__escolha" data-acao-mudar="${editavel.acaoAfinidade}" data-arg="${e.chave}" aria-label="Afinidade com ${e.nome}" title="${a.efeito}">
-              ${C.AFINIDADES.map(n => html`<option value="${n}" ${n === nomeAff ? 'selected' : ''}>${n}</option>`)}
+              ${C.AFINIDADES.map(n => html`<option value="${n}" title="${n}" ${n === nomeAff ? 'selected' : ''}>${AFF[n].curto}</option>`)}
             </select>`
           : html`<span class="afinidade__nivel" title="${a.efeito}">${nomeAff}</span>`;
         const ctrl = e.controle === null || e.controle === undefined

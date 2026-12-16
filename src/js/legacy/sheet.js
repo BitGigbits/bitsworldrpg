@@ -409,6 +409,9 @@ function pullRaceToSheet(raceId) {
       syncElementToCompetency(el.id);
     }
   });
+  if (autoAff.fisico && autoAff.fisico.step !== 0) {
+    playerSheet.elements.fisico = { control: 0, affinity: stepToAffinityLabel(autoAff.fisico.step), visible: true };
+  }
 
   if (race.mechanicalData?.hasATP) {
     if (!playerSheet.vitals.extraBars.some(b => b.name.toUpperCase() === 'ATP')) {

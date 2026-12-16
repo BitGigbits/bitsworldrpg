@@ -805,18 +805,19 @@ function renderStructuredMechanicalEditor(sectionId) {
       <div class="pt-2 border-t border-slate-800 space-y-1.5">
         <div class="text-[10px] font-mono uppercase text-cyan-300 font-bold">🔥 Afinidades Elementais Fixas da Raça (Opcional — aplicadas além da nascença)</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-1.5 text-[11px] font-mono">
-          ${BASE_ELEMENTS_LIST.map(el => {
+          ${[...BASE_ELEMENTS_LIST, { id: 'fisico', name: 'Físico', icon: '🗡️', physical: true }].map(el => {
             const curAff = md.affinities?.[el.id] || { step: 0, control: 0 };
             return `
               <div class="p-1.5 rounded bg-grimoire-950 border border-slate-800 space-y-1">
-                <div class="text-[10px] font-bold text-slate-200 truncate flex items-center gap-1">${renderElementIconHTML(el, 14)} ${el.name}</div>
+                <div class="text-[10px] font-bold text-slate-200 truncate flex items-center gap-1">${el.physical ? el.icon : renderElementIconHTML(el, 14)} ${el.name}</div>
                 <select onchange="updateEditingRaceAffinity('${el.id}', 'step', Number(this.value))" class="sheet-input w-full text-[10px] py-0.5 px-1">
                   ${affStepOptions.map(op => `<option value="${op.val}" ${Number(curAff.step || 0) === op.val ? 'selected' : ''}>${op.label}</option>`).join('')}
                 </select>
+                ${el.physical ? '<div class="text-[9px] text-slate-500 italic">sem Controle (só afinidade)</div>' : `
                 <div class="flex items-center justify-between gap-1">
                   <span class="text-[9px] text-slate-400">Ctrl:</span>
                   <input type="number" value="${curAff.control || 0}" oninput="updateEditingRaceAffinity('${el.id}', 'control', Number(this.value))" class="sheet-input w-14 text-center text-[10px] py-0.5 text-cyan-300" />
-                </div>
+                </div>`}
               </div>
             `;
           }).join('')}

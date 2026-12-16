@@ -298,6 +298,8 @@ function getRaceAutomaticAffinities(raceObj, subraceIdx, baseRaceObj) {
   const applyAffinityObj = (affObj) => {
     if (!affObj) return;
     Object.entries(affObj).forEach(([elId, delta]) => {
+      // Físico só entra no mapa quando a raça dá (é raro): só afinidade, sem Controle
+      if (elId === 'fisico' && delta && !map.fisico) map.fisico = { step: 0, control: 0 };
       if (map[elId] && delta) {
         map[elId].step += Number(delta.step) || 0;
         map[elId].control += Number(delta.control) || 0;

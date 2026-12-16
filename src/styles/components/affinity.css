@@ -29,7 +29,7 @@
     "ctrl  ctrl  ctrl"
     "extra extra extra";
   align-items: center;
-  gap: 2px var(--e-3);
+  gap: 2px var(--e-2);
   padding: var(--e-2) var(--e-3);
   background: var(--roxo-700);
   border-radius: var(--r-1);
@@ -60,9 +60,10 @@
 .afinidade__escolha {
   grid-area: nivel;
   justify-self: start;
+  width: 100%;
   max-width: 100%;
   min-height: 30px;
-  padding: 2px var(--e-2);
+  padding: 2px 2px 2px 6px;
   border: 1.5px solid var(--aff);
   border-radius: var(--r-1);
   background: var(--roxo-950);
@@ -76,15 +77,21 @@
 .afinidade__sem { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-3); font-style: italic; }
 .afinidade__extra { grid-area: extra; display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); margin-top: var(--e-1); }
 .afinidade__nivel { grid-area: nivel; font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--aff); }
-.afinidade__selo {
+/* .afinidade na frente: o selo é um .cristal e precisa vencer as cores padrão dele */
+.afinidade .afinidade__selo {
   grid-area: selo;
   --c1: var(--aff);
   --c2: var(--aff);
   --borda: var(--lavanda-50);
   --tinta-cristal: var(--roxo-950);
+  width: 32px;
+  height: 32px;
+  margin-right: 4px;
 }
 .afinidade[data-aff="neutro"] .afinidade__selo { --c1: var(--roxo-500); --c2: var(--roxo-700); --borda: var(--roxo-linha); --tinta-cristal: var(--tinta); }
-.afinidade[data-aff="fraqueza"] .afinidade__selo { --tinta-cristal: #fff; }
+.afinidade[data-aff="fraqueza"] .afinidade__selo, .afinidade[data-aff="sup"] .afinidade__selo { --tinta-cristal: #fff; }
+/* Verde escuro é escuro demais para texto sobre o roxo: o nome da afinidade usa um verde mais claro */
+.afinidade[data-aff="sup"] .afinidade__escolha, .afinidade[data-aff="sup"] .afinidade__nivel { color: #6fd28f; }
 .afinidade__ctrl {
   grid-area: ctrl;
   display: flex;

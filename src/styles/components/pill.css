@@ -30,7 +30,7 @@
   font: 700 var(--t-xs)/1.4 var(--f-hud);
   white-space: nowrap;
 }
-.chip--pa { border-color: var(--pa); color: #d6f7b0; }
+.chip--pa { border-color: var(--pa); color: #e6ffdb; }
 .chip--mp { border-color: var(--mp); color: #bcd6ff; }
 .chip--perigo { border-color: var(--perigo); color: #ffc2c8; }
 .chip--bonus { border-color: var(--bonus); color: #b8f6f8; }

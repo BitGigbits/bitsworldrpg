@@ -41,6 +41,12 @@
 
   let abaAtual = 'combate';
 
+  // Afinidade física é rara: só aparece se não for Neutro (ex.: veio da raça) ou se o jogador a adicionou
+  BW.core.temAfinidadeFisica = s => {
+    const f = s.elements?.fisico;
+    return !!f && (f.visible === true || (f.affinity || 'Neutro') !== 'Neutro');
+  };
+
   const sinal = n => (Number(n) > 0 ? '+' : '') + n;
   const sinalMod = m => (m > 0 ? 'pos' : m < 0 ? 'neg' : 'zero');
   const num = v => Number(v) || 0;
@@ -238,7 +244,9 @@
 
   // ---- Afinidades (sempre aberta) ----
   function afinidades(s) {
-    const base = [{ id: 'fisico', name: 'Físico', physical: true }, ...BASE_ELEMENTS_LIST].map(el => {
+    const comFisico = BW.core.temAfinidadeFisica(s);
+    const lista = comFisico ? [...BASE_ELEMENTS_LIST, { id: 'fisico', name: 'Físico', physical: true }] : BASE_ELEMENTS_LIST;
+    const base = lista.map(el => {
       const e = s.elements[el.id] || { control: 0, affinity: 'Neutro' };
       const iconeProprio = !el.physical && appData.elementIcons?.[el.id]?.icon;
       return {
@@ -247,7 +255,9 @@
         icone: el.physical ? '🗡️' : cru(renderElementIconHTML(el, 40)),
         afinidade: e.affinity,
         controle: el.physical ? null : num(e.control),
-        extra: isGMMode && !el.physical ? html`<span class="no-print afinidade__mestre">
+        extra: el.physical
+          ? html`<button type="button" class="btn btn--pequeno btn--fantasma no-print" data-acao="ficha.fisicoRemover" title="Tira a afinidade física da ficha (volta a Neutro)">✕ Remover</button>`
+          : isGMMode ? html`<span class="no-print afinidade__mestre">
             <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.iconeElemento" data-arg="${el.id}" title="Ícone customizado (Mestre)">🖼️ Ícone</button>
             ${iconeProprio ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.iconeElementoLimpar" data-arg="${el.id}" title="Voltar ao emoji">✕</button>` : ''}
           </span>` : ''
@@ -274,6 +284,7 @@
       <h3 class="janela__titulo">Afinidades &amp; Controle Elemental</h3>
       <div class="janela__corpo">
         ${C.Afinidades({ elementos: base, editavel })}
+        ${comFisico ? '' : html`<p class="ficha-fisico no-print"><button type="button" class="btn btn--pequeno" data-acao="ficha.fisicoNovo">＋ Afinidade Física</button> <span>Rara: só se a raça, uma habilidade ou o Mestre der resistência ou fraqueza a dano físico.</span></p>`}
         <div class="ficha-afinidades__sup">
           <h4 class="ficha-subtitulo">Elementos Superiores &amp; Fusões
             <button type="button" class="btn btn--pequeno no-print" data-acao="ficha.supNovo">＋ Adicionar</button>
@@ -572,6 +583,16 @@
   });
   A('ficha.iconeElemento', id => pickElementIcon(id));
   A('ficha.iconeElementoLimpar', id => clearElementIcon(id));
+  A('ficha.fisicoNovo', () => {
+    playerSheet.elements.fisico = { ...(playerSheet.elements.fisico || {}), control: 0, affinity: playerSheet.elements.fisico?.affinity || 'Neutro', visible: true };
+    savePlayerSheet();
+    renderCharacterSheetView();
+  });
+  A('ficha.fisicoRemover', () => {
+    playerSheet.elements.fisico = { control: 0, affinity: 'Neutro', visible: false };
+    savePlayerSheet();
+    renderCharacterSheetView();
+  });
   A('ficha.supNovo', () => addSheetListItem('superiorElements', { icon: '💠', name: '', control: 1, affinity: 'Neutro' }));
   A('ficha.supIcone', i => pickSuperiorElementIcon(Number(i)));
   A('ficha.supIconeLimpar', i => clearSuperiorElementIcon(Number(i)));

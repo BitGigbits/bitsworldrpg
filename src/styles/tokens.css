@@ -32,9 +32,9 @@
   /* ---- Cores de função (só para o que dizem) ---- */
   --bonus: #2fd0d6;        /* bônus, resistência */
   --bonus-escuro: #0f6f73;
-  --hp: #ffc233;
-  --mp: #3f8cff;
-  --pa: #9be15d;
+  --hp: #e8141c;          /* cores das barras do Roll20 */
+  --mp: #1a6bff;
+  --pa: #b2f09a;
   --perigo: #ff4d5e;       /* dano, fraqueza, excluir */
   --perigo-escuro: #8f1022;
   --sucesso: #5fe0a0;
@@ -43,11 +43,11 @@
   /* ---- Afinidades (escala do livro: Fraqueza … Absorção) ---- */
   --aff-fraqueza: #ff4d5e;
   --aff-neutro: #9a8cc0;
-  --aff-meia: #8fe3e6;
-  --aff-res: #2fd0d6;
-  --aff-sup: #1fa3c9;
-  --aff-nul: #f4efff;
-  --aff-abs: #ffd23f;
+  --aff-meia: #a6eea8;     /* verde claro */
+  --aff-res: #34c759;      /* verde */
+  --aff-sup: #13843b;      /* verde escuro */
+  --aff-nul: #ffd400;      /* amarelo forte */
+  --aff-abs: #00e5ff;      /* ciano */
 
   /* ---- Controle Elemental (cristais −2 … +4) ---- */
   --ctrl-m2: #9b111e;

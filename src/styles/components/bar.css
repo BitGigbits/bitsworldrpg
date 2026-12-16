@@ -31,9 +31,9 @@
   background: repeating-linear-gradient(90deg, transparent 0 11px, rgba(10, 3, 24, .55) 11px 13px);
   pointer-events: none;
 }
-.barra--hp .barra__base { background: linear-gradient(#ffe39a, var(--hp) 55%, #c78f00); }
-.barra--mp .barra__base { background: linear-gradient(#9cc4ff, var(--mp) 55%, #2457c9); }
-.barra--pa .barra__base { background: linear-gradient(#d6f7b0, var(--pa) 55%, #5ea52a); }
+.barra--hp .barra__base { background: linear-gradient(#ff7b80, var(--hp) 55%, #9e0b10); }
+.barra--mp .barra__base { background: linear-gradient(#86b2ff, var(--mp) 55%, #0b44b8); }
+.barra--pa .barra__base { background: linear-gradient(#e6ffdb, var(--pa) 55%, #6fc24c); }
 .barra--exp .barra__base { background: linear-gradient(var(--ouro-200), var(--ouro-400)); }
 .barra--perigo .barra__base { background: linear-gradient(#ffa3ab, var(--perigo) 55%, var(--perigo-escuro)); }
 

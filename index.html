@@ -1799,9 +1799,9 @@ input.bw-no-spin { -moz-appearance: textfield; appearance: textfield; }
   /* ---- Cores de função (só para o que dizem) ---- */
   --bonus: #2fd0d6;        /* bônus, resistência */
   --bonus-escuro: #0f6f73;
-  --hp: #ffc233;
-  --mp: #3f8cff;
-  --pa: #9be15d;
+  --hp: #e8141c;          /* cores das barras do Roll20 */
+  --mp: #1a6bff;
+  --pa: #b2f09a;
   --perigo: #ff4d5e;       /* dano, fraqueza, excluir */
   --perigo-escuro: #8f1022;
   --sucesso: #5fe0a0;
@@ -1810,11 +1810,11 @@ input.bw-no-spin { -moz-appearance: textfield; appearance: textfield; }
   /* ---- Afinidades (escala do livro: Fraqueza … Absorção) ---- */
   --aff-fraqueza: #ff4d5e;
   --aff-neutro: #9a8cc0;
-  --aff-meia: #8fe3e6;
-  --aff-res: #2fd0d6;
-  --aff-sup: #1fa3c9;
-  --aff-nul: #f4efff;
-  --aff-abs: #ffd23f;
+  --aff-meia: #a6eea8;     /* verde claro */
+  --aff-res: #34c759;      /* verde */
+  --aff-sup: #13843b;      /* verde escuro */
+  --aff-nul: #ffd400;      /* amarelo forte */
+  --aff-abs: #00e5ff;      /* ciano */
 
   /* ---- Controle Elemental (cristais −2 … +4) ---- */
   --ctrl-m2: #9b111e;
@@ -2015,7 +2015,7 @@ button { cursor: pointer; }
     "ctrl  ctrl  ctrl"
     "extra extra extra";
   align-items: center;
-  gap: 2px var(--e-3);
+  gap: 2px var(--e-2);
   padding: var(--e-2) var(--e-3);
   background: var(--roxo-700);
   border-radius: var(--r-1);
@@ -2046,9 +2046,10 @@ button { cursor: pointer; }
 .afinidade__escolha {
   grid-area: nivel;
   justify-self: start;
+  width: 100%;
   max-width: 100%;
   min-height: 30px;
-  padding: 2px var(--e-2);
+  padding: 2px 2px 2px 6px;
   border: 1.5px solid var(--aff);
   border-radius: var(--r-1);
   background: var(--roxo-950);
@@ -2062,15 +2063,21 @@ button { cursor: pointer; }
 .afinidade__sem { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-3); font-style: italic; }
 .afinidade__extra { grid-area: extra; display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); margin-top: var(--e-1); }
 .afinidade__nivel { grid-area: nivel; font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--aff); }
-.afinidade__selo {
+/* .afinidade na frente: o selo é um .cristal e precisa vencer as cores padrão dele */
+.afinidade .afinidade__selo {
   grid-area: selo;
   --c1: var(--aff);
   --c2: var(--aff);
   --borda: var(--lavanda-50);
   --tinta-cristal: var(--roxo-950);
+  width: 32px;
+  height: 32px;
+  margin-right: 4px;
 }
 .afinidade[data-aff="neutro"] .afinidade__selo { --c1: var(--roxo-500); --c2: var(--roxo-700); --borda: var(--roxo-linha); --tinta-cristal: var(--tinta); }
-.afinidade[data-aff="fraqueza"] .afinidade__selo { --tinta-cristal: #fff; }
+.afinidade[data-aff="fraqueza"] .afinidade__selo, .afinidade[data-aff="sup"] .afinidade__selo { --tinta-cristal: #fff; }
+/* Verde escuro é escuro demais para texto sobre o roxo: o nome da afinidade usa um verde mais claro */
+.afinidade[data-aff="sup"] .afinidade__escolha, .afinidade[data-aff="sup"] .afinidade__nivel { color: #6fd28f; }
 .afinidade__ctrl {
   grid-area: ctrl;
   display: flex;
@@ -2130,9 +2137,9 @@ button { cursor: pointer; }
   background: repeating-linear-gradient(90deg, transparent 0 11px, rgba(10, 3, 24, .55) 11px 13px);
   pointer-events: none;
 }
-.barra--hp .barra__base { background: linear-gradient(#ffe39a, var(--hp) 55%, #c78f00); }
-.barra--mp .barra__base { background: linear-gradient(#9cc4ff, var(--mp) 55%, #2457c9); }
-.barra--pa .barra__base { background: linear-gradient(#d6f7b0, var(--pa) 55%, #5ea52a); }
+.barra--hp .barra__base { background: linear-gradient(#ff7b80, var(--hp) 55%, #9e0b10); }
+.barra--mp .barra__base { background: linear-gradient(#86b2ff, var(--mp) 55%, #0b44b8); }
+.barra--pa .barra__base { background: linear-gradient(#e6ffdb, var(--pa) 55%, #6fc24c); }
 .barra--exp .barra__base { background: linear-gradient(var(--ouro-200), var(--ouro-400)); }
 .barra--perigo .barra__base { background: linear-gradient(#ffa3ab, var(--perigo) 55%, var(--perigo-escuro)); }
 
@@ -2623,7 +2630,7 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
   font: 700 var(--t-xs)/1.4 var(--f-hud);
   white-space: nowrap;
 }
-.chip--pa { border-color: var(--pa); color: #d6f7b0; }
+.chip--pa { border-color: var(--pa); color: #e6ffdb; }
 .chip--mp { border-color: var(--mp); color: #bcd6ff; }
 .chip--perigo { border-color: var(--perigo); color: #ffc2c8; }
 .chip--bonus { border-color: var(--bonus); color: #b8f6f8; }
@@ -2972,7 +2979,8 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
      .atr                    linha: sigla | valor | MOD | barra | 🎲
        .atr__valor .atr__mod[data-sinal=pos|neg|zero]
      .sociais / .social      atributos sociais · .social__nome
-   .ficha-afinidades         janela da tabela de afinidades · __sup
+   .ficha-afinidades         janela da tabela de afinidades (5 por linha) · __sup
+   .ficha-fisico             botão "＋ Afinidade Física" e explicação
      .ficha-superior         controles de um elemento superior · __emoji
    .ficha-subtitulo          título dentro de uma janela
    .ficha-vazio              aviso de lista vazia
@@ -3206,7 +3214,9 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
 .social__nome { font: 600 var(--t-sm)/1.2 var(--f-hud); color: var(--tinta); }
 
 /* ---- Afinidades ---- */
+.ficha-afinidades .afinidades { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .ficha-afinidades__sup { margin-top: var(--e-2); }
+.ficha-fisico { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); margin: var(--e-3) 0 0; font-size: var(--t-xs); color: var(--tinta-3); }
 .ficha-superior { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); width: 100%; }
 .ficha-superior .entrada { flex: 1 1 120px; min-height: 32px; padding: 2px var(--e-2); }
 .ficha-superior .ficha-superior__emoji { flex: 0 0 52px; text-align: center; }
@@ -3274,6 +3284,7 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
 /* ---- Telas menores ---- */
 @media (max-width: 1100px) {
   .ficha-status { grid-template-columns: minmax(0, 1fr); }
+  .ficha-afinidades .afinidades { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
 }
 @media (max-width: 760px) {
   .ficha-cabeca { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
@@ -8110,13 +8121,13 @@ window.BW = {
   // ---- Afinidades ----
   // Escala oficial do livro (mesma lista e mesmos efeitos da ficha antiga).
   const AFF = {
-    'Fraqueza': { chave: 'fraqueza', sigla: 'Fr', efeito: '+50% dano recebido e −2 PA ao sofrer dano' },
-    'Neutro': { chave: 'neutro', sigla: '—', efeito: 'Dano normal (100%)' },
-    'Meia-Resistência': { chave: 'meia', sigla: '½', efeito: 'Reduz dano elemental em 25%' },
-    'Resistência (Re)': { chave: 'res', sigla: 'Re', efeito: 'Reduz dano elemental em 50%' },
-    'Resistência Superior (Rs)': { chave: 'sup', sigla: 'Rs', efeito: 'Reduz dano elemental em 75%' },
-    'Nulificação (Nl)': { chave: 'nul', sigla: 'Nl', efeito: 'Anula o dano (0%) e regenera +1 PA' },
-    'Absorção (Ab)': { chave: 'abs', sigla: 'Ab', efeito: 'Anula o dano e cura HP igual ao dano' }
+    'Fraqueza': { chave: 'fraqueza', sigla: 'Fr', curto: 'Fraqueza', efeito: '+50% dano recebido e −2 PA ao sofrer dano' },
+    'Neutro': { chave: 'neutro', sigla: '—', curto: 'Neutro', efeito: 'Dano normal (100%)' },
+    'Meia-Resistência': { chave: 'meia', sigla: '½', curto: 'Meia-Res.', efeito: 'Reduz dano elemental em 25%' },
+    'Resistência (Re)': { chave: 'res', sigla: 'Re', curto: 'Resistência', efeito: 'Reduz dano elemental em 50%' },
+    'Resistência Superior (Rs)': { chave: 'sup', sigla: 'Rs', curto: 'Res. Superior', efeito: 'Reduz dano elemental em 75%' },
+    'Nulificação (Nl)': { chave: 'nul', sigla: 'Nl', curto: 'Nulificação', efeito: 'Anula o dano (0%) e regenera +1 PA' },
+    'Absorção (Ab)': { chave: 'abs', sigla: 'Ab', curto: 'Absorção', efeito: 'Anula o dano e cura HP igual ao dano' }
   };
   C.AFINIDADES = Object.keys(AFF);
   C.afinidade = nome => AFF[nome] || AFF.Neutro;
@@ -8131,7 +8142,7 @@ window.BW = {
         const a = AFF[nomeAff];
         const nivel = editavel
           ? html`<select class="afinidade__escolha" data-acao-mudar="${editavel.acaoAfinidade}" data-arg="${e.chave}" aria-label="Afinidade com ${e.nome}" title="${a.efeito}">
-              ${C.AFINIDADES.map(n => html`<option value="${n}" ${n === nomeAff ? 'selected' : ''}>${n}</option>`)}
+              ${C.AFINIDADES.map(n => html`<option value="${n}" title="${n}" ${n === nomeAff ? 'selected' : ''}>${AFF[n].curto}</option>`)}
             </select>`
           : html`<span class="afinidade__nivel" title="${a.efeito}">${nomeAff}</span>`;
         const ctrl = e.controle === null || e.controle === undefined
@@ -8538,6 +8549,12 @@ window.BW = {
 
   let abaAtual = 'combate';
 
+  // Afinidade física é rara: só aparece se não for Neutro (ex.: veio da raça) ou se o jogador a adicionou
+  BW.core.temAfinidadeFisica = s => {
+    const f = s.elements?.fisico;
+    return !!f && (f.visible === true || (f.affinity || 'Neutro') !== 'Neutro');
+  };
+
   const sinal = n => (Number(n) > 0 ? '+' : '') + n;
   const sinalMod = m => (m > 0 ? 'pos' : m < 0 ? 'neg' : 'zero');
   const num = v => Number(v) || 0;
@@ -8735,7 +8752,9 @@ window.BW = {
 
   // ---- Afinidades (sempre aberta) ----
   function afinidades(s) {
-    const base = [{ id: 'fisico', name: 'Físico', physical: true }, ...BASE_ELEMENTS_LIST].map(el => {
+    const comFisico = BW.core.temAfinidadeFisica(s);
+    const lista = comFisico ? [...BASE_ELEMENTS_LIST, { id: 'fisico', name: 'Físico', physical: true }] : BASE_ELEMENTS_LIST;
+    const base = lista.map(el => {
       const e = s.elements[el.id] || { control: 0, affinity: 'Neutro' };
       const iconeProprio = !el.physical && appData.elementIcons?.[el.id]?.icon;
       return {
@@ -8744,7 +8763,9 @@ window.BW = {
         icone: el.physical ? '🗡️' : cru(renderElementIconHTML(el, 40)),
         afinidade: e.affinity,
         controle: el.physical ? null : num(e.control),
-        extra: isGMMode && !el.physical ? html`<span class="no-print afinidade__mestre">
+        extra: el.physical
+          ? html`<button type="button" class="btn btn--pequeno btn--fantasma no-print" data-acao="ficha.fisicoRemover" title="Tira a afinidade física da ficha (volta a Neutro)">✕ Remover</button>`
+          : isGMMode ? html`<span class="no-print afinidade__mestre">
             <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.iconeElemento" data-arg="${el.id}" title="Ícone customizado (Mestre)">🖼️ Ícone</button>
             ${iconeProprio ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.iconeElementoLimpar" data-arg="${el.id}" title="Voltar ao emoji">✕</button>` : ''}
           </span>` : ''
@@ -8771,6 +8792,7 @@ window.BW = {
       <h3 class="janela__titulo">Afinidades &amp; Controle Elemental</h3>
       <div class="janela__corpo">
         ${C.Afinidades({ elementos: base, editavel })}
+        ${comFisico ? '' : html`<p class="ficha-fisico no-print"><button type="button" class="btn btn--pequeno" data-acao="ficha.fisicoNovo">＋ Afinidade Física</button> <span>Rara: só se a raça, uma habilidade ou o Mestre der resistência ou fraqueza a dano físico.</span></p>`}
         <div class="ficha-afinidades__sup">
           <h4 class="ficha-subtitulo">Elementos Superiores &amp; Fusões
             <button type="button" class="btn btn--pequeno no-print" data-acao="ficha.supNovo">＋ Adicionar</button>
@@ -9069,6 +9091,16 @@ window.BW = {
   });
   A('ficha.iconeElemento', id => pickElementIcon(id));
   A('ficha.iconeElementoLimpar', id => clearElementIcon(id));
+  A('ficha.fisicoNovo', () => {
+    playerSheet.elements.fisico = { ...(playerSheet.elements.fisico || {}), control: 0, affinity: playerSheet.elements.fisico?.affinity || 'Neutro', visible: true };
+    savePlayerSheet();
+    renderCharacterSheetView();
+  });
+  A('ficha.fisicoRemover', () => {
+    playerSheet.elements.fisico = { control: 0, affinity: 'Neutro', visible: false };
+    savePlayerSheet();
+    renderCharacterSheetView();
+  });
   A('ficha.supNovo', () => addSheetListItem('superiorElements', { icon: '💠', name: '', control: 1, affinity: 'Neutro' }));
   A('ficha.supIcone', i => pickSuperiorElementIcon(Number(i)));
   A('ficha.supIconeLimpar', i => clearSuperiorElementIcon(Number(i)));
@@ -9161,7 +9193,7 @@ h2 span { color: var(--ouro-2); letter-spacing: .04em; }
 .caixa { border: 1.5px solid var(--roxo-2); border-radius: 6px; padding: 3px 4px; text-align: center; background: var(--lavanda-2); }
 .caixa .n { font-size: 15px; font-weight: 700; color: var(--roxo); min-height: 18px; }
 .caixa .n em { font-style: normal; font-size: 10px; color: var(--tinta-2); }
-.caixa--hp { border-top: 4px solid #e0a400; } .caixa--mp { border-top: 4px solid #3f8cff; } .caixa--pa { border-top: 4px solid #6fbf3a; } .caixa--heroi { border-top: 4px solid #e0559a; }
+.caixa--hp { border-top: 4px solid #e8141c; } .caixa--mp { border-top: 4px solid #1a6bff; } .caixa--pa { border-top: 4px solid #8fdc72; } .caixa--heroi { border-top: 4px solid #e0559a; }
 .atrs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
 .atr { text-align: center; border: 2px solid var(--roxo); border-radius: 50% 50% 8px 8px; padding: 4px 0 3px; background: var(--lavanda-2); }
 .atr small { display: block; font: 700 7px/1 'Chakra Petch', sans-serif; text-transform: uppercase; color: var(--tinta-2); }
@@ -9195,7 +9227,7 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
 `;
 
   // Cores das afinidades no papel (mais claras que na tela, para economizar tinta)
-  const COR_AFF = { fraqueza: '#f6a3ad', neutro: '#ffffff', meia: '#bfe3f5', res: '#b7ecd2', sup: '#bcd2fb', nul: '#ddc8f7', abs: '#f6dd8a' };
+  const COR_AFF = { fraqueza: '#f6a3ad', neutro: '#ffffff', meia: '#c8f3c9', res: '#7fdc9a', sup: '#2e9e57', nul: '#ffe14d', abs: '#7ff0ff' };
   const COR_CTRL = { '-2': '#9b111e', '-1': '#e0294a', 0: '#bdb5cf', 1: '#f5d76e', 2: '#eebc2f', 3: '#d99a00', 4: '#a87400' };
 
   FI.html = (s, { branca = false } = {}) => {
@@ -9224,12 +9256,13 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
         <span class="v">${semControle || branca ? '' : formatMod(Number(controle) || 0)}</span>
       </div>`;
     };
+    // Físico vai no fim e só quando existe (na ficha em branco, sempre, para preencher à mão)
     const elementos = [
-      linhaAfinidade('🗡️', 'Físico', s.elements?.fisico?.affinity || 'Neutro', 0, true),
       ...BASE_ELEMENTS_LIST.map(el => {
         const d = s.elements?.[el.id] || {};
         return linhaAfinidade(el.icon, el.name, d.affinity || 'Neutro', d.control);
-      })
+      }),
+      branca || BW.core.temAfinidadeFisica(s) ? linhaAfinidade('🗡️', 'Físico', s.elements?.fisico?.affinity || 'Neutro', 0, true) : ''
     ];
     const superiores = branca
       ? [1, 2].map(() => linhaAfinidade('💠', '____________', 'Neutro', 0))
@@ -12211,6 +12244,8 @@ function getRaceAutomaticAffinities(raceObj, subraceIdx, baseRaceObj) {
   const applyAffinityObj = (affObj) => {
     if (!affObj) return;
     Object.entries(affObj).forEach(([elId, delta]) => {
+      // Físico só entra no mapa quando a raça dá (é raro): só afinidade, sem Controle
+      if (elId === 'fisico' && delta && !map.fisico) map.fisico = { step: 0, control: 0 };
       if (map[elId] && delta) {
         map[elId].step += Number(delta.step) || 0;
         map[elId].control += Number(delta.control) || 0;
@@ -13833,18 +13868,19 @@ function renderStructuredMechanicalEditor(sectionId) {
       <div class="pt-2 border-t border-slate-800 space-y-1.5">
         <div class="text-[10px] font-mono uppercase text-cyan-300 font-bold">🔥 Afinidades Elementais Fixas da Raça (Opcional — aplicadas além da nascença)</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-1.5 text-[11px] font-mono">
-          ${BASE_ELEMENTS_LIST.map(el => {
+          ${[...BASE_ELEMENTS_LIST, { id: 'fisico', name: 'Físico', icon: '🗡️', physical: true }].map(el => {
             const curAff = md.affinities?.[el.id] || { step: 0, control: 0 };
             return `
               <div class="p-1.5 rounded bg-grimoire-950 border border-slate-800 space-y-1">
-                <div class="text-[10px] font-bold text-slate-200 truncate flex items-center gap-1">${renderElementIconHTML(el, 14)} ${el.name}</div>
+                <div class="text-[10px] font-bold text-slate-200 truncate flex items-center gap-1">${el.physical ? el.icon : renderElementIconHTML(el, 14)} ${el.name}</div>
                 <select onchange="updateEditingRaceAffinity('${el.id}', 'step', Number(this.value))" class="sheet-input w-full text-[10px] py-0.5 px-1">
                   ${affStepOptions.map(op => `<option value="${op.val}" ${Number(curAff.step || 0) === op.val ? 'selected' : ''}>${op.label}</option>`).join('')}
                 </select>
+                ${el.physical ? '<div class="text-[9px] text-slate-500 italic">sem Controle (só afinidade)</div>' : `
                 <div class="flex items-center justify-between gap-1">
                   <span class="text-[9px] text-slate-400">Ctrl:</span>
                   <input type="number" value="${curAff.control || 0}" oninput="updateEditingRaceAffinity('${el.id}', 'control', Number(this.value))" class="sheet-input w-14 text-center text-[10px] py-0.5 text-cyan-300" />
-                </div>
+                </div>`}
               </div>
             `;
           }).join('')}
@@ -15010,6 +15046,9 @@ function pullRaceToSheet(raceId) {
       syncElementToCompetency(el.id);
     }
   });
+  if (autoAff.fisico && autoAff.fisico.step !== 0) {
+    playerSheet.elements.fisico = { control: 0, affinity: stepToAffinityLabel(autoAff.fisico.step), visible: true };
+  }
 
   if (race.mechanicalData?.hasATP) {
     if (!playerSheet.vitals.extraBars.some(b => b.name.toUpperCase() === 'ATP')) {
@@ -19980,6 +20019,8 @@ function buildCharacterSheetFromChoices(choices) {
     const info = affMap[el.id] || { step: 0, control: 0 };
     s.elements[el.id] = { control: info.control, affinity: stepToAffinityLabel(info.step) };
   });
+  // Afinidade física só quando a raça dá (sem Controle Elemental)
+  if (affMap.fisico && affMap.fisico.step !== 0) s.elements.fisico = { control: 0, affinity: stepToAffinityLabel(affMap.fisico.step), visible: true };
 
   // Vantagens (inicial + as da classe)
   [choices.selectedAdvantageIdx, ...choices.classAdvantages].forEach(i => {
@@ -20994,7 +21035,9 @@ function renderWizardStep() {
     `;
   } else if (wizardStep === 3) {
     const fixedRaceAffs = getRaceAutomaticAffinities(raceObj, wizardData.subraceIdx, baseRaceObj);
-    const fixedEntries = BASE_ELEMENTS_LIST
+    // Físico só aparece quando a raça dá afinidade física
+    const affElems = fixedRaceAffs.fisico ? [...BASE_ELEMENTS_LIST, { id: 'fisico', name: 'Físico', icon: '🗡️', physical: true }] : BASE_ELEMENTS_LIST;
+    const fixedEntries = affElems
       .filter(el => fixedRaceAffs[el.id] && (fixedRaceAffs[el.id].step !== 0 || fixedRaceAffs[el.id].control !== 0))
       .map(el => {
         const info = fixedRaceAffs[el.id];
@@ -21003,13 +21046,13 @@ function renderWizardStep() {
 
     const previewMap = getRaceAutomaticAffinities(raceObj, wizardData.subraceIdx, baseRaceObj);
     applyBirthAffinities(previewMap, wizardData.birthResists, wizardData.birthWeaknesses);
-    const finalNonNeutral = BASE_ELEMENTS_LIST
+    const finalNonNeutral = affElems
       .filter(el => previewMap[el.id] && (previewMap[el.id].step !== 0 || previewMap[el.id].control !== 0))
       .map(el => {
         const info = previewMap[el.id];
         const lbl = stepToAffinityLabel(info.step);
         const badgeCls = info.step < 0 ? 'bg-red-950 border-red-500 text-red-200' : info.step >= 3 ? 'bg-purple-950 border-purple-400 text-purple-200' : 'bg-emerald-950 border-emerald-500 text-emerald-200';
-        return `<span class="px-2 py-0.5 rounded border text-[10px] font-mono ${badgeCls} inline-flex items-center gap-1">${renderElementIconHTML(el, 13)} ${el.name}: ${lbl}${info.control ? ` (${info.control > 0 ? '+' + info.control : info.control})` : ''}</span>`;
+        return `<span class="px-2 py-0.5 rounded border text-[10px] font-mono ${badgeCls} inline-flex items-center gap-1">${el.physical ? el.icon : renderElementIconHTML(el, 13)} ${el.name}: ${lbl}${info.control ? ` (${info.control > 0 ? '+' + info.control : info.control})` : ''}</span>`;
       });
 
     const totalRolls = birthCounts.resist + birthCounts.weakness;

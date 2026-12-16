@@ -25,7 +25,7 @@ const base = await ev(`({
   secoes: ['identity','progress','vitals','attrs','elements','comp','skills','slots','basic-attacks','inventory','story'].filter(k => !document.getElementById('sheet-sec-' + k))
 })`);
 check('ficha antiga abre na tela nova com nome e nível', base.view === 'SHEET' && base.nome === await ev(`playerSheet.info.name || 'Sem Nome'`) && base.nivel === String(await ev(`playerSheet.info.level`)), base);
-check('tabela de afinidades sempre aberta: Físico + 10 elementos', base.afinidades === 11, base);
+check('tabela de afinidades sempre aberta: 10 elementos (Físico só quando existe)', base.afinidades === 10, base);
 check('8 abas e todas as seções sheet-sec-* presentes', base.abas === 8 && base.secoes.length === 0, base);
 
 // HP −5 pelo botão: grava e atualiza rótulo e barra sem redesenhar
@@ -70,8 +70,21 @@ const aff = await ev(`(() => {
 })()`);
 check('afinidade escolhida grava e pinta o cartão', aff.gravado === 'Absorção (Ab)' && aff.cor === 'abs', aff);
 
-// Físico: só afinidade, sem cristais
-check('Físico não tem Controle Elemental', await ev(`!document.querySelector('[data-acao="ficha.controle"][data-arg^="fisico|"]') && !!document.querySelector('.afinidade__sem')`));
+// Físico: opcional, entra no fim, só afinidade (sem cristais); some ao remover
+const fis = await ev(`(() => {
+  document.querySelector('[data-acao="ficha.fisicoNovo"]').click();
+  const cards = document.querySelectorAll('#sheet-sec-elements .afinidades')[0].querySelectorAll('.afinidade');
+  const r = { total: cards.length, ultimo: cards[cards.length - 1].querySelector('.afinidade__nome').textContent,
+    semCristais: !document.querySelector('[data-acao="ficha.controle"][data-arg^="fisico|"]') };
+  document.querySelector('[data-acao="ficha.fisicoRemover"]').click();
+  r.depois = document.querySelectorAll('#sheet-sec-elements .afinidades')[0].querySelectorAll('.afinidade').length;
+  r.gravado = playerSheet.elements.fisico.affinity;
+  return r;
+})()`);
+check('Físico opcional: adiciona no fim, sem Controle, e remove', fis.total === 11 && fis.ultimo === 'Físico' && fis.semCristais && fis.depois === 10 && fis.gravado === 'Neutro', fis);
+const fisRaca = await ev(`(() => { playerSheet.elements.fisico = { control: 0, affinity: 'Resistência (Re)' }; return BW.core.temAfinidadeFisica(playerSheet) && !BW.core.temAfinidadeFisica({ elements: { fisico: { affinity: 'Neutro' } } }); })()`);
+check('Físico aparece sozinho quando a afinidade não é Neutro (raça)', fisRaca);
+await ev(`playerSheet.elements.fisico = { control: 0, affinity: 'Neutro', visible: false }; renderCharacterSheetView();`);
 
 // Elemento superior: adicionar, cristais e afinidade próprios
 const sup = await ev(`(() => {
@@ -126,7 +139,7 @@ const a4 = await ev(`(() => {
     brancaSemNome: !branca.includes('Teste Ficha'), brancaAfinidades: conta(branca, 'af') };
 })()`);
 check('ficha A4: nome, fontes embutidas, sem undefined/NaN', a4.nome && a4.fontes && !a4.lixo, a4);
-check('ficha A4: Físico + 10 elementos + superiores na tabela de afinidades', a4.afinidades >= 11 + 1, a4);
+check('ficha A4: 10 elementos + superiores na tabela de afinidades', a4.afinidades >= 11, a4);
 check('ficha A4 em branco: sem os dados do personagem', a4.brancaSemNome && a4.brancaAfinidades === 13, a4);
 check('buildPrintableSheetHTML (Sala do Mestre) usa a ficha nova', a4.legado, a4);
 

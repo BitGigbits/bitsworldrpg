@@ -21,7 +21,8 @@
      .atr                    linha: sigla | valor | MOD | barra | 🎲
        .atr__valor .atr__mod[data-sinal=pos|neg|zero]
      .sociais / .social      atributos sociais · .social__nome
-   .ficha-afinidades         janela da tabela de afinidades · __sup
+   .ficha-afinidades         janela da tabela de afinidades (5 por linha) · __sup
+   .ficha-fisico             botão "＋ Afinidade Física" e explicação
      .ficha-superior         controles de um elemento superior · __emoji
    .ficha-subtitulo          título dentro de uma janela
    .ficha-vazio              aviso de lista vazia
@@ -255,7 +256,9 @@
 .social__nome { font: 600 var(--t-sm)/1.2 var(--f-hud); color: var(--tinta); }
 
 /* ---- Afinidades ---- */
+.ficha-afinidades .afinidades { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .ficha-afinidades__sup { margin-top: var(--e-2); }
+.ficha-fisico { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); margin: var(--e-3) 0 0; font-size: var(--t-xs); color: var(--tinta-3); }
 .ficha-superior { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); width: 100%; }
 .ficha-superior .entrada { flex: 1 1 120px; min-height: 32px; padding: 2px var(--e-2); }
 .ficha-superior .ficha-superior__emoji { flex: 0 0 52px; text-align: center; }
@@ -323,6 +326,7 @@
 /* ---- Telas menores ---- */
 @media (max-width: 1100px) {
   .ficha-status { grid-template-columns: minmax(0, 1fr); }
+  .ficha-afinidades .afinidades { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
 }
 @media (max-width: 760px) {
   .ficha-cabeca { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
