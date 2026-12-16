@@ -128,6 +128,50 @@ check('Energia −1 vira "Cansado"', en.valor === 0 && en.rotulo === 'Cansado', 
 await ev(`document.querySelector('[data-acao="ficha.aba"][data-arg="historia"]').click(); renderCharacterSheetView();`);
 check('aba ativa continua depois de redesenhar', await ev(`!document.getElementById('ficha-painel-historia').hidden`));
 
+// Abas de listas no visual novo (Perícias, Habilidades, Slots)
+const listas = await ev(`(() => {
+  renderCharacterSheetView();
+  const r = {};
+  r.legado = !document.querySelector('#sheet-sec-comp .mmo-window, #sheet-sec-skills .mmo-window, #sheet-sec-slots .mmo-window');
+  const nComp = playerSheet.competencies.length;
+  document.querySelector('[data-acao="ficha.novo"][data-arg="competencies"]').click();
+  r.compNova = playerSheet.competencies.length === nComp + 1 && playerSheet.competencies[nComp].attr === 'INT';
+  const inp = document.getElementById('comp-lvl-' + nComp);
+  inp.value = '-1'; inp.dispatchEvent(new Event('input', { bubbles: true }));
+  r.compNivel = playerSheet.competencies[nComp].level === -1 && inp.dataset.sinal === 'neg';
+  document.querySelector('[data-acao="ficha.mover"][data-arg="competencies|' + nComp + '|-1"]').click();
+  r.mover = playerSheet.competencies[nComp - 1].level === -1;
+  document.querySelector('[data-acao="ficha.remover"][data-arg="competencies|' + (nComp - 1) + '"]').click();
+  r.remover = playerSheet.competencies.length === nComp;
+  const m = playerSheet.masteries[0];
+  const exp = document.querySelector('[data-acao-digitar="ficha.maestria"][data-arg="0|exp"]');
+  exp.value = String((m.maxExp || 350) + 1); exp.dispatchEvent(new Event('input', { bubbles: true }));
+  r.maestriaPronta = document.getElementById('mastery-card-0').classList.contains('is-pronta') && !document.getElementById('mastery-ready-0').classList.contains('hidden');
+  const desc = document.querySelector('[data-acao-digitar="ficha.item"][data-arg="advantages|0|desc"]');
+  desc.value = 'efeito novo'; desc.dispatchEvent(new Event('input', { bubbles: true }));
+  r.vantagem = playerSheet.advantages[0].desc === 'efeito novo';
+  const nMag = playerSheet.spells.length;
+  document.querySelector('[data-acao="ficha.novo"][data-arg="spells"]').click();
+  r.magiaNova = playerSheet.spells.length === nMag + 1 && playerSheet.spells[nMag].element === 'Neutro';
+  const res = document.querySelector('[data-acao-mudar="ficha.reservaNome"][data-arg="spells|' + nMag + '|name"]');
+  res.value = 'Reserva X'; res.dispatchEvent(new Event('change', { bubbles: true }));
+  r.reserva = playerSheet.spells[nMag].reserve?.name === 'Reserva X';
+  const antes = playerSheet.progression.manualSlots?.tech || 0;
+  document.querySelector('[data-acao="ficha.slotManual"][data-arg="tech|1"]').click();
+  r.slotManual = (playerSheet.progression.manualSlots?.tech || 0) === antes + 1;
+  document.querySelector('[data-acao="ficha.slotManual"][data-arg="tech|-1"]').click();
+  const des = document.querySelector('[data-acao-digitar="ficha.atributo"][data-arg="DES"]');
+  des.value = '14'; des.dispatchEvent(new Event('input', { bubbles: true }));
+  r.bonusDES = document.getElementById('slots-des-summary').textContent.includes('(14)');
+  return r;
+})()`);
+check('abas de listas no visual novo, sem janelas antigas', listas.legado, listas);
+check('competência: nova, nível com sinal, mover e remover', listas.compNova && listas.compNivel && listas.mover && listas.remover, listas);
+check('maestria pronta acende o cartão sem redesenhar', listas.maestriaPronta, listas);
+check('vantagem: descrição grava ao digitar', listas.vantagem, listas);
+check('slot de magia novo com reserva', listas.magiaNova && listas.reserva, listas);
+check('slot manual e bônus de DES atualizam', listas.slotManual && listas.bonusDES, listas);
+
 // Ficha impressa (A4): cheia e em branco
 const a4 = await ev(`(() => {
   const cheia = BW.telas.fichaImpressa.html(playerSheet);

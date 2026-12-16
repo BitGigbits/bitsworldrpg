@@ -5,6 +5,7 @@
      .janela__corpo      conteúdo
      .janela__acoes      botões no lado direito da barra de título
      .janela__dica       texto curto de ajuda na barra de título
+     .janela__conta      contador ao lado do título (ex.: 12 itens)
    .painel               bloco roxo arredondado (a "placa" das telas de status)
      .painel__linha      linha interna: rótulo dourado + valor
    .rotulo               nome de campo em dourado com contorno (FOR, HP, Raça…)
@@ -31,6 +32,7 @@
 }
 .janela__corpo { padding: var(--e-4); }
 .janela__acoes { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.janela__conta { display: inline-grid; place-items: center; min-width: 26px; height: 22px; margin-left: 6px; padding: 0 6px; border-radius: var(--r-pill); background: var(--roxo-950); color: var(--tinta-2); font-size: var(--t-xs); text-shadow: none; vertical-align: middle; }
 .janela__dica { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-2); text-shadow: none; }
 
 .painel {

@@ -2430,6 +2430,9 @@ button.cristais__item:hover { opacity: .9; }
      .campo__rotulo      texto do rótulo
    .entrada              input, select e textarea
      .entrada--num       número centralizado
+     .entrada--mini      versão baixa (listas da ficha)
+     .entrada--texto     caixa de texto que cresce com o conteúdo
+     .entrada--rank      seletor de Rank (dourado)
    .busca                campo de busca com ícone e botão de limpar
    ========================================================================= */
 .campo { display: grid; gap: var(--e-1); }
@@ -2452,6 +2455,10 @@ button.cristais__item:hover { opacity: .9; }
 .entrada:focus { outline: none; border-color: var(--ouro-400); box-shadow: var(--foco); }
 textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-texto); line-height: 1.6; }
 .entrada--num { text-align: center; font-weight: 700; }
+.entrada--mini { min-height: 34px; padding: 4px var(--e-2); font-size: var(--t-sm); }
+/* Cresce com o texto pelo próprio navegador (field-sizing), sem medir por script */
+.entrada--texto { field-sizing: content; min-height: 56px; max-height: 70vh; resize: vertical; overflow-y: auto; font: 400 var(--t-sm)/1.5 var(--f-texto); }
+.entrada--rank { width: auto; font-family: var(--f-hud); font-weight: 700; color: var(--ouro-300); }
 
 .busca { position: relative; display: flex; align-items: center; }
 .busca__icone {
@@ -2526,6 +2533,7 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
      .janela__corpo      conteúdo
      .janela__acoes      botões no lado direito da barra de título
      .janela__dica       texto curto de ajuda na barra de título
+     .janela__conta      contador ao lado do título (ex.: 12 itens)
    .painel               bloco roxo arredondado (a "placa" das telas de status)
      .painel__linha      linha interna: rótulo dourado + valor
    .rotulo               nome de campo em dourado com contorno (FOR, HP, Raça…)
@@ -2552,6 +2560,7 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
 }
 .janela__corpo { padding: var(--e-4); }
 .janela__acoes { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.janela__conta { display: inline-grid; place-items: center; min-width: 26px; height: 22px; margin-left: 6px; padding: 0 6px; border-radius: var(--r-pill); background: var(--roxo-950); color: var(--tinta-2); font-size: var(--t-xs); text-shadow: none; vertical-align: middle; }
 .janela__dica { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-2); text-shadow: none; }
 
 .painel {
@@ -2992,6 +3001,19 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
    .ficha-descansos          botões de descanso
    .ficha-identidade         token + campos · .ficha-token(__moldura|__acoes)
    .ficha-campos             grade de campos · --largo · --todo
+   --- abas de listas (screens/ficha-blocos.js) ---
+   .ficha-colunas(--2|--pericias) janelas lado a lado (3 ou 2 colunas; Perícias com a 1ª mais larga)
+   .ficha-lista              pilha de itens dentro de uma janela
+   .ficha-busca              busca do grimório no topo da lista
+   .ficha-legenda            linha de ajuda (escala, bônus)
+   .comp                     linha de competência · .comp__nivel[data-sinal]
+   .registro                 cartão de item (data-cor=ouro|lavanda|ciano|rosa) · .is-pronta
+     __linha(--fim) __nome __num __campos(--maestria) __corpo __valor __curto __aviso · --icone
+   .mover / .mover__botao    ▲▼ reordenar
+   .icone-slot               ícone de habilidade · __moldura __acoes __link __pop
+   .pontos(.is-ativo)        Pontos de Maestria livres · __ctrl
+   .orcamento[data-estado]   previsão de slots · __sobra __ctrl __detalhe
+   .reserva                  skill reserva do slot · __dica __aviso
    ========================================================================= */
 .ficha { display: grid; gap: var(--e-4); padding-bottom: var(--e-6); }
 
@@ -3281,8 +3303,153 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
 .ficha-campos--largo { grid-column: span 2; }
 .ficha-campos--todo { grid-column: 1 / -1; }
 
+/* ---- Abas de listas ---- */
+.ficha-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--e-4); align-items: start; }
+.ficha-colunas--2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+.ficha-colunas--pericias { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); }
+.ficha-lista { display: grid; gap: var(--e-2); }
+.ficha-busca { margin-bottom: var(--e-1); }
+.ficha-legenda { margin: 0; font: 600 var(--t-xs)/1.4 var(--f-hud); color: var(--tinta-3); }
+
+.comp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px 54px auto auto auto;
+  align-items: center;
+  gap: var(--e-1);
+}
+.comp__nivel { font-family: var(--f-hud); color: var(--pa); }
+.comp__nivel[data-sinal="neg"] { color: var(--perigo); }
+.comp__nivel[data-sinal="zero"] { color: var(--tinta-2); }
+
+.registro {
+  --cor: var(--roxo-linha);
+  display: grid;
+  gap: var(--e-2);
+  padding: var(--e-2) var(--e-3);
+  background: var(--roxo-700);
+  border-left: 4px solid var(--cor);
+  border-radius: var(--r-1);
+  box-shadow: inset 0 0 0 1px var(--roxo-500);
+}
+.registro[data-cor="ouro"] { --cor: var(--ouro-500); }
+.registro[data-cor="lavanda"] { --cor: var(--lavanda); }
+.registro[data-cor="ciano"] { --cor: var(--bonus); }
+.registro[data-cor="rosa"] { --cor: var(--heroi); }
+.registro.is-pronta { box-shadow: inset 0 0 0 2px var(--pa), 0 0 10px rgba(178, 240, 154, .35); }
+.registro--icone { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.registro__corpo { display: grid; gap: var(--e-2); min-width: 0; }
+.registro__linha { display: flex; align-items: center; gap: var(--e-1); }
+.registro__linha--fim { justify-content: flex-end; }
+.registro__nome { flex: 1 1 auto; min-width: 0; font-weight: 700; color: var(--ouro-300); }
+/* Seletores ao lado do nome ficam do tamanho do texto: o nome leva o resto */
+.registro__linha .entrada:not(.registro__nome) { flex: none; width: auto; }
+.registro__num {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: var(--r-1);
+  background: var(--roxo-950);
+  color: var(--cor);
+  font: 700 var(--t-xs)/1.2 var(--f-hud);
+}
+.registro__campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--e-2); }
+.registro__campos--maestria { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.registro__valor { display: grid; place-items: center; min-height: 34px; font: 700 var(--t-md)/1 var(--f-hud); color: var(--ouro-300); }
+.registro__curto { width: 72px; flex: none; }
+.registro__aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); font: 700 var(--t-sm)/1.2 var(--f-hud); color: var(--pa); }
+
+.mover { display: inline-flex; flex-direction: column; gap: 2px; flex: none; }
+.mover__botao {
+  width: 26px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--roxo-linha);
+  border-radius: 3px;
+  background: var(--roxo-800);
+  color: var(--tinta-2);
+  font-size: 9px;
+  line-height: 1;
+}
+.mover__botao:hover:not(:disabled) { color: var(--ouro-300); border-color: var(--ouro-500); }
+.mover__botao:disabled { opacity: .3; cursor: default; }
+
+.icone-slot { display: grid; justify-items: center; gap: var(--e-1); }
+.icone-slot__moldura {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 2px solid var(--cor, var(--latao));
+  border-radius: var(--r-2);
+  background: var(--roxo-950);
+  font-size: 24px;
+}
+.icone-slot__moldura img { width: 100%; height: 100%; object-fit: cover; }
+.icone-slot__acoes { display: flex; gap: 2px; }
+.icone-slot__acoes .btn { min-height: 26px; padding: 0 6px; }
+.icone-slot__link { position: relative; }
+.icone-slot__link > summary { list-style: none; cursor: pointer; }
+.icone-slot__link > summary::-webkit-details-marker { display: none; }
+.icone-slot__pop {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  z-index: var(--z-topbar);
+  display: grid;
+  gap: var(--e-1);
+  width: 280px;
+  padding: var(--e-2);
+  background: var(--roxo-900);
+  border: 2px solid var(--latao);
+  border-radius: var(--r-1);
+  box-shadow: var(--sombra-janela);
+}
+.icone-slot__pop small { font-size: var(--t-xs); color: var(--tinta-3); }
+
+.pontos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e-1) var(--e-2);
+  padding: var(--e-2) var(--e-3);
+  border: 1.5px dashed var(--roxo-linha);
+  border-radius: var(--r-1);
+}
+.pontos.is-ativo { border-style: solid; border-color: var(--ouro-400); background: rgba(255, 213, 79, .06); }
+.pontos small { grid-column: 1 / -1; font-size: var(--t-xs); color: var(--tinta-3); }
+.pontos__ctrl { display: flex; align-items: center; gap: var(--e-1); }
+.pontos__ctrl .entrada { width: 72px; }
+
+.orcamento {
+  --cor: var(--tinta-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-1) var(--e-2);
+  padding: 6px var(--e-3);
+  background: var(--roxo-950);
+  border-radius: var(--r-1);
+  font: 600 var(--t-xs)/1.4 var(--f-hud);
+  color: var(--tinta-2);
+}
+.orcamento[data-estado="livre"] { --cor: var(--pa); }
+.orcamento[data-estado="acima"] { --cor: var(--perigo); }
+.orcamento b { color: var(--tinta); }
+.orcamento__sobra { color: var(--cor); }
+.orcamento__ctrl { display: flex; gap: 2px; }
+.orcamento__detalhe { flex-basis: 100%; color: var(--tinta-3); }
+
+.reserva { padding: var(--e-2); border: 1.5px dashed var(--roxo-linha); border-radius: var(--r-1); }
+.reserva[open] { display: grid; gap: var(--e-2); border-style: solid; }
+.reserva > summary { cursor: pointer; font: 700 var(--t-xs)/1.4 var(--f-hud); color: var(--lavanda); }
+.reserva > summary strong { color: var(--ouro-300); }
+.reserva__dica { font-weight: 500; color: var(--tinta-3); }
+.reserva__aviso { margin: 0; font-size: var(--t-xs); color: var(--hp); }
+
 /* ---- Telas menores ---- */
 @media (max-width: 1100px) {
+  .ficha-colunas--pericias { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
   .ficha-status { grid-template-columns: minmax(0, 1fr); }
   .ficha-afinidades .afinidades { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
 }
@@ -3301,6 +3468,9 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
   .ficha-campos--largo { grid-column: 1 / -1; }
   .ficha-abas { top: 0; flex-wrap: nowrap; overflow-x: auto; }
   .ficha-abas .aba { flex: none; }
+  .comp { grid-template-columns: minmax(0, 1fr) 64px 52px; } /* 🎲, ▲▼ e ✕ descem para a linha de baixo */
+  .registro__campos--maestria { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .registro--icone { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---- Impressão pelo navegador (Ctrl+P): todas as abas, uma depois da outra ---- */
@@ -8783,7 +8953,7 @@ window.BW = {
           ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.supIconeLimpar" data-arg="${i}" title="Voltar ao emoji">✕</button>`
           : html`<input class="entrada ficha-superior__emoji" type="text" value="${e.icon || '💠'}" aria-label="Emoji do elemento" data-acao-mudar="ficha.supEmoji" data-arg="${i}">`}
         <input class="entrada" type="text" value="${e.name || ''}" placeholder="Ex: Magma, Puro…" aria-label="Nome do elemento superior" data-acao-digitar="ficha.supNome" data-arg="${i}">
-        ${cru(renderListMoveButtons('superiorElements', i, s.superiorElements.length))}
+        ${F.blocos.mover('superiorElements', i, s.superiorElements.length)}
         <button type="button" class="btn btn--pequeno btn--perigo" data-acao="ficha.supRemover" data-arg="${i}" aria-label="Remover elemento superior">✕</button>
       </div>`
     }));
@@ -8936,9 +9106,9 @@ window.BW = {
   const CONTEUDO_ABA = {
     combate: abaCombate,
     identidade: abaIdentidade,
-    pericias: s => cru(renderSheetCompBlockHTML(s)),
-    habilidades: s => cru(renderSheetSkillsBlockHTML(s)),
-    slots: s => cru(renderSheetSlotsBlockHTML(s)),
+    pericias: s => F.blocos.pericias(s),
+    habilidades: s => F.blocos.habilidades(s),
+    slots: s => F.blocos.slots(s),
     inventario: s => cru(renderSheetInventoryBlockHTML(s)),
     progressao: s => cru(renderProgressionPanel(s)),
     historia: abaHistoria
@@ -9126,6 +9296,388 @@ window.BW = {
     const botao = $(`ficha-aba-${prox.id}`);
     if (botao) botao.focus({ preventScroll: true });
   });
+})();
+
+</script>
+
+<script>
+// === screens/ficha-blocos.js ===
+// =========================================================================
+// FICHA — ABAS DE LISTAS: Perícias (competências, maestrias, vantagens),
+// Habilidades (Fontes, Raça, Classe) e Slots (Técnicas e Magias).
+//
+//   BW.telas.ficha.blocos.pericias(s) / .habilidades(s) / .slots(s)
+//
+// Cada bloco mantém o id de seção de sempre (sheet-sec-comp, -skills,
+// -slots), que o validador usa, e os ids que as funções de regra atualizam
+// sem redesenhar: comp-lvl-i, mastery-card-i, mastery-ready-i,
+// slots-des-summary e slots-con-summary.
+// =========================================================================
+(() => {
+  const { html, cru } = BW.ui;
+  const C = BW.ui.c;
+  const B = BW.telas.ficha.blocos = {};
+
+  const RANKS = ['F', 'E', 'D', 'C', 'B', 'A', 'S'];
+  const ATRS = ['FOR', 'VIT', 'AGI', 'DES', 'INT', 'MEN', 'CON', 'SOR'];
+  const CATEGORIAS_VANTAGEM = ['Luta', 'Aventura', 'Arcano', 'Devoção'];
+  const MAX_MAESTRIA_PADRAO = { 0: 75, 1: 350, 2: 700, 3: 2100, 4: 2100 };
+  const num = v => Number(v) || 0;
+  const sinal = v => (num(v) < 0 ? 'neg' : num(v) > 0 ? 'pos' : 'zero');
+
+  // ------------------------------------------------------------------ peças comuns
+  // Janela com título, contador e botões
+  const janela = (titulo, conta, acoes, corpo, extra = '') => html`<section class="janela ${extra}">
+    <h3 class="janela__titulo"><span>${titulo}${conta !== null ? html` <span class="janela__conta">${conta}</span>` : ''}</span>${acoes ? html`<span class="janela__acoes no-print">${acoes}</span>` : ''}</h3>
+    <div class="janela__corpo ficha-lista">${corpo}</div>
+  </section>`;
+
+  const botaoNovo = (acao, arg, texto = '＋ Manual') => html`<button type="button" class="btn btn--pequeno" data-acao="${acao}" data-arg="${arg}">${texto}</button>`;
+
+  // ▲▼ reordenar e ✕ remover
+  const mover = (lista, i, total) => html`<span class="mover no-print">
+    <button type="button" class="mover__botao" data-acao="ficha.mover" data-arg="${lista}|${i}|-1" ${i === 0 ? 'disabled' : ''} aria-label="Mover para cima" title="Mover para cima">▲</button>
+    <button type="button" class="mover__botao" data-acao="ficha.mover" data-arg="${lista}|${i}|1" ${i >= total - 1 ? 'disabled' : ''} aria-label="Mover para baixo" title="Mover para baixo">▼</button>
+  </span>`;
+  const remover = (lista, i, rotulo = 'Remover') => html`<button type="button" class="btn btn--pequeno btn--perigo btn--icone no-print" data-acao="ficha.remover" data-arg="${lista}|${i}" aria-label="${rotulo}" title="${rotulo}">✕</button>`;
+
+  // Campo de texto de um item de lista (salva a cada tecla)
+  const campoItem = (lista, i, prop, valor, dica = '', extra = '') =>
+    html`<input class="entrada entrada--mini ${extra}" type="text" value="${valor ?? ''}" title="${valor ?? ''}" placeholder="${dica}" aria-label="${dica || prop}" data-acao-digitar="ficha.item" data-arg="${lista}|${i}|${prop}">`;
+  const rotulado = (rotulo, controle) => html`<label class="campo"><span class="campo__rotulo">${rotulo}</span>${controle}</label>`;
+  const seletorRank = (lista, i, valor, prefixo = '') => html`<select class="entrada entrada--mini entrada--rank" aria-label="Rank" data-acao-mudar="ficha.item" data-arg="${lista}|${i}|rank">
+    ${RANKS.map(r => html`<option value="${r}" ${valor === r ? 'selected' : ''}>${prefixo}${r}</option>`)}
+  </select>`;
+
+  // Caixa de texto que cresce com o conteúdo
+  const caixaTexto = (valor, acao, arg, dica) =>
+    html`<textarea class="entrada entrada--texto bw-no-autosize" rows="2" placeholder="${dica}" aria-label="${dica}" data-acao-digitar="${acao}" data-arg="${arg}">${valor || ''}</textarea>`;
+
+  // Ícone de habilidade: imagem enviada, link ou emoji de reserva
+  const iconeSlot = (lista, i, icone, reserva) => {
+    const src = sanitizeImageSrc(icone);
+    const link = /^https?:\/\//i.test(String(icone || '')) ? icone : '';
+    return html`<div class="icone-slot">
+      <div class="icone-slot__moldura" data-reserva="${reserva}">${src ? html`<img src="${src}" alt="">` : html`<span aria-hidden="true">${reserva}</span>`}</div>
+      <div class="icone-slot__acoes no-print">
+        <label class="btn btn--pequeno btn--fantasma" title="Enviar imagem">🖼️<input type="file" accept="image/*" hidden data-acao-mudar="ficha.iconeArquivo" data-arg="${lista}|${i}"></label>
+        <details class="icone-slot__link">
+          <summary class="btn btn--pequeno btn--fantasma" title="Usar link de imagem">🔗</summary>
+          <div class="icone-slot__pop">
+            <input class="entrada entrada--mini" type="url" value="${link}" placeholder="https://… (link da imagem)" aria-label="Link da imagem" data-acao-mudar="ficha.iconeLink" data-arg="${lista}|${i}">
+            <small>Cole o link de uma imagem (ex.: i.imgur.com/….png). Ícone por link também aparece na exportação do Roll20.</small>
+          </div>
+        </details>
+        ${src ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.iconeLimpar" data-arg="${lista}|${i}" title="Limpar ícone" aria-label="Limpar ícone">✕</button>` : ''}
+      </div>
+    </div>`;
+  };
+
+  B.mover = mover;
+
+  const vazio = texto => html`<p class="ficha-vazio">${texto}</p>`;
+  const busca = pickerHTML => html`<div class="ficha-busca no-print">${cru(pickerHTML)}</div>`;
+
+  // ------------------------------------------------------------------ Perícias
+  function competencias(s, catalog) {
+    const picker = renderSearchPicker('sheet-comp',
+      catalog.competencies.map((c, i) => ({ value: i, label: c.name, group: `${c.attr} • ${c.category || ''}`, hint: c.desc, owned: s.competencies.some(x => (x.name || '').toLowerCase() === c.name.toLowerCase()) })),
+      i => pullCompetencyToSheet(i),
+      { placeholder: '🔍 Buscar competência ou ofício', inputCls: 'text-cyan-200 border-cyan-500/50' });
+    const linhas = s.competencies.map((c, i) => {
+      const elemental = (c.name || '').toLowerCase().startsWith('controle elemental');
+      return html`<div class="comp">
+        <input class="entrada entrada--mini" type="text" value="${c.name || ''}" placeholder="Perícia / Ofício" aria-label="Nome da competência" data-acao-digitar="ficha.compTexto" data-arg="${i}|name">
+        <select class="entrada entrada--mini" aria-label="Atributo" data-acao-mudar="ficha.compTexto" data-arg="${i}|attr">
+          ${ATRS.map(a => html`<option value="${a}" ${c.attr === a ? 'selected' : ''}>${a}</option>`)}
+        </select>
+        <input class="entrada entrada--mini entrada--num comp__nivel" id="comp-lvl-${i}" type="number" min="${elemental ? -4 : 0}" max="4" value="${c.level}" data-sinal="${sinal(c.level)}" aria-label="Nível" data-acao-digitar="ficha.compNivel" ${elemental ? html`data-acao-mudar="ficha.redesenhar"` : ''} data-arg="${i}">
+        <button type="button" class="btn btn--pequeno btn--fantasma btn--icone no-print" data-acao="ficha.rolarComp" data-arg="${i}" title="Rolar teste desta competência">🎲</button>
+        ${mover('competencies', i, s.competencies.length)}
+        ${remover('competencies', i)}
+      </div>`;
+    });
+    const acoes = html`<button type="button" class="btn btn--pequeno" data-acao="ficha.ordenarComp" title="Ordenar por valor (maior → menor), depois alfabética">⇅ Ordenar</button>${botaoNovo('ficha.novo', 'competencies')}`;
+    return janela('🎯 Competências', s.competencies.length, acoes, html`
+      ${busca(picker)}
+      <p class="ficha-legenda">−1 Fraqueza · 0 Leigo · +1 Iniciante · +2 Amador · +3 Intermediário · +4 Avançado</p>
+      ${linhas}`);
+  }
+
+  function maestrias(s, catalog) {
+    const picker = renderSearchPicker('sheet-mastery',
+      catalog.masteries.map((m, i) => ({ value: i, label: m.name, group: m.category || 'Arma', hint: m.desc, owned: s.masteries.some(x => (x.name || '').toLowerCase() === m.name.toLowerCase()) })),
+      i => pullMasteryToSheet(i),
+      { placeholder: '🔍 Buscar maestria', inputCls: 'text-amber-200 border-amber-500/50' });
+    const livres = num(s.progression?.masteryPoints);
+    const cartoes = s.masteries.map((m, i) => {
+      const max = m.maxExp !== undefined ? m.maxExp : (MAX_MAESTRIA_PADRAO[num(m.level)] || 350);
+      const pronta = num(m.exp) >= num(max) && num(max) > 0 && num(m.level) < 4;
+      return html`<div class="registro ${pronta ? 'is-pronta' : ''}" id="mastery-card-${i}" data-cor="ouro">
+        <div class="registro__linha">
+          ${campoItem('masteries', i, 'name', m.name, 'Ex: Arma Versátil, Catalisador…', 'registro__nome')}
+          ${mover('masteries', i, s.masteries.length)}
+          ${remover('masteries', i)}
+        </div>
+        <div class="registro__campos registro__campos--maestria">
+          ${rotulado('Nível', html`<input class="entrada entrada--mini entrada--num" type="number" min="0" max="4" value="${m.level}" data-acao-mudar="ficha.maestria" data-arg="${i}|level">`)}
+          ${rotulado('EXP atual', html`<input class="entrada entrada--mini entrada--num" type="number" min="0" value="${m.exp ?? 0}" data-acao-digitar="ficha.maestria" data-arg="${i}|exp">`)}
+          ${rotulado('EXP máx.', html`<input class="entrada entrada--mini entrada--num" type="number" min="1" value="${max}" data-acao-digitar="ficha.maestria" data-arg="${i}|maxExp">`)}
+          ${rotulado('Bônus', html`<span class="registro__valor">${formatMod(getMasteryBonusFromLevel(m.level))}</span>`)}
+        </div>
+        ${livres > 0 ? html`<div class="registro__linha registro__linha--fim no-print">
+          <span class="campo__rotulo">Alocar pontos</span>
+          <input class="entrada entrada--mini entrada--num registro__curto" id="mastery-alloc-${i}" type="number" min="1" max="${livres}" value="${Math.min(livres, Math.max(1, num(max) - num(m.exp)))}" aria-label="Pontos a alocar">
+          <button type="button" class="btn btn--pequeno btn--primario" data-acao="ficha.alocarMaestria" data-arg="${i}">⬇ Alocar</button>
+        </div>` : ''}
+        <div class="registro__aviso ${pronta ? '' : 'hidden'}" id="mastery-ready-${i}">
+          <span>✨ Pronta para subir de nível!</span>
+          ${isWeaponMastery(m) ? html`<button type="button" class="btn btn--pequeno btn--primario no-print" data-acao="ficha.subirMaestria" data-arg="${i}" title="Desconta a EXP do nível, sobe +1 nível e ajusta o Máx. para o próximo nível">⬆️ Subir nível</button>` : ''}
+        </div>
+      </div>`;
+    });
+    return janela('⚒️ Maestrias', s.masteries.length, botaoNovo('ficha.novo', 'masteries'), html`
+      ${busca(picker)}
+      <p class="ficha-legenda">Nv 1 (0) · Nv 2 (+1) · Nv 3 (+2) · Nv 4 (+3)</p>
+      <div class="pontos ${livres > 0 ? 'is-ativo' : ''}">
+        <span class="campo__rotulo">Pontos de Maestria livres</span>
+        <span class="pontos__ctrl no-print">
+          <button type="button" class="btn btn--pequeno" data-acao="ficha.poolMaestria" data-arg="-1" aria-label="Menos um ponto">−</button>
+          <input class="entrada entrada--mini entrada--num" type="number" min="0" value="${livres}" aria-label="Pontos livres" data-acao-mudar="ficha.poolMaestriaValor">
+          <button type="button" class="btn btn--pequeno" data-acao="ficha.poolMaestria" data-arg="1" aria-label="Mais um ponto">+</button>
+        </span>
+        <small>Vêm da EXP de personagem. Use "Alocar" numa maestria para colocar os pontos nela.</small>
+      </div>
+      ${cartoes}`);
+  }
+
+  function vantagens(s, catalog) {
+    const picker = renderSearchPicker('sheet-adv',
+      catalog.advantages.map((v, i) => ({ value: i, label: v.name, group: v.category, hint: v.desc, owned: s.advantages.some(x => (x.name || '').toLowerCase() === v.name.toLowerCase()) })),
+      i => pullAdvantageToSheet(i),
+      { placeholder: '🔍 Buscar vantagem', inputCls: 'text-purple-200 border-purple-500/50' });
+    const cartoes = s.advantages.length
+      ? s.advantages.map((v, i) => html`<div class="registro" data-cor="lavanda">
+          <div class="registro__linha">
+            ${campoItem('advantages', i, 'name', v.name, 'Nome da vantagem', 'registro__nome')}
+            <select class="entrada entrada--mini" aria-label="Categoria" data-acao-mudar="ficha.item" data-arg="advantages|${i}|category">
+              ${CATEGORIAS_VANTAGEM.map(c => html`<option value="${c}" ${v.category === c ? 'selected' : ''}>${c}</option>`)}
+            </select>
+            ${mover('advantages', i, s.advantages.length)}
+            ${remover('advantages', i)}
+          </div>
+          ${caixaTexto(v.desc, 'ficha.item', `advantages|${i}|desc`, 'Efeito da vantagem…')}
+        </div>`)
+      : vazio('Escolha uma vantagem na busca acima para puxar o efeito dela.');
+    return janela('🌟 Vantagens', s.advantages.length, botaoNovo('ficha.novo', 'advantages'), html`${busca(picker)}${cartoes}`);
+  }
+
+  B.pericias = s => {
+    const catalog = getGrimoireCatalog();
+    return html`<div id="sheet-sec-comp" class="ficha-colunas ficha-colunas--pericias">${competencias(s, catalog)}${maestrias(s, catalog)}${vantagens(s, catalog)}</div>`;
+  };
+
+  // ------------------------------------------------------------------ Habilidades
+  // Cartão de habilidade com ícone, nome, rank opcional e descrição
+  const cartaoHabilidade = (lista, i, h, total, { cor, reserva, dicaNome, dicaDesc, comRank }) => html`<div class="registro registro--icone" data-cor="${cor}">
+    ${iconeSlot(lista, i, h.icon, reserva)}
+    <div class="registro__corpo">
+      <div class="registro__linha">
+        ${campoItem(lista, i, 'name', h.name, dicaNome, 'registro__nome')}
+        ${comRank ? seletorRank(lista, i, h.rank) : ''}
+        ${mover(lista, i, total)}
+        ${remover(lista, i)}
+      </div>
+      ${caixaTexto(h.desc, 'ficha.item', `${lista}|${i}|desc`, dicaDesc)}
+    </div>
+  </div>`;
+
+  B.habilidades = s => {
+    const catalog = getGrimoireCatalog();
+    const fontes = janela('✨ Habilidades Fonte', s.sourceSkills.length, botaoNovo('ficha.novo', 'sourceSkills'), html`
+      ${busca(renderSearchPicker('sheet-source',
+        catalog.sourceSkills.map((sk, i) => ({ value: i, label: sk.name, icon: sk.icon || '✨', group: sk.category, hint: sk.desc, owned: s.sourceSkills.some(x => (x.name || '').toLowerCase() === sk.name.toLowerCase()) })),
+        i => pullSourceSkillToSheet(i),
+        { placeholder: '🔍 Buscar Fonte (Rank F)', inputCls: 'text-amber-200 border-amber-500/50' }))}
+      ${s.sourceSkills.length
+        ? s.sourceSkills.map((f, i) => cartaoHabilidade('sourceSkills', i, f, s.sourceSkills.length, { cor: 'ouro', reserva: '✨', dicaNome: 'Ex: Kan, Golpeador, Eshar…', dicaDesc: 'Efeito base da Fonte (Rank F)…' }))
+        : vazio('Puxe suas Fontes (Kan, Golpeador, Eshar, Mayar…) na busca acima.')}`);
+
+    const racaSkills = catalog.allSkills.map((sk, i) => ({ sk, i })).filter(({ sk }) => sk.sectionId === 'racas');
+    const raca = janela('🧬 Habilidades de Raça', s.raceSkills.length, botaoNovo('ficha.novo', 'raceSkills'), html`
+      ${busca(renderSearchPicker('sheet-raceskill',
+        racaSkills.map(({ sk, i }) => ({ value: i, label: sk.name, icon: sk.icon || '🧬', group: `${sk.category} • Rank ${sk.rank}`, hint: sk.desc, owned: s.raceSkills.some(x => (x.name || '').toLowerCase() === (sk.rawName || sk.name).toLowerCase()) })),
+        i => pullGrimoireSkillToList('raceSkills', i),
+        { placeholder: '🔍 Buscar habilidade racial', inputCls: 'text-purple-200 border-purple-500/50' }))}
+      ${s.raceSkills.length
+        ? s.raceSkills.map((r, i) => cartaoHabilidade('raceSkills', i, r, s.raceSkills.length, { cor: 'lavanda', reserva: '🧬', dicaNome: 'Nome da habilidade racial', dicaDesc: 'Descrição, custos e efeitos…', comRank: true }))
+        : vazio('Escolha sua Raça na Identidade ou puxe uma habilidade racial acima.')}`);
+
+    const classeSkills = catalog.allSkills.map((sk, i) => ({ sk, i })).filter(({ sk }) => sk.sectionId === 'classes' || sk.sectionId === 'subclasses');
+    const classe = janela('⚔️ Habilidades de Classe', s.classSkills.length, botaoNovo('ficha.novo', 'classSkills'), html`
+      ${busca(renderSearchPicker('sheet-classskill',
+        classeSkills.map(({ sk, i }) => ({ value: i, label: sk.name, icon: sk.icon || '⚔️', group: `${sk.sourceItemTitle} • Rank ${sk.rank}`, hint: sk.desc, owned: s.classSkills.some(x => (x.name || '').toLowerCase() === (sk.rawName || sk.name).toLowerCase()) })),
+        i => pullGrimoireSkillToList('classSkills', i),
+        { placeholder: '🔍 Buscar habilidade de classe/subclasse', inputCls: 'text-cyan-200 border-cyan-500/50' }))}
+      ${s.classSkills.length
+        ? s.classSkills.map((c, i) => cartaoHabilidade('classSkills', i, c, s.classSkills.length, { cor: 'ciano', reserva: '⚔️', dicaNome: 'Nome da habilidade de classe', dicaDesc: 'Descrição, custos e efeitos…', comRank: true }))
+        : vazio('Puxe sua especialização de classe ou subclasse na busca acima.')}`);
+
+    return html`<div id="sheet-sec-skills" class="ficha-colunas">${fontes}${raca}${classe}</div>`;
+  };
+
+  // ------------------------------------------------------------------ Slots
+  // Previsão de slots: previstos pela classe/atributos x preenchidos (computeExpectedSlots)
+  function orcamento(s, tipo) {
+    ensureSheetProgression(s);
+    const exp = computeExpectedSlots(s);
+    const meus = exp[tipo];
+    const livresQualquer = exp.any.length;
+    const preenchidos = countFilledSlots(tipo === 'tech' ? s.techniques : s.spells);
+    const sobra = meus.length - preenchidos;
+    const partes = {};
+    meus.forEach(sl => { (partes[sl.from] = partes[sl.from] || []).push(sl.rank); });
+    const detalhe = Object.entries(partes).map(([de, ranks]) => `${de}: ${ranks.join(', ')}`).join(' • ');
+    return html`<div class="orcamento" data-estado="${sobra > 0 ? 'livre' : sobra < 0 ? 'acima' : 'ok'}">
+      <span>📦 Previstos <b>${meus.length}</b>${livresQualquer ? ` (+${livresQualquer} livre p/ Técnica ou Magia)` : ''} · Preenchidos <b>${preenchidos}</b> ·
+        <strong class="orcamento__sobra">${sobra >= 0 ? `${sobra} disponível(is)` : `${-sobra} acima do previsto`}</strong></span>
+      <span class="orcamento__ctrl no-print">
+        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.slotManual" data-arg="${tipo}|1" title="Slot bônus manual (ex.: Path, item, Mestre)">＋</button>
+        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.slotManual" data-arg="${tipo}|-1" title="Remover slot bônus manual">−</button>
+      </span>
+      <small class="orcamento__detalhe">${detalhe || 'Sem classe reconhecida no grimório'}</small>
+    </div>`;
+  }
+
+  const textoBonus = (rotulo, valor) => {
+    const extras = calcRecommendedSlots(valor);
+    return `Bônus por ${rotulo} (${valor}): ${extras.length ? extras.map(r => `+1 Rank ${r}`).join(', ') : `Nenhum extra (${rotulo === 'Destreza' ? 'DES' : 'CON'} < 10)`}`;
+  };
+
+  // Skill reserva do slot (troca no Descanso Longo)
+  function reserva(lista, i, slot) {
+    const r = slot.reserve || {};
+    const tem = String(r.name || '').trim();
+    const magia = lista === 'spells';
+    const arg = p => `${lista}|${i}|${p}`;
+    return html`<details class="reserva" ${tem ? 'open' : ''}>
+      <summary>🧠 Skill reserva do slot <span class="reserva__dica">(troca no Descanso Longo · Rank ${slot.rank || 'E'})</span>${tem ? html` <strong>${r.name}</strong>` : ''}</summary>
+      ${sheetCannotLongRest() ? html`<p class="reserva__aviso">⚠️ A raça deste personagem não faz Descanso Longo: não pode usar a troca de skills.</p>` : ''}
+      <div class="registro__linha">
+        <input class="entrada entrada--mini registro__nome" type="text" value="${r.name || ''}" placeholder="Nome da skill guardada (mesmo Rank ${slot.rank || 'E'})" aria-label="Nome da skill reserva" data-acao-mudar="ficha.reservaNome" data-arg="${arg('name')}">
+        ${tem ? html`<button type="button" class="btn btn--pequeno btn--perigo btn--icone no-print" data-acao="ficha.reservaLimpar" data-arg="${lista}|${i}" title="Apagar a reserva" aria-label="Apagar a reserva">✕</button>` : ''}
+      </div>
+      <div class="registro__campos">
+        ${magia ? rotulado('Elemento', html`<input class="entrada entrada--mini" type="text" value="${r.element || ''}" data-acao-digitar="ficha.reserva" data-arg="${arg('element')}">`) : ''}
+        ${rotulado('Custo PA', html`<input class="entrada entrada--mini" type="text" value="${r.costPA || ''}" data-acao-digitar="ficha.reserva" data-arg="${arg('costPA')}">`)}
+        ${rotulado('Custo MP', html`<input class="entrada entrada--mini" type="text" value="${r.costMP || ''}" data-acao-digitar="ficha.reserva" data-arg="${arg('costMP')}">`)}
+      </div>
+      ${caixaTexto(r.desc, 'ficha.reserva', arg('desc'), 'Efeito da skill reserva (fica inutilizável até a troca)…')}
+    </details>`;
+  }
+
+  function slotCartao(lista, i, sl, magia) {
+    const tipoSim = magia ? 'spell' : 'technique';
+    return html`<div class="registro registro--icone" data-cor="${magia ? 'ciano' : 'rosa'}">
+      ${iconeSlot(lista, i, sl.icon, magia ? '🔮' : '🗡️')}
+      <div class="registro__corpo">
+        <div class="registro__linha">
+          <span class="registro__num">#${i + 1}</span>
+          ${campoItem(lista, i, 'name', sl.name, magia ? 'Nome da magia criada' : 'Nome da técnica criada', 'registro__nome')}
+          ${seletorRank(lista, i, sl.rank, 'Rank ')}
+          <button type="button" class="btn btn--pequeno btn--fantasma btn--icone no-print" data-acao="ficha.simularSkill" data-arg="${tipoSim}|${i}" title="Carregar no Simulador de Rolagem & Custos">🎲</button>
+          ${remover(lista, i, magia ? 'Remover magia' : 'Remover técnica')}
+        </div>
+        <div class="registro__campos">
+          ${magia ? rotulado('Elemento', campoItem(lista, i, 'element', sl.element, 'Fogo…')) : ''}
+          ${rotulado('Custo PA', campoItem(lista, i, 'costPA', sl.costPA))}
+          ${rotulado('Custo MP', campoItem(lista, i, 'costMP', sl.costMP))}
+          ${rotulado(magia ? 'Fontes' : 'Fontes unidas', campoItem(lista, i, 'sources', sl.sources, magia ? 'Eshar + Ruach' : 'Ex: Kan + Golpeador'))}
+        </div>
+        ${caixaTexto(sl.desc, 'ficha.item', `${lista}|${i}|desc`, magia ? 'Efeito da magia, dano, área, duração…' : 'Efeito da técnica, dano, alcance, condições…')}
+        ${magia ? reserva(lista, i, sl) : ''}
+      </div>
+    </div>`;
+  }
+
+  B.slots = s => {
+    const tecnicas = janela('🗡️ Slots de Técnicas', s.techniques.length,
+      botaoNovo('ficha.novo', 'techniques', '＋ Slot de Técnica'), html`
+      <p class="ficha-legenda" id="slots-des-summary">${textoBonus('Destreza', s.attributes.DES)}</p>
+      ${orcamento(s, 'tech')}
+      ${s.techniques.length ? s.techniques.map((t, i) => slotCartao('techniques', i, t, false)) : vazio('Nenhum slot de Técnica alocado.')}`);
+    const magias = janela('🔮 Slots de Magias', s.spells.length,
+      botaoNovo('ficha.novo', 'spells', '＋ Slot de Magia'), html`
+      <p class="ficha-legenda" id="slots-con-summary">${textoBonus('Conhecimento', s.attributes.CON)}</p>
+      ${orcamento(s, 'spell')}
+      ${s.spells.length ? s.spells.map((sp, i) => slotCartao('spells', i, sp, true)) : vazio('Nenhum slot de Magia alocado.')}`);
+    return html`<div id="sheet-sec-slots" class="ficha-colunas ficha-colunas--2">${tecnicas}${magias}</div>`;
+  };
+
+  // Imagem de ícone que não carrega (link quebrado, sem internet): volta ao emoji de reserva
+  document.addEventListener('error', ev => {
+    const img = ev.target;
+    const moldura = img && img.tagName === 'IMG' && img.closest('.icone-slot__moldura');
+    if (!moldura) return;
+    const span = document.createElement('span');
+    span.setAttribute('aria-hidden', 'true');
+    span.textContent = moldura.dataset.reserva || '✦';
+    img.replaceWith(span);
+  }, true);
+
+  // ------------------------------------------------------------------ ações
+  const A = BW.ui.acao;
+  const partes = arg => String(arg).split('|');
+
+  // Itens novos: os mesmos valores iniciais da ficha antiga
+  const NOVOS = {
+    competencies: () => ({ name: '', attr: 'INT', level: 1 }),
+    masteries: () => ({ name: '', category: 'Arma', level: 1, exp: 75, maxExp: 350 }),
+    advantages: () => ({ name: '', category: 'Luta', desc: '' }),
+    sourceSkills: () => ({ name: '', category: 'Elemental', icon: '', desc: '' }),
+    raceSkills: () => ({ name: '', type: 'Habilidade Racial', rank: 'E', icon: '', desc: '' }),
+    classSkills: () => ({ name: '', type: 'Habilidade de Classe', rank: 'E', icon: '', desc: '' }),
+    techniques: () => ({ name: '', rank: 'E', costPA: '2', costMP: '0', sources: '', icon: '', desc: '' }),
+    spells: () => ({ name: '', rank: 'E', element: 'Neutro', costPA: '2', costMP: '2', sources: '', icon: '', desc: '' })
+  };
+  A('ficha.novo', lista => { if (NOVOS[lista]) addSheetListItem(lista, NOVOS[lista]()); });
+  A('ficha.mover', arg => { const [lista, i, d] = partes(arg); moveSheetListItem(lista, Number(i), Number(d)); });
+  A('ficha.remover', arg => { const [lista, i] = partes(arg); removeSheetListItem(lista, Number(i)); });
+  A('ficha.item', (arg, el) => {
+    const [lista, i, prop] = partes(arg);
+    updateSheetListItem(lista, Number(i), prop, el.value);
+  });
+
+  // Ícones de habilidade
+  A('ficha.iconeArquivo', (arg, el, ev) => { const [lista, i] = partes(arg); handleSheetSkillIconUpload(ev, lista, Number(i)); });
+  A('ficha.iconeLink', (arg, el) => { const [lista, i] = partes(arg); setSheetSkillIconLink(lista, Number(i), el.value); });
+  A('ficha.iconeLimpar', arg => { const [lista, i] = partes(arg); clearSheetSkillIcon(lista, Number(i)); });
+
+  // Competências
+  A('ficha.compTexto', (arg, el) => { const [i, prop] = partes(arg); updateSheetCompetency(Number(i), prop, el.value); });
+  A('ficha.compNivel', (i, el) => {
+    updateSheetCompetency(Number(i), 'level', Number(el.value));
+    el.dataset.sinal = sinal(el.value);
+  });
+  A('ficha.rolarComp', i => quickRollCompetency(Number(i)));
+  A('ficha.ordenarComp', () => sortSheetCompetencies());
+
+  // Maestrias
+  A('ficha.maestria', (arg, el) => { const [i, prop] = partes(arg); updateSheetMasteryField(Number(i), prop, Number(el.value)); });
+  A('ficha.poolMaestria', d => adjustMasteryPool(Number(d)));
+  A('ficha.poolMaestriaValor', (_, el) => setMasteryPool(el.value));
+  A('ficha.alocarMaestria', i => allocateMasteryPoints(Number(i), document.getElementById(`mastery-alloc-${i}`).value));
+  A('ficha.subirMaestria', i => levelUpWeaponMastery(Number(i)));
+
+  // Slots
+  A('ficha.simularSkill', arg => { const [tipo, i] = partes(arg); loadSkillIntoSimulator(tipo, Number(i)); });
+  A('ficha.slotManual', arg => { const [tipo, d] = partes(arg); adjustManualSlots(tipo, Number(d)); });
+  A('ficha.reserva', (arg, el) => {
+    const [lista, i, prop] = partes(arg);
+    updateSlotReserve(lista, Number(i), prop, el.value);
+  });
+  A('ficha.reservaNome', (arg, el) => { const [lista, i] = partes(arg); updateSlotReserve(lista, Number(i), 'name', el.value); renderCharacterSheetView(); });
+  A('ficha.reservaLimpar', arg => { const [lista, i] = partes(arg); clearSlotReserve(lista, Number(i)); });
 })();
 
 </script>
@@ -15326,28 +15878,6 @@ function clearSlotReserve(listKey, i) {
   renderCharacterSheetView();
 }
 
-function renderSlotReserveHTML(listKey, i, slot) {
-  const r = slot.reserve || {};
-  const has = String(r.name || '').trim();
-  const isSpell = listKey === 'spells';
-  const blocked = sheetCannotLongRest();
-  return `
-    <details class="bw-reserve ${has ? 'has-reserve' : ''}" ${has ? 'open' : ''}>
-      <summary>🧠 Skill reserva do slot <span>(troca no Descanso Longo • Rank ${esc(slot.rank || 'E')})</span>${has ? ` <strong>${esc(r.name)}</strong>` : ''}</summary>
-      ${blocked ? '<p class="bw-reserve-warn">⚠️ A raça deste personagem não faz Descanso Longo: não pode usar a troca de skills.</p>' : ''}
-      <div class="flex items-center gap-2">
-        <input type="text" value="${esc(r.name || '')}" onchange="updateSlotReserve('${listKey}', ${i}, 'name', this.value); renderCharacterSheetView();" placeholder="Nome da skill guardada (mesmo Rank ${esc(slot.rank || 'E')})" class="sheet-input flex-1 min-w-0 font-semibold" />
-        ${has ? `<button type="button" onclick="clearSlotReserve('${listKey}', ${i})" class="px-2 py-1 rounded bg-red-950 border border-red-700 text-red-300 text-[11px] cursor-pointer no-print" title="Apagar a reserva">✕</button>` : ''}
-      </div>
-      <div class="grid ${isSpell ? 'grid-cols-3' : 'grid-cols-2'} gap-2 font-mono text-[11px]">
-        ${isSpell ? `<label><span class="block text-[9px] text-slate-400">Elemento</span><input type="text" value="${esc(r.element || '')}" oninput="updateSlotReserve('${listKey}', ${i}, 'element', this.value)" class="sheet-input w-full text-emerald-300" /></label>` : ''}
-        <label><span class="block text-[9px] text-slate-400">Custo PA</span><input type="text" value="${esc(r.costPA || '')}" oninput="updateSlotReserve('${listKey}', ${i}, 'costPA', this.value)" class="sheet-input w-full text-amber-300" /></label>
-        <label><span class="block text-[9px] text-slate-400">Custo MP</span><input type="text" value="${esc(r.costMP || '')}" oninput="updateSlotReserve('${listKey}', ${i}, 'costMP', this.value)" class="sheet-input w-full text-cyan-300" /></label>
-      </div>
-      ${renderExpandableSheetTextarea(r.desc || '', `updateSlotReserve('${listKey}', ${i}, 'desc', this.value)`, 'Efeito da skill reserva (fica inutilizável até a troca)...', 2, 'text-xs')}
-    </details>`;
-}
-
 // Depois do Descanso Longo: escolhe quais slots trocam pela reserva
 function openSkillSwapModal() {
   const s = playerSheet;
@@ -15654,9 +16184,7 @@ function updateSheetMasteryField(idx, prop, value) {
 
   const card = document.getElementById(`mastery-card-${idx}`);
   const ready = document.getElementById(`mastery-ready-${idx}`);
-  if (card) {
-    card.className = `p-2 rounded bg-grimoire-950 border ${canLevelUp ? 'border-emerald-400' : 'border-slate-800'} space-y-1.5`;
-  }
+  if (card) card.classList.toggle('is-pronta', canLevelUp);
   if (ready) {
     ready.classList.toggle('hidden', !canLevelUp);
   }
@@ -15800,32 +16328,6 @@ function removeSheetExtraBar(idx) {
   playerSheet.vitals.extraBars.splice(idx, 1);
   savePlayerSheet();
   renderCharacterSheetView();
-}
-
-function renderSheetSkillIconSlot(listKey, idx, iconSrc, borderColor = '#d4af37', fallbackEmoji = '⚔️') {
-  const resolved = sanitizeImageSrc(iconSrc);
-  const hasIcon = resolved.length > 0;
-  return `
-    <div class="flex flex-col items-center gap-1 shrink-0">
-      <div class="moba-skill-icon" style="border-color: ${borderColor};">
-        ${hasIcon
-          ? `<img src="${esc(resolved)}" alt="Ícone" onerror="this.style.display='none'" />`
-          : `<span class="text-slate-400 text-lg">${fallbackEmoji}</span>`}
-      </div>
-      <label class="px-1.5 py-0.5 rounded mmo-btn text-[9px] text-cyan-300 font-mono cursor-pointer text-center leading-tight no-print">
-        🖼️ Ícone
-        <input type="file" accept="image/*" class="hidden" onchange="handleSheetSkillIconUpload(event, '${listKey}', ${idx})" />
-      </label>
-      <details class="bw-icon-link no-print">
-        <summary class="px-1.5 py-0.5 rounded mmo-btn text-[9px] text-cyan-300 font-mono cursor-pointer text-center leading-tight">🔗 Link</summary>
-        <div class="bw-icon-link-pop">
-          <input type="url" value="${/^https?:\/\//i.test(String(iconSrc || '')) ? esc(iconSrc) : ''}" placeholder="https://... (link da imagem)" onchange="setSheetSkillIconLink('${listKey}', ${idx}, this.value)" class="sheet-input w-full text-[11px]" />
-          <small>Cole o link de uma imagem (ex.: i.imgur.com/....png). Ícone por link também aparece na exportação do Roll20.</small>
-        </div>
-      </details>
-      ${hasIcon ? `<button type="button" onclick="clearSheetSkillIcon('${listKey}', ${idx})" class="text-[9px] text-red-400 hover:underline cursor-pointer no-print">Limpar</button>` : ''}
-    </div>
-  `;
 }
 
 // Ícone por link (http/https). Página do Imgur vira o link direto da imagem.
@@ -16193,374 +16695,6 @@ function printCharacterSheet() {
 // os encaixa nas abas. Cada um devolve o HTML de uma seção, com o mesmo id
 // de sempre (sheet-sec-*), que o validador e a navegação usam.
 // =========================================================================
-// Competências, Maestrias e Vantagens
-function renderSheetCompBlockHTML(s) {
-  const catalog = getGrimoireCatalog();
-  return `
-      <div id="sheet-sec-comp" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Competências -->
-        <div class="mmo-window overflow-hidden flex flex-col">
-          <div class="px-3.5 py-2.5 mmo-titlebar flex items-center justify-between">
-            <span class="font-display font-bold text-xs text-cyan-300 uppercase">🎯 Competências (${s.competencies.length})</span>
-            <span class="flex items-center gap-1">
-              <button type="button" onclick="sortSheetCompetencies()" title="Ordenar por valor (maior → menor), depois alfabética" class="px-2 py-0.5 rounded mmo-btn text-cyan-200 text-[11px] font-bold cursor-pointer no-print">⇅ Ordenar</button>
-              <button type="button" onclick="addSheetListItem('competencies', { name: '', attr: 'INT', level: 1 })" class="px-2 py-0.5 rounded mmo-btn text-cyan-200 text-[11px] font-bold cursor-pointer no-print">＋ Manual</button>
-            </span>
-          </div>
-          <div class="p-3 space-y-2 flex-1 text-xs">
-            <div class="space-y-1 no-print">
-              ${renderSearchPicker('sheet-comp',
-                catalog.competencies.map((c, i) => ({ value: i, label: c.name, group: `${c.attr} • ${c.category || ''}`, hint: c.desc, owned: s.competencies.some(x => (x.name || '').toLowerCase() === c.name.toLowerCase()) })),
-                (i) => pullCompetencyToSheet(i),
-                { placeholder: '🔍 Buscar competência ou ofício', inputCls: 'text-cyan-200 border-cyan-500/50' })}
-            </div>
-            <p class="text-[10px] font-mono text-slate-400">-1 Fraqueza • 0 Leigo • +1 Inic. • +2 Amad. • +3 Inter. • +4 Avanç.</p>
-            ${s.competencies.map((c, i) => {
-              const isElemCtrl = (c.name || '').toLowerCase().startsWith('controle elemental');
-              const minVal = isElemCtrl ? -4 : 0;
-              const valColor = Number(c.level) < 0 ? 'text-rose-400' : 'text-emerald-300';
-              return `
-              <div class="flex items-center gap-1.5">
-                <input type="text" value="${esc(c.name)}" oninput="updateSheetCompetency(${i}, 'name', this.value)" placeholder="Perícia / Ofício" class="sheet-input flex-1 min-w-0" />
-                <select onchange="updateSheetCompetency(${i}, 'attr', this.value)" class="sheet-input text-[11px] font-mono">
-                  ${['FOR','VIT','AGI','DES','INT','MEN','CON','SOR'].map(at => `<option value="${at}" ${c.attr === at ? 'selected' : ''}>${at}</option>`).join('')}
-                </select>
-                <input id="comp-lvl-${i}" type="number" min="${minVal}" max="4" value="${c.level}" oninput="updateSheetCompetency(${i}, 'level', Number(this.value))" class="sheet-input w-12 text-center font-mono font-bold ${valColor}" />
-                <button type="button" onclick="quickRollCompetency(${i})" class="px-1.5 py-1 rounded mmo-btn text-[10px] cursor-pointer no-print" title="Rolar teste desta competência">🎲</button>
-                ${renderListMoveButtons('competencies', i, s.competencies.length)}
-                <button type="button" onclick="removeSheetListItem('competencies', ${i})" class="px-1.5 py-1 rounded bg-red-950 text-red-300 text-[10px] cursor-pointer no-print">✕</button>
-              </div>
-            `}).join('')}
-          </div>
-        </div>
-
-        <!-- Maestrias -->
-        <div class="mmo-window overflow-hidden flex flex-col">
-          <div class="px-3.5 py-2.5 mmo-titlebar flex items-center justify-between">
-            <span class="font-display font-bold text-xs text-amber-300 uppercase">⚒️ Maestrias (${s.masteries.length})</span>
-            <button type="button" onclick="addSheetListItem('masteries', { name: '', category: 'Arma', level: 1, exp: 75, maxExp: 350 })" class="px-2 py-0.5 rounded mmo-btn text-amber-200 text-[11px] font-bold cursor-pointer no-print">＋ Manual</button>
-          </div>
-          <div class="p-3 space-y-2 flex-1 text-xs">
-            <div class="space-y-1 no-print">
-              ${renderSearchPicker('sheet-mastery',
-                catalog.masteries.map((m, i) => ({ value: i, label: m.name, group: m.category || 'Arma', hint: m.desc, owned: s.masteries.some(x => (x.name || '').toLowerCase() === m.name.toLowerCase()) })),
-                (i) => pullMasteryToSheet(i),
-                { placeholder: '🔍 Buscar maestria', inputCls: 'text-amber-200 border-amber-500/50' })}
-            </div>
-            <p class="text-[10px] font-mono text-slate-400">Nv 1 (0) • Nv 2 (+1) • Nv 3 (+2) • Nv 4 (+3)</p>
-            ${(() => {
-              const free = Number(s.progression?.masteryPoints) || 0;
-              return `<div class="bw-mastery-pool ${free > 0 ? 'has-points' : ''}">
-                <span>⚒️ Pontos de Maestria livres</span>
-                <span class="flex items-center gap-1 no-print">
-                  <button type="button" onclick="adjustMasteryPool(-1)" class="px-1.5 rounded mmo-btn text-rose-200 cursor-pointer">−</button>
-                  <input type="number" min="0" value="${free}" onchange="setMasteryPool(this.value)" class="sheet-input bw-no-step w-16 text-center font-bold text-amber-200" />
-                  <button type="button" onclick="adjustMasteryPool(1)" class="px-1.5 rounded mmo-btn text-emerald-200 cursor-pointer">+</button>
-                </span>
-                <small>Vêm da EXP de personagem. Use "Alocar" em uma maestria para colocar os pontos nela.</small>
-              </div>`;
-            })()}
-            ${s.masteries.map((m, i) => {
-              const defaultMaxByLvl = { 0: 75, 1: 350, 2: 700, 3: 2100, 4: 2100 };
-              const maxVal = m.maxExp !== undefined ? m.maxExp : (defaultMaxByLvl[Number(m.level)] || 350);
-              const canLevelUp = Number(m.exp) >= Number(maxVal) && Number(maxVal) > 0 && Number(m.level) < 4;
-              return `
-              <div id="mastery-card-${i}" class="p-2 rounded bg-grimoire-950 border ${canLevelUp ? 'border-emerald-400' : 'border-slate-800'} space-y-1.5">
-                <div class="flex items-center gap-1.5">
-                  <input type="text" value="${esc(m.name)}" oninput="updateSheetListItem('masteries', ${i}, 'name', this.value)" placeholder="Ex: Arma Versátil, Catalisador..." class="sheet-input flex-1 min-w-0 font-semibold text-amber-100" />
-                  ${renderListMoveButtons('masteries', i, s.masteries.length)}
-                  <button type="button" onclick="removeSheetListItem('masteries', ${i})" class="px-1.5 py-1 rounded bg-red-950 text-red-300 text-[10px] cursor-pointer no-print">✕</button>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-                  <span class="text-slate-400">Nv: <input type="number" min="0" max="4" value="${m.level}" onchange="updateSheetMasteryField(${i}, 'level', Number(this.value))" class="sheet-input w-10 text-center text-amber-300 font-bold" /></span>
-                  <div class="flex items-center gap-1 text-slate-400">
-                    <span>Atual:</span>
-                    <input type="number" min="0" value="${m.exp ?? 0}" oninput="updateSheetMasteryField(${i}, 'exp', Number(this.value))" class="sheet-input w-14 text-center text-emerald-300 font-bold" />
-                    <span>/ Máx:</span>
-                    <input type="number" min="1" value="${maxVal}" oninput="updateSheetMasteryField(${i}, 'maxExp', Number(this.value))" class="sheet-input w-14 text-center text-cyan-300" />
-                  </div>
-                </div>
-                ${(Number(s.progression?.masteryPoints) || 0) > 0 ? `
-                  <div class="flex items-center justify-end gap-1 text-[10px] font-mono no-print">
-                    <span class="text-slate-400">Alocar</span>
-                    <input id="mastery-alloc-${i}" type="number" min="1" max="${Number(s.progression.masteryPoints) || 0}" value="${Math.min(Number(s.progression.masteryPoints) || 0, Math.max(1, Number(maxVal) - (Number(m.exp) || 0)))}" class="sheet-input w-14 text-center text-amber-200" />
-                    <button type="button" onclick="allocateMasteryPoints(${i}, document.getElementById('mastery-alloc-${i}').value)" class="px-2 py-0.5 rounded mmo-btn-gold font-bold cursor-pointer">⬇ Alocar</button>
-                  </div>` : ''}
-                <div id="mastery-ready-${i}" class="${canLevelUp ? '' : 'hidden'} flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-emerald-400 font-bold">
-                  <span>✨ Pronto para subir de nível!</span>
-                  ${isWeaponMastery(m) ? `<button type="button" onclick="levelUpWeaponMastery(${i})" class="px-2 py-0.5 rounded mmo-btn-gold font-bold cursor-pointer no-print" title="Desconta a EXP do nível, sobe +1 nível e ajusta o Máx. para o próximo nível">⬆️ Subir nível</button>` : ''}
-                </div>
-              </div>
-            `}).join('')}
-          </div>
-        </div>
-
-        <!-- Vantagens -->
-        <div class="mmo-window overflow-hidden flex flex-col">
-          <div class="px-3.5 py-2.5 mmo-titlebar flex items-center justify-between">
-            <span class="font-display font-bold text-xs text-purple-300 uppercase">🌟 Vantagens (${s.advantages.length})</span>
-            <button type="button" onclick="addSheetListItem('advantages', { name: '', category: 'Luta', desc: '' })" class="px-2 py-0.5 rounded mmo-btn text-purple-200 text-[11px] font-bold cursor-pointer no-print">＋ Manual</button>
-          </div>
-          <div class="p-3 space-y-2 flex-1 text-xs">
-            <div class="space-y-1 no-print">
-              ${renderSearchPicker('sheet-adv',
-                catalog.advantages.map((v, i) => ({ value: i, label: v.name, group: v.category, hint: v.desc, owned: s.advantages.some(x => (x.name || '').toLowerCase() === v.name.toLowerCase()) })),
-                (i) => pullAdvantageToSheet(i),
-                { placeholder: '🔍 Buscar vantagem', inputCls: 'text-purple-200 border-purple-500/50' })}
-            </div>
-            ${s.advantages.length === 0
-              ? `<p class="text-[11px] text-slate-400 italic">Selecione uma vantagem no dropdown acima para puxar seu efeito automaticamente.</p>`
-              : s.advantages.map((v, i) => `
-                <div class="p-2 rounded bg-grimoire-950 border border-purple-500/30 space-y-1">
-                  <div class="flex items-center gap-1.5">
-                    <input type="text" value="${esc(v.name)}" oninput="updateSheetListItem('advantages', ${i}, 'name', this.value)" placeholder="Nome da Vantagem" class="sheet-input flex-1 min-w-0 font-semibold text-purple-200" />
-                    <select onchange="updateSheetListItem('advantages', ${i}, 'category', this.value)" class="sheet-input text-[10px] font-mono">
-                      ${['Luta','Aventura','Arcano','Devoção'].map(cat => `<option value="${cat}" ${v.category === cat ? 'selected' : ''}>${cat}</option>`).join('')}
-                    </select>
-                    ${renderListMoveButtons('advantages', i, s.advantages.length)}
-                    <button type="button" onclick="removeSheetListItem('advantages', ${i})" class="px-1.5 py-1 rounded bg-red-950 text-red-300 text-[10px] cursor-pointer no-print">✕</button>
-                  </div>
-                  ${renderExpandableSheetTextarea(v.desc, `updateSheetListItem('advantages', ${i}, 'desc', this.value)`, 'Efeito da vantagem...', 2, 'text-[11px]')}
-                </div>
-              `).join('')
-            }
-          </div>
-        </div>
-      </div>
-`;
-}
-
-// Habilidades Fonte, de Raça e de Classe
-function renderSheetSkillsBlockHTML(s) {
-  const catalog = getGrimoireCatalog();
-  return `
-      <div id="sheet-sec-skills" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Fontes -->
-        <div class="mmo-window-gold overflow-hidden">
-          <div class="px-3.5 py-2.5 mmo-titlebar-gold flex items-center justify-between">
-            <span class="font-display font-bold text-xs text-amber-300 uppercase">✨ Habilidades Fonte (${s.sourceSkills.length})</span>
-            <button type="button" onclick="addSheetListItem('sourceSkills', { name: '', category: 'Elemental', icon: '', desc: '' })" class="px-2 py-0.5 rounded mmo-btn text-amber-200 text-[11px] font-bold cursor-pointer no-print">＋ Manual</button>
-          </div>
-          <div class="p-3 space-y-2.5 text-xs">
-            <div class="space-y-1 no-print">
-              ${renderSearchPicker('sheet-source',
-                catalog.sourceSkills.map((sk, i) => ({ value: i, label: sk.name, icon: sk.icon || '✨', group: sk.category, hint: sk.desc, owned: s.sourceSkills.some(x => (x.name || '').toLowerCase() === sk.name.toLowerCase()) })),
-                (i) => pullSourceSkillToSheet(i),
-                { placeholder: '🔍 Buscar Fonte (Rank F)', inputCls: 'text-amber-200 border-amber-500/50' })}
-            </div>
-            ${s.sourceSkills.length === 0
-              ? `<p class="text-[11px] text-slate-400 italic">Puxe suas Fontes (Kan, Golpeador, Eshar, Mayar...) no seletor acima.</p>`
-              : s.sourceSkills.map((f, i) => `
-              <div class="p-2.5 rounded bg-grimoire-950 border border-amber-500/40 flex gap-2.5 items-start">
-                ${renderSheetSkillIconSlot('sourceSkills', i, f.icon, '#d4af37', '✨')}
-                <div class="flex-1 min-w-0 space-y-1.5">
-                  <div class="flex items-center gap-1.5">
-                    <input type="text" value="${esc(f.name)}" oninput="updateSheetListItem('sourceSkills', ${i}, 'name', this.value)" placeholder="Ex: Kan, Golpeador, Eshar..." class="sheet-input flex-1 min-w-0 font-bold text-amber-200" />
-                    ${renderListMoveButtons('sourceSkills', i, s.sourceSkills.length)}
-                    <button type="button" onclick="removeSheetListItem('sourceSkills', ${i})" class="px-1.5 py-1 rounded bg-red-950 text-red-300 text-[10px] cursor-pointer no-print">✕</button>
-                  </div>
-                  ${renderExpandableSheetTextarea(f.desc, `updateSheetListItem('sourceSkills', ${i}, 'desc', this.value)`, 'Efeito base da Fonte (Rank F)...', 2, 'text-[11px]')}
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-
-        <!-- Habilidades de Raça -->
-        <div class="mmo-window-purple overflow-hidden">
-          <div class="px-3.5 py-2.5 mmo-titlebar-purple flex items-center justify-between">
-            <span class="font-display font-bold text-xs text-purple-200 uppercase">🧬 Habilidades de Raça (${s.raceSkills.length})</span>
-            <button type="button" onclick="addSheetListItem('raceSkills', { name: '', type: 'Habilidade Racial', rank: 'E', icon: '', desc: '' })" class="px-2 py-0.5 rounded mmo-btn text-purple-200 text-[11px] font-bold cursor-pointer no-print">＋ Manual</button>
-          </div>
-          <div class="p-3 space-y-2.5 text-xs">
-            <div class="space-y-1 no-print">
-              ${renderSearchPicker('sheet-raceskill',
-                catalog.allSkills
-                  .map((sk, i) => ({ sk, i }))
-                  .filter(({ sk }) => sk.sectionId === 'racas')
-                  .map(({ sk, i }) => ({ value: i, label: sk.name, icon: sk.icon || '🧬', group: `${sk.category} • Rank ${sk.rank}`, hint: sk.desc, owned: s.raceSkills.some(x => (x.name || '').toLowerCase() === (sk.rawName || sk.name).toLowerCase()) })),
-                (i) => pullGrimoireSkillToList('raceSkills', i),
-                { placeholder: '🔍 Buscar habilidade racial', inputCls: 'text-purple-200 border-purple-500/50' })}
-            </div>
-            ${s.raceSkills.length === 0
-              ? `<p class="text-[11px] text-slate-400 italic">Selecione sua Raça no topo ou puxe uma habilidade racial acima.</p>`
-              : s.raceSkills.map((r, i) => `
-              <div class="p-2.5 rounded bg-grimoire-950 border border-purple-500/40 flex gap-2.5 items-start">
-                ${renderSheetSkillIconSlot('raceSkills', i, r.icon, '#a855f7', '🧬')}
-                <div class="flex-1 min-w-0 space-y-1.5">
-                  <div class="flex items-center gap-1.5">
-                    <input type="text" value="${esc(r.name)}" oninput="updateSheetListItem('raceSkills', ${i}, 'name', this.value)" placeholder="Nome da Habilidade Racial" class="sheet-input flex-1 min-w-0 font-bold text-purple-200" />
-                    <select onchange="updateSheetListItem('raceSkills', ${i}, 'rank', this.value)" class="sheet-input text-[10px] font-mono text-amber-300">
-                      ${['F','E','D','C','B','A','S'].map(rk => `<option value="${rk}" ${r.rank === rk ? 'selected' : ''}>${rk}</option>`).join('')}
-                    </select>
-                    ${renderListMoveButtons('raceSkills', i, s.raceSkills.length)}
-                    <button type="button" onclick="removeSheetListItem('raceSkills', ${i})" class="px-1.5 py-1 rounded bg-red-950 text-red-300 text-[10px] cursor-pointer no-print">✕</button>
-                  </div>
-                  ${renderExpandableSheetTextarea(r.desc, `updateSheetListItem('raceSkills', ${i}, 'desc', this.value)`, 'Descrição, custos e efeitos...', 2, 'text-[11px]')}
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-
-        <!-- Habilidades de Classe -->
-        <div class="mmo-window overflow-hidden">
-          <div class="px-3.5 py-2.5 mmo-titlebar flex items-center justify-between">
-            <span class="font-display font-bold text-xs text-cyan-300 uppercase">⚔️ Habilidades de Classe (${s.classSkills.length})</span>
-            <button type="button" onclick="addSheetListItem('classSkills', { name: '', type: 'Habilidade de Classe', rank: 'E', icon: '', desc: '' })" class="px-2 py-0.5 rounded mmo-btn text-cyan-200 text-[11px] font-bold cursor-pointer no-print">＋ Manual</button>
-          </div>
-          <div class="p-3 space-y-2.5 text-xs">
-            <div class="space-y-1 no-print">
-              ${renderSearchPicker('sheet-classskill',
-                catalog.allSkills
-                  .map((sk, i) => ({ sk, i }))
-                  .filter(({ sk }) => sk.sectionId === 'classes' || sk.sectionId === 'subclasses')
-                  .map(({ sk, i }) => ({ value: i, label: sk.name, icon: sk.icon || '⚔️', group: `${sk.sourceItemTitle} • Rank ${sk.rank}`, hint: sk.desc, owned: s.classSkills.some(x => (x.name || '').toLowerCase() === (sk.rawName || sk.name).toLowerCase()) })),
-                (i) => pullGrimoireSkillToList('classSkills', i),
-                { placeholder: '🔍 Buscar habilidade de classe/subclasse', inputCls: 'text-cyan-200 border-cyan-500/50' })}
-            </div>
-            ${s.classSkills.length === 0
-              ? `<p class="text-[11px] text-slate-400 italic">Puxe sua especialização de classe ou subclasse no seletor acima.</p>`
-              : s.classSkills.map((cl, i) => `
-              <div class="p-2.5 rounded bg-grimoire-950 border border-cyan-500/40 flex gap-2.5 items-start">
-                ${renderSheetSkillIconSlot('classSkills', i, cl.icon, '#38bdf8', '⚔️')}
-                <div class="flex-1 min-w-0 space-y-1.5">
-                  <div class="flex items-center gap-1.5">
-                    <input type="text" value="${esc(cl.name)}" oninput="updateSheetListItem('classSkills', ${i}, 'name', this.value)" placeholder="Nome da Habilidade de Classe" class="sheet-input flex-1 min-w-0 font-bold text-cyan-200" />
-                    <select onchange="updateSheetListItem('classSkills', ${i}, 'rank', this.value)" class="sheet-input text-[10px] font-mono text-amber-300">
-                      ${['F','E','D','C','B','A','S'].map(rk => `<option value="${rk}" ${cl.rank === rk ? 'selected' : ''}>${rk}</option>`).join('')}
-                    </select>
-                    ${renderListMoveButtons('classSkills', i, s.classSkills.length)}
-                    <button type="button" onclick="removeSheetListItem('classSkills', ${i})" class="px-1.5 py-1 rounded bg-red-950 text-red-300 text-[10px] cursor-pointer no-print">✕</button>
-                  </div>
-                  ${renderExpandableSheetTextarea(cl.desc, `updateSheetListItem('classSkills', ${i}, 'desc', this.value)`, 'Descrição, custos e efeitos...', 2, 'text-[11px]')}
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      </div>
-`;
-}
-
-// Slots de Técnicas e Magias
-function renderSheetSlotsBlockHTML(s) {
-  const desExtras = calcRecommendedSlots(s.attributes.DES);
-  const conExtras = calcRecommendedSlots(s.attributes.CON);
-  return `
-      <div id="sheet-sec-slots" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- SLOTS DE TÉCNICAS -->
-        <div class="mmo-window overflow-hidden">
-          <div class="px-4 py-2.5 mmo-titlebar flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="font-display font-bold text-xs sm:text-sm text-rose-300 uppercase tracking-wider">🗡️ Slots de Técnicas (${s.techniques.length})</span>
-              <p id="slots-des-summary" class="text-[10px] font-mono text-slate-400">
-                Bônus por Destreza (${s.attributes.DES}): ${desExtras.length > 0 ? desExtras.map(r => `+1 Rank ${r}`).join(', ') : 'Nenhum extra (DES < 10)'}
-              </p>
-              ${renderSlotsBudgetLine(s, 'tech')}
-            </div>
-            <button type="button" onclick="addSheetListItem('techniques', { name: '', rank: 'E', costPA: '2', costMP: '0', sources: '', icon: '', desc: '' })" class="px-2.5 py-1 rounded mmo-btn text-rose-200 text-xs font-bold cursor-pointer no-print">
-              ＋ Slot Técnica
-            </button>
-          </div>
-          <div class="p-3.5 space-y-3 text-xs">
-            ${s.techniques.length === 0
-              ? `<p class="text-slate-400 italic text-center py-4">Nenhum slot de Técnica alocado.</p>`
-              : s.techniques.map((t, i) => `
-                <div class="skill-card rounded p-3 border-rose-500/40 flex gap-3 items-start">
-                  ${renderSheetSkillIconSlot('techniques', i, t.icon, '#fb7185', '🗡️')}
-                  <div class="flex-1 min-w-0 space-y-2">
-                    <div class="flex items-center gap-2">
-                      <span class="px-1.5 py-0.5 rounded bg-rose-950 border border-rose-500/50 font-mono text-[10px] text-rose-300 font-bold">#${i + 1}</span>
-                      <input type="text" value="${esc(t.name)}" oninput="updateSheetListItem('techniques', ${i}, 'name', this.value)" placeholder="Nome da Técnica Criada" class="sheet-input flex-1 min-w-0 font-bold text-rose-200" />
-                      <select onchange="updateSheetListItem('techniques', ${i}, 'rank', this.value)" class="sheet-input font-mono font-bold text-amber-300">
-                        ${['F','E','D','C','B','A','S'].map(rk => `<option value="${rk}" ${t.rank === rk ? 'selected' : ''}>Rank ${rk}</option>`).join('')}
-                      </select>
-                      <button type="button" onclick="loadSkillIntoSimulator('technique', ${i})" class="px-2 py-1 rounded mmo-btn text-amber-300 text-[11px] font-bold cursor-pointer no-print" title="Carregar no Simulador de Rolagem & Custos">🎲</button>
-                      <button type="button" onclick="removeSheetListItem('techniques', ${i})" class="px-2 py-1 rounded bg-red-950 border border-red-700 text-red-300 text-[11px] cursor-pointer no-print">🗑️</button>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2 font-mono text-[11px]">
-                      <div>
-                        <label class="block text-[9px] text-slate-400">Custo PA</label>
-                        <input type="text" value="${esc(t.costPA)}" oninput="updateSheetListItem('techniques', ${i}, 'costPA', this.value)" class="sheet-input w-full text-amber-300" />
-                      </div>
-                      <div>
-                        <label class="block text-[9px] text-slate-400">Custo MP</label>
-                        <input type="text" value="${esc(t.costMP)}" oninput="updateSheetListItem('techniques', ${i}, 'costMP', this.value)" class="sheet-input w-full text-cyan-300" />
-                      </div>
-                      <div>
-                        <label class="block text-[9px] text-slate-400">Fontes Unidas</label>
-                        <input type="text" value="${esc(t.sources)}" oninput="updateSheetListItem('techniques', ${i}, 'sources', this.value)" placeholder="Ex: Kan + Golpeador" class="sheet-input w-full" />
-                      </div>
-                    </div>
-                    ${renderExpandableSheetTextarea(t.desc, `updateSheetListItem('techniques', ${i}, 'desc', this.value)`, 'Efeito da técnica, dano, alcance, condições...', 2, 'text-xs')}
-                  </div>
-                </div>
-              `).join('')
-            }
-          </div>
-        </div>
-
-        <!-- SLOTS DE MAGIAS -->
-        <div class="mmo-window overflow-hidden">
-          <div class="px-4 py-2.5 mmo-titlebar flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="font-display font-bold text-xs sm:text-sm text-cyan-300 uppercase tracking-wider">🔮 Slots de Magias (${s.spells.length})</span>
-              <p id="slots-con-summary" class="text-[10px] font-mono text-slate-400">
-                Bônus por Conhecimento (${s.attributes.CON}): ${conExtras.length > 0 ? conExtras.map(r => `+1 Rank ${r}`).join(', ') : 'Nenhum extra (CON < 10)'}
-              </p>
-              ${renderSlotsBudgetLine(s, 'spell')}
-            </div>
-            <button type="button" onclick="addSheetListItem('spells', { name: '', rank: 'E', element: 'Neutro', costPA: '2', costMP: '2', sources: '', icon: '', desc: '' })" class="px-2.5 py-1 rounded mmo-btn text-cyan-200 text-xs font-bold cursor-pointer no-print">
-              ＋ Slot Magia
-            </button>
-          </div>
-          <div class="p-3.5 space-y-3 text-xs">
-            ${s.spells.length === 0
-              ? `<p class="text-slate-400 italic text-center py-4">Nenhum slot de Magia alocado.</p>`
-              : s.spells.map((sp, i) => `
-                <div class="skill-card rounded p-3 border-cyan-500/40 flex gap-3 items-start">
-                  ${renderSheetSkillIconSlot('spells', i, sp.icon, '#38bdf8', '🔮')}
-                  <div class="flex-1 min-w-0 space-y-2">
-                    <div class="flex items-center gap-2">
-                      <span class="px-1.5 py-0.5 rounded bg-cyan-950 border border-cyan-500/50 font-mono text-[10px] text-cyan-300 font-bold">#${i + 1}</span>
-                      <input type="text" value="${esc(sp.name)}" oninput="updateSheetListItem('spells', ${i}, 'name', this.value)" placeholder="Nome da Magia Criada" class="sheet-input flex-1 min-w-0 font-bold text-cyan-200" />
-                      <select onchange="updateSheetListItem('spells', ${i}, 'rank', this.value)" class="sheet-input font-mono font-bold text-amber-300">
-                        ${['F','E','D','C','B','A','S'].map(rk => `<option value="${rk}" ${sp.rank === rk ? 'selected' : ''}>Rank ${rk}</option>`).join('')}
-                      </select>
-                      <button type="button" onclick="loadSkillIntoSimulator('spell', ${i})" class="px-2 py-1 rounded mmo-btn text-amber-300 text-[11px] font-bold cursor-pointer no-print" title="Carregar no Simulador de Rolagem & Custos">🎲</button>
-                      <button type="button" onclick="removeSheetListItem('spells', ${i})" class="px-2 py-1 rounded bg-red-950 border border-red-700 text-red-300 text-[11px] cursor-pointer no-print">🗑️</button>
-                    </div>
-                    <div class="grid grid-cols-4 gap-2 font-mono text-[11px]">
-                      <div>
-                        <label class="block text-[9px] text-slate-400">Elemento</label>
-                        <input type="text" value="${esc(sp.element)}" oninput="updateSheetListItem('spells', ${i}, 'element', this.value)" placeholder="Fogo..." class="sheet-input w-full text-emerald-300" />
-                      </div>
-                      <div>
-                        <label class="block text-[9px] text-slate-400">Custo PA</label>
-                        <input type="text" value="${esc(sp.costPA)}" oninput="updateSheetListItem('spells', ${i}, 'costPA', this.value)" class="sheet-input w-full text-amber-300" />
-                      </div>
-                      <div>
-                        <label class="block text-[9px] text-slate-400">Custo MP</label>
-                        <input type="text" value="${esc(sp.costMP)}" oninput="updateSheetListItem('spells', ${i}, 'costMP', this.value)" class="sheet-input w-full text-cyan-300" />
-                      </div>
-                      <div>
-                        <label class="block text-[9px] text-slate-400">Fontes</label>
-                        <input type="text" value="${esc(sp.sources)}" oninput="updateSheetListItem('spells', ${i}, 'sources', this.value)" placeholder="Eshar + Ruach" class="sheet-input w-full" />
-                      </div>
-                    </div>
-                    ${renderExpandableSheetTextarea(sp.desc, `updateSheetListItem('spells', ${i}, 'desc', this.value)`, 'Efeito da magia, dano, área, duração...', 2, 'text-xs')}
-                    ${renderSlotReserveHTML('spells', i, sp)}
-                  </div>
-                </div>
-              `).join('')
-            }
-          </div>
-        </div>
-      </div>
-`;
-}
-
 // Inventário estruturado e anotações
 function renderSheetInventoryBlockHTML(s) {
   const carry = calcCarryCapacityKg(s);
@@ -18214,31 +18348,6 @@ function adjustManualSlots(kind, delta) {
   playerSheet.progression.manualSlots[kind] = (Number(playerSheet.progression.manualSlots[kind]) || 0) + delta;
   savePlayerSheet();
   renderCharacterSheetView();
-}
-
-// Texto curto exibido no cabeçalho dos Slots de Técnica/Magia
-function renderSlotsBudgetLine(s, kind) {
-  ensureSheetProgression(s);
-  const exp = computeExpectedSlots(s);
-  const list = kind === 'tech' ? s.techniques : s.spells;
-  const mine = exp[kind];
-  const anyCount = exp.any.length;
-  const filled = countFilledSlots(list);
-  const free = mine.length - filled;
-  const parts = {};
-  mine.forEach(sl => { const key = sl.from; (parts[key] = parts[key] || []).push(sl.rank); });
-  const breakdown = Object.entries(parts).map(([from, ranks]) => `${from}: ${ranks.join(', ')}`).join(' • ');
-  const freeCls = free > 0 ? 'text-emerald-300' : (free < 0 ? 'text-rose-300' : 'text-slate-400');
-  return `
-    <p class="text-[10px] font-mono text-slate-300">
-      📦 Previstos <strong>${mine.length}</strong>${anyCount ? ` (+${anyCount} livre p/ Técnica ou Magia)` : ''} • Preenchidos <strong>${filled}</strong> •
-      <strong class="${freeCls}">${free >= 0 ? `${free} disponível(is)` : `${-free} acima do previsto`}</strong>
-      <span class="no-print">
-        <button type="button" onclick="adjustManualSlots('${kind}', 1)" class="px-1 rounded mmo-btn text-[9px] text-slate-300 cursor-pointer" title="Slot bônus manual (ex: Path, item, Mestre)">+</button><button type="button" onclick="adjustManualSlots('${kind}', -1)" class="px-1 rounded mmo-btn text-[9px] text-slate-300 cursor-pointer" title="Remover slot bônus manual">−</button>
-      </span>
-    </p>
-    <p class="text-[9px] font-mono text-slate-500">${esc(breakdown || 'Sem classe reconhecida no grimório')}</p>
-  `;
 }
 
 // =========================================================================

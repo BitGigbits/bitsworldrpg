@@ -34,6 +34,19 @@
    .ficha-descansos          botões de descanso
    .ficha-identidade         token + campos · .ficha-token(__moldura|__acoes)
    .ficha-campos             grade de campos · --largo · --todo
+   --- abas de listas (screens/ficha-blocos.js) ---
+   .ficha-colunas(--2|--pericias) janelas lado a lado (3 ou 2 colunas; Perícias com a 1ª mais larga)
+   .ficha-lista              pilha de itens dentro de uma janela
+   .ficha-busca              busca do grimório no topo da lista
+   .ficha-legenda            linha de ajuda (escala, bônus)
+   .comp                     linha de competência · .comp__nivel[data-sinal]
+   .registro                 cartão de item (data-cor=ouro|lavanda|ciano|rosa) · .is-pronta
+     __linha(--fim) __nome __num __campos(--maestria) __corpo __valor __curto __aviso · --icone
+   .mover / .mover__botao    ▲▼ reordenar
+   .icone-slot               ícone de habilidade · __moldura __acoes __link __pop
+   .pontos(.is-ativo)        Pontos de Maestria livres · __ctrl
+   .orcamento[data-estado]   previsão de slots · __sobra __ctrl __detalhe
+   .reserva                  skill reserva do slot · __dica __aviso
    ========================================================================= */
 .ficha { display: grid; gap: var(--e-4); padding-bottom: var(--e-6); }
 
@@ -323,8 +336,153 @@
 .ficha-campos--largo { grid-column: span 2; }
 .ficha-campos--todo { grid-column: 1 / -1; }
 
+/* ---- Abas de listas ---- */
+.ficha-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--e-4); align-items: start; }
+.ficha-colunas--2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+.ficha-colunas--pericias { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); }
+.ficha-lista { display: grid; gap: var(--e-2); }
+.ficha-busca { margin-bottom: var(--e-1); }
+.ficha-legenda { margin: 0; font: 600 var(--t-xs)/1.4 var(--f-hud); color: var(--tinta-3); }
+
+.comp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px 54px auto auto auto;
+  align-items: center;
+  gap: var(--e-1);
+}
+.comp__nivel { font-family: var(--f-hud); color: var(--pa); }
+.comp__nivel[data-sinal="neg"] { color: var(--perigo); }
+.comp__nivel[data-sinal="zero"] { color: var(--tinta-2); }
+
+.registro {
+  --cor: var(--roxo-linha);
+  display: grid;
+  gap: var(--e-2);
+  padding: var(--e-2) var(--e-3);
+  background: var(--roxo-700);
+  border-left: 4px solid var(--cor);
+  border-radius: var(--r-1);
+  box-shadow: inset 0 0 0 1px var(--roxo-500);
+}
+.registro[data-cor="ouro"] { --cor: var(--ouro-500); }
+.registro[data-cor="lavanda"] { --cor: var(--lavanda); }
+.registro[data-cor="ciano"] { --cor: var(--bonus); }
+.registro[data-cor="rosa"] { --cor: var(--heroi); }
+.registro.is-pronta { box-shadow: inset 0 0 0 2px var(--pa), 0 0 10px rgba(178, 240, 154, .35); }
+.registro--icone { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.registro__corpo { display: grid; gap: var(--e-2); min-width: 0; }
+.registro__linha { display: flex; align-items: center; gap: var(--e-1); }
+.registro__linha--fim { justify-content: flex-end; }
+.registro__nome { flex: 1 1 auto; min-width: 0; font-weight: 700; color: var(--ouro-300); }
+/* Seletores ao lado do nome ficam do tamanho do texto: o nome leva o resto */
+.registro__linha .entrada:not(.registro__nome) { flex: none; width: auto; }
+.registro__num {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: var(--r-1);
+  background: var(--roxo-950);
+  color: var(--cor);
+  font: 700 var(--t-xs)/1.2 var(--f-hud);
+}
+.registro__campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--e-2); }
+.registro__campos--maestria { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.registro__valor { display: grid; place-items: center; min-height: 34px; font: 700 var(--t-md)/1 var(--f-hud); color: var(--ouro-300); }
+.registro__curto { width: 72px; flex: none; }
+.registro__aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); font: 700 var(--t-sm)/1.2 var(--f-hud); color: var(--pa); }
+
+.mover { display: inline-flex; flex-direction: column; gap: 2px; flex: none; }
+.mover__botao {
+  width: 26px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--roxo-linha);
+  border-radius: 3px;
+  background: var(--roxo-800);
+  color: var(--tinta-2);
+  font-size: 9px;
+  line-height: 1;
+}
+.mover__botao:hover:not(:disabled) { color: var(--ouro-300); border-color: var(--ouro-500); }
+.mover__botao:disabled { opacity: .3; cursor: default; }
+
+.icone-slot { display: grid; justify-items: center; gap: var(--e-1); }
+.icone-slot__moldura {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 2px solid var(--cor, var(--latao));
+  border-radius: var(--r-2);
+  background: var(--roxo-950);
+  font-size: 24px;
+}
+.icone-slot__moldura img { width: 100%; height: 100%; object-fit: cover; }
+.icone-slot__acoes { display: flex; gap: 2px; }
+.icone-slot__acoes .btn { min-height: 26px; padding: 0 6px; }
+.icone-slot__link { position: relative; }
+.icone-slot__link > summary { list-style: none; cursor: pointer; }
+.icone-slot__link > summary::-webkit-details-marker { display: none; }
+.icone-slot__pop {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  z-index: var(--z-topbar);
+  display: grid;
+  gap: var(--e-1);
+  width: 280px;
+  padding: var(--e-2);
+  background: var(--roxo-900);
+  border: 2px solid var(--latao);
+  border-radius: var(--r-1);
+  box-shadow: var(--sombra-janela);
+}
+.icone-slot__pop small { font-size: var(--t-xs); color: var(--tinta-3); }
+
+.pontos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e-1) var(--e-2);
+  padding: var(--e-2) var(--e-3);
+  border: 1.5px dashed var(--roxo-linha);
+  border-radius: var(--r-1);
+}
+.pontos.is-ativo { border-style: solid; border-color: var(--ouro-400); background: rgba(255, 213, 79, .06); }
+.pontos small { grid-column: 1 / -1; font-size: var(--t-xs); color: var(--tinta-3); }
+.pontos__ctrl { display: flex; align-items: center; gap: var(--e-1); }
+.pontos__ctrl .entrada { width: 72px; }
+
+.orcamento {
+  --cor: var(--tinta-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-1) var(--e-2);
+  padding: 6px var(--e-3);
+  background: var(--roxo-950);
+  border-radius: var(--r-1);
+  font: 600 var(--t-xs)/1.4 var(--f-hud);
+  color: var(--tinta-2);
+}
+.orcamento[data-estado="livre"] { --cor: var(--pa); }
+.orcamento[data-estado="acima"] { --cor: var(--perigo); }
+.orcamento b { color: var(--tinta); }
+.orcamento__sobra { color: var(--cor); }
+.orcamento__ctrl { display: flex; gap: 2px; }
+.orcamento__detalhe { flex-basis: 100%; color: var(--tinta-3); }
+
+.reserva { padding: var(--e-2); border: 1.5px dashed var(--roxo-linha); border-radius: var(--r-1); }
+.reserva[open] { display: grid; gap: var(--e-2); border-style: solid; }
+.reserva > summary { cursor: pointer; font: 700 var(--t-xs)/1.4 var(--f-hud); color: var(--lavanda); }
+.reserva > summary strong { color: var(--ouro-300); }
+.reserva__dica { font-weight: 500; color: var(--tinta-3); }
+.reserva__aviso { margin: 0; font-size: var(--t-xs); color: var(--hp); }
+
 /* ---- Telas menores ---- */
 @media (max-width: 1100px) {
+  .ficha-colunas--pericias { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
   .ficha-status { grid-template-columns: minmax(0, 1fr); }
   .ficha-afinidades .afinidades { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
 }
@@ -343,6 +501,9 @@
   .ficha-campos--largo { grid-column: 1 / -1; }
   .ficha-abas { top: 0; flex-wrap: nowrap; overflow-x: auto; }
   .ficha-abas .aba { flex: none; }
+  .comp { grid-template-columns: minmax(0, 1fr) 64px 52px; } /* 🎲, ▲▼ e ✕ descem para a linha de baixo */
+  .registro__campos--maestria { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .registro--icone { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---- Impressão pelo navegador (Ctrl+P): todas as abas, uma depois da outra ---- */

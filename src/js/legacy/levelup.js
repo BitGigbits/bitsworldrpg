@@ -805,31 +805,6 @@ function adjustManualSlots(kind, delta) {
   renderCharacterSheetView();
 }
 
-// Texto curto exibido no cabeçalho dos Slots de Técnica/Magia
-function renderSlotsBudgetLine(s, kind) {
-  ensureSheetProgression(s);
-  const exp = computeExpectedSlots(s);
-  const list = kind === 'tech' ? s.techniques : s.spells;
-  const mine = exp[kind];
-  const anyCount = exp.any.length;
-  const filled = countFilledSlots(list);
-  const free = mine.length - filled;
-  const parts = {};
-  mine.forEach(sl => { const key = sl.from; (parts[key] = parts[key] || []).push(sl.rank); });
-  const breakdown = Object.entries(parts).map(([from, ranks]) => `${from}: ${ranks.join(', ')}`).join(' • ');
-  const freeCls = free > 0 ? 'text-emerald-300' : (free < 0 ? 'text-rose-300' : 'text-slate-400');
-  return `
-    <p class="text-[10px] font-mono text-slate-300">
-      📦 Previstos <strong>${mine.length}</strong>${anyCount ? ` (+${anyCount} livre p/ Técnica ou Magia)` : ''} • Preenchidos <strong>${filled}</strong> •
-      <strong class="${freeCls}">${free >= 0 ? `${free} disponível(is)` : `${-free} acima do previsto`}</strong>
-      <span class="no-print">
-        <button type="button" onclick="adjustManualSlots('${kind}', 1)" class="px-1 rounded mmo-btn text-[9px] text-slate-300 cursor-pointer" title="Slot bônus manual (ex: Path, item, Mestre)">+</button><button type="button" onclick="adjustManualSlots('${kind}', -1)" class="px-1 rounded mmo-btn text-[9px] text-slate-300 cursor-pointer" title="Remover slot bônus manual">−</button>
-      </span>
-    </p>
-    <p class="text-[9px] font-mono text-slate-500">${esc(breakdown || 'Sem classe reconhecida no grimório')}</p>
-  `;
-}
-
 // =========================================================================
 // ASSISTENTE DE LEVEL UP (com rolagens visíveis)
 // =========================================================================

@@ -275,7 +275,7 @@
           ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.supIconeLimpar" data-arg="${i}" title="Voltar ao emoji">✕</button>`
           : html`<input class="entrada ficha-superior__emoji" type="text" value="${e.icon || '💠'}" aria-label="Emoji do elemento" data-acao-mudar="ficha.supEmoji" data-arg="${i}">`}
         <input class="entrada" type="text" value="${e.name || ''}" placeholder="Ex: Magma, Puro…" aria-label="Nome do elemento superior" data-acao-digitar="ficha.supNome" data-arg="${i}">
-        ${cru(renderListMoveButtons('superiorElements', i, s.superiorElements.length))}
+        ${F.blocos.mover('superiorElements', i, s.superiorElements.length)}
         <button type="button" class="btn btn--pequeno btn--perigo" data-acao="ficha.supRemover" data-arg="${i}" aria-label="Remover elemento superior">✕</button>
       </div>`
     }));
@@ -428,9 +428,9 @@
   const CONTEUDO_ABA = {
     combate: abaCombate,
     identidade: abaIdentidade,
-    pericias: s => cru(renderSheetCompBlockHTML(s)),
-    habilidades: s => cru(renderSheetSkillsBlockHTML(s)),
-    slots: s => cru(renderSheetSlotsBlockHTML(s)),
+    pericias: s => F.blocos.pericias(s),
+    habilidades: s => F.blocos.habilidades(s),
+    slots: s => F.blocos.slots(s),
     inventario: s => cru(renderSheetInventoryBlockHTML(s)),
     progressao: s => cru(renderProgressionPanel(s)),
     historia: abaHistoria

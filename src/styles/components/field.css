@@ -4,6 +4,9 @@
      .campo__rotulo      texto do rótulo
    .entrada              input, select e textarea
      .entrada--num       número centralizado
+     .entrada--mini      versão baixa (listas da ficha)
+     .entrada--texto     caixa de texto que cresce com o conteúdo
+     .entrada--rank      seletor de Rank (dourado)
    .busca                campo de busca com ícone e botão de limpar
    ========================================================================= */
 .campo { display: grid; gap: var(--e-1); }
@@ -26,6 +29,10 @@
 .entrada:focus { outline: none; border-color: var(--ouro-400); box-shadow: var(--foco); }
 textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-texto); line-height: 1.6; }
 .entrada--num { text-align: center; font-weight: 700; }
+.entrada--mini { min-height: 34px; padding: 4px var(--e-2); font-size: var(--t-sm); }
+/* Cresce com o texto pelo próprio navegador (field-sizing), sem medir por script */
+.entrada--texto { field-sizing: content; min-height: 56px; max-height: 70vh; resize: vertical; overflow-y: auto; font: 400 var(--t-sm)/1.5 var(--f-texto); }
+.entrada--rank { width: auto; font-family: var(--f-hud); font-weight: 700; color: var(--ouro-300); }
 
 .busca { position: relative; display: flex; align-items: center; }
 .busca__icone {
