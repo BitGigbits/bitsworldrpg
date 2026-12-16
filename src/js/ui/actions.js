@@ -30,6 +30,12 @@
     disparar(el, 'data-acao', ev);
   });
 
+  // Digitação: salva a cada tecla sem redesenhar (o foco continua no campo)
+  document.addEventListener('input', ev => {
+    const el = ev.target.closest('[data-acao-digitar]');
+    if (el) disparar(el, 'data-acao-digitar', ev);
+  });
+
   document.addEventListener('change', ev => {
     const el = ev.target.closest('[data-acao-mudar]');
     if (el) disparar(el, 'data-acao-mudar', ev);

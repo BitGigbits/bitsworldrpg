@@ -269,144 +269,15 @@ function renderBackupPanelHTML() {
 }
 
 // ------------------------------------------------------------------ 3) IMPRESSÃO
-function printCrystalsHTML(control) {
-  const c = Number(control) || 0;
-  return [-2, -1, 0, 1, 2, 3, 4].map(v => `<i class="${v === 0 ? 'z' : v < 0 ? 'n' : 'p'} ${v === c ? 'on' : ''}"></i>`).join('');
+// A ficha A4 é montada por screens/ficha-impressa.js. Este nome continua valendo
+// para o Mestre na Sala (mp.js), que mostra a ficha de um jogador num iframe.
+function buildPrintableSheetHTML(s, opcoes) {
+  return BW.telas.fichaImpressa.html(s, opcoes);
 }
 
-function buildPrintableSheetHTML(s) {
-  const e = esc;
-  const portrait = sanitizeImageSrc(s.portrait);
-  const token = sanitizeImageSrc(s.token);
-  const mod = k => formatMod(calcBitsWorldModifier(s.attributes[k] ?? 5));
-  const attrs = [['FOR', 'Força'], ['VIT', 'Vitalidade'], ['AGI', 'Agilidade'], ['DES', 'Destreza'], ['INT', 'Inteligência'], ['MEN', 'Mentalidade'], ['CON', 'Conhecimento'], ['SOR', 'Sorte']];
-  const v = s.vitals;
-  const skillRows = (list, isSpell) => (list || []).filter(x => String(x.name || '').trim()).map(x => `
-    <tr><td><b>${e(x.name)}</b>${x.desc ? `<div class="d">${e(x.desc)}</div>` : ''}</td><td class="c">${e(x.rank || '')}</td><td class="c">${e(x.costPA ?? '')}</td><td class="c">${e(x.costMP ?? '')}</td>${isSpell ? `<td class="c">${e(x.element || '')}</td>` : ''}</tr>`).join('');
-  const nameList = (list, extra = () => '') => (list || []).filter(x => String(x.name || '').trim()).map(x => `<li><b>${e(x.name)}</b>${extra(x)}</li>`).join('') || '<li class="empty">—</li>';
-  const inv = s.inventoryData || {};
-  const invItems = [
-    ...(inv.weightedItems || []).map(it => ({ ...it, where: 'Equip.' })),
-    ...(inv.freeItems || []).map(it => ({ ...it, where: 'Livre' })),
-    ...(inv.extraBags || []).flatMap(b => (b.items || []).map(it => ({ ...it, where: b.name || 'Mochila' })))
-  ].filter(it => String(it.name || '').trim());
-  const fx = typeof resolveActiveEffects === 'function' ? resolveActiveEffects(s) : [];
-  const elems = `<div class="el"><span>🗡️ Físico</span><small>${e(s.elements?.fisico?.affinity || 'Neutro')}</small><span class="muted">sem controle</span><b></b></div>` + BASE_ELEMENTS_LIST.map(el => {
-    const d = s.elements[el.id] || {};
-    return `<div class="el"><span>${el.icon} ${e(el.name)}</span><small>${e(d.affinity || 'Neutro')}</small><span class="cr">${printCrystalsHTML(d.control)}</span><b>${formatMod(Number(d.control) || 0)}</b></div>`;
-  }).join('');
-  const sups = (s.superiorElements || []).filter(x => String(x.name || '').trim()).map(x => `<div class="el"><span>💠 ${e(x.name)}</span><small>Superior</small><span class="cr">${printCrystalsHTML(x.control)}</span><b>${formatMod(Number(x.control) || 0)}</b></div>`).join('');
-
-  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${e(s.info.name || 'Ficha')} — Bit's World</title>
-<style>
-@page { size: A4; margin: 10mm; }
-* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { font-family: Georgia, 'Times New Roman', serif; color: #2a1d0e; margin: 0; font-size: 10.5px; background: #fff; }
-h1 { font-size: 22px; margin: 0; letter-spacing: .5px; } h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; margin: 0 0 4px; color: #7a4a12; border-bottom: 1.5px solid #b8862b; padding-bottom: 2px; }
-.page { border: 2px solid #b8862b; border-radius: 8px; padding: 8px 10px; background: linear-gradient(#fffaf0, #fbf1dc); }
-.top { display: flex; gap: 10px; align-items: stretch; }
-.portrait { width: 105px; height: 130px; border: 2px solid #b8862b; border-radius: 6px; overflow: hidden; background: #efe2c4; flex-shrink: 0; display:flex; align-items:center; justify-content:center; font-size: 34px; }
-.portrait img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.token { width: 58px; height: 58px; border-radius: 50%; border: 2px solid #b8862b; overflow: hidden; background: #efe2c4; display:flex; align-items:center; justify-content:center; }
-.token img { width: 100%; height: 100%; object-fit: contain; }
-.idt { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px 10px; align-content: start; }
-.f { border-bottom: 1px solid #d9c59a; padding: 1px 0; } .f small { display:block; font-size: 7.5px; text-transform: uppercase; color: #8a6a3a; letter-spacing: 1px; } .f b { font-size: 11px; }
-.grid { display: grid; gap: 8px; } .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); }
-.box { border: 1px solid #c9a868; border-radius: 6px; padding: 5px 7px; background: rgba(255,255,255,.55); break-inside: avoid; }
-.vit { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin: 8px 0; }
-.vit div { border: 1.5px solid #b8862b; border-radius: 6px; text-align: center; padding: 3px 2px; background: #fff; }
-.vit small { display:block; font-size: 7.5px; text-transform: uppercase; color: #8a6a3a; } .vit b { font-size: 14px; }
-.attrs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
-.attrs div { border: 1.5px solid #7a4a12; border-radius: 50% 50% 8px 8px; text-align: center; padding: 4px 0; background: #fff; }
-.attrs small { display:block; font-size: 7px; text-transform: uppercase; } .attrs b { font-size: 16px; display:block; } .attrs i { font-style: normal; font-size: 10px; color: #7a4a12; }
-.el { display: grid; grid-template-columns: 1.3fr .9fr 1.1fr 24px; align-items: center; gap: 4px; padding: 1px 0; border-bottom: 1px dotted #d9c59a; }
-.el small { color: #7a5a2a; font-size: 8.5px; } .el b { text-align: right; }
-.cr { display: flex; gap: 2px; } .cr i { width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid #8a6a3a; display: inline-block; background: #fff; }
-.cr i.n.on { background: #c2183b; } .cr i.z.on { background: #e5e7eb; border-color: #555; } .cr i.p.on { background: #d4a017; }
-ul { margin: 0; padding-left: 14px; } li { margin: 1px 0; } li.empty { list-style: none; color: #aaa; }
-table { width: 100%; border-collapse: collapse; } th { font-size: 8px; text-transform: uppercase; text-align: left; color: #7a4a12; border-bottom: 1px solid #b8862b; }
-td { border-bottom: 1px dotted #d9c59a; padding: 2px 3px; vertical-align: top; } td.c { text-align: center; white-space: nowrap; } .d { font-size: 9px; color: #5a4630; }
-.fx span { display: inline-block; border: 1px solid #b8862b; border-radius: 10px; padding: 0 6px; margin: 1px; }
-.story { white-space: pre-wrap; font-size: 10px; line-height: 1.35; }
-.box.flow { break-inside: auto; }
-.page { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.muted { color: #8a6a3a; font-size: 9px; }
-</style></head><body>
-<div class="page">
-  <div class="top">
-    <div class="portrait">${portrait ? `<img src="${e(portrait)}">` : '🧙'}</div>
-    <div style="flex:1; display:flex; flex-direction:column; gap:4px;">
-      <div style="display:flex; align-items:center; gap:8px;">
-        <div style="flex:1"><h1>${e(s.info.name || 'Personagem sem nome')}</h1><div class="muted">Bit's World RPG • Nível ${e(s.info.level)} • EXP ${e(s.info.exp || 0)}/100</div></div>
-        <div class="token">${token ? `<img src="${e(token)}">` : '🪙'}</div>
-      </div>
-      <div class="idt">
-        <div class="f"><small>Jogador</small><b>${e(s.info.player || '—')}</b></div>
-        <div class="f"><small>Raça</small><b>${e([s.info.race, s.info.subrace].filter(Boolean).join(' • ') || '—')}</b></div>
-        <div class="f"><small>Classe</small><b>${e(s.info.mainClass || '—')}</b></div>
-        <div class="f"><small>Subclasses</small><b>${e(s.info.subclasses || '—')}</b></div>
-        <div class="f"><small>Tendência</small><b>${e(s.info.alignment || '—')}</b></div>
-        <div class="f"><small>Idade / Ofício</small><b>${e([s.info.age, s.info.work].filter(Boolean).join(' • ') || '—')}</b></div>
-        <div class="f"><small>Altura / Peso</small><b>${e([s.info.height, s.info.weight].filter(Boolean).join(' • ') || '—')}</b></div>
-        <div class="f"><small>Vínculos</small><b>${e(s.info.bond || '—')}</b></div>
-        <div class="f"><small>Locais</small><b>${e(s.info.places || '—')}</b></div>
-      </div>
-    </div>
-  </div>
-  <div class="vit">
-    <div><small>❤️ HP</small><b>${e(v.hpCur)}</b>/${e(v.hpMax)}</div>
-    <div><small>💧 MP</small><b>${e(v.mpCur)}</b>/${e(v.mpMax)}</div>
-    <div><small>⚡ PA</small><b>${e(v.paCur)}</b>/${e(v.paMax)}</div>
-    <div><small>PA Inic. / Regen</small><b>${e(v.paInit)}</b> / ${e(v.paRegen)}</div>
-    <div><small>🛡️ DEF</small><b>${e(v.def)}</b></div>
-    <div><small>💨 ESQ</small><b>${e(v.esq)}</b></div>
-    <div><small>👁️ PP</small><b>${e(v.pp)}</b></div>
-    <div><small>👟 Desl.</small><b>${e(v.speed)}</b></div>
-    <div><small>👑 Heroico</small><b>${e(v.heroPoints)}</b></div>
-  </div>
-  <div class="attrs">${attrs.map(([k, l]) => `<div><small>${l}</small><b>${e(s.attributes[k])}</b><i>${mod(k)}</i></div>`).join('')}</div>
-  ${(s.vitals.extraBars || []).length || fx.length ? `<div class="box" style="margin-top:6px">
-    ${(s.vitals.extraBars || []).map(b => `<b>${e(b.name || 'Barra')}</b> ${e(b.cur)}/${e(b.max)} &nbsp; `).join('')}
-    ${fx.length ? `<span class="fx"><b>Efeitos:</b> ${fx.map(({ a, def }) => `<span>${isImageIcon(def.icon) ? '' : e(def.icon)} ${e(effectLabel(a, def))} ${effectRoundsText(a)}</span>`).join('')}</span>` : ''}
-  </div>` : ''}
-  <div class="grid g2" style="margin-top:8px">
-    <div class="box"><h2>🔥 Elementos & Controle</h2>${elems}${sups}</div>
-    <div class="box"><h2>🎯 Competências</h2>
-      <table><tr><th>Competência</th><th>Attr</th><th>Nv</th></tr>${(s.competencies || []).filter(c => String(c.name || '').trim()).map(c => `<tr><td>${e(c.name)}</td><td class="c">${e(c.attr || '')}</td><td class="c">+${e(c.level)}</td></tr>`).join('')}</table>
-      <h2 style="margin-top:6px">🗡️ Maestrias</h2>
-      <table><tr><th>Maestria</th><th>Nv</th><th>Bônus</th><th>EXP</th></tr>${(s.masteries || []).map(m => `<tr><td>${e(m.name)}</td><td class="c">${e(m.level)}</td><td class="c">${formatMod(getMasteryBonusFromLevel(m.level))}</td><td class="c">${e(m.exp || 0)}</td></tr>`).join('')}</table>
-    </div>
-  </div>
-  <div class="grid g3" style="margin-top:8px">
-    <div class="box"><h2>🌟 Vantagens</h2><ul>${nameList(s.advantages)}</ul></div>
-    <div class="box"><h2>🧬 Raça & Classe</h2><ul>${nameList([...(s.raceSkills || []), ...(s.classSkills || [])], x => x.rank ? ` <span class="muted">(${e(x.rank)})</span>` : '')}</ul></div>
-    <div class="box"><h2>✨ Fontes</h2><ul>${nameList(s.sourceSkills)}</ul></div>
-  </div>
-  <div class="grid g2" style="margin-top:8px">
-    <div class="box"><h2>🗡️ Técnicas</h2><table><tr><th>Nome</th><th>Rk</th><th>PA</th><th>MP</th></tr>${skillRows(s.techniques, false)}</table></div>
-    <div class="box"><h2>🔮 Magias</h2><table><tr><th>Nome</th><th>Rk</th><th>PA</th><th>MP</th><th>Elem.</th></tr>${skillRows(s.spells, true)}</table></div>
-  </div>
-  <div class="grid g2" style="margin-top:8px">
-    <div class="box"><h2>⚔️ Ataques Básicos</h2><ul>${nameList(s.basicAttacks, x => x.roll ? ` <span class="muted">${e(x.roll.dmgDice || '')} ${e((x.roll.dmgAttrs || []).join('+'))}</span>` : '')}</ul></div>
-    <div class="box"><h2>🎒 Inventário <span class="muted" style="float:right">💰 ${e(inv.coins || '—')}</span></h2>
-      <table><tr><th>Item</th><th>Qtd</th><th>Durab.</th><th>Onde</th></tr>${invItems.map(it => `<tr><td>${e(it.name)}${it.notes ? `<div class="d">${e(it.notes)}</div>` : ''}</td><td class="c">${e(it.qty)}</td><td class="c">${e(it.durability || '')}</td><td class="c">${e(it.where)}</td></tr>`).join('')}</table>
-    </div>
-  </div>
-  ${(() => {
-    // Personalidade, História e Anotações seguem no mesmo fluxo (sem página extra forçada)
-    const blocks = [
-      String(s.info.personality || '').trim() ? `<div class="box flow"><h2>🎭 Personalidade</h2><div class="story">${e(s.info.personality)}</div></div>` : '',
-      String(s.notes || '').trim() ? `<div class="box flow"><h2>📓 Anotações</h2><div class="story">${e(s.notes)}</div></div>` : ''
-    ].filter(Boolean);
-    const story = String(s.background || '').trim() ? `<div class="box flow" style="margin-top:8px"><h2>📖 História</h2><div class="story">${e(s.background)}</div></div>` : '';
-    return `${blocks.length ? `<div class="grid ${blocks.length > 1 ? 'g2' : ''}" style="margin-top:8px">${blocks.join('')}</div>` : ''}${story}`;
-  })()}
-</div>
-</body></html>`;
-}
-
-function printCharacterSheetPretty() {
-  const html = buildPrintableSheetHTML(playerSheet);
+// opcoes.branca: imprime a ficha sem valores, para preencher à mão
+function printCharacterSheetPretty(opcoes = {}) {
+  const html = buildPrintableSheetHTML(playerSheet, opcoes);
   let frame = document.getElementById('bw-print-frame');
   if (frame) frame.remove();
   frame = document.createElement('iframe');

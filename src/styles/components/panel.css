@@ -3,6 +3,8 @@
    .janela               caixa com moldura de latão e barra de título
      .janela__titulo     faixa roxa com título dourado
      .janela__corpo      conteúdo
+     .janela__acoes      botões no lado direito da barra de título
+     .janela__dica       texto curto de ajuda na barra de título
    .painel               bloco roxo arredondado (a "placa" das telas de status)
      .painel__linha      linha interna: rótulo dourado + valor
    .rotulo               nome de campo em dourado com contorno (FOR, HP, Raça…)
@@ -28,6 +30,8 @@
   text-shadow: var(--contorno-texto);
 }
 .janela__corpo { padding: var(--e-4); }
+.janela__acoes { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.janela__dica { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-2); text-shadow: none; }
 
 .painel {
   display: grid;

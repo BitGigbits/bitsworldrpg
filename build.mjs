@@ -34,6 +34,8 @@ const jsOrder = [
   'ui/components.js',   // componentes (dados → HTML)
   'shell/shell.js',     // trilho, gaveta, atalhos e rotas
   'screens/estilo.js',  // guia de estilo (#estilo)
+  'screens/ficha.js',   // ficha de personagem (#ficha)
+  'screens/ficha-impressa.js', // ficha A4 para imprimir / PDF
   // ---- código antigo, migrado tela a tela nas fases F2–F6 ----
   'legacy/a11y.js',     // acessibilidade: observa a página desde o início
   'legacy/storage.js',

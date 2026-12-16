@@ -7,6 +7,7 @@
    .cristais             fileira de cristais de Controle Elemental (−2 … +4)
      .cristais__item     um cristal; aceso com .is-aceso; cor em --c
      .cristais__valor    número à direita
+     .cristais__fora     valor real quando passa da escala (ex.: +6)
    ========================================================================= */
 .cristal {
   --c1: var(--ouro-300);
@@ -59,3 +60,4 @@ button.cristais__item:hover { opacity: .9; }
   font: 700 var(--t-md)/1 var(--f-hud);
   text-align: right;
 }
+.cristais__fora { font: 600 var(--t-xs)/1 var(--f-hud); font-style: normal; color: var(--tinta-3); }

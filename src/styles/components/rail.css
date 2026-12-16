@@ -116,8 +116,8 @@
     overflow-y: hidden;
   }
   .trilho__marca, .trilho__sep { display: none; }
-  .medalhao { width: 64px; }
+  .medalhao { width: 72px; flex: none; }
   .medalhao__disco { width: 46px; height: 46px; }
   .medalhao__disco svg { width: 22px; height: 22px; }
-  .medalhao__nome { max-width: 64px; font-size: 10px; }
+  .medalhao__nome { max-width: 72px; padding-inline: 3px; font-size: 10px; overflow-wrap: normal; } /* quebra só entre palavras */
 }

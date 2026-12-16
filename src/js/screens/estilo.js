@@ -19,14 +19,14 @@
   // Elementos da ficha ativa no formato do componente de afinidades
   function elementosDaFicha(s) {
     const base = BASE_ELEMENTS_LIST.map(el => ({
-      id: el.id,
+      chave: el.id,
       nome: el.name,
       icone: BW.ui.cru(renderElementIconHTML(el, 36)), // resolve imagens do banco do navegador
       afinidade: s.elements?.[el.id]?.affinity || 'Neutro',
       controle: s.elements?.[el.id]?.control || 0
     }));
     const sup = (s.superiorElements || []).filter(e => e && e.name).map((e, i) => ({
-      id: 'sup' + i, nome: e.name, icone: BW.ui.cru(renderIconHTML(e.icon, '✴️', 36)), afinidade: e.affinity || 'Neutro', controle: e.control || 0
+      chave: 'sup' + i, nome: e.name, icone: BW.ui.cru(renderIconHTML(e.icon, '✴️', 36)), afinidade: e.affinity || 'Neutro', controle: e.control || 0
     }));
     return base.concat(sup);
   }

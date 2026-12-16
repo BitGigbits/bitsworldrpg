@@ -33,7 +33,7 @@
   .conteudo { padding: var(--e-3); }
 }
 
-/* Impressão: só o conteúdo (a ficha A4 própria chega na fase F2) */
+/* Impressão pelo navegador: só o conteúdo (a ficha A4 de verdade é o botão 🖨️ da Ficha) */
 @media print {
   .trilho, .gaveta, .gaveta-fundo, .atalhos, .topo, .avisos, .no-print { display: none !important; }
   .casca { padding: 0; background: #fff; }

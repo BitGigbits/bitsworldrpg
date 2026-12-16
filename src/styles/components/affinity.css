@@ -6,7 +6,11 @@
        .afinidade__nome    nome do elemento
        .afinidade__selo    losango com a sigla da afinidade (Fr, —, ½, Re, Rs, Nl, Ab)
        .afinidade__nivel   nome da afinidade por extenso
+       .afinidade__escolha select da afinidade (ficha editável), no lugar de __nivel
+       .afinidade__efeito  efeito da afinidade em uma linha
        .afinidade__ctrl    fileira de cristais de Controle Elemental
+       .afinidade__sem     aviso "sem Controle" (dano físico)
+       .afinidade__extra   controles extras no pé do cartão (ícone, nome…)
    A cor do cartão vem de data-aff (fraqueza | neutro | meia | res | sup | nul | abs).
    ========================================================================= */
 .afinidades {
@@ -21,7 +25,9 @@
   grid-template-areas:
     "icone nome selo"
     "icone nivel selo"
-    "ctrl  ctrl  ctrl";
+    "efeito efeito efeito"
+    "ctrl  ctrl  ctrl"
+    "extra extra extra";
   align-items: center;
   gap: 2px var(--e-3);
   padding: var(--e-2) var(--e-3);
@@ -51,6 +57,24 @@
 }
 .afinidade__icone img { width: 100%; height: 100%; object-fit: cover; }
 .afinidade__nome { grid-area: nome; font: 700 var(--t-md)/1.1 var(--f-hud); color: var(--tinta); }
+.afinidade__escolha {
+  grid-area: nivel;
+  justify-self: start;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 2px var(--e-2);
+  border: 1.5px solid var(--aff);
+  border-radius: var(--r-1);
+  background: var(--roxo-950);
+  color: var(--aff);
+  font: 700 var(--t-xs)/1.2 var(--f-hud);
+  cursor: pointer;
+}
+.afinidade__escolha:focus { outline: none; box-shadow: var(--foco); }
+.afinidade__escolha option { background: var(--roxo-900); color: var(--tinta); }
+.afinidade__efeito { grid-area: efeito; margin-top: 2px; font-size: var(--t-xs); line-height: 1.3; color: var(--tinta-2); }
+.afinidade__sem { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-3); font-style: italic; }
+.afinidade__extra { grid-area: extra; display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); margin-top: var(--e-1); }
 .afinidade__nivel { grid-area: nivel; font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--aff); }
 .afinidade__selo {
   grid-area: selo;

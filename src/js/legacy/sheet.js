@@ -68,10 +68,11 @@ function syncStickyHeaderOffset() {
 }
 
 function scrollSheetSection(id) {
+  if (BW.telas.ficha) BW.telas.ficha.revelar(id); // abre a aba que contém a seção
   const el = document.getElementById(id);
   if (!el) return;
   syncStickyHeaderOffset();
-  const nav = document.querySelector('.bw-sheet-nav');
+  const nav = document.querySelector('.ficha-abas');
   const header = document.querySelector('main > header');
   const offset = (nav ? nav.offsetHeight : 0) + (header ? header.offsetHeight : 0) + 12;
   const top = el.getBoundingClientRect().top + window.scrollY - offset;
@@ -819,10 +820,8 @@ function updateSheetField(path, value) {
   obj[parts[parts.length - 1]] = value;
   savePlayerSheet();
 
-  if (path === 'info.level') {
-    const lvlBadge = document.getElementById('sheet-header-level-label');
-    if (lvlBadge) lvlBadge.textContent = `NÍVEL ${value} / 20`;
-  } else if (path === 'info.name') {
+  if (BW.telas.ficha) BW.telas.ficha.aoMudarCampo(path, value); // cabeçalho de status da tela nova
+  if (path === 'info.name') {
     const activeOpt = document.querySelector(`#sheet-slot-selector option[value="${sheetsStore.activeId}"]`);
     if (activeOpt) activeOpt.textContent = `${value || 'Sem Nome'} (Nv ${playerSheet.info.level || 1})`;
   } else if (path.startsWith('vitals.hp') || path.startsWith('vitals.mp') || path.startsWith('vitals.pa')) {
@@ -837,10 +836,10 @@ function updateSheetAttr(attrKey, value) {
   const mod = calcBitsWorldModifier(value);
   const modEl = document.getElementById(`attr-mod-${attrKey}`);
   if (modEl) {
-    modEl.textContent = `MOD ${formatMod(mod)}`;
-    const modColor = mod > 0 ? 'text-emerald-400' : mod < 0 ? 'text-rose-400' : 'text-slate-300';
-    modEl.className = `font-mono text-xs font-bold ${modColor} bg-grimoire-900 rounded py-0.5 border border-slate-800`;
+    modEl.textContent = formatMod(mod);
+    modEl.dataset.sinal = mod > 0 ? 'pos' : mod < 0 ? 'neg' : 'zero';
   }
+  if (BW.telas.ficha) BW.telas.ficha.aoMudarAtributo(attrKey, value);
 
   if (attrKey === 'DES') {
     const desEl = document.getElementById('slots-des-summary');
@@ -899,30 +898,7 @@ function updateSheetCompetency(index, prop, value) {
 }
 
 // ---------------- Controle Elemental em cristais (−2 … +4) ----------------
-// Centro branco = 0; para a direita amarela até o dourado (+4); para a esquerda vira rubi (−2).
-const CTRL_CRYSTAL_MIN = -2;
-const CTRL_CRYSTAL_MAX = 4;
-const CTRL_CRYSTAL_COLORS = { '-2': '#9b111e', '-1': '#e0294a', '0': '#f8fafc', '1': '#fef3c7', '2': '#fde68a', '3': '#facc15', '4': '#d4a017' };
-
-// onPick: nome de função global que recebe o novo valor como último argumento; args: argumentos antes dele
-function renderControlCrystals(value, onPick, args = []) {
-  const v = Number(value) || 0;
-  const shown = Math.max(CTRL_CRYSTAL_MIN, Math.min(CTRL_CRYSTAL_MAX, Math.round(v)));
-  const argStr = args.map(a => typeof a === 'number' ? a : `'${escJs(String(a))}'`).join(', ');
-  const cells = [];
-  for (let n = CTRL_CRYSTAL_MIN; n <= CTRL_CRYSTAL_MAX; n++) {
-    const lit = n === 0 || (shown > 0 && n > 0 && n <= shown) || (shown < 0 && n < 0 && n >= shown);
-    const col = CTRL_CRYSTAL_COLORS[String(n)];
-    // Clicar no cristal da ponta atual "recolhe" um passo em direção ao 0
-    const target = n === shown && n !== 0 ? n - Math.sign(n) : n;
-    cells.push(`<button type="button" class="bw-crystal ${lit ? 'is-lit' : ''} ${n === 0 ? 'is-zero' : ''} ${n === CTRL_CRYSTAL_MAX && lit ? 'is-max' : ''}"
-      style="--c:${col}" title="${n > 0 ? '+' : ''}${n}" aria-label="Controle ${n > 0 ? '+' : ''}${n}"
-      onclick="${onPick}(${argStr}${argStr ? ', ' : ''}${target})"></button>`);
-  }
-  const outside = v !== shown ? ` <em class="bw-crystal-out" title="Valor fora da escala de cristais">(${v > 0 ? '+' : ''}${v})</em>` : '';
-  return `<span class="bw-crystals" role="group" aria-label="Controle Elemental">${cells.join('')}<b class="bw-crystal-val" style="color:${CTRL_CRYSTAL_COLORS[String(shown)]}">${shown > 0 ? '+' : ''}${shown}</b>${outside}</span>`;
-}
-
+// Os cristais são desenhados por BW.ui.c.Cristais; estas funções gravam o valor escolhido.
 function setElementControlCrystal(elId, value) {
   updateSheetElement(elId, 'control', Number(value) || 0);
   renderCharacterSheetView();
@@ -1066,7 +1042,6 @@ function sortCompetenciesByValue(list) {
 }
 
 // Listas que o jogador pode reordenar livremente (Técnicas/Magias ficam de fora: a ordem dos slots importa).
-const SHEET_AFFINITY_OPTIONS = ['Fraqueza', 'Neutro', 'Meia-Resistência', 'Resistência (Re)', 'Resistência Superior (Rs)', 'Nulificação (Nl)', 'Absorção (Ab)'];
 const SHEET_REORDERABLE_LISTS = ['competencies', 'masteries', 'advantages', 'sourceSkills', 'raceSkills', 'classSkills', 'superiorElements', 'basicAttacks'];
 
 // Painel "Ataques Básicos": ataques do corpo (editáveis aqui) + armas equipadas do inventário.
@@ -1573,677 +1548,15 @@ function printCharacterSheet() {
 // =========================================================================
 // RENDERIZAÇÃO DA FICHA INTERATIVA
 // =========================================================================
-function renderCharacterSheetView() {
-  document.getElementById('current-section-icon').textContent = '📜';
-  document.getElementById('current-section-title').textContent = "Ficha Interativa — Bit's World RPG";
-  document.getElementById('current-section-subtitle').textContent = 'Puxe raças, vantagens, perícias e fontes direto do grimório ou use o Wizard de Criação';
-  document.getElementById('subcategory-tabs').classList.add('hidden');
-  document.getElementById('header-actions-bar').classList.add('hidden');
-
-  const s = playerSheet;
+// =========================================================================
+// BLOCOS DA FICHA AINDA NO VISUAL ANTIGO — a tela nova (screens/ficha.js)
+// os encaixa nas abas. Cada um devolve o HTML de uma seção, com o mesmo id
+// de sempre (sheet-sec-*), que o validador e a navegação usam.
+// =========================================================================
+// Competências, Maestrias e Vantagens
+function renderSheetCompBlockHTML(s) {
   const catalog = getGrimoireCatalog();
-  const selectedRaceObj = catalog.races.find(r => r.title.toLowerCase() === (s.info.race || '').toLowerCase());
-  const portraitSrc = sanitizeImageSrc(s.portrait);
-  const carry = calcCarryCapacityKg(s);
-
-  const attrKeys = [
-    { key: 'FOR', label: 'Força' },
-    { key: 'VIT', label: 'Vitalidade' },
-    { key: 'AGI', label: 'Agilidade' },
-    { key: 'DES', label: 'Destreza' },
-    { key: 'INT', label: 'Inteligência' },
-    { key: 'MEN', label: 'Mentalidade' },
-    { key: 'CON', label: 'Conhecimento' },
-    { key: 'SOR', label: 'Sorte' }
-  ];
-
-  const desExtras = calcRecommendedSlots(s.attributes.DES);
-  const conExtras = calcRecommendedSlots(s.attributes.CON);
-
-  const contentArea = document.getElementById('content-area');
-  contentArea.innerHTML = `
-    <div class="space-y-6 pb-10">
-
-      <!-- BARRA DE CONTROLE DA FICHA + SLOTS + WIZARD + SIMULADOR -->
-      <div class="mmo-window-emerald p-3.5 space-y-3 no-print">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 text-xs text-emerald-200">
-            <span class="text-xl">🧙</span>
-            <div>
-              <strong class="font-display text-emerald-300 text-sm">Central do Personagem Interativa</strong>
-              <p class="text-[11px] text-slate-300">Gerencie múltiplas fichas, puxe dados do Grimório ou imprima em PDF.</p>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-1.5">
-            <select id="sheet-slot-selector" aria-label="Ficha ativa" onchange="switchSheetSlot(this.value)" class="sheet-input text-xs font-bold text-amber-200">
-              ${sheetsStore.sheets.map(slot => `
-                <option value="${esc(slot.id)}" ${slot.id === sheetsStore.activeId ? 'selected' : ''}>
-                  ${esc(slot.data?.info?.name || 'Sem Nome')} (Nv ${slot.data?.info?.level || 1})
-                </option>
-              `).join('')}
-            </select>
-            <button type="button" onclick="openSheetsManagerModal()" class="px-2.5 py-1.5 rounded mmo-btn text-emerald-200 font-bold text-xs cursor-pointer">
-              🗂️ Fichas (${sheetsStore.sheets.length})
-            </button>
-            ${typeof renderValidatorBadge === 'function' ? renderValidatorBadge(s) : ''}
-            <button type="button" onclick="printCharacterSheetPretty()" class="px-2.5 py-1.5 rounded mmo-btn text-slate-200 font-bold text-xs cursor-pointer" title="Imprimir ou salvar em PDF (layout de ficha em A4, com token e cristais)">
-              🖨️ Imprimir / PDF
-            </button>
-            <button type="button" onclick="openRoll20Export()" class="px-2.5 py-1.5 rounded mmo-btn text-purple-300 font-bold text-xs cursor-pointer" title="Gerar macros prontas (caixas de rolagem) para usar este personagem no Roll20">
-              🎲 Roll20
-            </button>
-            <button type="button" onclick="openTableModeView()" class="px-2.5 py-1.5 rounded mmo-btn text-emerald-200 font-bold text-xs cursor-pointer" title="Ficha enxuta para jogar pelo celular">📱 Modo Mesa</button>
-            ${typeof renderUndoButtonsHTML === 'function' ? renderUndoButtonsHTML() : ''}
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-emerald-500/20">
-          <button onclick="openWizardModal()" class="px-3.5 py-2 rounded bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 border border-emerald-300 text-white font-bold text-xs flex items-center gap-1.5 shadow cursor-pointer">
-            <span>🧙</span> Wizard de Criação
-          </button>
-          <button onclick="openGeneratorModal()" class="px-3.5 py-2 rounded bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 border border-purple-300 text-white font-bold text-xs flex items-center gap-1.5 shadow cursor-pointer">
-            <span>🎲</span> Gerar Personagem
-          </button>
-          <button onclick="openDiceSimulatorView()" class="px-3.5 py-2 rounded bg-gradient-to-r from-rose-700 to-amber-700 hover:from-rose-600 hover:to-amber-600 border border-amber-300 text-white font-bold text-xs flex items-center gap-1.5 shadow cursor-pointer">
-            <span>🎲</span> Simular Rolagens &amp; Dano
-          </button>
-          <button onclick="exportPlayerSheetJSON()" class="px-3 py-2 rounded mmo-btn-gold font-bold text-xs flex items-center gap-1.5 cursor-pointer">
-            <span>📤</span> Exportar (.json)
-          </button>
-          <label class="px-3 py-2 rounded mmo-btn text-cyan-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer">
-            <span>📥</span> Importar (.json)
-            <input type="file" accept=".json" class="hidden" onchange="importPlayerSheetJSON(event)" />
-          </label>
-          <button onclick="resetPlayerSheet()" class="px-2.5 py-2 rounded bg-red-950/80 hover:bg-red-900 border border-red-600/80 text-red-200 text-xs font-semibold cursor-pointer">
-            ↺ Limpar
-          </button>
-        </div>
-      </div>
-
-      <!-- NAVEGAÇÃO RÁPIDA DA FICHA -->
-      <nav class="bw-sheet-nav no-print">
-        ${[
-          ['sheet-sec-progress', '📈 Progressão'],
-          ['sheet-sec-identity', '⚜️ Identidade'],
-          ['sheet-sec-vitals', '🛡️ Vitais'],
-          ['sheet-sec-attrs', '💪 Atributos'],
-          ['sheet-sec-elements', '🔥 Elementos'],
-          ['sheet-sec-comp', '🎯 Perícias'],
-          ['sheet-sec-skills', '✨ Habilidades'],
-          ['sheet-sec-slots', '🗡️ Slots'],
-          ['sheet-sec-basic-attacks', '⚔️ Ataques'],
-          ['sheet-sec-inventory', '🎒 Inventário'],
-          ['sheet-sec-story', '📜 História']
-        ].map(([id, label]) => `<button type="button" onclick="scrollSheetSection('${id}')">${label}</button>`).join('')}
-      </nav>
-
-      <!-- PROGRESSÃO: NÍVEL, EXP (100 FIXO), VALOR DE SUBCLASSE & LEVEL UP -->
-      ${renderProgressionPanel(s)}
-
-      <!-- BLOCO 1: CABEÇALHO DO PERSONAGEM & STATUS VITAIS -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        <!-- Identidade -->
-        <div id="sheet-sec-identity" class="xl:col-span-7 mmo-window-gold overflow-hidden">
-          <div class="px-4 py-2.5 mmo-titlebar-gold flex items-center justify-between">
-            <span class="font-display font-bold text-xs sm:text-sm text-amber-300 uppercase tracking-wider">⚜️ Identidade &amp; Antecedentes</span>
-            <span id="sheet-header-level-label" class="font-mono text-[10px] text-amber-200/75">NÍVEL ${s.info.level} / 20</span>
-          </div>
-          <div class="p-4 space-y-3 text-xs">
-            <div class="flex flex-col sm:flex-row gap-4 items-start">
-              <!-- Retrato (Modo Quadrado ou Card) -->
-              <div class="flex flex-col items-center gap-1.5 shrink-0">
-                <div class="${s.portraitMode === 'card' ? 'portrait-frame-card' : 'portrait-frame-square'} rounded-lg bg-grimoire-950 border-2 border-grimoire-gold overflow-hidden flex items-center justify-center shadow-inner transition-all">
-                  ${portraitSrc
-                    ? `<img src="${esc(portraitSrc)}" alt="Retrato" class="w-full h-full object-cover object-top" />`
-                    : `<span class="text-3xl text-slate-600">🧙</span>`}
-                </div>
-                <div class="flex items-center gap-1 no-print">
-                  <label class="px-2 py-0.5 rounded mmo-btn text-[10px] text-amber-300 cursor-pointer" title="Enviar imagem do retrato">
-                    📷 Foto
-                    <input type="file" accept="image/*" class="hidden" onchange="handleSheetPortraitUpload(event)" />
-                  </label>
-                  <button type="button" onclick="toggleSheetPortraitMode('${s.portraitMode === 'card' ? 'square' : 'card'}')" class="px-1.5 py-0.5 rounded mmo-btn text-[10px] text-cyan-300 font-mono cursor-pointer" title="Alternar formato entre Quadrado (1:1) e Card (5:7)">
-                    ${s.portraitMode === 'card' ? '🃏 Card' : '🔲 1:1'}
-                  </button>
-                </div>
-                <!-- Token do personagem (para mapas / VTT) -->
-                <div class="bw-token-box">
-                  <span class="bw-token-label">Token</span>
-                  <div class="bw-token-frame">
-                    ${sanitizeImageSrc(s.token)
-                      ? `<img src="${esc(sanitizeImageSrc(s.token))}" alt="Token" />`
-                      : `<span class="text-xl text-slate-600">🪙</span>`}
-                  </div>
-                  <div class="flex items-center gap-1 no-print">
-                    <label class="px-2 py-0.5 rounded mmo-btn text-[10px] text-amber-300 cursor-pointer" title="Enviar o token (PNG com fundo transparente fica melhor)">
-                      🪙 Token
-                      <input type="file" accept="image/*" class="hidden" onchange="handleSheetTokenUpload(event)" />
-                    </label>
-                    ${s.token ? `<button type="button" onclick="clearSheetToken()" class="px-1.5 py-0.5 rounded mmo-btn text-[10px] text-rose-300 cursor-pointer" title="Remover token">✕</button>` : ''}
-                  </div>
-                </div>
-              </div>
-
-              <div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-6 gap-2.5">
-                <div class="sm:col-span-3">
-                  <label class="block text-[10px] font-mono uppercase text-amber-300 mb-0.5">Nome do Personagem</label>
-                  <input type="text" value="${esc(s.info.name)}" oninput="updateSheetField('info.name', this.value)" class="sheet-input w-full font-bold text-sm" placeholder="Ex: Kaelen Drakos" />
-                </div>
-                <div class="sm:col-span-2">
-                  <label class="block text-[10px] font-mono uppercase text-amber-300 mb-0.5">Jogador</label>
-                  <input type="text" value="${esc(s.info.player)}" oninput="updateSheetField('info.player', this.value)" class="sheet-input w-full" placeholder="Seu nome" />
-                </div>
-                <div class="sm:col-span-1">
-                  <label class="block text-[10px] font-mono uppercase text-pink-300 mb-0.5">Sexo</label>
-                  <input type="text" value="${esc(s.info.sex || '')}" oninput="updateSheetField('info.sex', this.value)" class="sheet-input w-full" placeholder="M / F" />
-                </div>
-
-                <!-- Raça -->
-                <div class="sm:col-span-2">
-                  <label class="block text-[10px] font-mono uppercase text-cyan-300 mb-0.5">Raça (Puxar ou Digitar)</label>
-                  <div class="mb-1 no-print">
-                    ${renderSearchPicker('sheet-race',
-                      catalog.races.map(r => ({ value: r.id, label: r.title, icon: r.icon || '🧬', group: r.category || 'Raça', owned: r.title.toLowerCase() === (s.info.race || '').toLowerCase() })),
-                      (id, opt) => opt.owned
-                        ? showConfirmModal({
-                            title: '🧬 Reaplicar Raça',
-                            message: `"${opt.label}" já é a raça desta ficha. Reaplicar soma de novo os bônus de Controle Elemental. Continuar?`,
-                            confirmText: 'Reaplicar',
-                            onConfirm: () => pullRaceToSheet(id)
-                          })
-                        : pullRaceToSheet(id),
-                      { placeholder: '🧬 Puxar Raça do Grimório', inputCls: 'text-cyan-200' })}
-                  </div>
-                  <input type="text" value="${esc(s.info.race)}" oninput="updateSheetField('info.race', this.value)" class="sheet-input w-full" placeholder="Raça selecionada..." />
-                </div>
-
-                <!-- Sub-raça -->
-                <div class="sm:col-span-2">
-                  <label class="block text-[10px] font-mono uppercase text-purple-300 mb-0.5">Sub-Raça / Variante</label>
-                  ${selectedRaceObj && selectedRaceObj.subraces && selectedRaceObj.subraces.length > 0 ? `
-                    <div class="mb-1 no-print">
-                      ${renderSearchPicker('sheet-subrace',
-                        selectedRaceObj.subraces.map((sr, idx) => ({ value: idx, label: sr.name, group: sr.badge || selectedRaceObj.title })),
-                        (idx) => pullSubraceToSheet(selectedRaceObj.title, idx),
-                        { placeholder: '⚜️ Escolher Sub-Raça', inputCls: 'text-purple-200' })}
-                    </div>
-                  ` : ''}
-                  <input type="text" value="${esc(s.info.subrace)}" oninput="updateSheetField('info.subrace', this.value)" class="sheet-input w-full" placeholder="Opcional" />
-                </div>
-
-                <div class="sm:col-span-2">
-                  <label class="block text-[10px] font-mono uppercase text-amber-300 mb-0.5">Tendência</label>
-                  <input type="text" value="${esc(s.info.alignment)}" oninput="updateSheetField('info.alignment', this.value)" class="sheet-input w-full" />
-                </div>
-
-                <!-- Classe Principal -->
-                <div class="sm:col-span-3">
-                  <label class="block text-[10px] font-mono uppercase text-cyan-300 mb-0.5">Classe Principal (Puxar ou Digitar)</label>
-                  <div class="mb-1 no-print">
-                    ${renderSearchPicker('sheet-class',
-                      catalog.classes.map(c => ({ value: c.id, label: c.title, icon: c.icon || '⚔️', group: c.category || 'Classe', owned: c.title.toLowerCase() === (s.info.mainClass || '').toLowerCase() })),
-                      (id) => pullClassToSheet(id),
-                      { placeholder: '⚔️ Puxar Classe do Grimório', inputCls: 'text-cyan-200' })}
-                  </div>
-                  <input type="text" value="${esc(s.info.mainClass)}" oninput="updateSheetField('info.mainClass', this.value)" class="sheet-input w-full" placeholder="Classe Principal..." />
-                </div>
-
-                <div class="sm:col-span-3">
-                  <label class="block text-[10px] font-mono uppercase text-purple-300 mb-0.5">Subclasses / Títulos</label>
-                  ${catalog.subclasses.length > 0 ? `
-                    <div class="mb-1 no-print">
-                      ${renderSearchPicker('sheet-subclass',
-                        catalog.subclasses.map(sc => ({ value: sc.title, label: sc.title, icon: sc.icon || '⚜️', group: sc.badge || 'Subclasse', owned: (s.info.subclasses || '').toLowerCase().includes(sc.title.toLowerCase()) })),
-                        (title) => {
-                          updateSheetField('info.subclasses', (playerSheet.info.subclasses ? playerSheet.info.subclasses + ', ' : '') + title);
-                          registerSubclassNoteOnSheet(playerSheet, title);
-                          savePlayerSheet();
-                          renderCharacterSheetView();
-                          showToast(`⚜️ Subclasse "${title}" anotada (sem mexer no Valor de Subclasse). Para adquirir com as regras completas, use o ⬆️ Level Up.`, 'success');
-                        },
-                        { placeholder: '⚜️ Adicionar Subclasse do Grimório', inputCls: 'text-purple-200' })}
-                    </div>
-                  ` : ''}
-                  <input type="text" value="${esc(s.info.subclasses)}" oninput="updateSheetField('info.subclasses', this.value)" class="sheet-input w-full" placeholder="Ex: Arcane Warrior (Nv 3)" />
-                </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1">
-              <div>
-                <label class="block text-[10px] font-mono uppercase text-amber-300 mb-0.5" title="Para subir de nível use o botão ⬆️ da Progressão. Este campo é só para correções do Mestre.">Nível (correção manual)</label>
-                <input type="number" min="1" max="20" value="${Math.min(20, Math.max(1, Number(s.info.level) || 1))}" onchange="updateSheetField('info.level', Math.min(20, Math.max(1, Number(this.value) || 1))); renderCharacterSheetView();" class="sheet-input w-full font-mono font-bold text-amber-300" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Idade</label>
-                <input type="text" value="${esc(s.info.age)}" oninput="updateSheetField('info.age', this.value)" class="sheet-input w-full" placeholder="Ex: 22 anos" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Altura</label>
-                <input type="text" value="${esc(s.info.height)}" oninput="updateSheetField('info.height', this.value)" class="sheet-input w-full" placeholder="Ex: 1,78m" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Peso</label>
-                <input type="text" value="${esc(s.info.weight)}" oninput="updateSheetField('info.weight', this.value)" class="sheet-input w-full" placeholder="Ex: 79kg" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Trabalho / Ofício</label>
-                <input type="text" value="${esc(s.info.work)}" oninput="updateSheetField('info.work', this.value)" class="sheet-input w-full" placeholder="Ex: Ferreiro, Mercenário" />
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-[10px] font-mono uppercase text-amber-300 mb-0.5">🎭 Traços de Personalidade</label>
-              ${renderExpandableSheetTextarea(s.info.personality || '', "updateSheetField('info.personality', this.value)", 'Temperamento, manias, ideais, medos e jeito de agir do personagem...', 2, 'text-xs leading-relaxed')}
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Vínculo</label>
-                <input type="text" value="${esc(s.info.bond)}" oninput="updateSheetField('info.bond', this.value)" class="sheet-input w-full" placeholder="Laço com o grupo ou NPC..." />
-              </div>
-              <div>
-                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Locais</label>
-                <input type="text" value="${esc(s.info.places)}" oninput="updateSheetField('info.places', this.value)" class="sheet-input w-full" placeholder="Lugares importantes para o personagem..." />
-              </div>
-              <div>
-                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Objetivos</label>
-                <input type="text" value="${esc(s.info.goals)}" oninput="updateSheetField('info.goals', this.value)" class="sheet-input w-full" placeholder="Meta pessoal do personagem..." />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Status Vitais, Combate, Barras Visuais & Descansos -->
-        <div id="sheet-sec-vitals" class="xl:col-span-5 mmo-window overflow-hidden">
-          <div class="px-4 py-2.5 mmo-titlebar flex items-center justify-between gap-2">
-            <span class="font-display font-bold text-xs sm:text-sm text-cyan-300 uppercase tracking-wider">🛡️ Status Vitais &amp; Pontos de Ação</span>
-            <div class="flex items-center gap-1.5 no-print">
-              <button type="button" onclick="addSheetExtraBar()" class="px-2 py-0.5 rounded mmo-btn text-[10px] text-emerald-300 font-mono font-bold cursor-pointer">
-                ＋ Barra Extra
-              </button>
-              <button type="button" onclick="autoCalculateSheetDerivedStats()" class="px-2 py-0.5 rounded mmo-btn text-[10px] text-amber-300 font-mono cursor-pointer" title="Recalcula PA Máx, PA Inicial, PA Regen pelos atributos atuais">
-                ⚡ Auto-PA
-              </button>
-            </div>
-          </div>
-          <div class="p-4 space-y-3 text-xs">
-            <div class="grid grid-cols-2 gap-3">
-              <!-- HP -->
-              <div class="p-2.5 rounded bg-rose-950/40 border border-rose-500/50 space-y-1.5">
-                <div class="flex items-center justify-between font-mono text-[11px] text-rose-300 font-bold">
-                  <span>❤️ HP (VIDA)</span>
-                  <span id="vital-label-hp">${s.vitals.hpCur}/${s.vitals.hpMax}</span>
-                </div>
-                <div class="vital-bar-track">
-                  <div id="vital-bar-hp" class="vital-bar-fill bg-rose-500" style="width:${calcPct(s.vitals.hpCur, s.vitals.hpMax)}%"></div>
-                </div>
-                <div class="flex items-center gap-1">
-                  <input id="input-hpCur" type="number" value="${s.vitals.hpCur}" oninput="updateSheetField('vitals.hpCur', Number(this.value))" class="sheet-input w-full text-center font-mono font-bold text-rose-200" />
-                  <span class="text-slate-500">/</span>
-                  <input type="number" value="${s.vitals.hpMax}" oninput="updateSheetField('vitals.hpMax', Number(this.value))" class="sheet-input w-full text-center font-mono text-rose-300" />
-                </div>
-                <div class="grid grid-cols-4 gap-1 font-mono text-[10px] no-print">
-                  <button type="button" onclick="adjustSheetVital('hp', -5)" class="py-0.5 rounded bg-rose-950 border border-rose-700 text-rose-200 cursor-pointer">-5</button>
-                  <button type="button" onclick="adjustSheetVital('hp', -1)" class="py-0.5 rounded bg-rose-950 border border-rose-700 text-rose-200 cursor-pointer">-1</button>
-                  <button type="button" onclick="adjustSheetVital('hp', 1)" class="py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-200 cursor-pointer">+1</button>
-                  <button type="button" onclick="adjustSheetVital('hp', 5)" class="py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-200 cursor-pointer">+5</button>
-                </div>
-              </div>
-
-              <!-- MP -->
-              <div class="p-2.5 rounded bg-blue-950/40 border border-blue-500/50 space-y-1.5">
-                <div class="flex items-center justify-between font-mono text-[11px] text-cyan-300 font-bold">
-                  <span>💧 MP (MANA)</span>
-                  <span id="vital-label-mp">${s.vitals.mpCur}/${s.vitals.mpMax}</span>
-                </div>
-                <div class="vital-bar-track">
-                  <div id="vital-bar-mp" class="vital-bar-fill bg-cyan-400" style="width:${calcPct(s.vitals.mpCur, s.vitals.mpMax)}%"></div>
-                </div>
-                <div class="flex items-center gap-1">
-                  <input id="input-mpCur" type="number" value="${s.vitals.mpCur}" oninput="updateSheetField('vitals.mpCur', Number(this.value))" class="sheet-input w-full text-center font-mono font-bold text-cyan-200" />
-                  <span class="text-slate-500">/</span>
-                  <input type="number" value="${s.vitals.mpMax}" oninput="updateSheetField('vitals.mpMax', Number(this.value))" class="sheet-input w-full text-center font-mono text-cyan-300" />
-                </div>
-                <div class="grid grid-cols-4 gap-1 font-mono text-[10px] no-print">
-                  <button type="button" onclick="adjustSheetVital('mp', -5)" class="py-0.5 rounded bg-rose-950 border border-rose-700 text-rose-200 cursor-pointer">-5</button>
-                  <button type="button" onclick="adjustSheetVital('mp', -1)" class="py-0.5 rounded bg-rose-950 border border-rose-700 text-rose-200 cursor-pointer">-1</button>
-                  <button type="button" onclick="adjustSheetVital('mp', 1)" class="py-0.5 rounded bg-cyan-950 border border-cyan-700 text-cyan-200 cursor-pointer">+1</button>
-                  <button type="button" onclick="adjustSheetVital('mp', 5)" class="py-0.5 rounded bg-cyan-950 border border-cyan-700 text-cyan-200 cursor-pointer">+5</button>
-                </div>
-              </div>
-
-              ${(s.vitals.extraBars || []).map((bar, bIdx) => {
-                const colorThemes = {
-                  emerald: { box: 'bg-emerald-950/40 border-emerald-500/60', text: 'text-emerald-300', val: 'text-emerald-200', fill: 'bg-emerald-400' },
-                  amber: { box: 'bg-amber-950/40 border-amber-500/60', text: 'text-amber-300', val: 'text-amber-200', fill: 'bg-amber-400' },
-                  purple: { box: 'bg-purple-950/40 border-purple-500/60', text: 'text-purple-300', val: 'text-purple-200', fill: 'bg-purple-400' },
-                  rose: { box: 'bg-rose-950/40 border-rose-500/60', text: 'text-rose-300', val: 'text-rose-200', fill: 'bg-rose-500' },
-                  cyan: { box: 'bg-cyan-950/40 border-cyan-500/60', text: 'text-cyan-300', val: 'text-cyan-200', fill: 'bg-cyan-400' }
-                };
-                const th = colorThemes[bar.color] || colorThemes.emerald;
-                return `
-                  <div class="p-2.5 rounded ${th.box} border space-y-1.5">
-                    <div class="flex items-center justify-between gap-1 font-mono text-[11px] ${th.text} font-bold">
-                      <input type="text" value="${esc(bar.name)}" oninput="updateSheetExtraBar(${bIdx}, 'name', this.value)" placeholder="Ex: ATP, Fúria..." class="bg-transparent border-b border-slate-600/70 focus:border-amber-300 focus:outline-none w-full font-bold uppercase text-[11px] ${th.text}" />
-                      <select onchange="updateSheetExtraBar(${bIdx}, 'color', this.value); renderCharacterSheetView();" class="bg-grimoire-950 border border-slate-700 rounded text-[9px] px-1 py-0.5 text-slate-300 no-print">
-                        <option value="emerald" ${bar.color === 'emerald' ? 'selected' : ''}>🟢</option>
-                        <option value="amber" ${bar.color === 'amber' ? 'selected' : ''}>🟡</option>
-                        <option value="purple" ${bar.color === 'purple' ? 'selected' : ''}>🟣</option>
-                        <option value="cyan" ${bar.color === 'cyan' ? 'selected' : ''}>🔵</option>
-                        <option value="rose" ${bar.color === 'rose' ? 'selected' : ''}>🔴</option>
-                      </select>
-                      <button type="button" onclick="removeSheetExtraBar(${bIdx})" class="text-red-400 hover:text-red-300 text-[10px] px-1 cursor-pointer no-print">✕</button>
-                    </div>
-                    <div class="vital-bar-track">
-                      <div id="vital-bar-extra-${bIdx}" class="vital-bar-fill ${th.fill}" style="width:${calcPct(bar.cur, bar.max)}%"></div>
-                    </div>
-                    <div class="flex items-center gap-1">
-                      <input id="input-extraCur-${bIdx}" type="number" value="${bar.cur}" oninput="updateSheetExtraBar(${bIdx}, 'cur', Number(this.value))" class="sheet-input w-full text-center font-mono font-bold ${th.val}" />
-                      <span class="text-slate-500">/</span>
-                      <input type="number" value="${bar.max}" oninput="updateSheetExtraBar(${bIdx}, 'max', Number(this.value))" class="sheet-input w-full text-center font-mono ${th.text}" />
-                    </div>
-                    <div class="grid grid-cols-4 gap-1 font-mono text-[10px] no-print">
-                      <button type="button" onclick="adjustSheetExtraBar(${bIdx}, -2)" class="py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-200 cursor-pointer">-2</button>
-                      <button type="button" onclick="adjustSheetExtraBar(${bIdx}, -1)" class="py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-200 cursor-pointer">-1</button>
-                      <button type="button" onclick="adjustSheetExtraBar(${bIdx}, 1)" class="py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-200 cursor-pointer">+1</button>
-                      <button type="button" onclick="adjustSheetExtraBar(${bIdx}, 2)" class="py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-200 cursor-pointer">+2</button>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-
-            <!-- Pontos de Ação (PA) -->
-            <div class="p-2.5 rounded bg-amber-950/30 border border-amber-500/40 space-y-1.5">
-              <div class="flex items-center justify-between text-[10px] font-mono uppercase text-amber-300 font-bold">
-                <span>⚡ Pontos de Ação (PA)</span>
-                <span id="vital-label-pa">${s.vitals.paCur}/${s.vitals.paMax}</span>
-              </div>
-              <div class="vital-bar-track">
-                <div id="vital-bar-pa" class="vital-bar-fill bg-amber-400" style="width:${calcPct(s.vitals.paCur, s.vitals.paMax)}%"></div>
-              </div>
-              <div class="grid grid-cols-4 gap-2 text-center font-mono">
-                <div>
-                  <label class="block text-[9px] text-slate-400">Atual</label>
-                  <input id="input-paCur" type="number" min="0" value="${s.vitals.paCur}" oninput="updateSheetField('vitals.paCur', Number(this.value))" class="sheet-input w-full text-center font-bold text-amber-300" />
-                </div>
-                <div>
-                  <label class="block text-[9px] text-slate-400">Máximo</label>
-                  <input type="number" value="${s.vitals.paMax}" oninput="updateSheetField('vitals.paMax', Number(this.value))" class="sheet-input w-full text-center" />
-                </div>
-                <div>
-                  <label class="block text-[9px] text-slate-400">Inicial</label>
-                  <input type="number" value="${s.vitals.paInit}" oninput="updateSheetField('vitals.paInit', Number(this.value))" class="sheet-input w-full text-center" />
-                </div>
-                <div>
-                  <label class="block text-[9px] text-slate-400">Regen</label>
-                  <input type="number" value="${s.vitals.paRegen}" oninput="updateSheetField('vitals.paRegen', Number(this.value))" class="sheet-input w-full text-center" />
-                </div>
-              </div>
-              <div class="grid grid-cols-6 gap-1 font-mono text-[10px] no-print">
-                <button type="button" onclick="adjustSheetVital('pa', -2)" class="py-0.5 rounded bg-rose-950 border border-rose-700 text-rose-200 hover:bg-rose-900 cursor-pointer font-bold">-2 PA</button>
-                <button type="button" onclick="adjustSheetVital('pa', -1)" class="py-0.5 rounded bg-rose-950 border border-rose-700 text-rose-200 hover:bg-rose-900 cursor-pointer font-bold">-1 PA</button>
-                <button type="button" onclick="adjustSheetVital('pa', 1)" class="py-0.5 rounded bg-amber-950 border border-amber-700 text-amber-200 hover:bg-amber-900 cursor-pointer font-bold">+1 PA</button>
-                <button type="button" onclick="adjustSheetVital('pa', 2)" class="py-0.5 rounded bg-amber-950 border border-amber-700 text-amber-200 hover:bg-amber-900 cursor-pointer font-bold">+2 PA</button>
-                <button type="button" onclick="adjustSheetVital('pa', Number(playerSheet.vitals.paRegen) || 4)" class="py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-200 hover:bg-emerald-900 cursor-pointer font-bold">+Regen</button>
-                <button type="button" onclick="resetSheetPAInit()" class="py-0.5 rounded bg-cyan-950 border border-cyan-600 text-cyan-200 hover:bg-cyan-900 cursor-pointer font-bold" title="Retornar ao PA Inicial (ex: fim de combate)">↺ Inic.</button>
-              </div>
-            </div>
-
-            <!-- Efeitos & Condições ativos (compacto) -->
-            ${typeof renderSheetEffectsHTML === 'function' ? renderSheetEffectsHTML(s) : ''}
-
-            <!-- Energia & Humor (Conectados ao Treinamento) -->
-            ${(() => {
-              const enVal = Number(s.vitals.energy ?? 3);
-              const mdVal = Number(s.vitals.mood ?? 3);
-              const enInfo = getEnergyStateInfo(enVal);
-              const mdInfo = getMoodStateInfo(mdVal);
-              return `
-                <div class="grid grid-cols-2 gap-2.5">
-                  <div class="p-2 rounded ${enInfo.bg} border ${enInfo.border} space-y-1">
-                    <div class="flex items-center justify-between font-mono text-[10px]">
-                      <span class="font-bold ${enInfo.color}">🔋 Energia</span>
-                      <span class="${enInfo.color} font-bold">${esc(enInfo.label)}</span>
-                    </div>
-                    <div class="flex items-center gap-1 font-mono">
-                      <button type="button" onclick="adjustSheetEnergyMood('energy', -1)" class="px-2 py-0.5 rounded bg-grimoire-950 border border-slate-700 text-slate-200 text-[10px] cursor-pointer no-print">-1</button>
-                      <input type="number" min="-10" max="10" value="${enVal}" oninput="updateSheetField('vitals.energy', Number(this.value));" onchange="renderCharacterSheetView()" class="sheet-input bw-no-step w-full text-center font-bold ${enInfo.color}" />
-                      <button type="button" onclick="adjustSheetEnergyMood('energy', 1)" class="px-2 py-0.5 rounded bg-grimoire-950 border border-slate-700 text-slate-200 text-[10px] cursor-pointer no-print">+1</button>
-                    </div>
-                    <div class="text-[9px] font-mono text-slate-300 text-center">${esc(enInfo.effect)}</div>
-                  </div>
-                  <div class="p-2 rounded ${mdInfo.bg} border ${mdInfo.border} space-y-1">
-                    <div class="flex items-center justify-between font-mono text-[10px]">
-                      <span class="font-bold ${mdInfo.color}">😊 Humor</span>
-                      <span class="${mdInfo.color} font-bold">${esc(mdInfo.label)}</span>
-                    </div>
-                    <div class="flex items-center gap-1 font-mono">
-                      <button type="button" onclick="adjustSheetEnergyMood('mood', -1)" class="px-2 py-0.5 rounded bg-grimoire-950 border border-slate-700 text-slate-200 text-[10px] cursor-pointer no-print">-1</button>
-                      <input type="number" min="-10" max="10" value="${mdVal}" oninput="updateSheetField('vitals.mood', Number(this.value));" onchange="renderCharacterSheetView()" class="sheet-input bw-no-step w-full text-center font-bold ${mdInfo.color}" />
-                      <button type="button" onclick="adjustSheetEnergyMood('mood', 1)" class="px-2 py-0.5 rounded bg-grimoire-950 border border-slate-700 text-slate-200 text-[10px] cursor-pointer no-print">+1</button>
-                    </div>
-                    <div class="text-[9px] font-mono text-slate-300 text-center">${esc(mdInfo.effect)}</div>
-                  </div>
-                </div>
-              `;
-            })()}
-
-            <!-- Botões de Descanso Curto & Longo -->
-            <div class="p-2 rounded bg-grimoire-950 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-1.5 no-print">
-              <span class="text-[10px] font-mono text-emerald-300 font-bold">⛺ Descansos:</span>
-              <div class="flex flex-wrap gap-1 font-mono text-[10px]">
-                <button type="button" onclick="applyShortRest(0.25)" class="px-2 py-1 rounded mmo-btn text-cyan-200 cursor-pointer" title="1–2h: recupera 25% HP/MP">Curto 25%</button>
-                <button type="button" onclick="applyShortRest(0.5)" class="px-2 py-1 rounded mmo-btn text-cyan-200 cursor-pointer" title="3–5h: recupera 50% HP/MP">Curto 50%</button>
-                <button type="button" onclick="applyShortRest(0.75)" class="px-2 py-1 rounded mmo-btn text-cyan-200 cursor-pointer" title="6h: recupera 75% HP/MP">Curto 75%</button>
-                <button type="button" onclick="applyLongRest()" class="px-2 py-1 rounded bg-emerald-800 hover:bg-emerald-700 border border-emerald-400 text-white font-bold cursor-pointer" title="7h+: recupera 100% HP/MP, PA Inicial e limpa Porta da Morte">🏕️ Longo 100%</button>
-              </div>
-            </div>
-
-            <!-- DEF, ESQ, PP, Deslocamento, Pontos Heroicos -->
-            <div class="grid grid-cols-5 gap-2 text-center font-mono">
-              <div class="p-1.5 rounded bg-grimoire-950 border border-grimoire-border">
-                <label class="block text-[9px] text-cyan-300">🛡️ DEF</label>
-                <input type="number" value="${s.vitals.def}" oninput="updateSheetField('vitals.def', Number(this.value))" class="sheet-input w-full text-center font-bold mt-0.5" />
-              </div>
-              <div class="p-1.5 rounded bg-grimoire-950 border border-grimoire-border">
-                <label class="block text-[9px] text-emerald-300">💨 ESQ</label>
-                <input type="number" value="${s.vitals.esq}" oninput="updateSheetField('vitals.esq', Number(this.value))" class="sheet-input w-full text-center font-bold mt-0.5" />
-              </div>
-              <div class="p-1.5 rounded bg-grimoire-950 border border-grimoire-border">
-                <label class="block text-[9px] text-purple-300">👁️ PP</label>
-                <input type="number" value="${s.vitals.pp}" oninput="updateSheetField('vitals.pp', Number(this.value))" class="sheet-input w-full text-center font-bold mt-0.5" />
-              </div>
-              <div class="p-1.5 rounded bg-grimoire-950 border border-grimoire-border">
-                <label class="block text-[9px] text-slate-300">👟 Desl.</label>
-                <input type="text" value="${esc(s.vitals.speed)}" oninput="updateSheetField('vitals.speed', this.value)" class="sheet-input w-full text-center font-bold mt-0.5" />
-              </div>
-              <div class="p-1.5 rounded bg-grimoire-950 border border-amber-500/50">
-                <label class="block text-[9px] text-amber-300">👑 Heroico</label>
-                <input type="number" value="${s.vitals.heroPoints}" oninput="updateSheetField('vitals.heroPoints', Number(this.value))" class="sheet-input w-full text-center font-bold text-amber-300 mt-0.5" />
-              </div>
-            </div>
-
-            <!-- Porta da Morte -->
-            <div id="sheet-death-door" class="px-3 py-2 rounded bg-grimoire-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">${bwDeathBoxInner(s)}</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- BLOCO 2: OS 8 ATRIBUTOS PRIMÁRIOS + 5 ATRIBUTOS SOCIAIS -->
-      <div id="sheet-sec-attrs" class="mmo-window-gold overflow-hidden">
-        <div class="px-4 py-2.5 mmo-titlebar-gold flex flex-wrap items-center justify-between gap-2">
-          <span class="font-display font-bold text-xs sm:text-sm text-amber-300 uppercase tracking-wider">📊 Atributos Primários (8) &amp; Atributos Sociais (5)</span>
-          <span class="font-mono text-[10px] text-amber-200/80 no-print">Clique em 🎲 em qualquer atributo para rolar 3d6 + MOD no Simulador</span>
-        </div>
-        <div class="p-4 space-y-4">
-          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
-            ${attrKeys.map(a => {
-              const val = s.attributes[a.key] ?? 5;
-              const mod = calcBitsWorldModifier(val);
-              const modColor = mod > 0 ? 'text-emerald-400' : mod < 0 ? 'text-rose-400' : 'text-slate-300';
-              return `
-                <div class="p-2.5 rounded bg-grimoire-950 border border-grimoire-border text-center space-y-1">
-                  <div class="flex items-center justify-between">
-                    <span class="font-display font-bold text-xs text-amber-300">${a.key}</span>
-                    <button type="button" onclick="quickRollAttribute('${a.key}')" class="px-1.5 py-0.5 rounded mmo-btn text-[10px] cursor-pointer no-print" title="Rolar 3d6 + ${a.key} (${formatMod(mod)})">🎲</button>
-                  </div>
-                  <div class="text-[10px] text-slate-400">${a.label}</div>
-                  <input type="number" value="${val}" oninput="updateSheetAttr('${a.key}', Number(this.value))" class="sheet-input w-full text-center font-mono text-base font-bold" />
-                  <div id="attr-mod-${a.key}" class="font-mono text-xs font-bold ${modColor} bg-grimoire-900 rounded py-0.5 border border-slate-800">
-                    MOD ${formatMod(mod)}
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-
-          <!-- 5 Atributos Sociais -->
-          <div class="pt-2 border-t border-grimoire-border/70">
-            <div class="text-[11px] font-mono uppercase text-purple-300 font-bold mb-2">🎭 Atributos Sociais (Substituem Carisma)</div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-              ${[
-                { k: 'Labia', label: 'Lábia' },
-                { k: 'Enganacao', label: 'Enganação' },
-                { k: 'Intimidacao', label: 'Intimidação' },
-                { k: 'Aparencia', label: 'Aparência' },
-                { k: 'Psique', label: 'Psique' }
-              ].map(soc => `
-                <div class="px-3 py-2 rounded bg-grimoire-950 border border-purple-500/40 flex items-center justify-between gap-2">
-                  <span class="text-xs font-medium text-purple-200">${soc.label}</span>
-                  <div class="flex items-center gap-1">
-                    <input type="number" value="${s.social[soc.k] ?? 0}" oninput="updateSheetField('social.${soc.k}', Number(this.value))" class="sheet-input w-12 text-center font-mono font-bold text-purple-200" />
-                    <button type="button" onclick="quickRollSocial('${soc.label}', ${Number(s.social[soc.k] ?? 0)})" class="px-1.5 py-1 rounded mmo-btn text-[10px] cursor-pointer no-print" title="Rolar 3d6 + ${soc.label}">🎲</button>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- BLOCO 3: TABELA DOS 10 ELEMENTOS MÁGICOS + ELEMENTOS SUPERIORES -->
-      <div id="sheet-sec-elements" class="mmo-window overflow-hidden">
-        <div class="px-4 py-2.5 mmo-titlebar flex flex-wrap items-center justify-between gap-2">
-          <span class="font-display font-bold text-xs sm:text-sm text-cyan-300 uppercase tracking-wider">🔥 Tabela dos 10 Elementos Mágicos &amp; Afinidades</span>
-          <span class="font-mono text-[10px] text-slate-300">Controle Elemental (Mod) &amp; Escala de Resistência</span>
-        </div>
-        <div class="p-4 space-y-4">
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs font-mono border-collapse">
-              <thead>
-                <tr class="bg-grimoire-950 text-amber-300 border-b border-grimoire-border">
-                  <th class="py-2 px-3 text-left">Elemento Básico</th>
-                  <th class="py-2 px-3 text-center">Controle Elemental (Mod)</th>
-                  <th class="py-2 px-3 text-center">Afinidade / Resistência</th>
-                  <th class="py-2 px-3 text-left hidden sm:table-cell">Efeito da Afinidade</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-800/80">
-                ${[{ id: 'fisico', name: 'Físico', icon: '🗡️', physical: true }, ...BASE_ELEMENTS_LIST].map((el, idx) => {
-                  const entry = s.elements[el.id] || { control: 0, affinity: 'Neutro' };
-                  const affDescMap = {
-                    'Fraqueza': '+50% dano recebido e -2 PA ao sofrer dano',
-                    'Neutro': 'Dano normal (100%)',
-                    'Meia-Resistência': 'Reduz dano elemental em 25%',
-                    'Resistência (Re)': 'Reduz dano elemental em 50%',
-                    'Resistência Superior (Rs)': 'Reduz dano elemental em 75%',
-                    'Nulificação (Nl)': 'Anula o dano (0%) e regenera +1 PA',
-                    'Absorção (Ab)': 'Anula o dano e cura HP igual ao dano'
-                  };
-                  const affThemeMap = {
-                    'Fraqueza': { dot: '🔴', color: '#f87171', text: '#fecaca', bg: '#450a0a', border: '#ef4444' },
-                    'Neutro': { dot: '⚪', color: '#ffffff', text: '#ffffff', bg: '#1e293b', border: '#e2e8f0' },
-                    'Meia-Resistência': { dot: '🩵', color: '#38bdf8', text: '#bae6fd', bg: '#082f49', border: '#38bdf8' },
-                    'Resistência (Re)': { dot: '🟢', color: '#34d399', text: '#a7f3d0', bg: '#022c22', border: '#10b981' },
-                    'Resistência Superior (Rs)': { dot: '🔵', color: '#60a5fa', text: '#bfdbfe', bg: '#172554', border: '#3b82f6' },
-                    'Nulificação (Nl)': { dot: '🟣', color: '#c084fc', text: '#e9d5ff', bg: '#3b0764', border: '#a855f7' },
-                    'Absorção (Ab)': { dot: '🟡', color: '#fbbf24', text: '#fde68a', bg: '#451a03', border: '#f59e0b' }
-                  };
-                  const th = affThemeMap[entry.affinity] || affThemeMap['Neutro'];
-                  const affOptions = SHEET_AFFINITY_OPTIONS;
-                  return `
-                    <tr class="${idx % 2 === 0 ? 'bg-grimoire-900/60' : 'bg-grimoire-950/60'}" style="border-left: 4px solid ${th.border};">
-                      <td class="py-2 px-3 font-sans font-semibold text-slate-100">
-                        <span class="inline-flex items-center gap-1.5">
-                          ${el.physical ? `<span style="font-size:18px">${el.icon}</span>` : renderElementIconHTML(el, 20)}${el.name}
-                          ${isGMMode && !el.physical ? `<span class="no-print inline-flex gap-0.5">
-                            <button type="button" onclick="pickElementIcon('${el.id}')" class="px-1 rounded mmo-btn text-[9px] cursor-pointer" title="Ícone customizado (Mestre)">🖼️</button>
-                            ${appData.elementIcons?.[el.id]?.icon ? `<button type="button" onclick="clearElementIcon('${el.id}')" class="px-1 rounded mmo-btn text-[9px] text-rose-300 cursor-pointer" title="Voltar ao emoji">✕</button>` : ''}
-                          </span>` : ''}
-                        </span>
-                      </td>
-                      <td class="py-2 px-3 text-center">
-                        ${el.physical ? '<span class="text-[10px] text-slate-400 italic" title="Dano físico pode ter resistência ou fraqueza, mas não tem Controle Elemental">— sem Controle (só afinidade)</span>' : renderControlCrystals(entry.control, 'setElementControlCrystal', [el.id])}
-                      </td>
-                      <td class="py-2 px-3 text-center">
-                        <div class="inline-flex items-center gap-1.5">
-                          <span class="inline-block w-3 h-3 rounded-full shrink-0 border border-white/40" style="background-color: ${th.color}; box-shadow: 0 0 6px ${th.color};" title="${esc(entry.affinity)}"></span>
-                          <select onchange="updateSheetElement('${el.id}', 'affinity', this.value); renderCharacterSheetView();" class="sheet-input text-xs font-bold cursor-pointer" style="background-color: ${th.bg}; border-color: ${th.border}; color: ${th.text};">
-                            ${affOptions.map(opt => {
-                              const optTh = affThemeMap[opt] || affThemeMap['Neutro'];
-                              return `<option value="${opt}" ${entry.affinity === opt ? 'selected' : ''} style="background-color: ${optTh.bg}; color: ${optTh.text};">${optTh.dot} ${opt}</option>`;
-                            }).join('')}
-                          </select>
-                        </div>
-                      </td>
-                      <td class="py-2 px-3 text-[11px] font-sans hidden sm:table-cell font-medium" style="color: ${th.text};">
-                        ${affDescMap[entry.affinity] || ''}
-                      </td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono pt-1">
-            <span class="text-slate-400 uppercase">Legenda:</span>
-            <span class="px-2 py-0.5 rounded border" style="background-color:#450a0a; border-color:#ef4444; color:#fecaca;">🔴 Fraqueza</span>
-            <span class="px-2 py-0.5 rounded border" style="background-color:#1e293b; border-color:#e2e8f0; color:#ffffff;">⚪ Neutro</span>
-            <span class="px-2 py-0.5 rounded border" style="background-color:#082f49; border-color:#38bdf8; color:#bae6fd;">🩵 Meia-Resistência</span>
-            <span class="px-2 py-0.5 rounded border" style="background-color:#022c22; border-color:#10b981; color:#a7f3d0;">🟢 Resistência</span>
-            <span class="px-2 py-0.5 rounded border" style="background-color:#172554; border-color:#3b82f6; color:#bfdbfe;">🔵 Resist. Superior</span>
-            <span class="px-2 py-0.5 rounded border" style="background-color:#3b0764; border-color:#a855f7; color:#e9d5ff;">🟣 Nulificação</span>
-            <span class="px-2 py-0.5 rounded border" style="background-color:#451a03; border-color:#f59e0b; color:#fde68a;">🟡 Absorção</span>
-          </div>
-
-          <!-- Elementos Superiores -->
-          <div class="pt-2 border-t border-grimoire-border/70 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-mono uppercase text-amber-300 font-bold">💠 Elementos Superiores &amp; Fusões</span>
-              <button type="button" onclick="addSheetListItem('superiorElements', { icon: '💠', name: '', control: 1, affinity: 'Neutro' })" class="px-2.5 py-1 rounded mmo-btn text-amber-300 text-xs font-bold cursor-pointer no-print">
-                ＋ Adicionar Elemento Superior
-              </button>
-            </div>
-            ${s.superiorElements.length === 0
-              ? `<p class="text-[11px] text-slate-400 italic">Nenhum elemento superior cadastrado.</p>`
-              : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                  ${s.superiorElements.map((sup, i) => `
-                    <div class="p-2 rounded bg-grimoire-950 border border-amber-500/40 flex flex-col gap-1.5 text-xs">
-                      <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="pickSuperiorElementIcon(${i})" class="bw-sup-icon" title="Enviar uma imagem como ícone">${renderIconHTML(sup.icon || '💠', '💠', 26)}</button>
-                        ${isImageIcon(sup.icon)
-                          ? `<button type="button" onclick="clearSuperiorElementIcon(${i})" class="px-1 rounded mmo-btn text-[9px] text-rose-300 cursor-pointer no-print" title="Voltar ao emoji">✕</button>`
-                          : `<input type="text" value="${esc(sup.icon || '💠')}" onchange="updateSheetListItem('superiorElements', ${i}, 'icon', this.value); renderCharacterSheetView();" placeholder="💠" title="Emoji do elemento (ou clique no ícone para enviar uma imagem)" class="sheet-input w-10 text-center text-base px-1" />`}
-                        <input type="text" value="${esc(sup.name)}" oninput="updateSheetListItem('superiorElements', ${i}, 'name', this.value)" placeholder="Ex: Magma, Puro..." class="sheet-input flex-1 min-w-0" />
-                        ${renderListMoveButtons('superiorElements', i, s.superiorElements.length)}
-                        <button type="button" onclick="removeSheetListItem('superiorElements', ${i})" class="px-1.5 py-1 rounded bg-red-950 text-red-300 text-[10px] cursor-pointer no-print">✕</button>
-                      </div>
-                      <div class="flex items-center justify-center">${renderControlCrystals(sup.control, 'setSuperiorControlCrystal', [i])}</div>
-                      <select onchange="updateSheetListItem('superiorElements', ${i}, 'affinity', this.value); renderCharacterSheetView();" aria-label="Afinidade com ${esc(sup.name || 'o elemento superior')}" title="Afinidade (resistência/fraqueza) a este elemento" class="sheet-input w-full text-[11px] font-mono">
-                        ${SHEET_AFFINITY_OPTIONS.map(o => `<option value="${o}" ${(sup.affinity || 'Neutro') === o ? 'selected' : ''}>${o}</option>`).join('')}
-                      </select>
-                    </div>
-                  `).join('')}
-                </div>`
-            }
-          </div>
-        </div>
-      </div>
-
-      <!-- BLOCO 4: COMPETÊNCIAS, MAESTRIAS & VANTAGENS -->
+  return `
       <div id="sheet-sec-comp" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <!-- Competências -->
         <div class="mmo-window overflow-hidden flex flex-col">
@@ -2374,8 +1687,13 @@ function renderCharacterSheetView() {
           </div>
         </div>
       </div>
+`;
+}
 
-      <!-- BLOCO 5: HABILIDADES FONTE, RAÇA E CLASSE -->
+// Habilidades Fonte, de Raça e de Classe
+function renderSheetSkillsBlockHTML(s) {
+  const catalog = getGrimoireCatalog();
+  return `
       <div id="sheet-sec-skills" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <!-- Fontes -->
         <div class="mmo-window-gold overflow-hidden">
@@ -2482,8 +1800,14 @@ function renderCharacterSheetView() {
           </div>
         </div>
       </div>
+`;
+}
 
-      <!-- BLOCO 6: SLOTS DE TÉCNICAS E MAGIAS -->
+// Slots de Técnicas e Magias
+function renderSheetSlotsBlockHTML(s) {
+  const desExtras = calcRecommendedSlots(s.attributes.DES);
+  const conExtras = calcRecommendedSlots(s.attributes.CON);
+  return `
       <div id="sheet-sec-slots" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <!-- SLOTS DE TÉCNICAS -->
         <div class="mmo-window overflow-hidden">
@@ -2594,11 +1918,13 @@ function renderCharacterSheetView() {
           </div>
         </div>
       </div>
+`;
+}
 
-      <!-- BLOCO 6.5: ATAQUES BÁSICOS (corpo + armas equipadas) -->
-      ${renderBasicAttacksPanelHTML(s)}
-
-      <!-- BLOCO 7: INVENTÁRIO ESTRUTURADO & ANOTAÇÕES -->
+// Inventário estruturado e anotações
+function renderSheetInventoryBlockHTML(s) {
+  const carry = calcCarryCapacityKg(s);
+  return `
       <div id="sheet-sec-inventory" class="space-y-5">
         <div class="mmo-window-gold overflow-hidden">
           <div class="px-4 py-2.5 mmo-titlebar-gold flex flex-wrap items-center justify-between gap-2">
@@ -2756,21 +2082,10 @@ function renderCharacterSheetView() {
           </div>
         </div>
       </div>
+`;
+}
 
-      <!-- BLOCO 8: BACKGROUND & HISTÓRIA -->
-      <div id="sheet-sec-story" class="mmo-window-gold overflow-hidden">
-        <div class="px-4 py-2.5 mmo-titlebar-gold flex items-center justify-between">
-          <span class="font-display font-bold text-xs sm:text-sm text-amber-300 uppercase tracking-wider">📖 Background &amp; História do Personagem</span>
-          <span class="font-mono text-[10px] text-amber-200/75">CRÔNICAS PESSOAIS</span>
-        </div>
-        <div class="p-4">
-          ${renderExpandableSheetTextarea(s.background || '', "updateSheetField('background', this.value)", 'Escreva aqui a história completa do seu personagem... (arraste o canto inferior para expandir mais)', 10, 'font-lore text-base leading-relaxed p-3 bw-story-textarea')}
-          ${renderStoryGalleryHTML(s)}
-        </div>
-      </div>
-
-    </div>
-  `;
-  autoResizeAllTextareas();
-  syncStickyHeaderOffset();
+// A ficha é desenhada pela tela nova; este nome continua valendo para o resto do código.
+function renderCharacterSheetView() {
+  BW.telas.ficha.render();
 }
