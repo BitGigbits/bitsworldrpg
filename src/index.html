@@ -113,49 +113,44 @@
     </span>
   </footer>
 
-  <!-- ============ JANELAS (ainda no visual antigo; cada uma migra na sua fase) ============ -->
+  <!-- ============ JANELAS (as que ainda usam o visual antigo migram na sua fase) ============ -->
   <!-- MODAL 1: SENHA DO MODO MESTRE -->
-  <div id="gm-password-modal" class="fixed inset-0 z-50 items-center justify-center p-4 bg-black/80 hidden no-print">
-    <div class="mmo-window-gold max-w-sm w-full overflow-hidden">
-      <div class="px-4 py-3 mmo-titlebar-gold flex items-center justify-between">
-        <span id="gm-pw-modal-title" class="font-display font-bold text-sm text-amber-300 flex items-center gap-2">🔑 Selo Arcano do Mestre</span>
-        <button onclick="closeGMPasswordModal()" class="text-slate-300 hover:text-white text-sm cursor-pointer">✕</button>
+  <div id="gm-password-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="gm-pw-modal-title">
+    <div class="modal__caixa modal__caixa--estreita">
+      <div class="modal__topo">
+        <div class="modal__textos"><h3 id="gm-pw-modal-title" class="modal__titulo">🔑 Selo Arcano do Mestre</h3></div>
+        <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="modal.senhaFechar" aria-label="Fechar">✕</button>
       </div>
-      <form onsubmit="submitGMPassword(event)" class="p-5 space-y-4">
-        <p id="gm-pw-modal-desc" class="text-xs text-slate-300 leading-relaxed">Insira a <strong class="text-amber-300">palavra-chave do Mestre</strong> para liberar a edição completa do grimório e acessar a seção confidencial de <strong class="text-purple-300">Monstros &amp; NPCs</strong>.</p>
-        <div>
-          <input type="password" id="gm-password-input" placeholder="Digite a chave..." class="w-full px-3.5 py-2.5 rounded bg-grimoire-950 border-2 border-grimoire-border text-center font-mono text-base tracking-widest text-amber-300 focus:border-grimoire-gold focus:outline-none" required />
-        </div>
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeGMPasswordModal()" class="px-3.5 py-2 rounded mmo-btn text-xs text-slate-300 cursor-pointer">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded mmo-btn-gold text-xs font-bold cursor-pointer">Desbloquear Grimório</button>
+      <form id="gm-password-form" class="modal__corpo">
+        <p id="gm-pw-modal-desc" class="modal__texto">Insira a <strong>palavra-chave do Mestre</strong> para liberar a edição completa do grimório e acessar a seção confidencial de <strong>Monstros &amp; NPCs</strong>.</p>
+        <input type="password" id="gm-password-input" class="entrada entrada--senha" placeholder="Digite a chave..." aria-label="Palavra-chave do Mestre" autocomplete="current-password" required />
+        <div class="modal__rodape modal__rodape--solto">
+          <button type="button" class="btn" data-acao="modal.senhaFechar">Cancelar</button>
+          <button type="submit" class="btn btn--primario">Desbloquear Grimório</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 2: JANELA DE LEITURA DETALHADA -->
-  <div id="detail-modal" class="fixed inset-0 z-50 items-center justify-center p-2 sm:p-5 bg-black/80 hidden no-print">
-    <div class="mmo-window-gold max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-4 py-3 mmo-titlebar-gold flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div id="modal-icon" class="w-10 h-10 rounded bg-grimoire-950 border border-grimoire-gold flex items-center justify-center text-xl shrink-0">📜</div>
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 id="modal-title" class="font-display text-lg sm:text-xl font-bold text-amber-300 truncate"></h3>
-              <span id="modal-badge" class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-blue-950 text-cyan-300 border border-cyan-500/50"></span>
-            </div>
-            <p id="modal-subtitle" class="text-xs font-mono text-amber-200/75 truncate"></p>
+  <!-- MODAL 2: JANELA DE LEITURA DETALHADA (registro do livro; a Linha do Tempo também usa) -->
+  <div id="detail-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal__caixa modal__caixa--larga">
+      <div class="modal__topo">
+        <div id="modal-icon" class="modal__icone">📜</div>
+        <div class="modal__textos">
+          <div class="modal__linha">
+            <h3 id="modal-title" class="modal__titulo"></h3>
+            <span id="modal-badge" class="chip chip--ouro"></span>
           </div>
+          <p id="modal-subtitle" class="modal__sub"></p>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="modal-edit-btn" class="px-2.5 py-1.5 rounded mmo-btn text-amber-300 text-xs font-bold cursor-pointer">✏️ Editar</button>
-          <button id="modal-delete-btn" class="px-2.5 py-1.5 rounded bg-red-950 border border-red-600 text-red-300 text-xs font-bold cursor-pointer">🗑️</button>
-          <button onclick="closeDetailModal()" class="w-8 h-8 rounded mmo-btn text-slate-200 font-bold flex items-center justify-center cursor-pointer">✕</button>
+        <div class="modal__acoes">
+          <button id="modal-edit-btn" type="button" class="btn btn--pequeno">✏️ Editar</button>
+          <button id="modal-delete-btn" type="button" class="btn btn--pequeno btn--perigo btn--icone" aria-label="Apagar registro" title="Apagar registro">🗑️</button>
+          <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="modal.leituraFechar" aria-label="Fechar">✕</button>
         </div>
       </div>
-
-      <div id="modal-body" class="p-4 sm:p-6 overflow-y-auto space-y-5 text-sm text-slate-200 bg-grimoire-900"></div>
+      <div id="modal-body" class="modal__corpo"></div>
     </div>
   </div>
 
@@ -299,49 +294,39 @@
     </div>
   </div>
 
-  <!-- MODAL 4: NOVA SEÇÃO -->
-  <div id="section-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 no-print">
-    <div class="mmo-window-gold max-w-md w-full overflow-hidden">
-      <div class="px-4 py-3 mmo-titlebar-gold flex items-center justify-between">
-        <h3 id="section-modal-title" class="font-display text-sm font-bold text-amber-300">✦ Novo Capítulo do Grimório</h3>
-        <button onclick="closeSectionModal()" class="text-slate-300 text-xs cursor-pointer">✕</button>
+  <!-- MODAL 4: NOVO CAPÍTULO / EDITAR CAPÍTULO -->
+  <div id="section-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="section-modal-title">
+    <div class="modal__caixa modal__caixa--estreita">
+      <div class="modal__topo">
+        <div class="modal__textos"><h3 id="section-modal-title" class="modal__titulo">✦ Novo Capítulo do Grimório</h3></div>
+        <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="modal.capituloFechar" aria-label="Fechar">✕</button>
       </div>
-      <form id="new-section-form" class="p-5 space-y-4 text-xs sm:text-sm bg-grimoire-900">
+      <form id="new-section-form" class="modal__corpo">
         <input type="hidden" id="sec-edit-id" />
-        <div>
-          <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Nome do Capítulo *</label>
-          <input type="text" id="sec-name" required class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white" placeholder="Ex: Deuses &amp; Panteão..." />
-        </div>
-        <div>
-          <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Ícone (Emoji ou Imagem)</label>
-          <div class="flex items-center gap-1.5">
-            <div id="sec-icon-preview" class="bw-icon-field-preview">✨</div>
-            <input type="text" id="sec-icon" oninput="refreshIconFieldPreview('sec-icon', 'sec-icon-preview', '✨')" class="flex-1 min-w-0 px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white text-center" value="✨" />
-            <button type="button" onclick="iconFieldUpload('sec-icon', 'sec-icon-preview', '✨')" class="px-2 py-2 rounded mmo-btn text-[11px] text-cyan-200 cursor-pointer" title="Enviar imagem como ícone">🖼️</button>
-            <button type="button" onclick="iconFieldReframe('sec-icon', 'sec-icon-preview', '✨')" class="px-2 py-2 rounded mmo-btn text-[11px] text-amber-200 cursor-pointer" title="Reenquadrar ícone">🎯</button>
-            <button type="button" onclick="iconFieldClear('sec-icon', 'sec-icon-preview', '✨')" class="px-2 py-2 rounded bg-red-950 border border-red-700 text-[11px] text-red-300 cursor-pointer" title="Voltar para emoji">✕</button>
+        <label class="campo"><span class="campo__rotulo">Nome do capítulo *</span>
+          <input type="text" id="sec-name" required class="entrada" placeholder="Ex: Deuses &amp; Panteão..." /></label>
+        <div class="campo"><span class="campo__rotulo">Ícone (emoji ou imagem)</span>
+          <div class="campo-icone">
+            <div id="sec-icon-preview" class="campo-icone__previa">✨</div>
+            <input type="text" id="sec-icon" class="entrada campo-icone__texto" value="✨" aria-label="Ícone do capítulo" data-acao-digitar="icone.previa" data-arg="sec-icon|sec-icon-preview|✨" />
+            <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enviar" data-arg="sec-icon|sec-icon-preview|✨" title="Enviar imagem como ícone" aria-label="Enviar imagem como ícone">🖼️</button>
+            <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enquadrar" data-arg="sec-icon|sec-icon-preview|✨" title="Reenquadrar ícone" aria-label="Reenquadrar ícone">🎯</button>
+            <button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="icone.limpar" data-arg="sec-icon|sec-icon-preview|✨" title="Voltar para emoji" aria-label="Voltar para emoji">✕</button>
           </div>
         </div>
-        <div>
-          <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Subtítulo</label>
-          <input type="text" id="sec-desc" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white" />
-        </div>
-        <div class="campo">
-          <label for="sec-layout" class="campo__rotulo">Aparece em</label>
+        <label class="campo"><span class="campo__rotulo">Subtítulo</span>
+          <input type="text" id="sec-desc" class="entrada" /></label>
+        <label class="campo"><span class="campo__rotulo">Aparece em</span>
           <select id="sec-layout" class="entrada">
             <option value="">Automático (pelo tipo do capítulo)</option>
             <option value="livro">Livro de Regras</option>
             <option value="compendio">Compêndio</option>
             <option value="grimorio">Grimório</option>
-          </select>
-        </div>
-        <div class="flex items-center gap-2 p-2.5 rounded bg-grimoire-950 border border-purple-500/40">
-          <input type="checkbox" id="sec-restricted" class="rounded bg-grimoire-950 border-grimoire-border" />
-          <label for="sec-restricted" class="text-xs text-slate-300">🔒 Trancado: acessível só pelo Modo Mestre (jogadores não veem o conteúdo)</label>
-        </div>
-        <div class="pt-3 border-t border-grimoire-border flex justify-end gap-2">
-          <button type="button" onclick="closeSectionModal()" class="px-4 py-2 rounded mmo-btn text-slate-300 cursor-pointer">Cancelar</button>
-          <button type="submit" id="section-modal-submit" class="px-4 py-2 rounded mmo-btn-gold font-bold cursor-pointer">Criar Capítulo</button>
+          </select></label>
+        <label class="marca"><input type="checkbox" id="sec-restricted" /> 🔒 Trancado: só o Modo Mestre vê o conteúdo</label>
+        <div class="modal__rodape modal__rodape--solto">
+          <button type="button" class="btn" data-acao="modal.capituloFechar">Cancelar</button>
+          <button type="submit" id="section-modal-submit" class="btn btn--primario">Criar Capítulo</button>
         </div>
       </form>
     </div>
@@ -404,18 +389,16 @@
   </div>
 
   <!-- MODAL 7: CONFIRMAÇÃO DE AÇÕES DESTRUTIVAS -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 items-center justify-center p-4 bg-black/85 hidden no-print">
-    <div class="mmo-window-rose max-w-md w-full overflow-hidden">
-      <div class="px-4 py-3 mmo-titlebar-rose flex items-center justify-between">
-        <h3 id="confirm-modal-title" class="font-display font-bold text-sm text-rose-200 flex items-center gap-2">⚠️ Confirmar Ação</h3>
-        <button type="button" onclick="closeConfirmModal()" class="text-slate-300 hover:text-white text-xs cursor-pointer">✕</button>
+  <div id="confirm-modal" class="modal hidden no-print" role="alertdialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-message">
+    <div class="modal__caixa modal__caixa--estreita modal__caixa--perigo">
+      <div class="modal__topo">
+        <div class="modal__textos"><h3 id="confirm-modal-title" class="modal__titulo">⚠️ Confirmar Ação</h3></div>
+        <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="modal.confirmarFechar" aria-label="Fechar">✕</button>
       </div>
-      <div class="p-5 space-y-4 bg-grimoire-900 text-xs sm:text-sm">
-        <p id="confirm-modal-message" class="text-slate-200 leading-relaxed"></p>
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
-          <button type="button" onclick="closeConfirmModal()" class="px-3.5 py-2 rounded mmo-btn text-slate-300 text-xs font-bold cursor-pointer">Cancelar</button>
-          <button type="button" id="confirm-modal-ok-btn" class="px-4 py-2 rounded bg-red-700 hover:bg-red-600 border border-red-400 text-white text-xs font-bold cursor-pointer">Confirmar</button>
-        </div>
+      <div class="modal__corpo"><p id="confirm-modal-message" class="modal__texto"></p></div>
+      <div class="modal__rodape">
+        <button type="button" class="btn" data-acao="modal.confirmarFechar">Cancelar</button>
+        <button type="button" id="confirm-modal-ok-btn" class="btn btn--perigo">Confirmar</button>
       </div>
     </div>
   </div>
@@ -441,26 +424,22 @@
   </div>
 
   <!-- MODAL 9: MOVER REGISTRO PARA OUTRO CAPÍTULO -->
-  <div id="move-item-modal" class="fixed inset-0 z-50 items-center justify-center p-4 bg-black/85 hidden no-print">
-    <div class="mmo-window-purple max-w-md w-full overflow-hidden">
-      <div class="px-4 py-3 mmo-titlebar-purple flex items-center justify-between">
-        <h3 class="font-display font-bold text-sm text-purple-200">📦 Mover Registro</h3>
-        <button type="button" onclick="closeMoveItemModal()" class="text-slate-300 hover:text-white text-xs cursor-pointer">✕</button>
+  <div id="move-item-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="move-item-titulo">
+    <div class="modal__caixa modal__caixa--estreita">
+      <div class="modal__topo">
+        <div class="modal__textos"><h3 id="move-item-titulo" class="modal__titulo">📦 Mover Registro</h3></div>
+        <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="modal.moverFechar" aria-label="Fechar">✕</button>
       </div>
-      <div class="p-5 space-y-4 bg-grimoire-900 text-xs sm:text-sm">
-        <p id="move-item-desc" class="text-slate-200 leading-relaxed"></p>
-        <div>
-          <label for="move-item-target" class="block text-[11px] font-mono uppercase text-purple-300 mb-1">Capítulo de destino</label>
-          <select id="move-item-target" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white"></select>
-        </div>
-        <div>
-          <label for="move-item-category" class="block text-[11px] font-mono uppercase text-purple-300 mb-1">Subcategoria no destino (opcional)</label>
-          <input type="text" id="move-item-category" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white" placeholder="Vazio = Geral" />
-        </div>
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
-          <button type="button" onclick="closeMoveItemModal()" class="px-3.5 py-2 rounded mmo-btn text-slate-300 text-xs font-bold cursor-pointer">Cancelar</button>
-          <button type="button" onclick="confirmMoveItem()" class="px-4 py-2 rounded mmo-btn-gold text-xs font-bold cursor-pointer">📦 Mover</button>
-        </div>
+      <div class="modal__corpo">
+        <p id="move-item-desc" class="modal__texto"></p>
+        <label class="campo"><span class="campo__rotulo">Capítulo de destino</span>
+          <select id="move-item-target" class="entrada"></select></label>
+        <label class="campo"><span class="campo__rotulo">Subcategoria no destino (opcional)</span>
+          <input type="text" id="move-item-category" class="entrada" placeholder="Vazio = Geral" /></label>
+      </div>
+      <div class="modal__rodape">
+        <button type="button" class="btn" data-acao="modal.moverFechar">Cancelar</button>
+        <button type="button" class="btn btn--primario" data-acao="modal.moverConfirmar">📦 Mover</button>
       </div>
     </div>
   </div>

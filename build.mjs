@@ -40,6 +40,7 @@ const jsOrder = [
   'screens/ficha-equipo.js', // inventário, ataques básicos, progressão e galeria
   'screens/ficha-impressa.js', // ficha A4 para imprimir / PDF
   'screens/mesa.js',    // Modo Mesa (#mesa)
+  'screens/livro.js',   // Livro, Compêndio e Grimório: verbetes e janela de leitura
   // ---- código antigo, migrado tela a tela nas fases F2–F6 ----
   'legacy/a11y.js',     // acessibilidade: observa a página desde o início
   'legacy/storage.js',

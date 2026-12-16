@@ -1,0 +1,96 @@
+/* =========================================================================
+   PADRÃO: JANELA MODAL (por cima da tela, fundo escurecido)
+   .modal                fundo escuro que cobre a tela; esconde com .hidden
+     .modal__caixa       a janela (moldura de latão), rola por dentro
+       --estreita        420px (senha, confirmar, mover)
+       --larga           980px (leitura de registro, editor)
+       --perigo          moldura vermelha (confirmar ação destrutiva)
+     .modal__topo        barra de título: ícone, textos e botões
+       __icone __textos __titulo __linha __sub __acoes
+     .modal__corpo       conteúdo com rolagem
+     .modal__rodape      botões no fim (Cancelar / Salvar)
+       --solto           rodapé no fim de um formulário que já rola
+     .modal__texto       parágrafo de texto corrido (strong em dourado)
+     .modal__fechar      ✕ do canto
+   O código antigo abre com classList.remove('hidden') (e às vezes add('flex')):
+   por isso o .modal já é visível por padrão e só .hidden o esconde.
+   ========================================================================= */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--e-3);
+  background: rgba(8, 3, 20, .78);
+  backdrop-filter: blur(2px);
+}
+.modal__caixa {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 720px);
+  max-height: 92vh;
+  overflow: hidden;
+  background: var(--roxo-900);
+  border: 2px solid var(--latao);
+  border-radius: var(--r-3);
+  box-shadow: var(--sombra-janela), 0 0 0 1px var(--roxo-950);
+}
+.modal__caixa--estreita { width: min(100%, 440px); }
+.modal__caixa--larga { width: min(100%, 980px); }
+
+.modal__topo {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-2) var(--e-3) var(--e-2) var(--e-4);
+  background: linear-gradient(var(--roxo-700), var(--roxo-800));
+  border-bottom: 2px solid var(--ouro-700);
+}
+.modal__icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border: 2px solid var(--latao);
+  border-radius: var(--r-2);
+  background: var(--roxo-950);
+  font-size: 26px;
+}
+.modal__icone img { width: 100%; height: 100%; object-fit: cover; }
+.modal__textos { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.modal__linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+.modal__titulo { margin: 0; font: 700 var(--t-xl)/1.15 var(--f-hud); color: var(--ouro-400); text-shadow: var(--contorno-texto); overflow-wrap: anywhere; }
+.modal__sub { margin: 0; font: 600 var(--t-sm)/1.3 var(--f-hud); color: var(--lavanda); }
+.modal__acoes { display: flex; align-items: center; gap: var(--e-1); flex: none; }
+.modal__fechar { font-weight: 700; }
+
+.modal__corpo { display: flex; flex-direction: column; gap: var(--e-4); padding: var(--e-4); overflow-y: auto; overscroll-behavior: contain; }
+.modal__corpo > * { flex: none; } /* rola em vez de espremer janelas com overflow:hidden */
+.modal__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--e-2);
+  padding: var(--e-3) var(--e-4);
+  border-top: 2px solid var(--roxo-linha);
+  background: var(--roxo-950);
+}
+.modal__texto { margin: 0; font: 400 var(--t-md)/1.6 var(--f-texto); color: var(--tinta); }
+
+@media (max-width: 760px) {
+  .modal { padding: var(--e-1); align-items: end; }
+  .modal__caixa { max-height: 96vh; }
+  .modal__titulo { font-size: var(--t-lg); }
+  .modal__topo { flex-wrap: wrap; }
+}
+
+/* Rodapé dentro de um formulário que já rola (fica no fluxo, sem faixa própria) */
+.modal__rodape--solto { margin: 0 calc(var(--e-4) * -1) calc(var(--e-4) * -1); }
+.modal__caixa--perigo { border-color: var(--perigo); }
+.modal__caixa--perigo .modal__topo { border-bottom-color: var(--perigo-escuro); }
+.modal__caixa--perigo .modal__titulo { color: #ffc2c8; }
+.modal__texto strong { color: var(--ouro-300); }
