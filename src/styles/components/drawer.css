@@ -1,0 +1,146 @@
+/* =========================================================================
+   PADRÃO: GAVETA (painel que desliza ao lado do trilho)
+   .gaveta               painel; aberto com .is-aberta
+     .gaveta__topo       título + fechar
+     .gaveta__corpo      conteúdo com rolagem própria
+     .gaveta__rodape     ações fixas no pé
+     .gaveta__bloco      grupo com título
+   .gaveta-fundo         escurece a página atrás (aberto com .is-aberta)
+   .capitulo             linha de capítulo do livro dentro da gaveta
+   ========================================================================= */
+.gaveta {
+  position: fixed;
+  z-index: var(--z-drawer);
+  top: 0;
+  bottom: var(--hint-h);
+  left: var(--rail-w);
+  width: min(var(--drawer-w), calc(100vw - var(--rail-w)));
+  display: flex;
+  flex-direction: column;
+  background: var(--roxo-900);
+  border-right: 2px solid var(--latao);
+  box-shadow: var(--sombra-janela);
+  transform: translateX(calc(-100% - var(--rail-w)));
+  visibility: hidden;
+  transition: transform var(--dur), visibility 0s linear var(--dur);
+}
+.gaveta.is-aberta {
+  transform: none;
+  visibility: visible;
+  transition: transform var(--dur);
+}
+.gaveta__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+  min-height: var(--topbar-h);
+  padding: var(--e-2) var(--e-3) var(--e-2) var(--e-4);
+  background: linear-gradient(var(--roxo-700), var(--roxo-800));
+  border-bottom: 2px solid var(--ouro-700);
+}
+.gaveta__titulo {
+  font: 700 var(--t-lg)/1.1 var(--f-hud);
+  color: var(--ouro-400);
+  text-shadow: var(--contorno-texto);
+}
+.gaveta__corpo {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--e-4);
+  padding: var(--e-3);
+  overflow-y: auto;
+}
+.gaveta__rodape {
+  display: grid;
+  gap: var(--e-2);
+  padding: var(--e-3);
+  border-top: 2px solid var(--roxo-600);
+  background: var(--roxo-950);
+}
+.gaveta__bloco { display: grid; gap: var(--e-2); }
+.gaveta__bloco-titulo {
+  font: 700 var(--t-xs)/1.2 var(--f-hud);
+  color: var(--tinta-2);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.gaveta__grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-2); }
+
+.gaveta-fundo {
+  position: fixed;
+  z-index: calc(var(--z-drawer) - 1);
+  inset: 0;
+  background: rgba(10, 3, 24, .7);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur);
+}
+.gaveta-fundo.is-aberta { opacity: 1; pointer-events: auto; }
+
+/* Estado do Modo Mestre dentro da gaveta */
+.mestre-estado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+  padding: var(--e-3);
+  border-radius: var(--r-2);
+  background: var(--roxo-800);
+  box-shadow: inset 0 0 0 1px var(--roxo-linha);
+}
+.mestre-estado__nome { font: 700 var(--t-md)/1.2 var(--f-hud); color: var(--ouro-300); }
+.mestre-estado__texto { font-size: var(--t-xs); color: var(--tinta-2); }
+.mestre-estado__texto[data-ativo="1"] { color: var(--sucesso); font-weight: 700; }
+
+/* Linha de capítulo do livro (gerada por renderSidebar) */
+.capitulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+  min-height: var(--alvo);
+  padding: var(--e-1) var(--e-2) var(--e-1) var(--e-3);
+  border-radius: var(--r-1);
+  background: var(--roxo-800);
+  box-shadow: inset 0 0 0 1px var(--roxo-600);
+  color: var(--tinta);
+  font-size: var(--t-sm);
+  cursor: pointer;
+}
+.capitulo:hover { background: var(--roxo-700); }
+.capitulo.is-ativo {
+  background: linear-gradient(90deg, var(--selecao-a), var(--selecao-b));
+  color: var(--ouro-tinta);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--ouro-200);
+}
+.capitulo.is-trancado { color: var(--tinta-3); }
+.capitulo__nome { display: flex; align-items: center; gap: var(--e-2); overflow: hidden; }
+.capitulo__nome span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capitulo__fim { display: flex; align-items: center; gap: var(--e-1); flex: none; }
+.capitulo__conta {
+  min-width: 28px;
+  padding: 2px 6px;
+  border-radius: var(--r-pill);
+  background: var(--roxo-950);
+  color: var(--tinta-2);
+  font: 700 12px/1.3 var(--f-hud);
+  text-align: center;
+}
+.capitulo.is-ativo .capitulo__conta { background: rgba(42, 20, 0, .2); color: var(--ouro-tinta); }
+.capitulo__acoes { display: flex; }
+.capitulo__acoes button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  font-size: var(--t-sm);
+}
+.capitulo__acoes button:hover { background: rgba(0, 0, 0, .25); }
+
+@media (max-width: 760px) {
+  .gaveta { left: 0; bottom: 78px; width: min(var(--drawer-w), 100vw); transform: translateX(-100%); }
+}

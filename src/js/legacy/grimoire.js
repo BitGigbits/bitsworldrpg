@@ -120,7 +120,7 @@ function updateGMUI() {
 
   if (isGMMode) {
     statusEl.textContent = 'Ativo (Acesso Total)';
-    statusEl.className = 'text-[11px] font-mono text-emerald-400 font-bold';
+    statusEl.dataset.ativo = '1';
     authBtn.textContent = '🔒 Trancar';
     gmExtra.classList.remove('hidden');
     if (setDefBtn) setDefBtn.classList.remove('hidden');
@@ -128,13 +128,14 @@ function updateGMUI() {
     resetBtn.classList.remove('hidden');
   } else {
     statusEl.textContent = 'Trancado (Modo Jogador)';
-    statusEl.className = 'text-[11px] font-mono text-slate-400';
+    statusEl.dataset.ativo = '0';
     authBtn.textContent = '🔑 Desbloquear';
     gmExtra.classList.add('hidden');
     if (setDefBtn) setDefBtn.classList.add('hidden');
     if (expHtmlBtn) expHtmlBtn.classList.add('hidden');
     resetBtn.classList.add('hidden');
   }
+  BW.shell.sincronizar();
 }
 
 function refreshCurrentView() {
@@ -145,6 +146,7 @@ function refreshCurrentView() {
   else if (currentView === 'MENU') renderMenuView();
   else if (currentView === 'TABLE') renderTableModeView();
   else if (currentView === 'MULTIPLAYER') renderMultiplayerView();
+  else if (currentView === 'ESTILO') BW.telas.estilo.render();
   else renderMainContent();
 }
 
@@ -155,76 +157,38 @@ function getCurrentSection() {
   return appData.sections.find(s => s.id === currentSectionId) || appData.sections[0];
 }
 
+// Capítulos da gaveta (v1.0). Lista só os do tipo aberto na gaveta (Livro, Compêndio
+// ou Grimório: BW.shell.filtroCapitulos) e, no fim, avisa a casca da tela atual.
 function renderSidebar() {
   const nav = document.getElementById('sections-nav');
-  const sheetBtn = document.getElementById('nav-character-sheet-btn');
-  const simBtn = document.getElementById('nav-dice-sim-btn');
+  const filtro = BW.shell.filtroCapitulos();
+  const lista = appData.sections.filter(sec => !filtro || BW.shell.layoutDoCapitulo(sec) === filtro);
 
-  if (sheetBtn) {
-    sheetBtn.className = currentView === 'SHEET'
-      ? 'w-full py-2 px-3 rounded bg-gradient-to-r from-emerald-800 via-teal-700 to-emerald-800 border-2 border-emerald-300 text-white font-display font-bold text-xs tracking-wider flex items-center justify-between shadow-lg cursor-pointer'
-      : 'w-full py-2 px-3 rounded bg-gradient-to-r from-emerald-950 via-teal-900 to-emerald-950 hover:from-emerald-900 hover:to-emerald-900 border-2 border-emerald-500/70 text-emerald-200 font-display font-bold text-xs tracking-wider flex items-center justify-between shadow cursor-pointer';
-  }
-
-  if (simBtn) {
-    simBtn.className = currentView === 'SIMULATOR'
-      ? 'w-full py-2 px-3 rounded bg-gradient-to-r from-rose-800 via-amber-800 to-rose-800 border-2 border-amber-300 text-white font-display font-bold text-xs tracking-wider flex items-center justify-between shadow-lg cursor-pointer'
-      : 'w-full py-2 px-3 rounded bg-gradient-to-r from-rose-950 via-amber-950 to-rose-950 hover:from-rose-900 hover:to-amber-900 border border-rose-500/80 text-rose-200 font-display font-bold text-xs tracking-wider flex items-center justify-between shadow cursor-pointer';
-  }
-  const trainBtn = document.getElementById('nav-training-btn');
-  if (trainBtn) {
-    trainBtn.className = currentView === 'TRAINING'
-      ? 'w-full py-2 px-3 rounded bg-gradient-to-r from-cyan-800 via-indigo-800 to-cyan-800 border-2 border-cyan-300 text-white font-display font-bold text-xs tracking-wider flex items-center justify-between shadow-lg cursor-pointer'
-      : 'w-full py-2 px-3 rounded bg-gradient-to-r from-cyan-950 via-indigo-950 to-cyan-950 hover:from-cyan-900 hover:to-indigo-900 border border-cyan-500/80 text-cyan-200 font-display font-bold text-xs tracking-wider flex items-center justify-between shadow cursor-pointer';
-  }
-  const menuBtn = document.getElementById('nav-menu-btn');
-  if (menuBtn) menuBtn.classList.toggle('is-active', currentView === 'MENU');
-  const mpBtn = document.getElementById('nav-mp-btn');
-  if (mpBtn) mpBtn.classList.toggle('is-active', currentView === 'MULTIPLAYER');
-  const tblBtn = document.getElementById('nav-table-btn');
-  if (tblBtn) tblBtn.classList.toggle('is-active', currentView === 'TABLE');
-  const tlBtn = document.getElementById('nav-timeline-btn');
-  if (tlBtn) {
-    tlBtn.className = currentView === 'TIMELINE'
-      ? 'w-full py-2 px-3 rounded bg-gradient-to-r from-purple-800 via-indigo-800 to-purple-800 border-2 border-purple-300 text-white font-display font-bold text-xs tracking-wider flex items-center justify-between shadow-lg cursor-pointer'
-      : 'w-full py-2 px-3 rounded bg-gradient-to-r from-purple-950 via-indigo-950 to-purple-950 hover:from-purple-900 hover:to-indigo-900 border border-purple-500/80 text-purple-200 font-display font-bold text-xs tracking-wider flex items-center justify-between shadow cursor-pointer';
-  }
-
-  let html = '';
-  appData.sections.forEach(sec => {
+  nav.innerHTML = lista.map(sec => {
     const isActive = currentView === 'GRIMOIRE' && sec.id === currentSectionId && !searchQuery;
     const isLocked = sec.restricted && !isGMMode;
-
-    html += `
-      <div onclick="selectSection('${escJs(sec.id)}')" class="bw-sec-row ${isActive ? 'is-active' : ''} flex items-center justify-between px-3 py-2 rounded text-xs font-medium cursor-pointer border ${
-        isActive
-          ? 'bg-amber-500/15 border-grimoire-gold text-amber-300 font-bold'
-          : isLocked
-            ? 'bg-grimoire-950/60 border-slate-800/70 text-slate-500 hover:text-slate-300'
-            : 'bg-grimoire-850/60 border-transparent hover:border-grimoire-border text-slate-200'
-      }">
-        <div class="flex items-center gap-2 truncate">
-          <span class="text-sm flex items-center">${renderIconHTML(sec.icon, '📜', 20)}</span>
-          <span class="truncate">${esc(sec.title)}</span>
-          ${sec.restricted ? `<span class="text-[10px]">${isGMMode ? '🔓' : '🔒'}</span>` : ''}
-        </div>
-        <div class="flex items-center gap-1">
-          <span class="px-1.5 py-0.5 rounded bg-grimoire-950 border border-slate-800 font-mono text-[10px] text-slate-400">
-            ${isLocked ? '•••' : sec.items.length}
-          </span>
+    return `
+      <div onclick="selectSection('${escJs(sec.id)}')" class="capitulo ${isActive ? 'is-ativo' : ''} ${isLocked ? 'is-trancado' : ''}" ${isActive ? 'aria-current="page"' : ''}>
+        <span class="capitulo__nome">
+          <span>${renderIconHTML(sec.icon, '📜', 20)}</span>
+          <span>${esc(sec.title)}</span>
+          ${sec.restricted ? `<span aria-label="${isGMMode ? 'Trancado para jogadores' : 'Trancado'}">${isGMMode ? '🔓' : '🔒'}</span>` : ''}
+        </span>
+        <span class="capitulo__fim">
+          <span class="capitulo__conta">${isLocked ? '•••' : sec.items.length}</span>
           ${isGMMode ? `
-            <span class="bw-sec-actions">
-              <button onclick="event.stopPropagation(); toggleSectionLock('${escJs(sec.id)}')" class="px-0.5 text-xs" title="${sec.restricted ? 'Destrancar capítulo (liberar para jogadores)' : 'Trancar capítulo (só Modo Mestre)'}">${sec.restricted ? '🔒' : '🔓'}</button>
-              <button onclick="event.stopPropagation(); openSectionModal('${escJs(sec.id)}')" class="px-0.5 text-xs" title="Editar capítulo (nome, ícone, trancar)">✏️</button>
-              ${sec.id !== 'introducao' ? `<button onclick="deleteSection('${escJs(sec.id)}', event)" class="px-0.5 text-red-400 hover:text-red-300 text-xs" title="Remover Capítulo">✕</button>` : ''}
+            <span class="capitulo__acoes">
+              <button type="button" onclick="event.stopPropagation(); toggleSectionLock('${escJs(sec.id)}')" title="${sec.restricted ? 'Destrancar capítulo (liberar para jogadores)' : 'Trancar capítulo (só Modo Mestre)'}">${sec.restricted ? '🔒' : '🔓'}</button>
+              <button type="button" onclick="event.stopPropagation(); openSectionModal('${escJs(sec.id)}')" title="Editar capítulo (nome, ícone, onde aparece, trancar)">✏️</button>
+              ${sec.id !== 'introducao' ? `<button type="button" onclick="deleteSection('${escJs(sec.id)}', event)" title="Remover capítulo">✕</button>` : ''}
             </span>
           ` : ''}
-        </div>
+        </span>
       </div>
     `;
-  });
+  }).join('') || '<p class="mestre-estado__texto">Nenhum capítulo aqui ainda.</p>';
 
-  nav.innerHTML = html;
+  BW.shell.sincronizar();
 }
 
 function selectSection(sectionId) {
@@ -243,8 +207,7 @@ function selectSection(sectionId) {
   document.getElementById('clear-search-btn').classList.add('hidden');
   document.getElementById('header-actions-bar').classList.remove('hidden');
 
-  document.getElementById('sidebar').classList.add('-translate-x-full');
-  document.getElementById('sidebar-backdrop').classList.add('hidden');
+  BW.shell.fecharGaveta();
 
   renderSidebar();
   renderMainContent();
@@ -253,8 +216,7 @@ function selectSection(sectionId) {
 function openCharacterSheetView() {
   currentView = 'SHEET';
   searchQuery = '';
-  document.getElementById('sidebar').classList.add('-translate-x-full');
-  document.getElementById('sidebar-backdrop').classList.add('hidden');
+  BW.shell.fecharGaveta();
   renderSidebar();
   renderCharacterSheetView();
 }
@@ -262,8 +224,7 @@ function openCharacterSheetView() {
 function openDiceSimulatorView() {
   currentView = 'SIMULATOR';
   searchQuery = '';
-  document.getElementById('sidebar').classList.add('-translate-x-full');
-  document.getElementById('sidebar-backdrop').classList.add('hidden');
+  BW.shell.fecharGaveta();
   renderSidebar();
   renderDiceSimulatorView();
 }
@@ -271,8 +232,7 @@ function openDiceSimulatorView() {
 function openTrainingView() {
   currentView = 'TRAINING';
   searchQuery = '';
-  document.getElementById('sidebar').classList.add('-translate-x-full');
-  document.getElementById('sidebar-backdrop').classList.add('hidden');
+  BW.shell.fecharGaveta();
   renderSidebar();
   renderTrainingView();
 }
@@ -280,8 +240,7 @@ function openTrainingView() {
 function openTimelineView() {
   currentView = 'TIMELINE';
   searchQuery = '';
-  document.getElementById('sidebar').classList.add('-translate-x-full');
-  document.getElementById('sidebar-backdrop').classList.add('hidden');
+  BW.shell.fecharGaveta();
   renderSidebar();
   renderTimelineView();
 }
@@ -298,6 +257,7 @@ function renderMainContent() {
   if (currentView === 'SHEET') { renderCharacterSheetView(); return; }
   if (currentView === 'SIMULATOR') { renderDiceSimulatorView(); return; }
   if (currentView === 'TRAINING') { renderTrainingView(); return; }
+  if (currentView === 'ESTILO') { BW.telas.estilo.render(); return; }
   if (currentView === 'TIMELINE') { renderTimelineView(); return; }
   if (currentView === 'MENU') { renderMenuView(); return; }
   if (currentView === 'TABLE') { renderTableModeView(); return; }
@@ -1325,6 +1285,7 @@ function openSectionModal(editSectionId = null) {
   document.getElementById('sec-icon').value = sec ? (sec.icon || '📜') : '✨';
   document.getElementById('sec-desc').value = sec ? (sec.subtitle || '') : '';
   document.getElementById('sec-restricted').checked = sec ? !!sec.restricted : false;
+  document.getElementById('sec-layout').value = sec && sec.layout ? sec.layout : '';
   document.getElementById('section-modal-title').textContent = sec ? `✏️ Editar Capítulo: ${sec.title}` : '✦ Novo Capítulo do Grimório';
   document.getElementById('section-modal-submit').textContent = sec ? '💾 Salvar Capítulo' : 'Criar Capítulo';
   refreshIconFieldPreview('sec-icon', 'sec-icon-preview', '✨');
@@ -1466,6 +1427,10 @@ function exportUpdatedAppHTML(forPlayers = false) {
     docClone.classList.remove('bw-high-contrast', 'bw-reduce-motion', 'bw-underline-links');
 
     // Ocultar TODOS os modais e limpar conteúdos transitórios (sem vazar DOM do Modo Mestre!)
+    // Casca v1.0: gaveta fechada e trilho vazio (ele é redesenhado ao abrir o arquivo)
+    docClone.querySelectorAll('.is-aberta').forEach(el => el.classList.remove('is-aberta'));
+    const trilho = docClone.querySelector('#trilho');
+    if (trilho) trilho.innerHTML = '';
     docClone.querySelectorAll('[id$="-modal"]').forEach(m => {
       m.classList.add('hidden');
       m.classList.remove('flex');
@@ -1480,7 +1445,7 @@ function exportUpdatedAppHTML(forPlayers = false) {
     const statusEl = docClone.querySelector('#gm-status-text');
     if (statusEl) {
       statusEl.textContent = 'Trancado (Modo Jogador)';
-      statusEl.className = 'text-[11px] font-mono text-slate-400';
+      statusEl.dataset.ativo = '0';
     }
     const authBtn = docClone.querySelector('#gm-auth-btn');
     if (authBtn) authBtn.textContent = '🔑 Desbloquear';

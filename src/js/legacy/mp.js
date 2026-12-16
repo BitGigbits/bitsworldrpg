@@ -1738,8 +1738,7 @@ window.addEventListener('beforeunload', () => {
 function openMultiplayerView() {
   currentView = 'MULTIPLAYER';
   searchQuery = '';
-  document.getElementById('sidebar').classList.add('-translate-x-full');
-  document.getElementById('sidebar-backdrop').classList.add('hidden');
+  BW.shell.fecharGaveta();
   renderSidebar();
   renderMultiplayerView();
 }

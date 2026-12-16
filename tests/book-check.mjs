@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export function checkBook(bookData) {
-  const src = (f) => fs.readFileSync(path.join(ROOT, 'src/js', f), 'utf8');
+  const src = (f) => fs.readFileSync(path.join(ROOT, 'src/js/legacy', f), 'utf8');
   const ctx = {
     console,
     __book: bookData || JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/database.json'), 'utf8')),

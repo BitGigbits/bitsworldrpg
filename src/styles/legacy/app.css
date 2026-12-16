@@ -1190,11 +1190,12 @@ textarea.bw-story-textarea { resize: vertical; min-height: 240px; }
 .bw-undo-btn { padding: 5px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer; background: linear-gradient(180deg, #1f355e, #142340); border: 1px solid #3c5f9e; color: #e2e8f0; }
 .bw-undo-btn em { font-style: normal; font-size: 9px; color: #fcd34d; }
 .bw-undo-btn[disabled] { opacity: 0.4; cursor: default; }
-.bw-backup-reminder { position: fixed; left: 16px; bottom: 16px; z-index: 70; width: min(340px, calc(100vw - 32px)); padding: 12px; border-radius: 10px; background: linear-gradient(180deg, #1c1305, #0b1324); border: 2px solid #d4a017; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); color: #e2e8f0; font-size: 12px; animation: bwSlideUp 0.35s ease; }
+.bw-backup-reminder { position: fixed; left: calc(var(--rail-w, 0px) + 16px); bottom: calc(var(--hint-h, 0px) + 16px); z-index: 70; width: min(340px, calc(100vw - 32px)); padding: 12px; border-radius: 10px; background: linear-gradient(180deg, #1c1305, #0b1324); border: 2px solid #d4a017; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); color: #e2e8f0; font-size: 12px; animation: bwSlideUp 0.35s ease; }
 .bw-backup-reminder b { color: #fde68a; font-size: 13px; }
 .bw-backup-reminder p { margin: 4px 0 8px; color: #cbd5e1; font-size: 11px; }
 .bw-backup-reminder div { display: flex; gap: 6px; }
 .bw-backup-reminder button { padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+@media (max-width: 760px) { .bw-backup-reminder { left: 16px; bottom: 94px; } } /* v1.0: acima do trilho do celular */
 @keyframes bwSlideUp { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* ---------- Navegação nova ---------- */

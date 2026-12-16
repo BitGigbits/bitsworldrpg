@@ -178,6 +178,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   updateGMUI();
   renderSidebar();
   renderMainContent();
+  BW.shell.iniciar(); // v1.0: trilho, atalhos e rota do endereço (#ficha, #livro…)
   if (typeof undoInit === 'function') undoInit();
   if (typeof checkBackupReminder === 'function') setTimeout(checkBackupReminder, 4000);
   // Livro padrão deste arquivo trouxe correções? Oferece trazer para o livro salvo
@@ -282,12 +283,14 @@ window.addEventListener('DOMContentLoaded', async () => {
     const icon = document.getElementById('sec-icon').value.trim() || '✨';
     const subtitle = document.getElementById('sec-desc').value.trim();
     const restricted = document.getElementById('sec-restricted').checked;
+    const layout = document.getElementById('sec-layout').value;
     const editId = document.getElementById('sec-edit-id').value;
 
     if (editId) {
       const sec = appData.sections.find(s => s.id === editId);
       if (sec) {
         Object.assign(sec, { title, icon, subtitle, restricted });
+        if (layout) sec.layout = layout; else delete sec.layout;
         saveDataToLocal();
         closeSectionModal();
         renderSidebar();
@@ -298,6 +301,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
 
     const newSec = { id: `sec-${Date.now()}`, title, icon, subtitle, restricted, items: [] };
+    if (layout) newSec.layout = layout;
     appData.sections.push(newSec);
     saveDataToLocal();
     closeSectionModal();
@@ -331,18 +335,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     renderMainContent();
   });
 
-  // Sidebar mobile
-  document.getElementById('open-sidebar-btn').addEventListener('click', () => {
-    document.getElementById('sidebar').classList.remove('-translate-x-full');
-    document.getElementById('sidebar-backdrop').classList.remove('hidden');
-  });
-
-  const closeSidebar = () => {
-    document.getElementById('sidebar').classList.add('-translate-x-full');
-    document.getElementById('sidebar-backdrop').classList.add('hidden');
-  };
-  document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebar);
-  document.getElementById('sidebar-backdrop').addEventListener('click', closeSidebar);
+  // Gaveta (capítulos, Mestre, dados): abrir e fechar ficam em js/shell/shell.js (data-acao)
 
   // Tecla Escape fecha qualquer modal aberto
   document.addEventListener('keydown', (e) => {

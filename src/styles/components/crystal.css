@@ -1,0 +1,61 @@
+/* =========================================================================
+   PADRÃO: CRISTAL (losango)
+   .cristal              losango com valor no centro (nível, rank)
+     .cristal--p         pequeno (26px)
+     .cristal--g         grande (56px)
+     .cristal--bonus .cristal--perigo .cristal--neutro  cores de função
+   .cristais             fileira de cristais de Controle Elemental (−2 … +4)
+     .cristais__item     um cristal; aceso com .is-aceso; cor em --c
+     .cristais__valor    número à direita
+   ========================================================================= */
+.cristal {
+  --c1: var(--ouro-300);
+  --c2: var(--ouro-500);
+  --borda: var(--ouro-200);
+  --tinta-cristal: var(--ouro-tinta);
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--c1), var(--c2));
+  border: 2px solid var(--borda);
+  box-shadow: 0 0 0 2px var(--roxo-sombra);
+}
+.cristal > * { transform: rotate(-45deg); }
+.cristal b, .cristal span {
+  font: 700 15px/1 var(--f-hud);
+  color: var(--tinta-cristal);
+}
+.cristal--p { width: 24px; height: 24px; }
+.cristal--p b, .cristal--p span { font-size: 11px; }
+.cristal--g { width: 56px; height: 56px; }
+.cristal--g b, .cristal--g span { font-size: 20px; }
+.cristal--bonus { --c1: #b8f6f8; --c2: var(--bonus); --borda: #e8fdff; --tinta-cristal: #06343a; }
+.cristal--perigo { --c1: #ffa3ab; --c2: var(--perigo); --borda: #ffd6da; --tinta-cristal: #fff; }
+.cristal--neutro { --c1: var(--roxo-500); --c2: var(--roxo-700); --borda: var(--roxo-linha); --tinta-cristal: var(--tinta); }
+
+.cristais {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cristais__item {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--c, var(--lavanda));
+  background: transparent;
+  opacity: .45;
+}
+button.cristais__item { width: 16px; height: 16px; }
+button.cristais__item:hover { opacity: .9; }
+.cristais__item.is-aceso { background: var(--c, var(--ouro-400)); opacity: 1; box-shadow: 0 0 6px var(--c); }
+.cristais__valor {
+  min-width: 3ch;
+  margin-left: var(--e-1);
+  font: 700 var(--t-md)/1 var(--f-hud);
+  text-align: right;
+}

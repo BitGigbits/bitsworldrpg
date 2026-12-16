@@ -1,0 +1,123 @@
+/* =========================================================================
+   TOKENS — Bit's World v1.0
+   Única fonte de cor, fonte, espaço, borda, sombra e camada do app.
+   Mudou aqui, muda no app inteiro. Os componentes usam var(--…) daqui;
+   hex fora deste arquivo só aparece nos tons de luz/sombra dos degradês.
+   ========================================================================= */
+:root {
+  /* ---- Roxo: chão, janelas e painéis (do mais escuro ao mais claro) ---- */
+  --roxo-950: #140a26;
+  --roxo-900: #1f1140;
+  --roxo-850: #261550;
+  --roxo-800: #2c1858;
+  --roxo-700: #3b2272;
+  --roxo-600: #4d2f8f;
+  --roxo-500: #5e3fa8;
+  --roxo-linha: #6e52b0;   /* contornos internos */
+  --roxo-sombra: #0a0318;  /* contorno externo e sombra dura */
+  --lavanda: #c9b8f0;
+  --lavanda-50: #efe9fb;
+
+  /* ---- Amarelo: rótulo, seleção e ação principal ---- */
+  --ouro-200: #fff3b0;
+  --ouro-300: #ffe680;
+  --ouro-400: #ffd23f;
+  --ouro-500: #f5b800;
+  --ouro-700: #a87a00;
+  --ouro-tinta: #2a1400;   /* texto sobre amarelo */
+  --latao: #b88a3a;        /* moldura dos medalhões */
+  --selecao-a: #ff8a1f;    /* item selecionado: laranja → amarelo */
+  --selecao-b: #ffc94d;
+
+  /* ---- Cores de função (só para o que dizem) ---- */
+  --bonus: #2fd0d6;        /* bônus, resistência */
+  --bonus-escuro: #0f6f73;
+  --hp: #ffc233;
+  --mp: #3f8cff;
+  --pa: #9be15d;
+  --perigo: #ff4d5e;       /* dano, fraqueza, excluir */
+  --perigo-escuro: #8f1022;
+  --sucesso: #5fe0a0;
+  --heroi: #ff7ab8;        /* Pontos de Herói */
+
+  /* ---- Afinidades (escala do livro: Fraqueza … Absorção) ---- */
+  --aff-fraqueza: #ff4d5e;
+  --aff-neutro: #9a8cc0;
+  --aff-meia: #8fe3e6;
+  --aff-res: #2fd0d6;
+  --aff-sup: #1fa3c9;
+  --aff-nul: #f4efff;
+  --aff-abs: #ffd23f;
+
+  /* ---- Controle Elemental (cristais −2 … +4) ---- */
+  --ctrl-m2: #9b111e;
+  --ctrl-m1: #e0294a;
+  --ctrl-0: #f8fafc;
+  --ctrl-1: #fef3c7;
+  --ctrl-2: #fde68a;
+  --ctrl-3: #facc15;
+  --ctrl-4: #d4a017;
+
+  /* ---- Texto ---- */
+  --tinta: #f4efff;
+  --tinta-2: #cbbfe6;
+  --tinta-3: #9a8cc0;      /* só para texto auxiliar ≥ 13px */
+
+  /* ---- Fontes ---- */
+  --f-hud: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;     /* títulos, números, botões, rótulos */
+  --f-texto: 'Libre Baskerville', Georgia, 'Times New Roman', serif; /* livro, lore, descrições */
+
+  /* ---- Escala de tipo ---- */
+  --t-xs: 13px;
+  --t-sm: 14px;
+  --t-md: 16px;
+  --t-lg: 19px;
+  --t-xl: 24px;
+  --t-2xl: 32px;
+  --t-num: 18px;           /* números da ficha: nunca menores que 16px */
+
+  /* ---- Espaço ---- */
+  --e-1: 4px;
+  --e-2: 8px;
+  --e-3: 12px;
+  --e-4: 16px;
+  --e-5: 24px;
+  --e-6: 32px;
+
+  /* ---- Bordas ---- */
+  --r-1: 6px;
+  --r-2: 10px;
+  --r-3: 14px;
+  --r-pill: 999px;
+
+  /* ---- Sombras e contornos ---- */
+  --sombra-dura: 0 3px 0 var(--roxo-sombra);
+  --sombra-janela: 0 6px 0 rgba(0, 0, 0, .35), 0 14px 30px rgba(0, 0, 0, .35);
+  --contorno-texto: 0 1px 0 var(--roxo-sombra), 1px 0 0 var(--roxo-sombra), -1px 0 0 var(--roxo-sombra), 0 -1px 0 var(--roxo-sombra), 0 2px 0 var(--roxo-sombra);
+  --foco: 0 0 0 3px var(--ouro-400);
+
+  /* ---- Fundo de losangos (padrão do app) ---- */
+  --losango: conic-gradient(from 45deg, #3a1f6e 25%, #331a62 0 50%, #3a1f6e 0 75%, #331a62 0);
+  --losango-tam: 64px;
+
+  /* ---- Medidas da casca ---- */
+  --rail-w: 92px;
+  --drawer-w: 320px;
+  --topbar-h: 64px;
+  --hint-h: 40px;
+  --alvo: 44px;            /* alvo mínimo de toque */
+
+  /* ---- Camadas ---- */
+  --z-topbar: 20;
+  --z-rail: 45;            /* acima do fundo escuro da gaveta: o trilho continua clicável */
+  --z-drawer: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+
+  /* ---- Movimento ---- */
+  --dur: 140ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 0ms; }
+}

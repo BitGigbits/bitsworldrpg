@@ -22,8 +22,7 @@ function getNotices() {
 function openMenuView() {
   currentView = 'MENU';
   searchQuery = '';
-  document.getElementById('sidebar').classList.add('-translate-x-full');
-  document.getElementById('sidebar-backdrop').classList.add('hidden');
+  BW.shell.fecharGaveta();
   renderSidebar();
   renderMenuView();
 }

@@ -4,7 +4,7 @@
 import fs from 'fs';
 import path from 'path';
 
-const CSS_URL = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap';
+const CSS_URL = 'https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap';
 const OUT = path.resolve('src/fonts');
 fs.mkdirSync(OUT, { recursive: true });
 

@@ -1,4 +1,4 @@
-// Porta da Morte automática (src/js/deathdoor.js, livro regra 11.5)
+// Porta da Morte automática (src/js/legacy/deathdoor.js, livro regra 11.5)
 import { openApp } from './lib/app.mjs';
 
 const app = await openApp('Porta da Morte');

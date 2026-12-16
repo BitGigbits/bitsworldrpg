@@ -1,0 +1,87 @@
+/* =========================================================================
+   PADRÃO: TABELA DE AFINIDADES (sempre exposta, nunca recolhida)
+   .afinidades           grade com um cartão por elemento
+     .afinidade          cartão: ícone + nome + selo de afinidade + cristais de controle
+       .afinidade__icone   ícone do elemento (imagem do livro ou emoji)
+       .afinidade__nome    nome do elemento
+       .afinidade__selo    losango com a sigla da afinidade (Fr, —, ½, Re, Rs, Nl, Ab)
+       .afinidade__nivel   nome da afinidade por extenso
+       .afinidade__ctrl    fileira de cristais de Controle Elemental
+   A cor do cartão vem de data-aff (fraqueza | neutro | meia | res | sup | nul | abs).
+   ========================================================================= */
+.afinidades {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: var(--e-2);
+}
+.afinidade {
+  --aff: var(--aff-neutro);
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icone nome selo"
+    "icone nivel selo"
+    "ctrl  ctrl  ctrl";
+  align-items: center;
+  gap: 2px var(--e-3);
+  padding: var(--e-2) var(--e-3);
+  background: var(--roxo-700);
+  border-radius: var(--r-1);
+  border-left: 4px solid var(--aff);
+  box-shadow: inset 0 0 0 1px var(--roxo-500);
+}
+.afinidade[data-aff="fraqueza"] { --aff: var(--aff-fraqueza); }
+.afinidade[data-aff="meia"] { --aff: var(--aff-meia); }
+.afinidade[data-aff="res"] { --aff: var(--aff-res); }
+.afinidade[data-aff="sup"] { --aff: var(--aff-sup); }
+.afinidade[data-aff="nul"] { --aff: var(--aff-nul); }
+.afinidade[data-aff="abs"] { --aff: var(--aff-abs); }
+
+.afinidade__icone {
+  grid-area: icone;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--roxo-950);
+  border: 2px solid var(--latao);
+  font-size: 20px;
+  overflow: hidden;
+}
+.afinidade__icone img { width: 100%; height: 100%; object-fit: cover; }
+.afinidade__nome { grid-area: nome; font: 700 var(--t-md)/1.1 var(--f-hud); color: var(--tinta); }
+.afinidade__nivel { grid-area: nivel; font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--aff); }
+.afinidade__selo {
+  grid-area: selo;
+  --c1: var(--aff);
+  --c2: var(--aff);
+  --borda: var(--lavanda-50);
+  --tinta-cristal: var(--roxo-950);
+}
+.afinidade[data-aff="neutro"] .afinidade__selo { --c1: var(--roxo-500); --c2: var(--roxo-700); --borda: var(--roxo-linha); --tinta-cristal: var(--tinta); }
+.afinidade[data-aff="fraqueza"] .afinidade__selo { --tinta-cristal: #fff; }
+.afinidade__ctrl {
+  grid-area: ctrl;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+  margin-top: var(--e-1);
+  padding-top: var(--e-1);
+  border-top: 1px solid var(--roxo-600);
+  font: 600 var(--t-xs)/1 var(--f-hud);
+  color: var(--tinta-2);
+}
+
+/* Legenda da escala, embaixo da tabela */
+.afinidades-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2) var(--e-4);
+  margin-top: var(--e-3);
+  font: 600 var(--t-xs)/1.2 var(--f-hud);
+  color: var(--tinta-2);
+}
+.afinidades-legenda span { display: inline-flex; align-items: center; gap: var(--e-2); }
+.afinidades-legenda .cristal { width: 12px; height: 12px; border-width: 1.5px; box-shadow: none; }

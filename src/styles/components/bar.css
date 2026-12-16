@@ -1,0 +1,51 @@
+/* =========================================================================
+   PADRÃO: BARRA SEGMENTADA
+   .barra                trilho escuro com segmentos
+     .barra__base        parte principal (amarelo por padrão)
+     .barra__bonus       parte de bônus, logo depois da base (ciano)
+   Variações: .barra--hp .barra--mp .barra--pa .barra--exp
+   .medidor              barra + número à direita ("97/97")
+   A largura vem do HTML em style="width:…%" (calculada por BW.ui.c.Barra).
+   ========================================================================= */
+.barra {
+  position: relative;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--roxo-950);
+  border: 2px solid var(--roxo-sombra);
+  overflow: hidden;
+}
+.barra__base, .barra__bonus {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  transition: width var(--dur);
+}
+.barra__base { background: linear-gradient(var(--ouro-300), var(--ouro-500) 55%, var(--ouro-700)); }
+.barra__bonus { background: linear-gradient(#a6fbff, var(--bonus) 55%, var(--bonus-escuro)); }
+.barra::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 11px, rgba(10, 3, 24, .55) 11px 13px);
+  pointer-events: none;
+}
+.barra--hp .barra__base { background: linear-gradient(#ffe39a, var(--hp) 55%, #c78f00); }
+.barra--mp .barra__base { background: linear-gradient(#9cc4ff, var(--mp) 55%, #2457c9); }
+.barra--pa .barra__base { background: linear-gradient(#d6f7b0, var(--pa) 55%, #5ea52a); }
+.barra--exp .barra__base { background: linear-gradient(var(--ouro-200), var(--ouro-400)); }
+.barra--perigo .barra__base { background: linear-gradient(#ffa3ab, var(--perigo) 55%, var(--perigo-escuro)); }
+
+.medidor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e-1) var(--e-3);
+}
+.medidor__num {
+  font: 700 var(--t-num)/1 var(--f-hud);
+  color: var(--tinta);
+  text-align: right;
+  min-width: 5.5ch;
+}

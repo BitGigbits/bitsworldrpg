@@ -1,0 +1,52 @@
+/* =========================================================================
+   PADRÃO: BOTÃO
+   .btn                  botão comum (roxo)
+   .btn--primario        ação principal da tela (amarelo) — no máximo um por área
+   .btn--perigo          excluir, apagar, resetar
+   .btn--fantasma        ação discreta (sem fundo)
+   .btn--icone           só ícone, quadrado de 44px (exige aria-label ou title)
+   .btn--pequeno         dentro de linhas e tabelas (altura 32px)
+   ========================================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-2);
+  min-height: var(--alvo);
+  padding: var(--e-2) var(--e-4);
+  border: 2px solid var(--roxo-sombra);
+  border-radius: var(--r-1);
+  background: linear-gradient(var(--roxo-600), var(--roxo-800));
+  box-shadow: inset 0 0 0 1px var(--roxo-linha), var(--sombra-dura);
+  color: var(--tinta);
+  font: 700 var(--t-sm)/1.1 var(--f-hud);
+  letter-spacing: .02em;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: filter var(--dur), transform var(--dur);
+}
+.btn:hover { filter: brightness(1.15); }
+.btn:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--roxo-linha); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; filter: none; transform: none; }
+
+.btn--primario {
+  background: linear-gradient(var(--ouro-300), var(--ouro-500));
+  box-shadow: inset 0 0 0 1px var(--ouro-200), var(--sombra-dura);
+  color: var(--ouro-tinta);
+}
+.btn--perigo {
+  background: linear-gradient(#ff7a86, #c42a3a);
+  box-shadow: inset 0 0 0 1px #ffb3bb, var(--sombra-dura);
+  color: #fff;
+}
+.btn--fantasma {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--tinta-2);
+}
+.btn--fantasma:hover { background: var(--roxo-700); color: var(--tinta); }
+.btn--icone { width: var(--alvo); padding: 0; font-size: var(--t-lg); }
+.btn--pequeno { min-height: 32px; padding: var(--e-1) var(--e-3); font-size: var(--t-xs); }
+.btn--bloco { display: flex; width: 100%; }

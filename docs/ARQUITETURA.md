@@ -1,0 +1,67 @@
+# Bit's World v1.0: como o código está organizado
+
+## Comandos
+
+| Comando | O que faz |
+|---|---|
+| `node build.mjs` | Gera `Bits_World_RPG_Atualizado.html` (uso local e .exe) e `index.html` (GitHub Pages). O conteúdo dos dois é igual. |
+| `node tests/run-all.mjs` | Roda o build e todos os testes. |
+| `node tests/golden.test.mjs` | Compara as fórmulas com a "foto" em `tests/fixtures/golden.json`. |
+| `node tests/golden.test.mjs --gravar` | Grava a foto de novo. Use só quando uma regra mudar de propósito. |
+| `node tools/fetch-fonts.mjs` | Baixa as fontes do Google Fonts para `src/fonts`. Rode só se a lista de fontes mudar. |
+
+## Pastas
+
+```
+src/
+  index.html            casca: trilho, gaveta, topo, barra de atalhos e as janelas antigas
+  data/database.json    livro padrão
+  fonts/                Chakra Petch e Libre Baskerville (embutidas pelo build)
+  styles/
+    tokens.css          ÚNICA fonte de cor, fonte, espaço e borda
+    base.css            reset, tipografia e o estado .hidden
+    components/         um arquivo por padrão visual (cabeçalho explica as classes)
+    shell.css           onde cada parte da casca fica
+    screens/            ajustes de cada tela nova
+    legacy/             CSS antigo, em @layer legacy (sai na fase F6)
+  js/
+    ui/                 BW, html``, ações (data-acao), ícones e componentes
+    shell/              trilho, gaveta, rotas (#ficha, #livro…) e teclado
+    screens/            telas novas
+    legacy/             código antigo, migrado tela a tela
+tests/                  testes (navegador sem janela) e a foto das regras
+```
+
+## Regras do código novo
+
+1. **Um nome global só: `BW`.** Cada arquivo novo é um `(() => { … })()` que registra o que cria em `BW.core`, `BW.ui`, `BW.shell` ou `BW.telas`.
+2. **Regra não tem HTML.** As fórmulas ficam em `BW.core` (a partir da F2) e recebem e devolvem dados.
+3. **Componente não lê a ficha.** As funções de `BW.ui.c` recebem dados prontos e devolvem HTML. Quem decide de onde vêm os dados é a tela.
+4. **HTML sempre por `html```.** Texto de fora (ficha importada, multiplayer) é escapado sozinho. Use `BW.ui.cru()` só para HTML que o próprio app gerou.
+5. **Sem `onclick` no código novo.** O botão leva `data-acao="nome"` e `data-arg="…"`, e a função é registrada com `BW.ui.acao('nome', fn)`.
+6. **Cor só por token.** Componentes usam `var(--…)` de `tokens.css`. Uma classe nova não pode ter o nome de uma classe antiga, e o build para se tiver.
+
+## Como fazer
+
+- **Mudar uma cor ou fonte do app inteiro:** edite o token em `src/styles/tokens.css`.
+- **Criar um componente:**
+  1. Escreva o CSS em `src/styles/components/<nome>.css`, com um cabeçalho que liste as classes.
+  2. Escreva a função em `src/js/ui/components.js`.
+  3. Mostre um exemplo no guia de estilo (`#estilo`).
+- **Mudar onde um capítulo aparece** (Livro, Compêndio ou Grimório): no Modo Mestre, edite o capítulo e use o campo "Aparece em". Sem escolha, vale o mapa em `js/shell/shell.js` (`LAYOUT_PADRAO`).
+
+## Compatibilidade
+
+As chaves do `localStorage` não mudaram (`bits_world_rpg_custom_v44`, `bits_world_rpg_sheets_store_v1`…), e a ficha continua na `sheetVersion 2.2`. Fichas JSON antigas, backups completos e livros exportados abrem como antes.
+
+## Fases da reconstrução
+
+| Fase | Conteúdo | Situação |
+|---|---|---|
+| F0 | Git, foto das regras, limpeza dos perfis de teste | feita |
+| F1 | Tokens, componentes, fontes, casca nova, rotas, guia de estilo | feita |
+| F2 | Ficha (abas, tabela de afinidades sempre aberta, impressão A4, Modo Mesa) e `BW.core` | próxima |
+| F3 | Livro, Compêndio, Grimório e editor do Mestre | |
+| F4 | Wizard e Gerador | |
+| F5 | Simulador, Multiplayer e Roll20 | |
+| F6 | Linha do tempo, Treino, Menu; remoção do CSS e do JS antigos | |

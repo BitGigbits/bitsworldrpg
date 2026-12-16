@@ -3,176 +3,117 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bit's World RPG — Grimório &amp; Ficha Oficial v4.3</title>
-  <!-- Fontes: embutidas pelo build.mjs (src/fonts), sem depender de internet -->
+  <meta name="version" content="1.0" />
+  <meta name="description" content="Bit's World RPG v1.0: ficha de personagem, livro de regras, compêndio, grimório, simulador de dados 3d6 e multiplayer." />
+  <title>Bit's World RPG v1.0</title>
+  <!-- Fontes Chakra Petch e Libre Baskerville: baixadas do Google Fonts (tools/fetch-fonts.mjs) e embutidas pelo build -->
   <!-- BUILD_STYLES_PLACEHOLDER -->
 </head>
-<body class="bg-grimoire-950 text-slate-200 font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200 overflow-x-hidden">
+<body>
 
-  <!-- Acessibilidade: primeiro Tab da página leva direto ao conteúdo -->
-  <a href="#content-area" class="bw-skip-link no-print">Pular para o conteúdo</a>
+  <a href="#content-area" class="skip-link no-print">Pular para o conteúdo</a>
 
-  <!-- Toast Flutuante -->
-  <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+  <!-- Avisos rápidos (toasts) -->
+  <div id="toast-container" role="status" aria-live="polite" class="avisos no-print"></div>
 
-  <div class="min-h-screen flex flex-col lg:flex-row">
+  <!-- ============ TRILHO DE MEDALHÕES (desenhado por js/shell/shell.js) ============ -->
+  <nav id="trilho" class="trilho no-print" aria-label="Telas do app"></nav>
 
-    <!-- BARRA LATERAL: ÍNDICE DO GRIMÓRIO -->
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-grimoire-900 border-r-2 border-grimoire-border flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-150 no-print">
+  <!-- ============ GAVETA: capítulos, Modo Mestre e dados ============ -->
+  <aside id="sidebar" class="gaveta no-print" aria-label="Painel lateral">
+    <div class="gaveta__topo">
+      <span id="gaveta-titulo" class="gaveta__titulo">Livro de Regras</span>
+      <button id="close-sidebar-btn" type="button" class="btn btn--icone btn--fantasma" data-acao="casca.fecharGaveta" aria-label="Fechar painel">✕</button>
+    </div>
 
-      <!-- Cabeçalho do Tomo -->
-      <div class="p-4 mmo-titlebar-gold flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded bg-grimoire-950 border-2 border-grimoire-gold flex items-center justify-center text-xl shadow">
-            📖
-          </div>
+    <div class="gaveta__corpo">
+      <!-- Capítulos (Livro, Compêndio, Grimório) -->
+      <div class="gaveta__bloco" data-gaveta="livro compendio grimorio">
+        <nav id="sections-nav" class="gaveta__bloco" aria-label="Capítulos"></nav>
+      </div>
+
+      <!-- Modo Mestre -->
+      <div class="gaveta__bloco" data-gaveta="mestre">
+        <div class="mestre-estado">
           <div>
-            <h1 class="font-display font-bold text-base text-grimoire-goldLight tracking-wider leading-tight">BIT'S WORLD</h1>
-            <p class="text-[10px] font-mono text-amber-300/80 uppercase tracking-widest">Grimório Oficial • v4.3</p>
+            <div class="mestre-estado__nome">Modo Mestre</div>
+            <p id="gm-status-text" class="mestre-estado__texto">Trancado (Modo Jogador)</p>
           </div>
+          <button id="gm-auth-btn" type="button" onclick="handleGMButtonClick()" class="btn btn--pequeno">🔑 Desbloquear</button>
         </div>
-        <button id="close-sidebar-btn" class="lg:hidden px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300 text-xs">✕</button>
-      </div>
-
-      <!-- Painel de Autenticação do Modo Mestre -->
-      <div class="p-3 bg-grimoire-950 border-b border-grimoire-border">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-display font-bold text-amber-300 flex items-center gap-1.5">
-              <span>👑</span> MODO MESTRE
-            </div>
-            <p id="gm-status-text" class="text-[11px] font-mono text-slate-400">Trancado (Modo Jogador)</p>
-          </div>
-          <button id="gm-auth-btn" onclick="handleGMButtonClick()" class="px-3 py-1.5 rounded text-xs font-bold mmo-btn text-amber-300 cursor-pointer">🔑 Desbloquear</button>
-        </div>
-
-        <!-- Botões Exclusivos do Modo Mestre -->
-        <div id="gm-extra-actions" class="mt-2.5 space-y-1.5 hidden">
-          <button id="add-section-btn" onclick="openSectionModal()" class="w-full py-1.5 px-3 rounded mmo-btn text-cyan-300 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>✦</span> Nova Seção no Grimório
-          </button>
-          <button id="set-default-book-btn" onclick="requestSetAsDefaultBook()" class="w-full py-1.5 px-3 rounded bg-amber-950/80 hover:bg-amber-900 border border-amber-500/70 text-amber-300 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer" title="Salva suas edições atuais como o novo Padrão Oficial do Livro neste navegador">
-            <span>📌</span> Tornar Novo Padrão do Livro
-          </button>
-          <button id="export-html-btn" onclick="exportUpdatedAppHTML()" class="w-full py-2 px-3 rounded mmo-btn-gold font-bold text-xs flex items-center justify-center gap-2 cursor-pointer" title="Salva uma cópia completa deste aplicativo já com todas as edições e imagens embutidas">
-            <span>💾</span> Salvar App Atualizado (.html)
-          </button>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button id="export-players-html-btn" onclick="exportUpdatedAppHTML(true)" class="py-1.5 px-2 rounded bg-purple-950 hover:bg-purple-900 border border-purple-500/70 text-purple-200 text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer" title="Gera um .html para os jogadores, SEM capítulos trancados e campanhas secretas">
-              <span>👥</span> HTML Jogadores
-            </button>
-            <button id="export-players-json-btn" onclick="exportJSON(true)" class="py-1.5 px-2 rounded bg-purple-950 hover:bg-purple-900 border border-purple-500/70 text-purple-200 text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer" title="Gera um .json para os jogadores, SEM capítulos trancados e campanhas secretas">
-              <span>👥</span> JSON Jogadores
-            </button>
+        <div id="gm-extra-actions" class="gaveta__bloco hidden">
+          <span class="gaveta__bloco-titulo">Livro</span>
+          <button id="add-section-btn" type="button" onclick="openSectionModal()" class="btn btn--bloco">✦ Novo capítulo</button>
+          <button id="set-default-book-btn" type="button" onclick="requestSetAsDefaultBook()" class="btn btn--bloco" title="Salva suas edições atuais como o novo padrão do livro neste navegador">📌 Tornar novo padrão do livro</button>
+          <span class="gaveta__bloco-titulo">Exportar</span>
+          <button id="export-html-btn" type="button" onclick="exportUpdatedAppHTML()" class="btn btn--primario btn--bloco" title="Salva uma cópia completa deste aplicativo já com todas as edições e imagens embutidas">💾 Salvar app atualizado (.html)</button>
+          <div class="gaveta__grade">
+            <button id="export-players-html-btn" type="button" onclick="exportUpdatedAppHTML(true)" class="btn btn--pequeno" title="Gera um .html para os jogadores, sem capítulos trancados e campanhas secretas">👥 HTML jogadores</button>
+            <button id="export-players-json-btn" type="button" onclick="exportJSON(true)" class="btn btn--pequeno" title="Gera um .json para os jogadores, sem capítulos trancados e campanhas secretas">👥 JSON jogadores</button>
           </div>
         </div>
       </div>
 
-      <!-- Botões Destacados: Ficha de Personagem & Simulador -->
-      <div class="p-2.5 bg-grimoire-900 border-b border-grimoire-border space-y-1.5">
-        <button id="nav-menu-btn" onclick="openMenuView()" class="bw-nav-menu-btn">
-          <span class="flex items-center gap-2"><span class="text-base">🏰</span> MENU</span>
-          <span class="px-1.5 py-0.5 rounded bg-black/40 font-mono text-[9px] text-amber-300 border border-amber-500/40">AVISOS</span>
-        </button>
-        <button id="nav-character-sheet-btn" onclick="openCharacterSheetView()" class="w-full py-2 px-3 rounded bg-gradient-to-r from-emerald-950 via-teal-900 to-emerald-950 hover:from-emerald-900 hover:to-emerald-900 border-2 border-emerald-500/70 text-emerald-200 font-display font-bold text-xs tracking-wider flex items-center justify-between shadow cursor-pointer">
-          <span class="flex items-center gap-2"><span class="text-base">📜</span> FICHA DE PERSONAGEM</span>
-          <span class="px-1.5 py-0.5 rounded bg-black/40 font-mono text-[9px] text-emerald-300 border border-emerald-500/40">INTERATIVA</span>
-        </button>
-        <button id="nav-dice-sim-btn" onclick="openDiceSimulatorView()" class="w-full py-2 px-3 rounded bg-gradient-to-r from-rose-950 via-amber-950 to-rose-950 hover:from-rose-900 hover:to-amber-900 border border-rose-500/80 text-rose-200 font-display font-bold text-xs tracking-wider flex items-center justify-between shadow cursor-pointer">
-          <span class="flex items-center gap-2"><span class="text-base">🎲</span> SIMULADOR DE DADOS &amp; DANO</span>
-          <span class="px-1.5 py-0.5 rounded bg-black/40 font-mono text-[9px] text-amber-300 border border-amber-500/40">3D6</span>
-        </button>
-        <button id="nav-training-btn" onclick="openTrainingView()" class="w-full py-2 px-3 rounded bg-gradient-to-r from-cyan-950 via-indigo-950 to-cyan-950 hover:from-cyan-900 hover:to-indigo-900 border border-cyan-500/80 text-cyan-200 font-display font-bold text-xs tracking-wider flex items-center justify-between shadow cursor-pointer">
-          <span class="flex items-center gap-2"><span class="text-base">🏋️</span> TREINAMENTO</span>
-          <span class="px-1.5 py-0.5 rounded bg-black/40 font-mono text-[9px] text-cyan-300 border border-cyan-500/40">EXP</span>
-        </button>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button id="nav-mp-btn" onclick="openMultiplayerView()" class="bw-nav-mini is-mp" title="Sala online: o Mestre cria, os jogadores entram com a ficha">
-            <span class="text-base">🌐</span> MULTIPLAYER
-          </button>
-          <button id="nav-table-btn" onclick="openTableModeView()" class="bw-nav-mini is-table" title="Ficha enxuta para jogar pelo celular">
-            <span class="text-base">📱</span> MODO MESA
-          </button>
-        </div>
-        <button id="nav-timeline-btn" onclick="openTimelineView()" class="w-full py-2 px-3 rounded bg-gradient-to-r from-purple-950 via-indigo-950 to-purple-950 hover:from-purple-900 hover:to-indigo-900 border border-purple-500/80 text-purple-200 font-display font-bold text-xs tracking-wider flex items-center justify-between shadow cursor-pointer">
-          <span class="flex items-center gap-2"><span class="text-base">⏳</span> LINHA DO TEMPO</span>
-          <span class="px-1.5 py-0.5 rounded bg-black/40 font-mono text-[9px] text-purple-300 border border-purple-500/40">CAMPANHAS</span>
-        </button>
-      </div>
-
-      <!-- Navegação de Capítulos -->
-      <div class="px-3 pt-2 pb-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-slate-400">
-        <span>✦ Capítulos do Sistema</span>
-        <span>Itens</span>
-      </div>
-      <nav id="sections-nav" class="flex-1 overflow-y-auto px-2.5 pb-3 space-y-1"></nav>
-
-      <!-- Rodapé: Backup JSON -->
-      <div class="p-3 bg-grimoire-950 border-t-2 border-grimoire-border space-y-2">
-        <div class="grid grid-cols-2 gap-1.5">
-          <button onclick="exportJSON()" class="py-1.5 px-2 rounded mmo-btn text-slate-200 text-[11px] font-medium flex items-center justify-center gap-1 cursor-pointer">
-            <span>📤</span> Backup JSON
-          </button>
-          <label class="py-1.5 px-2 rounded mmo-btn text-slate-200 text-[11px] font-medium flex items-center justify-center gap-1 cursor-pointer">
-            <span>📥</span> Carregar JSON
+      <!-- Dados & Backup -->
+      <div class="gaveta__bloco" data-gaveta="dados">
+        <span class="gaveta__bloco-titulo">Backup do livro</span>
+        <div class="gaveta__grade">
+          <button type="button" onclick="exportJSON()" class="btn btn--pequeno">📤 Backup JSON</button>
+          <label class="btn btn--pequeno">📥 Carregar JSON
             <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importJSON(event)" />
           </label>
         </div>
-        <button id="reset-db-btn" onclick="confirmResetDatabase()" class="hidden w-full py-1 px-2 rounded bg-red-950/70 hover:bg-red-900 border border-red-700/70 text-red-300 text-[10px] font-mono cursor-pointer">
-          ↺ Restaurar Padrão do Livro
-        </button>
+        <button id="reset-db-btn" type="button" onclick="confirmResetDatabase()" class="btn btn--perigo btn--pequeno btn--bloco hidden">↺ Restaurar padrão do livro</button>
+        <span class="gaveta__bloco-titulo">Manutenção</span>
+        <button type="button" class="btn btn--bloco" data-acao="casca.estilo">🎨 Guia de estilo</button>
       </div>
-    </aside>
+    </div>
+  </aside>
+  <div id="sidebar-backdrop" class="gaveta-fundo no-print" data-acao="casca.fecharGaveta"></div>
 
-    <!-- Backdrop Mobile -->
-    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/70 z-30 hidden lg:hidden no-print"></div>
-
-    <!-- ÁREA PRINCIPAL -->
-    <main class="flex-1 lg:pl-72 flex flex-col min-h-screen print-main">
-
-      <!-- Barra Superior Estilo Janela MMORPG -->
-      <header class="sticky top-0 z-20 mmo-titlebar px-4 sm:px-6 py-3 shadow-md no-print">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <button id="open-sidebar-btn" class="lg:hidden px-3 py-2 rounded mmo-btn text-amber-300 font-bold">☰</button>
-            <div class="w-10 h-10 rounded bg-grimoire-950 border border-grimoire-gold/60 flex items-center justify-center text-xl shrink-0" id="current-section-icon">📖</div>
+  <!-- ============ ÁREA PRINCIPAL ============ -->
+  <div class="casca">
+    <main class="principal print-main">
+      <header class="topo no-print">
+        <div class="topo__linha">
+          <div class="topo__ident">
+            <div class="topo__icone" id="current-section-icon">📖</div>
             <div>
-              <div class="flex items-center gap-2">
-                <h2 id="current-section-title" class="font-display text-lg sm:text-xl font-bold text-amber-300 tracking-wide">Introdução &amp; Atributos</h2>
-                <span class="hidden sm:inline-block text-grimoire-gold/60 text-xs">✦</span>
-              </div>
-              <p id="current-section-subtitle" class="text-xs text-slate-300/80">Carregando grimório...</p>
+              <h1 id="current-section-title" class="topo__titulo">Introdução &amp; Atributos</h1>
+              <p id="current-section-subtitle" class="topo__sub">Carregando o livro…</p>
             </div>
           </div>
-
-          <!-- Pesquisa + Botão Adicionar -->
-          <div id="header-actions-bar" class="flex items-center gap-2 flex-1 md:max-w-md">
-            <div class="relative flex-1">
-              <span class="absolute inset-y-0 left-3 flex items-center text-amber-400/70 text-xs">🔍</span>
-              <input type="text" id="global-search" placeholder="Buscar no grimório..." class="w-full pl-8 pr-7 py-1.5 rounded bg-grimoire-950 border border-grimoire-border text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-grimoire-gold" />
-              <button id="clear-search-btn" class="hidden absolute inset-y-0 right-2 flex items-center text-slate-400 hover:text-white text-xs cursor-pointer">✕</button>
+          <div id="header-actions-bar" class="topo__acoes">
+            <button id="open-sidebar-btn" type="button" class="btn btn--icone" data-acao="casca.capitulos" aria-label="Capítulos" title="Capítulos">☰</button>
+            <div class="busca">
+              <svg class="busca__icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+              <input type="search" id="global-search" class="entrada" placeholder="Buscar no livro…  ( / )" aria-label="Buscar no livro" />
+              <button id="clear-search-btn" type="button" class="busca__limpar hidden" aria-label="Limpar busca">✕</button>
             </div>
-
-            <button id="add-item-btn" onclick="openEditorModal(currentSectionId)" class="hidden py-1.5 px-3 rounded mmo-btn-gold font-bold text-xs whitespace-nowrap flex items-center gap-1 cursor-pointer">
-              <span>＋</span> Novo Registro
-            </button>
+            <button id="add-item-btn" type="button" onclick="openEditorModal(currentSectionId)" class="btn btn--primario hidden">＋ Novo registro</button>
           </div>
         </div>
-
-        <!-- Barra de Subcategorias -->
-        <div id="subcategory-tabs" class="max-w-7xl mx-auto mt-2.5 pt-2 border-t border-slate-800/80 flex flex-wrap gap-1.5 hidden"></div>
+        <div id="subcategory-tabs" class="abas hidden"></div>
       </header>
 
-      <!-- Container de Conteúdo -->
-      <section id="content-area" tabindex="-1" aria-label="Conteúdo principal" class="flex-1 px-4 sm:px-6 py-5 max-w-7xl w-full mx-auto"></section>
-
-      <!-- Rodapé -->
-      <footer class="border-t border-grimoire-border/50 bg-grimoire-900/60 py-3 px-6 text-center text-[11px] font-mono text-slate-400 no-print">
-        ✦ BIT'S WORLD RPG • SISTEMA POR SAJOU BITO • TOMO INTERATIVO, WIZARD &amp; SIMULADOR v4.3 ✦
-      </footer>
+      <section id="content-area" class="conteudo" tabindex="-1" aria-label="Conteúdo principal"></section>
     </main>
   </div>
 
+  <!-- ============ BARRA DE ATALHOS ============ -->
+  <footer class="atalhos no-print" aria-label="Atalhos do teclado">
+    <span class="atalhos__item"><span class="tecla">1</span>…<span class="tecla">9</span> Telas</span>
+    <span class="atalhos__item"><span class="tecla">/</span> Buscar</span>
+    <span class="atalhos__item"><span class="tecla">Ctrl</span><span class="tecla">Z</span> Desfazer</span>
+    <span class="atalhos__item"><span class="tecla">Ctrl</span><span class="tecla">Y</span> Refazer</span>
+    <span class="atalhos__item"><span class="tecla">Esc</span> Fechar</span>
+    <span class="atalhos__estado">
+      <span id="atalhos-mestre" class="atalhos__mestre">Modo Mestre: trancado</span>
+      <span id="atalhos-versao" class="atalhos__versao">v1.0</span>
+    </span>
+  </footer>
+
+  <!-- ============ JANELAS (ainda no visual antigo; cada uma migra na sua fase) ============ -->
   <!-- MODAL 1: SENHA DO MODO MESTRE -->
   <div id="gm-password-modal" class="fixed inset-0 z-50 items-center justify-center p-4 bg-black/80 hidden no-print">
     <div class="mmo-window-gold max-w-sm w-full overflow-hidden">
@@ -384,6 +325,15 @@
         <div>
           <label class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Subtítulo</label>
           <input type="text" id="sec-desc" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white" />
+        </div>
+        <div class="campo">
+          <label for="sec-layout" class="campo__rotulo">Aparece em</label>
+          <select id="sec-layout" class="entrada">
+            <option value="">Automático (pelo tipo do capítulo)</option>
+            <option value="livro">Livro de Regras</option>
+            <option value="compendio">Compêndio</option>
+            <option value="grimorio">Grimório</option>
+          </select>
         </div>
         <div class="flex items-center gap-2 p-2.5 rounded bg-grimoire-950 border border-purple-500/40">
           <input type="checkbox" id="sec-restricted" class="rounded bg-grimoire-950 border-grimoire-border" />

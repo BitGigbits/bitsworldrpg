@@ -1,0 +1,56 @@
+/* =========================================================================
+   PADRÃO: CAMPOS DE FORMULÁRIO
+   .campo                rótulo + controle empilhados
+     .campo__rotulo      texto do rótulo
+   .entrada              input, select e textarea
+     .entrada--num       número centralizado
+   .busca                campo de busca com ícone e botão de limpar
+   ========================================================================= */
+.campo { display: grid; gap: var(--e-1); }
+.campo__rotulo {
+  font: 700 var(--t-xs)/1.2 var(--f-hud);
+  color: var(--ouro-300);
+  letter-spacing: .03em;
+}
+.entrada {
+  width: 100%;
+  min-height: var(--alvo);
+  padding: var(--e-2) var(--e-3);
+  border: 2px solid var(--roxo-linha);
+  border-radius: var(--r-1);
+  background: var(--roxo-950);
+  color: var(--tinta);
+  font: 500 var(--t-md)/1.3 var(--f-hud);
+}
+.entrada::placeholder { color: var(--tinta-3); }
+.entrada:focus { outline: none; border-color: var(--ouro-400); box-shadow: var(--foco); }
+textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-texto); line-height: 1.6; }
+.entrada--num { text-align: center; font-weight: 700; }
+
+.busca { position: relative; display: flex; align-items: center; }
+.busca__icone {
+  position: absolute;
+  left: var(--e-3);
+  width: 18px;
+  height: 18px;
+  stroke: var(--ouro-400);
+  fill: none;
+  stroke-width: 2;
+  pointer-events: none;
+}
+.busca .entrada { padding-left: 38px; padding-right: 40px; }
+.busca__limpar {
+  position: absolute;
+  right: 4px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--tinta-2);
+  font-size: var(--t-md);
+}
+.busca__limpar:hover { background: var(--roxo-700); color: var(--tinta); }
+
+.marcar { display: flex; align-items: center; gap: var(--e-2); font-size: var(--t-sm); }
+.marcar input { width: 20px; height: 20px; accent-color: var(--ouro-400); }

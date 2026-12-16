@@ -1,0 +1,35 @@
+/* =========================================================================
+   PADRÃO: BARRA DE ATALHOS (rodapé fixo, como os comandos do controle)
+   .atalhos              faixa escura no pé da tela
+     .atalhos__item      tecla(s) + descrição
+     .atalhos__estado    estado à direita (Modo Mestre, versão)
+   ========================================================================= */
+.atalhos {
+  position: fixed;
+  z-index: var(--z-rail);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--hint-h);
+  display: flex;
+  align-items: center;
+  gap: var(--e-4);
+  padding: 0 var(--e-4);
+  background: #0b0418;
+  border-top: 2px solid var(--ouro-700);
+  font: 600 var(--t-xs)/1 var(--f-hud);
+  color: var(--tinta-2);
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.atalhos::-webkit-scrollbar { display: none; }
+.atalhos__item { display: inline-flex; align-items: center; gap: 6px; }
+.atalhos__estado { margin-left: auto; display: inline-flex; align-items: center; gap: var(--e-3); }
+.atalhos__mestre { color: var(--tinta-2); }
+.atalhos__mestre[data-ativo="1"] { color: var(--ouro-300); }
+.atalhos__versao { color: var(--tinta-3); }
+
+@media (max-width: 760px) {
+  .atalhos { display: none; }
+}

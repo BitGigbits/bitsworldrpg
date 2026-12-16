@@ -1,43 +1,66 @@
+// =========================================================================
+// BUILD do Bit's World v1.0 — junta tudo num HTML único, sem dependências (só Node).
+//   node build.mjs   →  Bits_World_RPG_Atualizado.html  (uso local e .exe)
+//                    →  index.html                      (GitHub Pages: mesmo arquivo)
+// Ordem do CSS: fontes → tokens → base → componentes → casca → telas.
+// O CSS antigo (styles/legacy) entra numa camada @layer legacy: qualquer regra
+// nova vence a antiga sem !important. Ele sai de vez na fase F6.
+// =========================================================================
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
 
 const SRC_DIR = path.resolve('src');
 const OUT_FILE = path.resolve('Bits_World_RPG_Atualizado.html');
+const PAGES_FILE = path.resolve('index.html');
 
 const indexHtml = fs.readFileSync(path.join(SRC_DIR, 'index.html'), 'utf8');
-const tailwindBase = fs.readFileSync(path.join(SRC_DIR, 'styles/tailwind-base.css'), 'utf8');
-const appCss = fs.readFileSync(path.join(SRC_DIR, 'styles/app.css'), 'utf8');
+const tailwindBase = fs.readFileSync(path.join(SRC_DIR, 'styles/legacy/tailwind-base.css'), 'utf8');
+const appCss = fs.readFileSync(path.join(SRC_DIR, 'styles/legacy/app.css'), 'utf8');
+
+// CSS novo (v1.0), na ordem da cascata
+const lerPasta = dir => fs.readdirSync(path.join(SRC_DIR, dir)).filter(f => f.endsWith('.css')).sort().map(f => path.join(dir, f));
+const NEW_CSS = ['styles/tokens.css', 'styles/base.css', ...lerPasta('styles/components'), 'styles/shell.css', ...lerPasta('styles/screens')];
+const newCss = NEW_CSS.map(f => `/* === ${f.replace(/\\/g, '/')} === */\n` + fs.readFileSync(path.join(SRC_DIR, f), 'utf8')).join('\n');
 const databaseJson = fs.readFileSync(path.join(SRC_DIR, 'data/database.json'), 'utf8');
 
 const jsOrder = [
-  'diag.js',        // primeiro: registra falhas desde o início
-  'a11y.js',        // acessibilidade: observa a página desde o início
-  'storage.js',
-  'ui.js',
-  'effects.js',
-  'deathdoor.js',    // Porta da Morte automática (regra 11.5)
-  'catalog.js',
-  'mechanics.js',   // mecânica editável no livro (efeitos, verificador)
-  'bookupdate.js',  // atualização do livro salvo a partir do padrão
-  'grimoire.js',
-  'sheet.js',
-  'inventory.js',
-  'validator.js',
-  'levelup.js',
-  'charbuild.js',
-  'wizard.js',
-  'generator.js',
-  'simulator.js',
-  'simskills.js',
-  'training.js',
-  'timeline.js',
-  'menu.js',
-  'qol.js',
-  'roll20.js',
-  'roll20bio.js',
-  'mp.js',
-  'app.js'
+  'legacy/diag.js',     // primeiro: registra falhas desde o início
+  // ---- v1.0: base nova (BW.*) ----
+  'ui/bw.js',           // cria o objeto BW
+  'ui/html.js',         // html`` com escape
+  'ui/actions.js',      // cliques por data-acao
+  'ui/icons.js',        // ícones da interface
+  'ui/components.js',   // componentes (dados → HTML)
+  'shell/shell.js',     // trilho, gaveta, atalhos e rotas
+  'screens/estilo.js',  // guia de estilo (#estilo)
+  // ---- código antigo, migrado tela a tela nas fases F2–F6 ----
+  'legacy/a11y.js',     // acessibilidade: observa a página desde o início
+  'legacy/storage.js',
+  'legacy/ui.js',
+  'legacy/effects.js',
+  'legacy/deathdoor.js',    // Porta da Morte automática (regra 11.5)
+  'legacy/catalog.js',
+  'legacy/mechanics.js',   // mecânica editável no livro (efeitos, verificador)
+  'legacy/bookupdate.js',  // atualização do livro salvo a partir do padrão
+  'legacy/grimoire.js',
+  'legacy/sheet.js',
+  'legacy/inventory.js',
+  'legacy/validator.js',
+  'legacy/levelup.js',
+  'legacy/charbuild.js',
+  'legacy/wizard.js',
+  'legacy/generator.js',
+  'legacy/simulator.js',
+  'legacy/simskills.js',
+  'legacy/training.js',
+  'legacy/timeline.js',
+  'legacy/menu.js',
+  'legacy/qol.js',
+  'legacy/roll20.js',
+  'legacy/roll20bio.js',
+  'legacy/mp.js',
+  'legacy/app.js'
 ];
 
 const jsContents = jsOrder.map(file => ({
@@ -295,8 +318,8 @@ if (unresolved.length > 0) {
   if (styleLike.length) console.log(`⚠ ${styleLike.length} classe(s) de estilo sem regra (não terão efeito na tela): ${styleLike.join(', ')}`);
 }
 
-// Fontes embutidas (src/fonts, baixadas por tools/fetch-fonts.mjs): o app não depende do Google Fonts
-// nem de internet. Cinzel, Crimson Pro, Inter e JetBrains Mono — SIL Open Font License 1.1.
+// Fontes embutidas (src/fonts, baixadas do Google Fonts por tools/fetch-fonts.mjs): o app funciona
+// offline, no .exe e no GitHub Pages. Chakra Petch e Libre Baskerville — SIL Open Font License 1.1.
 const FONTS_DIR = path.join(SRC_DIR, 'fonts');
 let fontsCss = '';
 if (fs.existsSync(path.join(FONTS_DIR, 'fonts.css'))) {
@@ -305,11 +328,48 @@ if (fs.existsSync(path.join(FONTS_DIR, 'fonts.css'))) {
     if (!fs.existsSync(p)) { console.error(`ERRO: fonte ${file} não encontrada em src/fonts (rode node tools/fetch-fonts.mjs)`); process.exit(1); }
     return `url(data:font/woff2;base64,${fs.readFileSync(p).toString('base64')})`;
   });
-  fontsCss = `/* Fontes: Cinzel, Crimson Pro, Inter, JetBrains Mono — SIL Open Font License 1.1 (scripts.sil.org/OFL) */\n${fontsCss}`;
+  fontsCss = `/* Fontes: Chakra Petch e Libre Baskerville — SIL Open Font License 1.1 (scripts.sil.org/OFL) */\n${fontsCss}`;
   console.log(`Fontes embutidas: ${(fontsCss.length / 1024).toFixed(0)} KB.`);
 }
 
-const combinedCss = `${fontsCss}\n${tailwindBase}\n${missingRules.join('\n')}\n${appCss}`;
+// ---- Ponte do visual antigo (remover na F6) ----
+// As telas antigas passam a usar as fontes e o roxo/amarelo da v1.0 trocando, só no CSS
+// antigo, as famílias de fonte e os azuis-marinho da paleta "grimoire".
+const LEGACY_FONTS = [
+  [/'Cinzel',\s*serif|Cinzel,\s*serif/g, "'Chakra Petch', sans-serif"],
+  [/'Crimson (?:Pro|Text)',\s*Georgia,\s*serif|Crimson Pro,\s*Georgia,\s*serif/g, "'Libre Baskerville', Georgia, serif"],
+  [/'JetBrains Mono',\s*monospace|JetBrains Mono,\s*monospace|ui-monospace,\s*(?:SFMono-Regular,\s*Menlo,\s*|Consolas,\s*)?monospace/g, "'Chakra Petch', monospace"],
+  [/(font-family:\s*)Inter,\s*sans-serif/g, "$1'Chakra Petch', sans-serif"],
+  [/"Helvetica Neue", Helvetica, Arial, sans-serif/g, "'Chakra Petch', sans-serif"]
+];
+const LEGACY_COLORS = {
+  // paleta grimoire (azul-marinho → roxo)
+  '6 10 20': '20 10 38', '11 19 36': '31 17 64', '15 26 48': '38 21 80', '20 34 61': '44 24 88', '29 49 87': '59 34 114',
+  '44 71 122': '110 82 176', '212 175 55': '245 184 0', '243 212 116': '255 230 128', '140 109 31': '168 122 0',
+  // cinzas-azulados de fundo (slate escuro → roxo escuro)
+  '2 6 23': '14 6 32', '15 23 42': '26 14 52', '30 41 59': '42 22 80', '51 65 85': '61 39 102',
+  '#0b1324': '#1f1140', '#142340': '#2c1858', '#2b4575': '#4d2f8f', '#3c5f9e': '#6e52b0', '#111827': '#170c30',
+  '#1e293b': '#2a1650', '#334155': '#3d2766', '#0f172a': '#1a0e34', '#060a14': '#140a26', '#d4af37': '#f5b800'
+};
+const toLegacy = css => {
+  let out = css;
+  LEGACY_FONTS.forEach(([re, to]) => { out = out.replace(re, to); });
+  Object.entries(LEGACY_COLORS).forEach(([de, para]) => { out = out.split(de).join(para); });
+  return out;
+};
+const legacyCss = toLegacy(`${tailwindBase}\n${missingRules.join('\n')}\n${appCss}`);
+
+// ---- Conferência: classe nova com o mesmo nome de uma antiga mistura visuais ----
+{
+  const nomes = css => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\.(-?[a-zA-Z_][\w-]*)/g)].map(m => m[1]));
+  const novos = nomes(newCss), antigos = nomes(legacyCss);
+  const PERMITIDAS = new Set(['hidden', 'dark', 'sr-only', 'no-print']); // utilitários globais com o mesmo efeito nos dois
+  const choque = [...novos].filter(n => antigos.has(n) && !PERMITIDAS.has(n));
+  if (choque.length) { console.error(`ERRO: classes novas com nome de classe antiga: ${choque.join(', ')}`); process.exit(1); }
+  console.log(`CSS v1.0: ${NEW_CSS.length} arquivos, ${novos.size} classes, nenhuma colide com o CSS antigo.`);
+}
+
+const combinedCss = `${fontsCss}\n@layer legacy {\n${legacyCss}\n}\n${newCss}`;
 const styleTag = `<style>\n${combinedCss}\n</style>`;
 const scriptsTag = jsContents.map(j => `<script>\n// === ${j.file} ===\n${j.code}\n</script>`).join('\n\n');
 
@@ -322,7 +382,8 @@ let finalHtml = indexHtml
   .replace('<!-- BUILD_SCRIPTS_PLACEHOLDER -->', () => scriptsTag);
 
 fs.writeFileSync(OUT_FILE, finalHtml, 'utf8');
-console.log(`Built ${OUT_FILE} (${finalHtml.length} bytes).`);
+fs.writeFileSync(PAGES_FILE, finalHtml, 'utf8');
+console.log(`Pronto: ${path.basename(OUT_FILE)} e ${path.basename(PAGES_FILE)} (${(finalHtml.length / 1024).toFixed(0)} KB).`);
 // Conferência do livro (tests/book-check.mjs): só avisa, não impede o build
 try {
   const { checkBook } = await import('./tests/book-check.mjs');

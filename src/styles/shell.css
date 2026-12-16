@@ -1,0 +1,41 @@
+/* =========================================================================
+   CASCA DO APP — onde cada parte fica na tela
+   [trilho] [área principal: topo + conteúdo]
+   [barra de atalhos ......................]
+   A gaveta (capítulos, Mestre, dados) desliza por cima, ao lado do trilho.
+   ========================================================================= */
+.casca {
+  min-height: 100vh;
+  padding-left: var(--rail-w);
+  padding-bottom: var(--hint-h);
+  background-color: var(--roxo-950);
+  background-image: var(--losango);
+  background-size: var(--losango-tam) var(--losango-tam);
+  background-attachment: fixed;
+}
+.principal {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--hint-h));
+}
+.conteudo {
+  flex: 1;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: var(--e-4);
+}
+.conteudo:focus { outline: none; }
+
+@media (max-width: 760px) {
+  .casca { padding-left: 0; padding-bottom: 78px; }
+  .principal { min-height: calc(100vh - 78px); }
+  .conteudo { padding: var(--e-3); }
+}
+
+/* Impressão: só o conteúdo (a ficha A4 própria chega na fase F2) */
+@media print {
+  .trilho, .gaveta, .gaveta-fundo, .atalhos, .topo, .avisos, .no-print { display: none !important; }
+  .casca { padding: 0; background: #fff; }
+  .conteudo { max-width: none; padding: 0; }
+}

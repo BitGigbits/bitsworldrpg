@@ -1,0 +1,78 @@
+/* =========================================================================
+   PADRÃO: BARRA DO TOPO (título da tela atual + busca + ações)
+   .topo                 faixa fixa no alto da área principal
+     .topo__icone        ícone da tela/capítulo
+     .topo__titulo       nome da tela
+     .topo__sub          subtítulo
+     .topo__acoes        busca e botões à direita
+   .abas                 fileira de abas (subcategorias, abas da ficha)
+     .aba / .aba.is-ativa
+   ========================================================================= */
+.topo {
+  position: sticky;
+  z-index: var(--z-topbar);
+  top: 0;
+  padding: var(--e-3) var(--e-4);
+  background: linear-gradient(var(--roxo-800), var(--roxo-900));
+  border-bottom: 2px solid var(--ouro-700);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+}
+.topo__linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.topo__ident { display: flex; align-items: center; gap: var(--e-3); }
+.topo__icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--roxo-950);
+  border: 2px solid var(--latao);
+  font-size: 22px;
+  overflow: hidden;
+}
+.topo__icone img { width: 100%; height: 100%; object-fit: cover; }
+.topo__titulo {
+  font: 700 var(--t-xl)/1.1 var(--f-hud);
+  color: var(--ouro-400);
+  text-shadow: var(--contorno-texto);
+}
+.topo__sub { font-size: var(--t-sm); color: var(--tinta-2); }
+.topo__acoes { display: flex; align-items: center; gap: var(--e-2); flex: 1 1 320px; max-width: 520px; }
+.topo__acoes .busca { flex: 1; }
+
+.abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 1400px;
+  margin: var(--e-3) auto 0;
+  padding-top: var(--e-2);
+  border-top: 1px solid var(--roxo-600);
+}
+.aba {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 2px solid var(--roxo-sombra);
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(var(--roxo-600), var(--roxo-800));
+  color: var(--tinta);
+  font: 700 var(--t-sm)/1.1 var(--f-hud);
+  text-shadow: var(--contorno-texto);
+}
+.aba:hover { filter: brightness(1.15); }
+.aba.is-ativa {
+  background: linear-gradient(var(--ouro-300), var(--ouro-500));
+  border-color: var(--ouro-200);
+  color: var(--ouro-tinta);
+  text-shadow: none;
+}
+.aba__conta { margin-left: 6px; opacity: .75; font-size: var(--t-xs); }

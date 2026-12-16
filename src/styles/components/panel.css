@@ -1,0 +1,73 @@
+/* =========================================================================
+   PADRÃO: PAINEL E JANELA
+   .janela               caixa com moldura de latão e barra de título
+     .janela__titulo     faixa roxa com título dourado
+     .janela__corpo      conteúdo
+   .painel               bloco roxo arredondado (a "placa" das telas de status)
+     .painel__linha      linha interna: rótulo dourado + valor
+   .rotulo               nome de campo em dourado com contorno (FOR, HP, Raça…)
+   .valor                valor ao lado do rótulo
+   ========================================================================= */
+.janela {
+  background: var(--roxo-900);
+  border: 2px solid var(--latao);
+  border-radius: var(--r-3);
+  box-shadow: var(--sombra-janela);
+  overflow: hidden;
+}
+.janela__titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+  padding: var(--e-2) var(--e-4);
+  background: linear-gradient(var(--roxo-700), var(--roxo-800));
+  border-bottom: 2px solid var(--ouro-700);
+  font: 700 var(--t-lg)/1.2 var(--f-hud);
+  color: var(--ouro-400);
+  text-shadow: var(--contorno-texto);
+}
+.janela__corpo { padding: var(--e-4); }
+
+.painel {
+  display: grid;
+  gap: var(--e-1);
+  padding: 6px;
+  background: var(--roxo-800);
+  border: 2px solid var(--roxo-sombra);
+  border-radius: var(--r-2);
+  box-shadow: inset 0 0 0 2px var(--roxo-600);
+}
+.painel__linha {
+  display: grid;
+  grid-template-columns: minmax(80px, 128px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--e-3);
+  padding: 6px var(--e-3);
+  background: var(--roxo-700);
+  border-radius: var(--r-1);
+  box-shadow: inset 0 0 0 1px var(--roxo-500);
+}
+
+.rotulo {
+  font: 700 var(--t-lg)/1 var(--f-hud);
+  color: var(--ouro-400);
+  text-shadow: var(--contorno-texto);
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+.valor { font-weight: 600; color: var(--tinta); }
+
+/* Título de seção dentro de uma tela */
+.secao-titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  margin: 0 0 var(--e-3);
+  font: 700 var(--t-xl)/1.1 var(--f-hud);
+  color: var(--ouro-400);
+  text-shadow: var(--contorno-texto);
+}
+
+/* Linha de atributo: sigla | pílula | barra */
+.painel__linha--atr { grid-template-columns: 64px 60px minmax(0, 1fr); }
