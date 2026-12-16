@@ -39,11 +39,15 @@
    .ficha-lista              pilha de itens dentro de uma janela
    .ficha-busca              busca do grimório no topo da lista
    .ficha-legenda            linha de ajuda (escala, bônus)
-   .comp                     linha de competência · .comp__nivel[data-sinal]
+   .ficha-pilha              janelas uma embaixo da outra (Habilidades)
+   .ficha-cartoes            cartões de habilidade lado a lado (2 colunas em telas largas)
+   .comp                     linha de competência · .comp__nivel[data-sinal] (com − / +)
+   .comp-ordem               escolha da ordem das competências
    .registro                 cartão de item (data-cor=ouro|lavanda|ciano|rosa) · .is-pronta
-     __linha(--fim) __nome __num __campos(--maestria) __corpo __valor __curto __aviso · --icone
+     __linha(--fim) __nome __num __campos(--maestria) __corpo __valor __curto __aviso
+     --icone: ícone à esquerda em 2 linhas (__linha em cima, __sub embaixo), texto na largura toda
    .mover / .mover__botao    ▲▼ reordenar
-   .icone-slot               ícone de habilidade · __moldura __acoes __link __pop
+   .icone-slot__moldura      ícone de habilidade · .icone-slot__acoes (🖼️ 🔗 ✕) __link __pop
    .pontos(.is-ativo)        Pontos de Maestria livres · __ctrl
    .orcamento[data-estado]   previsão de slots · __sobra __ctrl __detalhe
    .reserva                  skill reserva do slot · __dica __aviso
@@ -339,18 +343,25 @@
 /* ---- Abas de listas ---- */
 .ficha-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--e-4); align-items: start; }
 .ficha-colunas--2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
-.ficha-colunas--pericias { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); }
+.ficha-colunas--pericias { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); }
 .ficha-lista { display: grid; gap: var(--e-2); }
+.ficha-pilha { display: grid; gap: var(--e-4); }
+.ficha-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: var(--e-2) var(--e-3); align-items: start; }
 .ficha-busca { margin-bottom: var(--e-1); }
 .ficha-legenda { margin: 0; font: 600 var(--t-xs)/1.4 var(--f-hud); color: var(--tinta-3); }
 
 .comp {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 70px 54px auto auto auto;
+  grid-template-columns: minmax(0, 1fr) 76px 88px auto auto auto;
   align-items: center;
   gap: var(--e-1);
 }
 .comp__nivel { font-family: var(--f-hud); color: var(--pa); }
+/* − / + em volta do nível: a caixa ocupa a coluna toda e o número fica legível */
+.comp > span:has(> .comp__nivel) { display: flex; width: 100%; }
+.comp > span > .comp__nivel { flex: 1 1 auto; width: auto; min-width: 0; padding-inline: 2px; }
+.comp-ordem { display: inline-flex; align-items: center; gap: var(--e-1); font: 700 var(--t-sm)/1 var(--f-hud); color: var(--tinta-2); }
+.comp-ordem .entrada { width: auto; }
 .comp__nivel[data-sinal="neg"] { color: var(--perigo); }
 .comp__nivel[data-sinal="zero"] { color: var(--tinta-2); }
 
@@ -369,7 +380,20 @@
 .registro[data-cor="ciano"] { --cor: var(--bonus); }
 .registro[data-cor="rosa"] { --cor: var(--heroi); }
 .registro.is-pronta { box-shadow: inset 0 0 0 2px var(--pa), 0 0 10px rgba(178, 240, 154, .35); }
-.registro--icone { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.registro--icone {
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-areas: "icone linha" "icone sub";
+  align-items: center;
+  column-gap: var(--e-2);
+}
+.registro--icone > .icone-slot__moldura { grid-area: icone; align-self: start; }
+.registro--icone > .registro__linha { grid-area: linha; }
+.registro--icone > .registro__sub { grid-area: sub; }
+.registro--icone > :not(.icone-slot__moldura):not(.registro__linha):not(.registro__sub) { grid-column: 1 / -1; }
+.registro__sub { display: flex; flex-wrap: wrap; align-items: end; gap: var(--e-2); min-width: 0; }
+.registro__sub > .registro__campos { flex: 1 1 280px; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }
+/* Fontes (último campo do slot) leva o dobro: "Kan + Golpeador" cabe inteiro */
+.registro__sub > .registro__campos > :last-child { grid-column: span 2; }
 .registro__corpo { display: grid; gap: var(--e-2); min-width: 0; }
 .registro__linha { display: flex; align-items: center; gap: var(--e-1); }
 .registro__linha--fim { justify-content: flex-end; }
@@ -405,7 +429,6 @@
 .mover__botao:hover:not(:disabled) { color: var(--ouro-300); border-color: var(--ouro-500); }
 .mover__botao:disabled { opacity: .3; cursor: default; }
 
-.icone-slot { display: grid; justify-items: center; gap: var(--e-1); }
 .icone-slot__moldura {
   display: grid;
   place-items: center;
@@ -501,9 +524,10 @@
   .ficha-campos--largo { grid-column: 1 / -1; }
   .ficha-abas { top: 0; flex-wrap: nowrap; overflow-x: auto; }
   .ficha-abas .aba { flex: none; }
-  .comp { grid-template-columns: minmax(0, 1fr) 64px 52px; } /* 🎲, ▲▼ e ✕ descem para a linha de baixo */
+  /* nome na linha inteira; atributo, nível, 🎲, ▲▼ e ✕ na linha de baixo */
+  .comp { grid-template-columns: 76px 110px auto auto auto; justify-content: start; }
+  .comp > :first-child { grid-column: 1 / -1; }
   .registro__campos--maestria { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .registro--icone { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---- Impressão pelo navegador (Ctrl+P): todas as abas, uma depois da outra ---- */

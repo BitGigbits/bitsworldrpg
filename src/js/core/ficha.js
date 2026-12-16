@@ -146,3 +146,36 @@
     return !!f && (f.visible === true || (f.affinity || 'Neutro') !== 'Neutro');
   };
 })();
+
+// =========================================================================
+// ORDEM DAS COMPETÊNCIAS (só a ordem da lista; não mexe em valor nenhum)
+//   'atributo' (padrão)  FOR, VIT, AGI, DES, INT, MEN, CON, SOR; no mesmo
+//                        atributo, maior valor primeiro, depois A–Z
+//   'valor'              maior valor primeiro, depois A–Z
+//   'nome'               A–Z
+//   'manual'             a ordem que o jogador montou com ▲▼
+// Linhas ainda sem nome ficam no fim (a recém-criada não "pula" de lugar).
+// =========================================================================
+(() => {
+  const R = BW.core;
+  const ORDEM_ATRIBUTOS = ['FOR', 'VIT', 'AGI', 'DES', 'INT', 'MEN', 'CON', 'SOR'];
+  R.ORDENS_COMPETENCIA = [['atributo', 'Atributo'], ['valor', 'Valor'], ['nome', 'Nome (A–Z)'], ['manual', 'Manual (▲▼)']];
+  R.ordemCompetencias = s => (R.ORDENS_COMPETENCIA.some(([k]) => k === s?.compOrder) ? s.compOrder : 'atributo');
+
+  const nome = c => String(c?.name || '').trim();
+  const porNome = (a, b) => nome(a).localeCompare(nome(b), 'pt-BR', { sensitivity: 'base' });
+  const porValor = (a, b) => (Number(b.level) || 0) - (Number(a.level) || 0);
+  const posAtributo = c => { const i = ORDEM_ATRIBUTOS.indexOf(c.attr); return i < 0 ? ORDEM_ATRIBUTOS.length : i; };
+  const COMPARA = {
+    atributo: (a, b) => posAtributo(a) - posAtributo(b) || porValor(a, b) || porNome(a, b),
+    valor: (a, b) => porValor(a, b) || porNome(a, b),
+    nome: porNome
+  };
+
+  // Ordena a lista no lugar (mantém os mesmos objetos) e a devolve
+  R.ordenarCompetencias = (lista, modo) => {
+    if (!Array.isArray(lista) || !COMPARA[modo]) return lista;
+    const cmp = COMPARA[modo];
+    return lista.sort((a, b) => (!nome(a) - !nome(b)) || cmp(a, b));
+  };
+})();

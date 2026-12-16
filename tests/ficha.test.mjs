@@ -167,6 +167,46 @@ const listas = await ev(`(() => {
 })()`);
 check('abas de listas no visual novo, sem janelas antigas', listas.legado, listas);
 check('competência: nova, nível com sinal, mover e remover', listas.compNova && listas.compNivel && listas.mover && listas.remover, listas);
+
+// Ordem das competências: Atributo por padrão; Valor, Nome e Manual à escolha; ▲▼ passa para Manual
+const ordem = await ev(`(() => {
+  const ATR = ['FOR', 'VIT', 'AGI', 'DES', 'INT', 'MEN', 'CON', 'SOR'];
+  const r = {};
+  delete playerSheet.compOrder;
+  playerSheet.competencies.push({ name: 'Zzz', attr: 'FOR', level: 0 }, { name: '', attr: 'FOR', level: 4 });
+  savePlayerSheet(); renderCharacterSheetView(); BW.telas.ficha.aba('pericias');
+  const pos = c => ATR.indexOf(c.attr);
+  const nomeadas = playerSheet.competencies.filter(c => c.name.trim());
+  r.atributo = nomeadas.every((c, i) => i === 0 || pos(nomeadas[i - 1]) <= pos(c)) && playerSheet.competencies.at(-1).name === '';
+  r.seletor = document.querySelector('[data-acao-mudar="ficha.ordemComp"]').value === 'atributo';
+  const sel = document.querySelector('[data-acao-mudar="ficha.ordemComp"]');
+  sel.value = 'valor'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+  const vals = playerSheet.competencies.filter(c => c.name.trim()).map(c => Number(c.level));
+  r.valor = playerSheet.compOrder === 'valor' && vals.every((v, i) => i === 0 || vals[i - 1] >= v);
+  const s2 = document.querySelector('[data-acao-mudar="ficha.ordemComp"]');
+  s2.value = 'nome'; s2.dispatchEvent(new Event('change', { bubbles: true }));
+  const nomes = playerSheet.competencies.filter(c => c.name.trim()).map(c => c.name);
+  r.nome = nomes.every((n, i) => i === 0 || nomes[i - 1].localeCompare(n, 'pt-BR', { sensitivity: 'base' }) <= 0);
+  const segundo = playerSheet.competencies[1];
+  document.querySelector('[data-acao="ficha.mover"][data-arg="competencies|1|-1"]').click();
+  r.manual = playerSheet.compOrder === 'manual' && playerSheet.competencies[0] === segundo;
+  renderCharacterSheetView();
+  r.manualFica = playerSheet.competencies[0] === segundo;
+  playerSheet.competencies = playerSheet.competencies.filter(c => c.name !== 'Zzz' && c.name.trim());
+  delete playerSheet.compOrder; savePlayerSheet(); renderCharacterSheetView();
+  return r;
+})()`);
+await sleep(200); // o − / + entra por um observador, logo depois do desenho
+// Controle Elemental com − / + e o número visível (caixa com largura de verdade)
+ordem.passo = await ev(`(() => {
+  const iCtrl = playerSheet.competencies.findIndex(c => /^controle elemental/i.test(c.name));
+  const caixa = document.getElementById('comp-lvl-' + iCtrl);
+  return !!caixa.closest('.bw-num-step') && caixa.getBoundingClientRect().width >= 30;
+})()`);
+check('competências em ordem de atributo por padrão (sem nome vai para o fim)', ordem.atributo && ordem.seletor, ordem);
+check('ordem por valor e por nome', ordem.valor && ordem.nome, ordem);
+check('▲▼ passa para a ordem Manual e ela fica', ordem.manual && ordem.manualFica, ordem);
+check('nível com − / + e número visível (Controle Elemental)', ordem.passo, ordem);
 check('maestria pronta acende o cartão sem redesenhar', listas.maestriaPronta, listas);
 check('vantagem: descrição grava ao digitar', listas.vantagem, listas);
 check('slot de magia novo com reserva', listas.magiaNova && listas.reserva, listas);

@@ -71,5 +71,6 @@ As chaves do `localStorage` não mudaram (`bits_world_rpg_custom_v44`, `bits_wor
 | F2b | Perícias, Habilidades, Slots, Inventário, Progressão, Ataques e galeria da História no visual novo; Modo Mesa novo; fórmulas da ficha em `BW.core` (foto das regras ampliada) | feita |
 | F3 | Livro, Compêndio, Grimório e editor do Mestre (inclui a busca do grimório como componente) | próxima |
 | F4 | Wizard e Gerador | |
-| F5 | Simulador, Multiplayer e Roll20 | |
-| F6 | Linha do tempo, Treino, Menu; remoção do CSS e do JS antigos | |
+| F5 | Simulador e Roll20 | |
+| F6 | Linha do tempo, Treino, Menu; remoção do CSS e do JS antigos (menos o que o Multiplayer ainda usa) | |
+| F7 | Multiplayer (Sala) refeito do zero, por último. O jeito atual não agradou: a tela e o fluxo serão reorganizados do começo | |

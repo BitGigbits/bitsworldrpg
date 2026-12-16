@@ -3227,11 +3227,15 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
    .ficha-lista              pilha de itens dentro de uma janela
    .ficha-busca              busca do grimório no topo da lista
    .ficha-legenda            linha de ajuda (escala, bônus)
-   .comp                     linha de competência · .comp__nivel[data-sinal]
+   .ficha-pilha              janelas uma embaixo da outra (Habilidades)
+   .ficha-cartoes            cartões de habilidade lado a lado (2 colunas em telas largas)
+   .comp                     linha de competência · .comp__nivel[data-sinal] (com − / +)
+   .comp-ordem               escolha da ordem das competências
    .registro                 cartão de item (data-cor=ouro|lavanda|ciano|rosa) · .is-pronta
-     __linha(--fim) __nome __num __campos(--maestria) __corpo __valor __curto __aviso · --icone
+     __linha(--fim) __nome __num __campos(--maestria) __corpo __valor __curto __aviso
+     --icone: ícone à esquerda em 2 linhas (__linha em cima, __sub embaixo), texto na largura toda
    .mover / .mover__botao    ▲▼ reordenar
-   .icone-slot               ícone de habilidade · __moldura __acoes __link __pop
+   .icone-slot__moldura      ícone de habilidade · .icone-slot__acoes (🖼️ 🔗 ✕) __link __pop
    .pontos(.is-ativo)        Pontos de Maestria livres · __ctrl
    .orcamento[data-estado]   previsão de slots · __sobra __ctrl __detalhe
    .reserva                  skill reserva do slot · __dica __aviso
@@ -3527,18 +3531,25 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
 /* ---- Abas de listas ---- */
 .ficha-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--e-4); align-items: start; }
 .ficha-colunas--2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
-.ficha-colunas--pericias { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); }
+.ficha-colunas--pericias { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); }
 .ficha-lista { display: grid; gap: var(--e-2); }
+.ficha-pilha { display: grid; gap: var(--e-4); }
+.ficha-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: var(--e-2) var(--e-3); align-items: start; }
 .ficha-busca { margin-bottom: var(--e-1); }
 .ficha-legenda { margin: 0; font: 600 var(--t-xs)/1.4 var(--f-hud); color: var(--tinta-3); }
 
 .comp {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 70px 54px auto auto auto;
+  grid-template-columns: minmax(0, 1fr) 76px 88px auto auto auto;
   align-items: center;
   gap: var(--e-1);
 }
 .comp__nivel { font-family: var(--f-hud); color: var(--pa); }
+/* − / + em volta do nível: a caixa ocupa a coluna toda e o número fica legível */
+.comp > span:has(> .comp__nivel) { display: flex; width: 100%; }
+.comp > span > .comp__nivel { flex: 1 1 auto; width: auto; min-width: 0; padding-inline: 2px; }
+.comp-ordem { display: inline-flex; align-items: center; gap: var(--e-1); font: 700 var(--t-sm)/1 var(--f-hud); color: var(--tinta-2); }
+.comp-ordem .entrada { width: auto; }
 .comp__nivel[data-sinal="neg"] { color: var(--perigo); }
 .comp__nivel[data-sinal="zero"] { color: var(--tinta-2); }
 
@@ -3557,7 +3568,20 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
 .registro[data-cor="ciano"] { --cor: var(--bonus); }
 .registro[data-cor="rosa"] { --cor: var(--heroi); }
 .registro.is-pronta { box-shadow: inset 0 0 0 2px var(--pa), 0 0 10px rgba(178, 240, 154, .35); }
-.registro--icone { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.registro--icone {
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-areas: "icone linha" "icone sub";
+  align-items: center;
+  column-gap: var(--e-2);
+}
+.registro--icone > .icone-slot__moldura { grid-area: icone; align-self: start; }
+.registro--icone > .registro__linha { grid-area: linha; }
+.registro--icone > .registro__sub { grid-area: sub; }
+.registro--icone > :not(.icone-slot__moldura):not(.registro__linha):not(.registro__sub) { grid-column: 1 / -1; }
+.registro__sub { display: flex; flex-wrap: wrap; align-items: end; gap: var(--e-2); min-width: 0; }
+.registro__sub > .registro__campos { flex: 1 1 280px; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }
+/* Fontes (último campo do slot) leva o dobro: "Kan + Golpeador" cabe inteiro */
+.registro__sub > .registro__campos > :last-child { grid-column: span 2; }
 .registro__corpo { display: grid; gap: var(--e-2); min-width: 0; }
 .registro__linha { display: flex; align-items: center; gap: var(--e-1); }
 .registro__linha--fim { justify-content: flex-end; }
@@ -3593,7 +3617,6 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
 .mover__botao:hover:not(:disabled) { color: var(--ouro-300); border-color: var(--ouro-500); }
 .mover__botao:disabled { opacity: .3; cursor: default; }
 
-.icone-slot { display: grid; justify-items: center; gap: var(--e-1); }
 .icone-slot__moldura {
   display: grid;
   place-items: center;
@@ -3689,9 +3712,10 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
   .ficha-campos--largo { grid-column: 1 / -1; }
   .ficha-abas { top: 0; flex-wrap: nowrap; overflow-x: auto; }
   .ficha-abas .aba { flex: none; }
-  .comp { grid-template-columns: minmax(0, 1fr) 64px 52px; } /* 🎲, ▲▼ e ✕ descem para a linha de baixo */
+  /* nome na linha inteira; atributo, nível, 🎲, ▲▼ e ✕ na linha de baixo */
+  .comp { grid-template-columns: 76px 110px auto auto auto; justify-content: start; }
+  .comp > :first-child { grid-column: 1 / -1; }
   .registro__campos--maestria { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .registro--icone { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---- Impressão pelo navegador (Ctrl+P): todas as abas, uma depois da outra ---- */
@@ -8577,6 +8601,39 @@ window.BW = {
   };
 })();
 
+// =========================================================================
+// ORDEM DAS COMPETÊNCIAS (só a ordem da lista; não mexe em valor nenhum)
+//   'atributo' (padrão)  FOR, VIT, AGI, DES, INT, MEN, CON, SOR; no mesmo
+//                        atributo, maior valor primeiro, depois A–Z
+//   'valor'              maior valor primeiro, depois A–Z
+//   'nome'               A–Z
+//   'manual'             a ordem que o jogador montou com ▲▼
+// Linhas ainda sem nome ficam no fim (a recém-criada não "pula" de lugar).
+// =========================================================================
+(() => {
+  const R = BW.core;
+  const ORDEM_ATRIBUTOS = ['FOR', 'VIT', 'AGI', 'DES', 'INT', 'MEN', 'CON', 'SOR'];
+  R.ORDENS_COMPETENCIA = [['atributo', 'Atributo'], ['valor', 'Valor'], ['nome', 'Nome (A–Z)'], ['manual', 'Manual (▲▼)']];
+  R.ordemCompetencias = s => (R.ORDENS_COMPETENCIA.some(([k]) => k === s?.compOrder) ? s.compOrder : 'atributo');
+
+  const nome = c => String(c?.name || '').trim();
+  const porNome = (a, b) => nome(a).localeCompare(nome(b), 'pt-BR', { sensitivity: 'base' });
+  const porValor = (a, b) => (Number(b.level) || 0) - (Number(a.level) || 0);
+  const posAtributo = c => { const i = ORDEM_ATRIBUTOS.indexOf(c.attr); return i < 0 ? ORDEM_ATRIBUTOS.length : i; };
+  const COMPARA = {
+    atributo: (a, b) => posAtributo(a) - posAtributo(b) || porValor(a, b) || porNome(a, b),
+    valor: (a, b) => porValor(a, b) || porNome(a, b),
+    nome: porNome
+  };
+
+  // Ordena a lista no lugar (mantém os mesmos objetos) e a devolve
+  R.ordenarCompetencias = (lista, modo) => {
+    if (!Array.isArray(lista) || !COMPARA[modo]) return lista;
+    const cmp = COMPARA[modo];
+    return lista.sort((a, b) => (!nome(a) - !nome(b)) || cmp(a, b));
+  };
+})();
+
 </script>
 
 <script>
@@ -9836,13 +9893,16 @@ window.BW = {
   const caixaTexto = (valor, acao, arg, dica, extra = '') =>
     html`<textarea class="entrada entrada--texto bw-no-autosize ${extra}" rows="2" placeholder="${dica}" aria-label="${dica}" data-acao-digitar="${acao}" data-arg="${arg}">${valor || ''}</textarea>`;
 
-  // Ícone de habilidade: imagem enviada, link ou emoji de reserva
-  const iconeSlot = (lista, i, icone, reserva) => {
+  // Ícone de habilidade: imagem enviada, link ou emoji de reserva.
+  // A moldura e as ferramentas (🖼️ 🔗 ✕) são peças separadas: o cartão põe cada uma no seu lugar.
+  const iconeMoldura = (icone, reserva) => {
+    const src = sanitizeImageSrc(icone);
+    return html`<div class="icone-slot__moldura" data-reserva="${reserva}">${src ? html`<img src="${src}" alt="">` : html`<span aria-hidden="true">${reserva}</span>`}</div>`;
+  };
+  const iconeFerramentas = (lista, i, icone) => {
     const src = sanitizeImageSrc(icone);
     const link = /^https?:\/\//i.test(String(icone || '')) ? icone : '';
-    return html`<div class="icone-slot">
-      <div class="icone-slot__moldura" data-reserva="${reserva}">${src ? html`<img src="${src}" alt="">` : html`<span aria-hidden="true">${reserva}</span>`}</div>
-      <div class="icone-slot__acoes no-print">
+    return html`<div class="icone-slot__acoes no-print">
         <label class="btn btn--pequeno btn--fantasma" title="Enviar imagem">🖼️<input type="file" accept="image/*" hidden data-acao-mudar="ficha.iconeArquivo" data-arg="${lista}|${i}"></label>
         <details class="icone-slot__link">
           <summary class="btn btn--pequeno btn--fantasma" title="Usar link de imagem">🔗</summary>
@@ -9852,8 +9912,7 @@ window.BW = {
           </div>
         </details>
         ${src ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.iconeLimpar" data-arg="${lista}|${i}" title="Limpar ícone" aria-label="Limpar ícone">✕</button>` : ''}
-      </div>
-    </div>`;
+      </div>`;
   };
 
   B.mover = mover;
@@ -9869,6 +9928,8 @@ window.BW = {
       catalog.competencies.map((c, i) => ({ value: i, label: c.name, group: `${c.attr} • ${c.category || ''}`, hint: c.desc, owned: s.competencies.some(x => (x.name || '').toLowerCase() === c.name.toLowerCase()) })),
       i => pullCompetencyToSheet(i),
       { placeholder: '🔍 Buscar competência ou ofício', inputCls: 'text-cyan-200 border-cyan-500/50' });
+    const ordem = BW.core.ordemCompetencias(s);
+    if (ordem !== 'manual') BW.core.ordenarCompetencias(s.competencies, ordem);
     const linhas = s.competencies.map((c, i) => {
       const elemental = (c.name || '').toLowerCase().startsWith('controle elemental');
       return html`<div class="comp">
@@ -9876,13 +9937,16 @@ window.BW = {
         <select class="entrada entrada--mini" aria-label="Atributo" data-acao-mudar="ficha.compTexto" data-arg="${i}|attr">
           ${ATRS.map(a => html`<option value="${a}" ${c.attr === a ? 'selected' : ''}>${a}</option>`)}
         </select>
-        <input class="entrada entrada--mini entrada--num comp__nivel" id="comp-lvl-${i}" type="number" min="${elemental ? -4 : 0}" max="4" value="${c.level}" data-sinal="${sinal(c.level)}" aria-label="Nível" data-acao-digitar="ficha.compNivel" ${elemental ? html`data-acao-mudar="ficha.redesenhar"` : ''} data-arg="${i}">
+        <input class="entrada entrada--mini entrada--num comp__nivel bw-step" id="comp-lvl-${i}" type="number" min="${elemental ? -4 : 0}" max="4" value="${c.level}" data-sinal="${sinal(c.level)}" aria-label="Nível" data-acao-digitar="ficha.compNivel" ${elemental ? html`data-acao-mudar="ficha.redesenhar"` : ''} data-arg="${i}">
         <button type="button" class="btn btn--pequeno btn--fantasma btn--icone no-print" data-acao="ficha.rolarComp" data-arg="${i}" title="Rolar teste desta competência">🎲</button>
         ${mover('competencies', i, s.competencies.length)}
         ${remover('competencies', i)}
       </div>`;
     });
-    const acoes = html`<button type="button" class="btn btn--pequeno" data-acao="ficha.ordenarComp" title="Ordenar por valor (maior → menor), depois alfabética">⇅ Ordenar</button>${botaoNovo('ficha.novo', 'competencies')}`;
+    const acoes = html`<label class="comp-ordem" title="Ordem da lista. Usar ▲▼ passa para a ordem Manual."><span aria-hidden="true">⇅</span>
+        <select class="entrada entrada--mini" aria-label="Ordem das competências" data-acao-mudar="ficha.ordemComp">
+          ${BW.core.ORDENS_COMPETENCIA.map(([k, n]) => html`<option value="${k}" ${ordem === k ? 'selected' : ''}>${n}</option>`)}
+        </select></label>${botaoNovo('ficha.novo', 'competencies')}`;
     return janela('🎯 Competências', s.competencies.length, acoes, html`
       ${busca(picker)}
       <p class="ficha-legenda">−1 Fraqueza · 0 Leigo · +1 Iniciante · +2 Amador · +3 Intermediário · +4 Avançado</p>
@@ -9964,18 +10028,20 @@ window.BW = {
 
   // ------------------------------------------------------------------ Habilidades
   // Cartão de habilidade com ícone, nome, rank opcional e descrição
+  // Ícone ocupa duas linhas à esquerda (nome em cima; ferramentas do ícone embaixo);
+  // a descrição usa a largura inteira do cartão.
   const cartaoHabilidade = (lista, i, h, total, { cor, reserva, dicaNome, dicaDesc, comRank }) => html`<div class="registro registro--icone" data-cor="${cor}">
-    ${iconeSlot(lista, i, h.icon, reserva)}
-    <div class="registro__corpo">
-      <div class="registro__linha">
-        ${campoItem(lista, i, 'name', h.name, dicaNome, 'registro__nome')}
-        ${comRank ? seletorRank(lista, i, h.rank) : ''}
-        ${mover(lista, i, total)}
-        ${remover(lista, i)}
-      </div>
-      ${caixaTexto(h.desc, 'ficha.item', `${lista}|${i}|desc`, dicaDesc)}
+    ${iconeMoldura(h.icon, reserva)}
+    <div class="registro__linha">
+      ${campoItem(lista, i, 'name', h.name, dicaNome, 'registro__nome')}
+      ${comRank ? seletorRank(lista, i, h.rank) : ''}
+      ${mover(lista, i, total)}
+      ${remover(lista, i)}
     </div>
+    <div class="registro__sub">${iconeFerramentas(lista, i, h.icon)}</div>
+    ${caixaTexto(h.desc, 'ficha.item', `${lista}|${i}|desc`, dicaDesc)}
   </div>`;
+  const cartoes = itens => html`<div class="ficha-cartoes">${itens}</div>`;
 
   B.habilidades = s => {
     const catalog = getGrimoireCatalog();
@@ -9985,7 +10051,7 @@ window.BW = {
         i => pullSourceSkillToSheet(i),
         { placeholder: '🔍 Buscar Fonte (Rank F)', inputCls: 'text-amber-200 border-amber-500/50' }))}
       ${s.sourceSkills.length
-        ? s.sourceSkills.map((f, i) => cartaoHabilidade('sourceSkills', i, f, s.sourceSkills.length, { cor: 'ouro', reserva: '✨', dicaNome: 'Ex: Kan, Golpeador, Eshar…', dicaDesc: 'Efeito base da Fonte (Rank F)…' }))
+        ? cartoes(s.sourceSkills.map((f, i) => cartaoHabilidade('sourceSkills', i, f, s.sourceSkills.length, { cor: 'ouro', reserva: '✨', dicaNome: 'Ex: Kan, Golpeador, Eshar…', dicaDesc: 'Efeito base da Fonte (Rank F)…' })))
         : vazio('Puxe suas Fontes (Kan, Golpeador, Eshar, Mayar…) na busca acima.')}`);
 
     const racaSkills = catalog.allSkills.map((sk, i) => ({ sk, i })).filter(({ sk }) => sk.sectionId === 'racas');
@@ -9995,7 +10061,7 @@ window.BW = {
         i => pullGrimoireSkillToList('raceSkills', i),
         { placeholder: '🔍 Buscar habilidade racial', inputCls: 'text-purple-200 border-purple-500/50' }))}
       ${s.raceSkills.length
-        ? s.raceSkills.map((r, i) => cartaoHabilidade('raceSkills', i, r, s.raceSkills.length, { cor: 'lavanda', reserva: '🧬', dicaNome: 'Nome da habilidade racial', dicaDesc: 'Descrição, custos e efeitos…', comRank: true }))
+        ? cartoes(s.raceSkills.map((r, i) => cartaoHabilidade('raceSkills', i, r, s.raceSkills.length, { cor: 'lavanda', reserva: '🧬', dicaNome: 'Nome da habilidade racial', dicaDesc: 'Descrição, custos e efeitos…', comRank: true })))
         : vazio('Escolha sua Raça na Identidade ou puxe uma habilidade racial acima.')}`);
 
     const classeSkills = catalog.allSkills.map((sk, i) => ({ sk, i })).filter(({ sk }) => sk.sectionId === 'classes' || sk.sectionId === 'subclasses');
@@ -10005,10 +10071,10 @@ window.BW = {
         i => pullGrimoireSkillToList('classSkills', i),
         { placeholder: '🔍 Buscar habilidade de classe/subclasse', inputCls: 'text-cyan-200 border-cyan-500/50' }))}
       ${s.classSkills.length
-        ? s.classSkills.map((c, i) => cartaoHabilidade('classSkills', i, c, s.classSkills.length, { cor: 'ciano', reserva: '⚔️', dicaNome: 'Nome da habilidade de classe', dicaDesc: 'Descrição, custos e efeitos…', comRank: true }))
+        ? cartoes(s.classSkills.map((c, i) => cartaoHabilidade('classSkills', i, c, s.classSkills.length, { cor: 'ciano', reserva: '⚔️', dicaNome: 'Nome da habilidade de classe', dicaDesc: 'Descrição, custos e efeitos…', comRank: true })))
         : vazio('Puxe sua especialização de classe ou subclasse na busca acima.')}`);
 
-    return html`<div id="sheet-sec-skills" class="ficha-colunas">${fontes}${raca}${classe}</div>`;
+    return html`<div id="sheet-sec-skills" class="ficha-pilha">${fontes}${raca}${classe}</div>`;
   };
 
   // ------------------------------------------------------------------ Slots
@@ -10064,8 +10130,7 @@ window.BW = {
   function slotCartao(lista, i, sl, magia) {
     const tipoSim = magia ? 'spell' : 'technique';
     return html`<div class="registro registro--icone" data-cor="${magia ? 'ciano' : 'rosa'}">
-      ${iconeSlot(lista, i, sl.icon, magia ? '🔮' : '🗡️')}
-      <div class="registro__corpo">
+      ${iconeMoldura(sl.icon, magia ? '🔮' : '🗡️')}
         <div class="registro__linha">
           <span class="registro__num">#${i + 1}</span>
           ${campoItem(lista, i, 'name', sl.name, magia ? 'Nome da magia criada' : 'Nome da técnica criada', 'registro__nome')}
@@ -10073,15 +10138,17 @@ window.BW = {
           <button type="button" class="btn btn--pequeno btn--fantasma btn--icone no-print" data-acao="ficha.simularSkill" data-arg="${tipoSim}|${i}" title="Carregar no Simulador de Rolagem & Custos">🎲</button>
           ${remover(lista, i, magia ? 'Remover magia' : 'Remover técnica')}
         </div>
+        <div class="registro__sub">
+        ${iconeFerramentas(lista, i, sl.icon)}
         <div class="registro__campos">
           ${magia ? rotulado('Elemento', campoItem(lista, i, 'element', sl.element, 'Fogo…')) : ''}
           ${rotulado('Custo PA', campoItem(lista, i, 'costPA', sl.costPA))}
           ${rotulado('Custo MP', campoItem(lista, i, 'costMP', sl.costMP))}
           ${rotulado(magia ? 'Fontes' : 'Fontes unidas', campoItem(lista, i, 'sources', sl.sources, magia ? 'Eshar + Ruach' : 'Ex: Kan + Golpeador'))}
         </div>
+        </div>
         ${caixaTexto(sl.desc, 'ficha.item', `${lista}|${i}|desc`, magia ? 'Efeito da magia, dano, área, duração…' : 'Efeito da técnica, dano, alcance, condições…')}
         ${magia ? reserva(lista, i, sl) : ''}
-      </div>
     </div>`;
   }
 
@@ -10126,7 +10193,15 @@ window.BW = {
     spells: () => ({ name: '', rank: 'E', element: 'Neutro', costPA: '2', costMP: '2', sources: '', icon: '', desc: '' })
   };
   A('ficha.novo', lista => { if (NOVOS[lista]) addSheetListItem(lista, NOVOS[lista]()); });
-  A('ficha.mover', arg => { const [lista, i, d] = partes(arg); moveSheetListItem(lista, Number(i), Number(d)); });
+  A('ficha.mover', arg => {
+    const [lista, i, d] = partes(arg);
+    // Competências: mexer com ▲▼ passa a lista para a ordem Manual (a ordem de agora vira o ponto de partida)
+    if (lista === 'competencies' && BW.core.ordemCompetencias(playerSheet) !== 'manual') {
+      playerSheet.compOrder = 'manual';
+      showToast('⇅ Competências na ordem Manual. Para voltar, escolha outra ordem no topo da lista.', 'info');
+    }
+    moveSheetListItem(lista, Number(i), Number(d));
+  });
   A('ficha.remover', arg => { const [lista, i] = partes(arg); removeSheetListItem(lista, Number(i)); });
   A('ficha.item', (arg, el) => {
     const [lista, i, prop] = partes(arg);
@@ -10145,7 +10220,7 @@ window.BW = {
     el.dataset.sinal = sinal(el.value);
   });
   A('ficha.rolarComp', i => quickRollCompetency(Number(i)));
-  A('ficha.ordenarComp', () => sortSheetCompetencies());
+  A('ficha.ordemComp', (_, el) => { playerSheet.compOrder = el.value; savePlayerSheet(); renderCharacterSheetView(); });
 
   // Maestrias
   A('ficha.maestria', (arg, el) => { const [i, prop] = partes(arg); updateSheetMasteryField(Number(i), prop, Number(el.value)); });
@@ -10820,7 +10895,7 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
       <section class="g2">
         <div class="bloco"><h2>Competências</h2>
           <table><tr><th>Competência</th><th>Atrib.</th><th>Nv</th></tr>
-          ${linhasTabela(lista(s.competencies, LINHAS_BRANCAS.competencias), c => html`<td>${c.name}</td><td class="c">${c.attr || ''}</td><td class="c">${Number(c.level) >= 0 ? '+' : ''}${c.level}</td>`, 3)}</table>
+          ${linhasTabela(lista(BW.core.ordenarCompetencias([...(s.competencies || [])], BW.core.ordemCompetencias(s)), LINHAS_BRANCAS.competencias), c => html`<td>${c.name}</td><td class="c">${c.attr || ''}</td><td class="c">${Number(c.level) >= 0 ? '+' : ''}${c.level}</td>`, 3)}</table>
         </div>
         <div class="bloco"><h2>Maestrias</h2>
           <table><tr><th>Maestria</th><th>Nv</th><th>Bônus</th><th>EXP</th></tr>
@@ -12221,11 +12296,12 @@ function bwAddNumberSteppers(root) {
 }
 
 // No app todo: caixas numéricas cujo valor redesenha a tela (onchange, ou que chamam render…) ganham − / +
-// sozinhas ao aparecer. As que só atualizam no lugar mantêm as setinhas nativas. Para excluir: classe "bw-no-step".
+// sozinhas ao aparecer. As que só atualizam no lugar mantêm as setinhas nativas. Para excluir: classe "bw-no-step";
+// para incluir uma que não redesenha: classe "bw-step".
 function bwNumberRedraws(inp) {
   const h = `${inp.getAttribute('onchange') || ''} ${inp.getAttribute('oninput') || ''}`;
   // Código novo: data-acao-mudar faz o papel do onchange
-  return !!inp.getAttribute('onchange') || inp.hasAttribute('data-acao-mudar') || /render|RenderWhenIdle/.test(h);
+  return !!inp.getAttribute('onchange') || inp.hasAttribute('data-acao-mudar') || inp.classList.contains('bw-step') || /render|RenderWhenIdle/.test(h);
 }
 function bwAutoSteppers() {
   const list = [...document.querySelectorAll('input[type=number]:not([data-bw-step]):not(.bw-no-step)')].filter(bwNumberRedraws);
@@ -17236,7 +17312,8 @@ function removeSheetListItem(listKey, index) {
   renderCharacterSheetView();
 }
 
-// Ordem padrão das competências: maior valor primeiro; empate → alfabética.
+// Ordem por valor (maior primeiro; empate → alfabética), usada pelo Wizard ao montar a ficha.
+// A ficha mostra a lista na ordem que o jogador escolheu (BW.core.ordenarCompetencias).
 function sortCompetenciesByValue(list) {
   if (!Array.isArray(list)) return list;
   return list.sort((a, b) => (Number(b.level) || 0) - (Number(a.level) || 0)
@@ -17254,13 +17331,6 @@ function moveSheetListItem(listKey, index, dir) {
   [list[index], list[to]] = [list[to], list[index]];
   savePlayerSheet();
   renderCharacterSheetView();
-}
-
-function sortSheetCompetencies() {
-  sortCompetenciesByValue(playerSheet.competencies);
-  savePlayerSheet();
-  renderCharacterSheetView();
-  showToast('🎯 Competências ordenadas por valor.', 'success');
 }
 
 function updateSheetListItem(listKey, index, prop, value) {

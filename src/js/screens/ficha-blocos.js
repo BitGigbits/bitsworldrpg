@@ -49,13 +49,16 @@
   const caixaTexto = (valor, acao, arg, dica, extra = '') =>
     html`<textarea class="entrada entrada--texto bw-no-autosize ${extra}" rows="2" placeholder="${dica}" aria-label="${dica}" data-acao-digitar="${acao}" data-arg="${arg}">${valor || ''}</textarea>`;
 
-  // Ícone de habilidade: imagem enviada, link ou emoji de reserva
-  const iconeSlot = (lista, i, icone, reserva) => {
+  // Ícone de habilidade: imagem enviada, link ou emoji de reserva.
+  // A moldura e as ferramentas (🖼️ 🔗 ✕) são peças separadas: o cartão põe cada uma no seu lugar.
+  const iconeMoldura = (icone, reserva) => {
+    const src = sanitizeImageSrc(icone);
+    return html`<div class="icone-slot__moldura" data-reserva="${reserva}">${src ? html`<img src="${src}" alt="">` : html`<span aria-hidden="true">${reserva}</span>`}</div>`;
+  };
+  const iconeFerramentas = (lista, i, icone) => {
     const src = sanitizeImageSrc(icone);
     const link = /^https?:\/\//i.test(String(icone || '')) ? icone : '';
-    return html`<div class="icone-slot">
-      <div class="icone-slot__moldura" data-reserva="${reserva}">${src ? html`<img src="${src}" alt="">` : html`<span aria-hidden="true">${reserva}</span>`}</div>
-      <div class="icone-slot__acoes no-print">
+    return html`<div class="icone-slot__acoes no-print">
         <label class="btn btn--pequeno btn--fantasma" title="Enviar imagem">🖼️<input type="file" accept="image/*" hidden data-acao-mudar="ficha.iconeArquivo" data-arg="${lista}|${i}"></label>
         <details class="icone-slot__link">
           <summary class="btn btn--pequeno btn--fantasma" title="Usar link de imagem">🔗</summary>
@@ -65,8 +68,7 @@
           </div>
         </details>
         ${src ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.iconeLimpar" data-arg="${lista}|${i}" title="Limpar ícone" aria-label="Limpar ícone">✕</button>` : ''}
-      </div>
-    </div>`;
+      </div>`;
   };
 
   B.mover = mover;
@@ -82,6 +84,8 @@
       catalog.competencies.map((c, i) => ({ value: i, label: c.name, group: `${c.attr} • ${c.category || ''}`, hint: c.desc, owned: s.competencies.some(x => (x.name || '').toLowerCase() === c.name.toLowerCase()) })),
       i => pullCompetencyToSheet(i),
       { placeholder: '🔍 Buscar competência ou ofício', inputCls: 'text-cyan-200 border-cyan-500/50' });
+    const ordem = BW.core.ordemCompetencias(s);
+    if (ordem !== 'manual') BW.core.ordenarCompetencias(s.competencies, ordem);
     const linhas = s.competencies.map((c, i) => {
       const elemental = (c.name || '').toLowerCase().startsWith('controle elemental');
       return html`<div class="comp">
@@ -89,13 +93,16 @@
         <select class="entrada entrada--mini" aria-label="Atributo" data-acao-mudar="ficha.compTexto" data-arg="${i}|attr">
           ${ATRS.map(a => html`<option value="${a}" ${c.attr === a ? 'selected' : ''}>${a}</option>`)}
         </select>
-        <input class="entrada entrada--mini entrada--num comp__nivel" id="comp-lvl-${i}" type="number" min="${elemental ? -4 : 0}" max="4" value="${c.level}" data-sinal="${sinal(c.level)}" aria-label="Nível" data-acao-digitar="ficha.compNivel" ${elemental ? html`data-acao-mudar="ficha.redesenhar"` : ''} data-arg="${i}">
+        <input class="entrada entrada--mini entrada--num comp__nivel bw-step" id="comp-lvl-${i}" type="number" min="${elemental ? -4 : 0}" max="4" value="${c.level}" data-sinal="${sinal(c.level)}" aria-label="Nível" data-acao-digitar="ficha.compNivel" ${elemental ? html`data-acao-mudar="ficha.redesenhar"` : ''} data-arg="${i}">
         <button type="button" class="btn btn--pequeno btn--fantasma btn--icone no-print" data-acao="ficha.rolarComp" data-arg="${i}" title="Rolar teste desta competência">🎲</button>
         ${mover('competencies', i, s.competencies.length)}
         ${remover('competencies', i)}
       </div>`;
     });
-    const acoes = html`<button type="button" class="btn btn--pequeno" data-acao="ficha.ordenarComp" title="Ordenar por valor (maior → menor), depois alfabética">⇅ Ordenar</button>${botaoNovo('ficha.novo', 'competencies')}`;
+    const acoes = html`<label class="comp-ordem" title="Ordem da lista. Usar ▲▼ passa para a ordem Manual."><span aria-hidden="true">⇅</span>
+        <select class="entrada entrada--mini" aria-label="Ordem das competências" data-acao-mudar="ficha.ordemComp">
+          ${BW.core.ORDENS_COMPETENCIA.map(([k, n]) => html`<option value="${k}" ${ordem === k ? 'selected' : ''}>${n}</option>`)}
+        </select></label>${botaoNovo('ficha.novo', 'competencies')}`;
     return janela('🎯 Competências', s.competencies.length, acoes, html`
       ${busca(picker)}
       <p class="ficha-legenda">−1 Fraqueza · 0 Leigo · +1 Iniciante · +2 Amador · +3 Intermediário · +4 Avançado</p>
@@ -177,18 +184,20 @@
 
   // ------------------------------------------------------------------ Habilidades
   // Cartão de habilidade com ícone, nome, rank opcional e descrição
+  // Ícone ocupa duas linhas à esquerda (nome em cima; ferramentas do ícone embaixo);
+  // a descrição usa a largura inteira do cartão.
   const cartaoHabilidade = (lista, i, h, total, { cor, reserva, dicaNome, dicaDesc, comRank }) => html`<div class="registro registro--icone" data-cor="${cor}">
-    ${iconeSlot(lista, i, h.icon, reserva)}
-    <div class="registro__corpo">
-      <div class="registro__linha">
-        ${campoItem(lista, i, 'name', h.name, dicaNome, 'registro__nome')}
-        ${comRank ? seletorRank(lista, i, h.rank) : ''}
-        ${mover(lista, i, total)}
-        ${remover(lista, i)}
-      </div>
-      ${caixaTexto(h.desc, 'ficha.item', `${lista}|${i}|desc`, dicaDesc)}
+    ${iconeMoldura(h.icon, reserva)}
+    <div class="registro__linha">
+      ${campoItem(lista, i, 'name', h.name, dicaNome, 'registro__nome')}
+      ${comRank ? seletorRank(lista, i, h.rank) : ''}
+      ${mover(lista, i, total)}
+      ${remover(lista, i)}
     </div>
+    <div class="registro__sub">${iconeFerramentas(lista, i, h.icon)}</div>
+    ${caixaTexto(h.desc, 'ficha.item', `${lista}|${i}|desc`, dicaDesc)}
   </div>`;
+  const cartoes = itens => html`<div class="ficha-cartoes">${itens}</div>`;
 
   B.habilidades = s => {
     const catalog = getGrimoireCatalog();
@@ -198,7 +207,7 @@
         i => pullSourceSkillToSheet(i),
         { placeholder: '🔍 Buscar Fonte (Rank F)', inputCls: 'text-amber-200 border-amber-500/50' }))}
       ${s.sourceSkills.length
-        ? s.sourceSkills.map((f, i) => cartaoHabilidade('sourceSkills', i, f, s.sourceSkills.length, { cor: 'ouro', reserva: '✨', dicaNome: 'Ex: Kan, Golpeador, Eshar…', dicaDesc: 'Efeito base da Fonte (Rank F)…' }))
+        ? cartoes(s.sourceSkills.map((f, i) => cartaoHabilidade('sourceSkills', i, f, s.sourceSkills.length, { cor: 'ouro', reserva: '✨', dicaNome: 'Ex: Kan, Golpeador, Eshar…', dicaDesc: 'Efeito base da Fonte (Rank F)…' })))
         : vazio('Puxe suas Fontes (Kan, Golpeador, Eshar, Mayar…) na busca acima.')}`);
 
     const racaSkills = catalog.allSkills.map((sk, i) => ({ sk, i })).filter(({ sk }) => sk.sectionId === 'racas');
@@ -208,7 +217,7 @@
         i => pullGrimoireSkillToList('raceSkills', i),
         { placeholder: '🔍 Buscar habilidade racial', inputCls: 'text-purple-200 border-purple-500/50' }))}
       ${s.raceSkills.length
-        ? s.raceSkills.map((r, i) => cartaoHabilidade('raceSkills', i, r, s.raceSkills.length, { cor: 'lavanda', reserva: '🧬', dicaNome: 'Nome da habilidade racial', dicaDesc: 'Descrição, custos e efeitos…', comRank: true }))
+        ? cartoes(s.raceSkills.map((r, i) => cartaoHabilidade('raceSkills', i, r, s.raceSkills.length, { cor: 'lavanda', reserva: '🧬', dicaNome: 'Nome da habilidade racial', dicaDesc: 'Descrição, custos e efeitos…', comRank: true })))
         : vazio('Escolha sua Raça na Identidade ou puxe uma habilidade racial acima.')}`);
 
     const classeSkills = catalog.allSkills.map((sk, i) => ({ sk, i })).filter(({ sk }) => sk.sectionId === 'classes' || sk.sectionId === 'subclasses');
@@ -218,10 +227,10 @@
         i => pullGrimoireSkillToList('classSkills', i),
         { placeholder: '🔍 Buscar habilidade de classe/subclasse', inputCls: 'text-cyan-200 border-cyan-500/50' }))}
       ${s.classSkills.length
-        ? s.classSkills.map((c, i) => cartaoHabilidade('classSkills', i, c, s.classSkills.length, { cor: 'ciano', reserva: '⚔️', dicaNome: 'Nome da habilidade de classe', dicaDesc: 'Descrição, custos e efeitos…', comRank: true }))
+        ? cartoes(s.classSkills.map((c, i) => cartaoHabilidade('classSkills', i, c, s.classSkills.length, { cor: 'ciano', reserva: '⚔️', dicaNome: 'Nome da habilidade de classe', dicaDesc: 'Descrição, custos e efeitos…', comRank: true })))
         : vazio('Puxe sua especialização de classe ou subclasse na busca acima.')}`);
 
-    return html`<div id="sheet-sec-skills" class="ficha-colunas">${fontes}${raca}${classe}</div>`;
+    return html`<div id="sheet-sec-skills" class="ficha-pilha">${fontes}${raca}${classe}</div>`;
   };
 
   // ------------------------------------------------------------------ Slots
@@ -277,8 +286,7 @@
   function slotCartao(lista, i, sl, magia) {
     const tipoSim = magia ? 'spell' : 'technique';
     return html`<div class="registro registro--icone" data-cor="${magia ? 'ciano' : 'rosa'}">
-      ${iconeSlot(lista, i, sl.icon, magia ? '🔮' : '🗡️')}
-      <div class="registro__corpo">
+      ${iconeMoldura(sl.icon, magia ? '🔮' : '🗡️')}
         <div class="registro__linha">
           <span class="registro__num">#${i + 1}</span>
           ${campoItem(lista, i, 'name', sl.name, magia ? 'Nome da magia criada' : 'Nome da técnica criada', 'registro__nome')}
@@ -286,15 +294,17 @@
           <button type="button" class="btn btn--pequeno btn--fantasma btn--icone no-print" data-acao="ficha.simularSkill" data-arg="${tipoSim}|${i}" title="Carregar no Simulador de Rolagem & Custos">🎲</button>
           ${remover(lista, i, magia ? 'Remover magia' : 'Remover técnica')}
         </div>
+        <div class="registro__sub">
+        ${iconeFerramentas(lista, i, sl.icon)}
         <div class="registro__campos">
           ${magia ? rotulado('Elemento', campoItem(lista, i, 'element', sl.element, 'Fogo…')) : ''}
           ${rotulado('Custo PA', campoItem(lista, i, 'costPA', sl.costPA))}
           ${rotulado('Custo MP', campoItem(lista, i, 'costMP', sl.costMP))}
           ${rotulado(magia ? 'Fontes' : 'Fontes unidas', campoItem(lista, i, 'sources', sl.sources, magia ? 'Eshar + Ruach' : 'Ex: Kan + Golpeador'))}
         </div>
+        </div>
         ${caixaTexto(sl.desc, 'ficha.item', `${lista}|${i}|desc`, magia ? 'Efeito da magia, dano, área, duração…' : 'Efeito da técnica, dano, alcance, condições…')}
         ${magia ? reserva(lista, i, sl) : ''}
-      </div>
     </div>`;
   }
 
@@ -339,7 +349,15 @@
     spells: () => ({ name: '', rank: 'E', element: 'Neutro', costPA: '2', costMP: '2', sources: '', icon: '', desc: '' })
   };
   A('ficha.novo', lista => { if (NOVOS[lista]) addSheetListItem(lista, NOVOS[lista]()); });
-  A('ficha.mover', arg => { const [lista, i, d] = partes(arg); moveSheetListItem(lista, Number(i), Number(d)); });
+  A('ficha.mover', arg => {
+    const [lista, i, d] = partes(arg);
+    // Competências: mexer com ▲▼ passa a lista para a ordem Manual (a ordem de agora vira o ponto de partida)
+    if (lista === 'competencies' && BW.core.ordemCompetencias(playerSheet) !== 'manual') {
+      playerSheet.compOrder = 'manual';
+      showToast('⇅ Competências na ordem Manual. Para voltar, escolha outra ordem no topo da lista.', 'info');
+    }
+    moveSheetListItem(lista, Number(i), Number(d));
+  });
   A('ficha.remover', arg => { const [lista, i] = partes(arg); removeSheetListItem(lista, Number(i)); });
   A('ficha.item', (arg, el) => {
     const [lista, i, prop] = partes(arg);
@@ -358,7 +376,7 @@
     el.dataset.sinal = sinal(el.value);
   });
   A('ficha.rolarComp', i => quickRollCompetency(Number(i)));
-  A('ficha.ordenarComp', () => sortSheetCompetencies());
+  A('ficha.ordemComp', (_, el) => { playerSheet.compOrder = el.value; savePlayerSheet(); renderCharacterSheetView(); });
 
   // Maestrias
   A('ficha.maestria', (arg, el) => { const [i, prop] = partes(arg); updateSheetMasteryField(Number(i), prop, Number(el.value)); });

@@ -212,7 +212,7 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
       <section class="g2">
         <div class="bloco"><h2>Competências</h2>
           <table><tr><th>Competência</th><th>Atrib.</th><th>Nv</th></tr>
-          ${linhasTabela(lista(s.competencies, LINHAS_BRANCAS.competencias), c => html`<td>${c.name}</td><td class="c">${c.attr || ''}</td><td class="c">${Number(c.level) >= 0 ? '+' : ''}${c.level}</td>`, 3)}</table>
+          ${linhasTabela(lista(BW.core.ordenarCompetencias([...(s.competencies || [])], BW.core.ordemCompetencias(s)), LINHAS_BRANCAS.competencias), c => html`<td>${c.name}</td><td class="c">${c.attr || ''}</td><td class="c">${Number(c.level) >= 0 ? '+' : ''}${c.level}</td>`, 3)}</table>
         </div>
         <div class="bloco"><h2>Maestrias</h2>
           <table><tr><th>Maestria</th><th>Nv</th><th>Bônus</th><th>EXP</th></tr>

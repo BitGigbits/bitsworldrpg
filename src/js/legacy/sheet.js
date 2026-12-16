@@ -960,7 +960,8 @@ function removeSheetListItem(listKey, index) {
   renderCharacterSheetView();
 }
 
-// Ordem padrão das competências: maior valor primeiro; empate → alfabética.
+// Ordem por valor (maior primeiro; empate → alfabética), usada pelo Wizard ao montar a ficha.
+// A ficha mostra a lista na ordem que o jogador escolheu (BW.core.ordenarCompetencias).
 function sortCompetenciesByValue(list) {
   if (!Array.isArray(list)) return list;
   return list.sort((a, b) => (Number(b.level) || 0) - (Number(a.level) || 0)
@@ -978,13 +979,6 @@ function moveSheetListItem(listKey, index, dir) {
   [list[index], list[to]] = [list[to], list[index]];
   savePlayerSheet();
   renderCharacterSheetView();
-}
-
-function sortSheetCompetencies() {
-  sortCompetenciesByValue(playerSheet.competencies);
-  savePlayerSheet();
-  renderCharacterSheetView();
-  showToast('🎯 Competências ordenadas por valor.', 'success');
 }
 
 function updateSheetListItem(listKey, index, prop, value) {

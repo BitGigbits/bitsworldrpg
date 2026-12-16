@@ -69,11 +69,12 @@ function bwAddNumberSteppers(root) {
 }
 
 // No app todo: caixas numéricas cujo valor redesenha a tela (onchange, ou que chamam render…) ganham − / +
-// sozinhas ao aparecer. As que só atualizam no lugar mantêm as setinhas nativas. Para excluir: classe "bw-no-step".
+// sozinhas ao aparecer. As que só atualizam no lugar mantêm as setinhas nativas. Para excluir: classe "bw-no-step";
+// para incluir uma que não redesenha: classe "bw-step".
 function bwNumberRedraws(inp) {
   const h = `${inp.getAttribute('onchange') || ''} ${inp.getAttribute('oninput') || ''}`;
   // Código novo: data-acao-mudar faz o papel do onchange
-  return !!inp.getAttribute('onchange') || inp.hasAttribute('data-acao-mudar') || /render|RenderWhenIdle/.test(h);
+  return !!inp.getAttribute('onchange') || inp.hasAttribute('data-acao-mudar') || inp.classList.contains('bw-step') || /render|RenderWhenIdle/.test(h);
 }
 function bwAutoSteppers() {
   const list = [...document.querySelectorAll('input[type=number]:not([data-bw-step]):not(.bw-no-step)')].filter(bwNumberRedraws);
