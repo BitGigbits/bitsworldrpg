@@ -162,9 +162,8 @@ function getCurrentSection() {
 function renderSidebar() {
   const nav = document.getElementById('sections-nav');
   const filtro = BW.shell.filtroCapitulos();
-  const lista = appData.sections.filter(sec => !filtro || BW.shell.layoutDoCapitulo(sec) === filtro);
-
-  nav.innerHTML = lista.map(sec => {
+  const grupos = filtro || [null];
+  const linha = sec => {
     const isActive = currentView === 'GRIMOIRE' && sec.id === currentSectionId && !searchQuery;
     const isLocked = sec.restricted && !isGMMode;
     return `
@@ -186,7 +185,12 @@ function renderSidebar() {
         </span>
       </div>
     `;
-  }).join('') || '<p class="mestre-estado__texto">Nenhum capítulo aqui ainda.</p>';
+  };
+  nav.innerHTML = grupos.map(tipo => {
+    const lista = appData.sections.filter(sec => !tipo || BW.shell.layoutDoCapitulo(sec) === tipo);
+    const titulo = grupos.length > 1 ? `<span class="gaveta__bloco-titulo">${esc(BW.shell.LAYOUTS[tipo])}</span>` : '';
+    return titulo + (lista.map(linha).join('') || '<p class="mestre-estado__texto">Nenhum capítulo aqui ainda.</p>');
+  }).join('');
 
   BW.shell.sincronizar();
 }

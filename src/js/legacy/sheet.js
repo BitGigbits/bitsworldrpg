@@ -1633,9 +1633,6 @@ function renderCharacterSheetView() {
             <button type="button" onclick="openRoll20Export()" class="px-2.5 py-1.5 rounded mmo-btn text-purple-300 font-bold text-xs cursor-pointer" title="Gerar macros prontas (caixas de rolagem) para usar este personagem no Roll20">
               🎲 Roll20
             </button>
-            <button type="button" onclick="printCharacterSheet()" class="px-2 py-1.5 rounded mmo-btn text-slate-400 text-[10px] cursor-pointer" title="Imprimir a tela da ficha do jeito que ela aparece aqui">
-              🖥️ tela
-            </button>
             <button type="button" onclick="openTableModeView()" class="px-2.5 py-1.5 rounded mmo-btn text-emerald-200 font-bold text-xs cursor-pointer" title="Ficha enxuta para jogar pelo celular">📱 Modo Mesa</button>
             ${typeof renderUndoButtonsHTML === 'function' ? renderUndoButtonsHTML() : ''}
           </div>

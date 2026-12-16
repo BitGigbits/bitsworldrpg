@@ -76,11 +76,10 @@
   border: 1.5px solid var(--latao);
   border-radius: 4px;
   background: var(--roxo-950);
-  font: 700 11px/1 var(--f-hud);
+  font: 700 11px/1.05 var(--f-hud);
+  text-align: center;
   text-shadow: var(--contorno-texto);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .medalhao:hover .medalhao__disco { filter: brightness(1.25); transform: translateY(-1px); }
 .medalhao:focus-visible { outline: none; }

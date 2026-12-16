@@ -17,6 +17,10 @@
   // ---- Onde cada capítulo aparece: Livro, Compêndio ou Grimório ----
   // O Mestre pode trocar no capítulo (campo "Aparece em"); sem escolha, vale este mapa.
   S.LAYOUTS = { livro: 'Livro de Regras', compendio: 'Compêndio', grimorio: 'Grimório' };
+  // Compêndio e Grimório dividem o mesmo medalhão (e a mesma gaveta, em dois grupos)
+  const MEDALHAO_DO_LAYOUT = { livro: 'livro', compendio: 'compendio', grimorio: 'compendio' };
+  const LAYOUTS_DO_MEDALHAO = { livro: ['livro'], compendio: ['compendio', 'grimorio'] };
+  const NOME_GAVETA = { livro: 'Livro de Regras', compendio: 'Compêndio & Grimório' };
   const LAYOUT_PADRAO = {
     introducao: 'livro', competencias: 'livro', maestrias: 'livro', elementos: 'livro', combate: 'livro',
     racas: 'compendio', classes: 'compendio', subclasses: 'compendio', 'monstros-npcs': 'compendio', itens: 'compendio',
@@ -29,18 +33,17 @@
     { id: 'menu', nome: 'Menu', icone: 'menu', abrir: () => openMenuView() },
     { id: 'ficha', nome: 'Ficha', icone: 'ficha', abrir: () => openCharacterSheetView() },
     { id: 'livro', nome: 'Livro', icone: 'livro', capitulos: true },
-    { id: 'compendio', nome: 'Compêndio', icone: 'compendio', capitulos: true },
-    { id: 'grimorio', nome: 'Grimório', icone: 'grimorio', capitulos: true },
+    { id: 'compendio', nome: 'Compêndio', icone: 'compendio', capitulos: true, titulo: 'Compêndio & Grimório: raças, classes, monstros, itens, fontes e vantagens' },
     { id: 'simulador', nome: 'Simular', icone: 'dados', abrir: () => openDiceSimulatorView() },
     { id: 'sala', nome: 'Sala', icone: 'sala', titulo: 'Multiplayer: o Mestre cria a sala, os jogadores entram com a ficha', abrir: () => openMultiplayerView() },
-    { id: 'mesa', nome: 'Mesa', icone: 'celular', titulo: 'Modo Mesa: ficha enxuta para jogar pelo celular', abrir: () => openTableModeView() },
-    { id: 'tempo', nome: 'Tempo', icone: 'tempo', titulo: 'Linha do Tempo das campanhas', abrir: () => openTimelineView() },
+    { id: 'tempo', nome: 'Linha do Tempo', icone: 'tempo', titulo: 'Linha do Tempo das campanhas', abrir: () => openTimelineView() },
     { id: 'treino', nome: 'Treino', icone: 'treino', titulo: 'Treinamento, energia e humor', abrir: () => openTrainingView() }
   ];
   const BAIXO = [
     { id: 'gaveta-mestre', nome: 'Mestre', icone: 'mestre', titulo: 'Modo Mestre: senha, edição do livro e exportações' },
     { id: 'gaveta-dados', nome: 'Dados', icone: 'salvar', titulo: 'Backup, carregar JSON e guia de estilo' }
   ];
+  const ROTAS_SEM_MEDALHAO = { mesa: { medalhao: 'ficha', abrir: () => openTableModeView() } };
   const VIEW_PARA_ROTA = { MENU: 'menu', SHEET: 'ficha', SIMULATOR: 'simulador', MULTIPLAYER: 'sala', TABLE: 'mesa', TIMELINE: 'tempo', TRAINING: 'treino', ESTILO: 'estilo' };
 
   function desenharTrilho() {
@@ -55,15 +58,15 @@
   }
 
   // ---- Gaveta ----
-  // modo: 'livro' | 'compendio' | 'grimorio' (capítulos daquele tipo) | 'mestre' | 'dados'
+  // modo: 'livro' | 'compendio' (Compêndio + Grimório) | 'mestre' | 'dados'
   S.modoGaveta = null;
   S.abrirGaveta = modo => {
     S.modoGaveta = modo;
     const g = $('sidebar');
     g.dataset.modo = modo;
     g.querySelectorAll('[data-gaveta]').forEach(b => { b.hidden = !b.dataset.gaveta.split(' ').includes(modo); });
-    $('gaveta-titulo').textContent = S.LAYOUTS[modo] || (modo === 'mestre' ? 'Modo Mestre' : 'Dados & Backup');
-    if (S.LAYOUTS[modo] && typeof renderSidebar === 'function') renderSidebar();
+    $('gaveta-titulo').textContent = NOME_GAVETA[modo] || (modo === 'mestre' ? 'Modo Mestre' : 'Dados & Backup');
+    if (LAYOUTS_DO_MEDALHAO[modo] && typeof renderSidebar === 'function') renderSidebar();
     g.classList.add('is-aberta');
     $('sidebar-backdrop').classList.add('is-aberta');
     sincronizarTrilho();
@@ -76,8 +79,8 @@
   };
   S.gavetaAberta = () => $('sidebar')?.classList.contains('is-aberta');
 
-  // Capítulos que a gaveta lista agora (renderSidebar usa isto para filtrar)
-  S.filtroCapitulos = () => (S.LAYOUTS[S.modoGaveta] ? S.modoGaveta : null);
+  // Tipos de capítulo que a gaveta lista agora (renderSidebar agrupa por eles)
+  S.filtroCapitulos = () => LAYOUTS_DO_MEDALHAO[S.modoGaveta] || null;
 
   // ---- Tela atual → medalhão aceso e endereço ----
   function rotaAtual() {
@@ -89,13 +92,14 @@
     return VIEW_PARA_ROTA[currentView] || '';
   }
   function medalhaoDaRota(rota) {
+    if (ROTAS_SEM_MEDALHAO[rota]) return ROTAS_SEM_MEDALHAO[rota].medalhao;
     if (!rota.startsWith('cap-')) return rota;
     const sec = appData.sections.find(s => s.id === rota.slice(4));
-    return S.layoutDoCapitulo(sec);
+    return MEDALHAO_DO_LAYOUT[S.layoutDoCapitulo(sec)];
   }
   function sincronizarTrilho() {
     const rota = rotaAtual();
-    const aceso = S.gavetaAberta() ? (S.LAYOUTS[S.modoGaveta] ? S.modoGaveta : 'gaveta-' + S.modoGaveta) : medalhaoDaRota(rota);
+    const aceso = S.gavetaAberta() ? (LAYOUTS_DO_MEDALHAO[S.modoGaveta] ? S.modoGaveta : 'gaveta-' + S.modoGaveta) : medalhaoDaRota(rota);
     document.querySelectorAll('.medalhao').forEach(b => {
       const on = b.dataset.rota === aceso;
       b.classList.toggle('is-ativo', on);
@@ -127,16 +131,20 @@
       selectSection(id);
       return true;
     }
-    if (S.LAYOUTS[rota]) { abrirPrimeiroCapitulo(rota); return true; }
+    if (LAYOUTS_DO_MEDALHAO[rota]) { abrirPrimeiroCapitulo(rota); return true; }
+    if (rota === 'grimorio') { abrirPrimeiroCapitulo('compendio', 'grimorio'); return true; }
     if (rota === 'estilo') { BW.telas.estilo.abrir(); return true; }
+    if (ROTAS_SEM_MEDALHAO[rota]) { ROTAS_SEM_MEDALHAO[rota].abrir(); return true; }
     const it = ITENS.find(i => i.id === rota && i.abrir);
     if (!it) return false;
     it.abrir();
     return true;
   };
 
-  function abrirPrimeiroCapitulo(layout) {
-    const visiveis = appData.sections.filter(s => S.layoutDoCapitulo(s) === layout && (!s.restricted || isGMMode));
+  // Abre o 1º capítulo visível do medalhão (ou só de um tipo, quando "so" é dado)
+  function abrirPrimeiroCapitulo(medalhao, so) {
+    const tipos = so ? [so] : LAYOUTS_DO_MEDALHAO[medalhao];
+    const visiveis = appData.sections.filter(s => tipos.includes(S.layoutDoCapitulo(s)) && (!s.restricted || isGMMode));
     if (visiveis.length) selectSection(visiveis[0].id);
   }
 
@@ -161,7 +169,7 @@
   BW.ui.acao('casca.fecharGaveta', () => S.fecharGaveta());
   BW.ui.acao('casca.capitulos', () => {
     const sec = getCurrentSection();
-    S.abrirGaveta(currentView === 'GRIMOIRE' ? S.layoutDoCapitulo(sec) : 'livro');
+    S.abrirGaveta(currentView === 'GRIMOIRE' ? MEDALHAO_DO_LAYOUT[S.layoutDoCapitulo(sec)] : 'livro');
   });
   BW.ui.acao('casca.estilo', () => { S.fecharGaveta(); S.ir('estilo'); });
 

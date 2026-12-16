@@ -59,7 +59,7 @@ As chaves do `localStorage` não mudaram (`bits_world_rpg_custom_v44`, `bits_wor
 | Fase | Conteúdo | Situação |
 |---|---|---|
 | F0 | Git, foto das regras, limpeza dos perfis de teste | feita |
-| F1 | Tokens, componentes, fontes, casca nova, rotas, guia de estilo | feita |
+| F1 | Tokens, componentes, fontes, casca nova, rotas, guia de estilo; Compêndio e Grimório num medalhão só; Modo Mesa só dentro da Ficha | feita |
 | F2 | Ficha (abas, tabela de afinidades sempre aberta, impressão A4, Modo Mesa) e `BW.core` | próxima |
 | F3 | Livro, Compêndio, Grimório e editor do Mestre | |
 | F4 | Wizard e Gerador | |

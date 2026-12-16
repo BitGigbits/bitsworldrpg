@@ -6,14 +6,14 @@ const { ev, check, sleep } = app;
 
 check('versão 1.0 na interface', await ev(`BW.VERSAO === '1.0' && document.getElementById('atalhos-versao').textContent === 'v1.0' && document.title.includes('v1.0')`));
 check('html`` escapa texto de fora', await ev(`BW.ui.html\`<b>\${'<img src=x onerror=alert(1)>'}</b>\`.toString() === '<b>&lt;img src=x onerror=alert(1)&gt;</b>'`));
-check('trilho com 12 medalhões', await ev(`document.querySelectorAll('.medalhao').length`) === 12);
+check('trilho com 10 medalhões (sem Mesa; Compêndio + Grimório juntos)', await ev(`document.querySelectorAll('.medalhao').length`) === 10 && await ev(`!document.querySelector('.medalhao[data-rota="mesa"]') && document.querySelector('.medalhao[data-rota="tempo"]').textContent.includes('Linha do Tempo')`));
 
 await ev(`BW.shell.ir('ficha')`); await sleep(300);
 check('#ficha abre a ficha e acende o medalhão', await ev(`currentView === 'SHEET' && location.hash === '#ficha' && document.querySelector('.medalhao.is-ativo')?.dataset.rota === 'ficha'`));
 
 await ev(`document.querySelector('.medalhao[data-rota="compendio"]').click()`); await sleep(300);
 const comp = await ev(`({ aberta: BW.shell.gavetaAberta(), cap: currentSectionId, itens: [...document.querySelectorAll('#sections-nav .capitulo')].map(e => e.textContent.trim().split(/\\s+/)[0]) })`);
-check('Compêndio abre o 1º capítulo do tipo e lista só os dele', comp.aberta && comp.cap === 'classes' && comp.itens.length === 5, comp);
+check('Compêndio abre o 1º capítulo e lista Compêndio + Grimório', comp.aberta && comp.cap === 'classes' && comp.itens.length === 7, comp);
 
 await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`); await sleep(200);
 check('Esc fecha a gaveta', !(await ev(`BW.shell.gavetaAberta()`)));
@@ -28,5 +28,9 @@ check('tecla 2 abre a Ficha', await ev(`currentView === 'SHEET'`));
 
 await ev(`BW.shell.ir('estilo')`); await sleep(300);
 check('guia de estilo mostra a tabela de afinidades', await ev(`document.querySelectorAll('#content-area .afinidade').length >= 10`));
+
+await ev(`BW.shell.ir('mesa')`); await sleep(300);
+check('#mesa abre o Modo Mesa e acende a Ficha', await ev(`currentView === 'TABLE' && document.querySelector('.medalhao.is-ativo')?.dataset.rota === 'ficha'`));
+check('botão "tela" saiu da ficha', await ev(`(BW.shell.ir('ficha'), ![...document.querySelectorAll('#content-area button')].some(b => b.textContent.trim().endsWith('tela')))`));
 
 await app.finish();
