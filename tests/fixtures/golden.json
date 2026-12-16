@@ -1812,5 +1812,226 @@
   "euforico",
   "mente-blindada",
   "dor-anulada"
+ ],
+ "estadosEnergiaHumor": [
+  [
+   {
+    "label": "Exausto",
+    "effect": "Dif +2 • -50% EXP • Falha=2 Lesão",
+    "expMult": 0.5,
+    "difDelta": 2,
+    "failInjuryWeight": 2,
+    "color": "text-rose-300",
+    "border": "border-rose-500/70",
+    "bg": "bg-rose-950/50"
+   },
+   {
+    "label": "Mal Humor",
+    "effect": "-3 nos testes",
+    "testMod": -3,
+    "color": "text-rose-300",
+    "border": "border-rose-500/70",
+    "bg": "bg-rose-950/50"
+   }
+  ],
+  [
+   {
+    "label": "Exausto",
+    "effect": "Dif +2 • -50% EXP • Falha=2 Lesão",
+    "expMult": 0.5,
+    "difDelta": 2,
+    "failInjuryWeight": 2,
+    "color": "text-rose-300",
+    "border": "border-rose-500/70",
+    "bg": "bg-rose-950/50"
+   },
+   {
+    "label": "Mal Humor",
+    "effect": "-3 nos testes",
+    "testMod": -3,
+    "color": "text-rose-300",
+    "border": "border-rose-500/70",
+    "bg": "bg-rose-950/50"
+   }
+  ],
+  [
+   {
+    "label": "Cansado",
+    "effect": "Dificuldade +2",
+    "expMult": 1,
+    "difDelta": 2,
+    "failInjuryWeight": 1,
+    "color": "text-amber-300",
+    "border": "border-amber-500/60",
+    "bg": "bg-amber-950/40"
+   },
+   {
+    "label": "Normal",
+    "effect": "Sem bônus (0)",
+    "testMod": 0,
+    "color": "text-slate-200",
+    "border": "border-slate-600",
+    "bg": "bg-slate-900/50"
+   }
+  ],
+  [
+   {
+    "label": "Normal",
+    "effect": "Sem bônus",
+    "expMult": 1,
+    "difDelta": 0,
+    "failInjuryWeight": 1,
+    "color": "text-cyan-300",
+    "border": "border-cyan-500/50",
+    "bg": "bg-cyan-950/30"
+   },
+   {
+    "label": "Normal",
+    "effect": "Sem bônus (0)",
+    "testMod": 0,
+    "color": "text-slate-200",
+    "border": "border-slate-600",
+    "bg": "bg-slate-900/50"
+   }
+  ],
+  [
+   {
+    "label": "Normal",
+    "effect": "Sem bônus",
+    "expMult": 1,
+    "difDelta": 0,
+    "failInjuryWeight": 1,
+    "color": "text-cyan-300",
+    "border": "border-cyan-500/50",
+    "bg": "bg-cyan-950/30"
+   },
+   {
+    "label": "Bom Humor",
+    "effect": "+3 nos testes",
+    "testMod": 3,
+    "color": "text-emerald-300",
+    "border": "border-emerald-500/60",
+    "bg": "bg-emerald-950/40"
+   }
+  ],
+  [
+   {
+    "label": "Energizado",
+    "effect": "+50% EXP",
+    "expMult": 1.5,
+    "difDelta": 0,
+    "failInjuryWeight": 1,
+    "color": "text-emerald-300",
+    "border": "border-emerald-500/60",
+    "bg": "bg-emerald-950/40"
+   },
+   {
+    "label": "Bom Humor",
+    "effect": "+3 nos testes",
+    "testMod": 3,
+    "color": "text-emerald-300",
+    "border": "border-emerald-500/60",
+    "bg": "bg-emerald-950/40"
+   }
+  ],
+  [
+   {
+    "label": "Energizado",
+    "effect": "+50% EXP",
+    "expMult": 1.5,
+    "difDelta": 0,
+    "failInjuryWeight": 1,
+    "color": "text-emerald-300",
+    "border": "border-emerald-500/60",
+    "bg": "bg-emerald-950/40"
+   },
+   {
+    "label": "Bom Humor",
+    "effect": "+3 nos testes",
+    "testMod": 3,
+    "color": "text-emerald-300",
+    "border": "border-emerald-500/60",
+    "bg": "bg-emerald-950/40"
+   }
+  ]
+ ],
+ "formulasPA": [
+  {
+   "paMax": 14,
+   "paInit": 8,
+   "paRegen": 8
+  },
+  {
+   "paMax": 8,
+   "paInit": 6,
+   "paRegen": 4
+  },
+  {
+   "paMax": 20,
+   "paInit": 20,
+   "paRegen": 15
+  }
+ ],
+ "durabilidade": [
+  [
+   {
+    "cur": 8,
+    "max": 10
+   },
+   "8/10"
+  ],
+  [
+   {
+    "cur": 8,
+    "max": 10
+   },
+   "8/10"
+  ],
+  [
+   {
+    "cur": 8,
+    "max": null
+   },
+   "8"
+  ],
+  [
+   {
+    "cur": -1,
+    "max": 5
+   },
+   "-1/5"
+  ],
+  [
+   null,
+   null
+  ],
+  [
+   null,
+   null
+  ],
+  [
+   null,
+   null
+  ]
+ ],
+ "pesoMochila": [
+  3,
+  0,
+  0
+ ],
+ "formatarMod": [
+  "-4",
+  "-0.5",
+  "0",
+  "+0.5",
+  "+3"
+ ],
+ "resumoSlots": [
+  {
+   "total": 4,
+   "filled": 1,
+   "free": 3
+  },
+  1
  ]
 }

@@ -25,6 +25,7 @@ src/
     screens/            ajustes de cada tela nova
     legacy/             CSS antigo, em @layer legacy (sai na fase F6)
   js/
+    core/               regras puras (BW.core): fórmulas da ficha, sem DOM
     ui/                 BW, html``, ações (data-acao), ícones e componentes
     shell/              trilho, gaveta, rotas (#ficha, #livro…) e teclado
     screens/            telas novas
@@ -35,7 +36,7 @@ tests/                  testes (navegador sem janela) e a foto das regras
 ## Regras do código novo
 
 1. **Um nome global só: `BW`.** Cada arquivo novo é um `(() => { … })()` que registra o que cria em `BW.core`, `BW.ui`, `BW.shell` ou `BW.telas`.
-2. **Regra não tem HTML.** As fórmulas vão para `BW.core` (a partir da F2b) e recebem e devolvem dados.
+2. **Regra não tem HTML.** As fórmulas ficam em `BW.core` (`js/core/`) e recebem e devolvem dados. Os nomes antigos (`calcBitsWorldModifier`, `calcCarryCapacityKg`…) continuam valendo e só repassam para lá; a lista está no cabeçalho de `js/core/ficha.js`.
 3. **Componente não lê a ficha.** As funções de `BW.ui.c` recebem dados prontos e devolvem HTML. Quem decide de onde vêm os dados é a tela.
 4. **HTML sempre por `html```.** Texto de fora (ficha importada, multiplayer) é escapado sozinho. Use `BW.ui.cru()` só para HTML que o próprio app gerou.
 5. **Sem `onclick` no código novo.** O botão leva `data-acao="nome"` e `data-arg="…"`, e a função é registrada com `BW.ui.acao('nome', fn)`.
@@ -49,6 +50,10 @@ tests/                  testes (navegador sem janela) e a foto das regras
   2. Escreva a função em `src/js/ui/components.js`.
   3. Mostre um exemplo no guia de estilo (`#estilo`).
 - **Mexer na Ficha:** a tela é `js/screens/ficha.js` (abas na lista `ABAS`, conteúdo em `CONTEUDO_ABA`). Os ids `sheet-sec-*`, `vital-*`, `input-*Cur` e `attr-mod-*` são usados pelo validador e pelas atualizações sem redesenho: não renomeie.
+- **Abas de lista e de equipamento da Ficha:** `js/screens/ficha-blocos.js` (Perícias, Habilidades, Slots) e `js/screens/ficha-equipo.js` (Inventário, Ataques Básicos, Progressão, galeria da História). As peças comuns (janela, ▲▼, ✕, caixa de texto) ficam em `BW.telas.ficha.blocos.pecas`.
+- **Mexer no Modo Mesa:** `js/screens/mesa.js`. As rolagens continuam em `qol.js` (`tableRollSource`, `tableRollAttr`…).
+- **CSS de tela:** os arquivos de `styles/screens/` entram em ordem alfabética, e `ficha-equipo.css` vem antes de `ficha.css` ("-" antes de "."). Para sobrescrever uma regra de `ficha.css` num desses arquivos, use um seletor mais forte (ex.: `.ficha-colunas.ficha-colunas--3`).
+- **Mudar uma fórmula:** edite `js/core/ficha.js`, rode `node tests/golden.test.mjs` (vai acusar a mudança) e, se ela for de propósito, grave a foto de novo com `--gravar`.
 - **Mexer na ficha impressa:** `js/screens/ficha-impressa.js` gera o documento A4 inteiro (CSS próprio, tema claro). `buildPrintableSheetHTML` continua existindo porque a Sala do Mestre usa.
 - **Mudar onde um capítulo aparece** (Livro, Compêndio ou Grimório): no Modo Mestre, edite o capítulo e use o campo "Aparece em". Sem escolha, vale o mapa em `js/shell/shell.js` (`LAYOUT_PADRAO`).
 
@@ -63,8 +68,8 @@ As chaves do `localStorage` não mudaram (`bits_world_rpg_custom_v44`, `bits_wor
 | F0 | Git, foto das regras, limpeza dos perfis de teste | feita |
 | F1 | Tokens, componentes, fontes, casca nova, rotas, guia de estilo; Compêndio e Grimório num medalhão só; Modo Mesa só dentro da Ficha | feita |
 | F2 | Ficha nova: barra de ferramentas, cabeça de status (retrato, nível, EXP, defesas), vitais, atributos, tabela de afinidades sempre aberta, 8 abas com Q/E, Identidade, Combate, História; ficha A4 cheia e em branco | feita |
-| F2b | Perícias, Habilidades, Slots, Inventário, Progressão e Ataques no visual novo (hoje entram nas abas como estão); Modo Mesa; regras em `BW.core` | próxima |
-| F3 | Livro, Compêndio, Grimório e editor do Mestre | |
+| F2b | Perícias, Habilidades, Slots, Inventário, Progressão, Ataques e galeria da História no visual novo; Modo Mesa novo; fórmulas da ficha em `BW.core` (foto das regras ampliada) | feita |
+| F3 | Livro, Compêndio, Grimório e editor do Mestre (inclui a busca do grimório como componente) | próxima |
 | F4 | Wizard e Gerador | |
 | F5 | Simulador, Multiplayer e Roll20 | |
 | F6 | Linha do tempo, Treino, Menu; remoção do CSS e do JS antigos | |

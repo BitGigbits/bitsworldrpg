@@ -34,6 +34,13 @@ const atual = await app.ev(`(() => {
   tenta('perfisDeRolagem', () => getSimSources(playerSheet).map(src => ({ nome: src.name || src.label, perfil: getRollProfile(src) })));
   tenta('controleElemental', () => ['Fogo', 'Terra', 'Água', 'Gelo', 'Vento', 'Trovão'].map(getElementControlBonus));
   tenta('efeitos', () => getEffectsCatalog().map(e => e.id));
+  // F2b: fórmulas da ficha que passaram para BW.core
+  tenta('estadosEnergiaHumor', () => [-3, -1, 0, 1, 2, 3, 5].map(v => [getEnergyStateInfo(v), getMoodStateInfo(v)]));
+  tenta('formulasPA', () => [playerSheet.attributes, { VIT: 0, MEN: 0, DES: 0, CON: 0, AGI: 0, INT: 0 }, { VIT: 40, MEN: 40, DES: 30, CON: 30, AGI: 20, INT: 25 }].map(paFormulas));
+  tenta('durabilidade', () => ['8/10', '8 / 10', '8', '-1/5', 'x', '', null].map(t => { const d = parseDurability(t); return [d, d && formatDurability(d)]; }));
+  tenta('pesoMochila', () => [{ items: [{ qty: 2, weight: '1,5' }, { qty: 0, weight: 9 }, { qty: 3, weight: 'x' }, { qty: 1, weight: -2 }] }, {}, null].map(calcExtraBagWeightKg));
+  tenta('formatarMod', () => [-4, -0.5, 0, 0.5, 3].map(formatMod));
+  tenta('resumoSlots', () => [slotSummaryText([1, 2, 3], [{ name: 'a' }, { name: ' ' }, {}], 1), countFilledSlots([{ name: 'x' }, null, { name: '' }])]);
   return out;
 })()`);
 

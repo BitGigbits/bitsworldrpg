@@ -40,18 +40,9 @@ function itemHasUse(it) {
 }
 
 // Durabilidade em texto livre: "8/10", "8 / 10" ou "8"
-function parseDurability(str) {
-  const t = String(str ?? '').trim();
-  let m = t.match(/^(-?\d+)\s*\/\s*(\d+)/);
-  if (m) return { cur: Number(m[1]), max: Number(m[2]) };
-  m = t.match(/^(-?\d+)$/);
-  if (m) return { cur: Number(m[1]), max: null };
-  return null;
-}
+function parseDurability(str) { return BW.core.lerDurabilidade(str); }
 
-function formatDurability(d) {
-  return d.max !== null && d.max !== undefined ? `${d.cur}/${d.max}` : `${d.cur}`;
-}
+function formatDurability(d) { return BW.core.escreverDurabilidade(d); }
 
 // ---------- moedas ----------
 const BW_DEFAULT_CURRENCY = 'B$';

@@ -2,8 +2,8 @@
 // QUALIDADE DE VIDA (v5.4)
 //  1) Desfazer / Refazer na ficha (Ctrl+Z / Ctrl+Y) — guarda até 40 passos
 //  2) Backup completo (todas as fichas + livro + simulador) com lembrete
-//  3) Impressão bonita da ficha (layout próprio em A4, com token e cristais)
-//  4) Modo Mesa: ficha enxuta para celular durante o jogo
+//  3) Impressão da ficha (o layout A4 fica em screens/ficha-impressa.js)
+//  4) Modo Mesa: rolagens e ajustes (a tela fica em screens/mesa.js)
 // =========================================================================
 
 // ------------------------------------------------------------------ 1) UNDO
@@ -357,100 +357,7 @@ function tableAdjust(kind, delta) {
   else if (currentView === 'MULTIPLAYER' && typeof renderMultiplayerView === 'function') renderMultiplayerView();
 }
 
-// Painel reutilizado pelo Modo Mesa e pelo Multiplayer (ficha própria)
-function renderTablePanelHTML(s, opts = {}) {
-  const v = s.vitals;
-  const pct = (a, b) => Math.max(0, Math.min(100, Math.round(((Number(a) || 0) / Math.max(1, Number(b) || 1)) * 100)));
-  const latest = simState.history[0];
-  const sources = getSimSources();
-  const groups = [
-    ['weapons', '⚔️ Ataques & Armas'], ['techniques', '🗡️ Técnicas'], ['spells', '🔮 Magias'],
-    ['classSkills', '🛡️ Classe'], ['raceSkills', '🧬 Raça'], ['sourceSkills', '✨ Fontes']
-  ];
-  const token = sanitizeImageSrc(s.token) || sanitizeImageSrc(s.portrait);
-  const costs = computeDynamicCosts();
-  const bar = (kind, icon, cur, max, cls) => `
-    <div class="bw-tbl-bar ${cls}">
-      <div class="bw-tbl-bar-top"><span>${icon}</span><b>${esc(cur)}/${esc(max)}</b></div>
-      <div class="bw-tbl-track"><i style="width:${pct(cur, max)}%"></i></div>
-      <div class="bw-tbl-btns">
-        <button type="button" onclick="tableAdjust('${kind}', -5)">−5</button><button type="button" onclick="tableAdjust('${kind}', -1)">−1</button>
-        <button type="button" onclick="tableAdjust('${kind}', 1)">+1</button><button type="button" onclick="tableAdjust('${kind}', 5)">+5</button>
-      </div>
-    </div>`;
-  return `
-    <div class="bw-tbl">
-      <div class="bw-tbl-head">
-        <div class="bw-tbl-token">${token ? `<img src="${esc(token)}" alt="">` : '🧙'}</div>
-        <div class="min-w-0 flex-1">
-          <b>${esc(s.info.name || 'Sem nome')}</b>
-          <small>Nv ${esc(s.info.level)} • ${esc([s.info.race, s.info.mainClass].filter(Boolean).join(' • '))}</small>
-          <small>🛡️ DEF ${esc(v.def)} • 💨 ESQ ${esc(v.esq)} • 👁️ PP ${esc(v.pp)} • 👑 ${esc(v.heroPoints)}</small>
-        </div>
-        ${opts.hideNav ? '' : `<button type="button" onclick="openCharacterSheetView()" class="bw-tbl-mini">📜</button>`}
-      </div>
-      ${bar('hp', '❤️ HP', v.hpCur, v.hpMax, 'is-hp')}
-      ${bar('mp', '💧 MP', v.mpCur, v.mpMax, 'is-mp')}
-      ${bar('pa', '⚡ PA', v.paCur, v.paMax, 'is-pa')}
-      <div class="bw-tbl-fx">
-        ${renderEffectChipsHTML(s)}
-        <div class="bw-tbl-fx-add">${renderSearchPicker(`tbl-effect-${opts.pickerId || 'x'}`, effectPickerOptions(s), (id) => addEffectFromPicker(id), { placeholder: '＋ efeito', inputCls: 'text-emerald-200' })}</div>
-      </div>
-      <div class="bw-tbl-quick">
-        ${opts.hideRound ? '' : `<button type="button" onclick="advanceSimulatorRound()">⏭️ Rodada (+${esc(v.paRegen)} PA)</button>`}
-        <button type="button" onclick="applyCalculatedCostsToSheet()" title="Descontar da ficha o custo da última ação">⚡ −${costs.finalPA} PA • −${costs.finalMP} MP</button>
-        ${opts.hideInit ? '' : '<button type="button" onclick="tableRollInitiative()">🏁 Iniciativa</button>'}
-      </div>
-      ${latest ? `
-        <div class="bw-tbl-last ${latest.isCritSuccess ? 'is-crit' : latest.isCritFail ? 'is-fail' : ''}">
-          <div><small>${esc(latest.label)}</small><b>${esc(latest.totalTest)}</b>${latest.isCritSuccess ? '<em>CRÍTICO!</em>' : latest.isCritFail ? '<em>Falha crítica</em>' : ''}</div>
-          ${latest.mode !== 'teste' && latest.finalDamage !== undefined ? `<div><small>${latest.mode === 'cura' ? 'Cura' : latest.mode === 'escudo' ? 'Escudo' : 'Dano'}</small><b>${esc(latest.finalDamage)}</b></div>` : ''}
-          <p>${esc(latest.testBreakdown || '')}</p>
-        </div>` : ''}
-      <div class="bw-tbl-actions">
-        ${groups.map(([g, label]) => {
-          const list = sources.filter(x => x.group === g);
-          if (!list.length) return '';
-          return `<div class="bw-tbl-group"><h4>${label}</h4>${list.map(src => {
-            const pr = getRollProfile(src);
-            return `<button type="button" class="bw-tbl-act" onclick="${opts.rollFn || 'tableRollSource'}('${escJs(src.uid)}')" title="${esc(src.obj.desc || src.obj.notes || '')}">
-              <span class="bw-tbl-act-ic">${src.obj.icon ? renderIconHTML(src.obj.icon, '⚔️', 20) : (SIM_MODES[pr.mode]?.icon || '🎲')}</span>
-              <span class="min-w-0 flex-1"><b>${esc(src.obj.name)}</b><small>${src.obj.rank ? `Rank ${esc(src.obj.rank)} • ` : ''}${pr.costPA ? `${pr.costPA} PA` : ''}${pr.costMP ? ` • ${pr.costMP} MP` : ''}${pr.dmgDice ? ` • ${esc(pr.dmgDice)}` : ''}</small></span>
-              <span class="bw-tbl-act-roll">🎲</span>
-            </button>`;
-          }).join('')}</div>`;
-        }).join('') || '<p class="text-[11px] text-slate-400 italic">Nenhuma ação: equipe armas ou dê nome às técnicas e magias na ficha.</p>'}
-      </div>
-      <div class="bw-tbl-tests">
-        <h4>🎯 Testes rápidos</h4>
-        <div class="bw-tbl-attrs">${['FOR', 'VIT', 'AGI', 'DES', 'INT', 'MEN', 'CON', 'SOR'].map(k => `<button type="button" onclick="tableRollAttr('${k}')"><b>${k}</b><small>${formatMod(calcBitsWorldModifier(s.attributes[k] ?? 5))}</small></button>`).join('')}</div>
-        <div class="flex gap-1.5 mt-1.5">
-          <select onchange="tableCompIdx = Number(this.value)" class="sheet-input flex-1 text-xs">
-            <option value="-1">Competência...</option>
-            ${(s.competencies || []).map((c, i) => `<option value="${i}" ${tableCompIdx === i ? 'selected' : ''}>${esc(c.name)} (+${esc(c.level)} • ${esc(c.attr)})</option>`).join('')}
-          </select>
-          <button type="button" onclick="tableRollComp()" class="mmo-btn-gold px-3 rounded text-xs font-bold">🎲</button>
-        </div>
-      </div>
-    </div>`;
-}
-
+// A tela do Modo Mesa é desenhada por screens/mesa.js; este nome continua valendo.
 function renderTableModeView() {
-  setHeaderIcon('📱');
-  document.getElementById('current-section-title').textContent = 'Modo Mesa';
-  document.getElementById('current-section-subtitle').textContent = 'Ficha enxuta para jogar pelo celular: vida, efeitos, ações e testes num toque';
-  document.getElementById('subcategory-tabs').classList.add('hidden');
-  document.getElementById('header-actions-bar').classList.add('hidden');
-  const anim = typeof simAnimatePending !== 'undefined' && simAnimatePending;
-  if (anim) simAnimatePending = false;
-  document.getElementById('content-area').innerHTML = `
-    <div class="bw-tbl-wrap">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <select onchange="switchSheetSlot(this.value)" class="sheet-input text-xs font-bold text-amber-200 flex-1">
-          ${sheetsStore.sheets.map(slot => `<option value="${esc(slot.id)}" ${slot.id === sheetsStore.activeId ? 'selected' : ''}>${esc(slot.data?.info?.name || 'Sem Nome')} (Nv ${slot.data?.info?.level || 1})</option>`).join('')}
-        </select>
-        ${renderUndoButtonsHTML()}
-      </div>
-      ${renderTablePanelHTML(playerSheet, { pickerId: 'table' })}
-    </div>`;
+  BW.telas.mesa.render();
 }

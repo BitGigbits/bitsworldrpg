@@ -597,27 +597,11 @@ function computeExpectedSlots(sheet, extraBonus) {
   return res;
 }
 
-function countFilledSlots(list) {
-  return (list || []).filter(x => String(x?.name || '').trim()).length;
-}
+function countFilledSlots(list) { return BW.core.slotsPreenchidos(list); }
 
-function slotSummaryText(expected, list, extraAny) {
-  const total = expected.length + (extraAny || 0);
-  const filled = countFilledSlots(list);
-  const free = total - filled;
-  return { total, filled, free };
-}
+function slotSummaryText(expected, list, extraAny) { return BW.core.resumoSlots(expected, list, extraAny); }
 
-function paFormulas(a) {
-  const n = k => Number(a[k]) || 0;
-  const paMax = Math.min(20, Math.max(8, 8 + Math.floor(n('VIT') / 3) + Math.floor(n('MEN') / 5)));
-  return {
-    paMax,
-    paInit: Math.min(paMax, Math.max(6, Math.floor((n('DES') + n('CON')) / 2))), // nunca passa do Máximo
-
-    paRegen: Math.max(4, Math.floor((n('AGI') + n('INT')) / 3))
-  };
-}
+function paFormulas(a) { return BW.core.formulasPA(a); }
 
 function pointKindLabel(kind, long) {
   if (kind === 'tech') return long ? '🗡️ Técnica' : 'pt. Técnica';

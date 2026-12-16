@@ -758,18 +758,24 @@ function switchSheetSlot(slotId) {
 }
 
 function getEnergyStateInfo(val) {
-  const v = Number(val) ?? 3;
-  if (v >= 3) return { label: 'Energizado', effect: '+50% EXP', expMult: 1.5, difDelta: 0, failInjuryWeight: 1, color: 'text-emerald-300', border: 'border-emerald-500/60', bg: 'bg-emerald-950/40' };
-  if (v >= 1) return { label: 'Normal', effect: 'Sem bônus', expMult: 1.0, difDelta: 0, failInjuryWeight: 1, color: 'text-cyan-300', border: 'border-cyan-500/50', bg: 'bg-cyan-950/30' };
-  if (v === 0) return { label: 'Cansado', effect: 'Dificuldade +2', expMult: 1.0, difDelta: 2, failInjuryWeight: 1, color: 'text-amber-300', border: 'border-amber-500/60', bg: 'bg-amber-950/40' };
-  return { label: 'Exausto', effect: 'Dif +2 • -50% EXP • Falha=2 Lesão', expMult: 0.5, difDelta: 2, failInjuryWeight: 2, color: 'text-rose-300', border: 'border-rose-500/70', bg: 'bg-rose-950/50' };
+  const e = BW.core.estadoEnergia(val);
+  const cor = {
+    Energizado: ['text-emerald-300', 'border-emerald-500/60', 'bg-emerald-950/40'],
+    Normal: ['text-cyan-300', 'border-cyan-500/50', 'bg-cyan-950/30'],
+    Cansado: ['text-amber-300', 'border-amber-500/60', 'bg-amber-950/40'],
+    Exausto: ['text-rose-300', 'border-rose-500/70', 'bg-rose-950/50']
+  }[e.label];
+  return { ...e, color: cor[0], border: cor[1], bg: cor[2] };
 }
 
 function getMoodStateInfo(val) {
-  const v = Number(val) ?? 3;
-  if (v >= 2) return { label: 'Bom Humor', effect: '+3 nos testes', testMod: 3, color: 'text-emerald-300', border: 'border-emerald-500/60', bg: 'bg-emerald-950/40' };
-  if (v >= 0) return { label: 'Normal', effect: 'Sem bônus (0)', testMod: 0, color: 'text-slate-200', border: 'border-slate-600', bg: 'bg-slate-900/50' };
-  return { label: 'Mal Humor', effect: '-3 nos testes', testMod: -3, color: 'text-rose-300', border: 'border-rose-500/70', bg: 'bg-rose-950/50' };
+  const h = BW.core.estadoHumor(val);
+  const cor = {
+    'Bom Humor': ['text-emerald-300', 'border-emerald-500/60', 'bg-emerald-950/40'],
+    Normal: ['text-slate-200', 'border-slate-600', 'bg-slate-900/50'],
+    'Mal Humor': ['text-rose-300', 'border-rose-500/70', 'bg-rose-950/50']
+  }[h.label];
+  return { ...h, color: cor[0], border: cor[1], bg: cor[2] };
 }
 
 function addNewSheetSlot(sheetData, switchTo = true) {

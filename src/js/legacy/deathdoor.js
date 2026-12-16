@@ -15,13 +15,7 @@
 const DEATH_DOOR_MAX = 5;
 
 // Golpe que leva a 0 HP: > 50% do HP máximo = +3 falhas; > 25% = +2
-function bwDeathFallExtra(dmg, hpMax) {
-  const max = Number(hpMax) || 0;
-  if (max <= 0 || !(dmg > 0)) return 0;
-  if (dmg > max * 0.5) return 3;
-  if (dmg > max * 0.25) return 2;
-  return 0;
-}
+function bwDeathFallExtra(dmg, hpMax) { return BW.core.quedaPortaDaMorte(dmg, hpMax); }
 
 function bwDeathReset(v) {
   v.deathSuccess = 0;

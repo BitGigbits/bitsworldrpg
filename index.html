@@ -3701,6 +3701,121 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
   .ficha-status { grid-template-columns: 1fr 1fr; }
 }
 
+/* === styles/screens/mesa.css === */
+/* =========================================================================
+   TELA: MODO MESA (screens/mesa.js) — uma coluna, botões grandes
+   .mesa                      coluna central da tela
+   .mesa-barra                ficha ativa, desfazer e volta à ficha
+   .mesa-cabeca               token, nome, nível e defesas
+     __token __texto __nome __linha
+   .mesa-vitais               HP, MP e PA
+   .mesa-vital                um medidor · __topo __botoes __menos
+   .mesa-efeitos              efeitos ativos + busca · __lista
+   .mesa-rapidos              Rodada, custo da ação e Iniciativa
+   .mesa-ultima[data-estado=normal|critico|falha]  última rolagem
+     __num __conta
+   .mesa-acoes / .mesa-grupo  ações por grupo (armas, técnicas, magias…)
+   .mesa-acao                 botão de uma ação · __icone __texto __dado
+   .mesa-atributos            8 testes de atributo · .mesa-atributo
+   .mesa-comp                 teste de competência
+   ========================================================================= */
+.mesa { display: grid; gap: var(--e-3); max-width: 640px; margin-inline: auto; padding-bottom: var(--e-6); }
+
+.mesa-barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+.mesa-barra > select { flex: 1 1 200px; width: auto; font-weight: 700; color: var(--ouro-300); }
+
+.mesa-cabeca { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--e-3); padding: var(--e-3); }
+.mesa-cabeca__token {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border: 3px solid var(--latao);
+  border-radius: 50%;
+  background: var(--roxo-950);
+  font-size: 34px;
+}
+.mesa-cabeca__token img { width: 100%; height: 100%; object-fit: cover; }
+.mesa-cabeca__texto { display: grid; gap: var(--e-1); min-width: 0; }
+.mesa-cabeca__nome { margin: 0; font: 700 var(--t-xl)/1.1 var(--f-hud); color: var(--ouro-300); text-shadow: var(--contorno-texto); overflow-wrap: anywhere; }
+.mesa-cabeca__linha { margin: 0; font: 600 var(--t-sm)/1.3 var(--f-hud); color: var(--tinta-2); }
+
+.mesa-vitais .janela__corpo { display: grid; gap: var(--e-3); }
+.mesa-vital { display: grid; gap: var(--e-1); }
+.mesa-vital__topo { display: flex; align-items: baseline; justify-content: space-between; }
+.mesa-vital__botoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-1); }
+.mesa-vital__botoes .btn { min-height: var(--alvo); font-family: var(--f-hud); font-weight: 700; }
+.mesa-vital__menos { color: #ffc2c8; }
+
+.mesa-efeitos { display: grid; gap: var(--e-2); }
+.mesa-efeitos__lista { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+
+.mesa-rapidos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--e-2); }
+.mesa-rapidos .btn { min-height: var(--alvo); }
+
+.mesa-ultima {
+  --cor: var(--latao);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2) var(--e-4);
+  padding: var(--e-3);
+  border: 2px solid var(--cor);
+  border-radius: var(--r-2);
+  background: var(--roxo-950);
+  box-shadow: var(--sombra-janela);
+}
+.mesa-ultima[data-estado="critico"] { --cor: var(--ouro-300); box-shadow: 0 0 14px rgba(255, 213, 79, .5); }
+.mesa-ultima[data-estado="falha"] { --cor: var(--perigo); }
+.mesa-ultima__num { display: grid; gap: 2px; }
+.mesa-ultima__num small { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-3); }
+.mesa-ultima__num b { font: 700 var(--t-2xl)/1 var(--f-hud); color: var(--cor); }
+.mesa-ultima__num em { font: 700 var(--t-xs)/1 var(--f-hud); font-style: normal; color: var(--cor); text-transform: uppercase; }
+.mesa-ultima__conta { flex-basis: 100%; margin: 0; font-size: var(--t-xs); color: var(--tinta-2); }
+
+.mesa-acoes { display: grid; gap: var(--e-3); }
+.mesa-grupo { display: grid; gap: var(--e-1); }
+.mesa-grupo .ficha-subtitulo { margin: 0; }
+.mesa-acao {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: 52px;
+  padding: var(--e-1) var(--e-2);
+  border: 1.5px solid var(--roxo-linha);
+  border-radius: var(--r-1);
+  background: var(--roxo-700);
+  color: var(--tinta);
+  text-align: left;
+  cursor: pointer;
+}
+.mesa-acao:hover, .mesa-acao:focus-visible { border-color: var(--ouro-400); background: var(--roxo-600); }
+.mesa-acao__icone { display: grid; place-items: center; font-size: 22px; }
+.mesa-acao__texto { display: grid; min-width: 0; }
+.mesa-acao__texto b { font: 700 var(--t-sm)/1.25 var(--f-hud); color: var(--ouro-300); overflow-wrap: anywhere; }
+.mesa-acao__texto small { font: 600 var(--t-xs)/1.3 var(--f-hud); color: var(--tinta-3); }
+.mesa-acao__dado { font-size: 20px; }
+
+.mesa-atributos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-1); }
+.mesa-atributo {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--e-1);
+  border: 1.5px solid var(--roxo-linha);
+  border-radius: var(--r-1);
+  background: var(--roxo-700);
+  color: var(--tinta);
+  cursor: pointer;
+}
+.mesa-atributo:hover, .mesa-atributo:focus-visible { border-color: var(--ouro-400); }
+.mesa-atributo b { font: 700 var(--t-md)/1 var(--f-hud); color: var(--ouro-300); }
+.mesa-atributo small { font: 700 var(--t-sm)/1 var(--f-hud); color: var(--tinta-2); }
+.mesa-comp { display: flex; gap: var(--e-1); }
+.mesa-comp select { flex: 1; }
+
 </style>
 </head>
 <body>
@@ -8312,6 +8427,159 @@ window.BW = {
 </script>
 
 <script>
+// === core/ficha.js ===
+// =========================================================================
+// BW.core — REGRAS DA FICHA (puras: recebem dados, devolvem números/objetos)
+// Código movido do legado sem mudar fórmula (tests/golden.test.mjs confere).
+// Os nomes antigos continuam valendo e só repassam para cá:
+//   calcBitsWorldModifier → modificador        formatMod → formatarMod
+//   calcRecommendedSlots → slotsPorAtributo    getMasteryBonusFromLevel → bonusMaestria
+//   calcExtraBagWeightKg → pesoMochila         calcCarryCapacityKg → carga
+//   paFormulas → formulasPA                    bwDeathFallExtra → quedaPortaDaMorte
+//   parseDurability → lerDurabilidade          formatDurability → escreverDurabilidade
+//   countFilledSlots → slotsPreenchidos        slotSummaryText → resumoSlots
+//   getEnergyStateInfo / getMoodStateInfo → estadoEnergia / estadoHumor
+//     (o legado acrescenta as classes de cor usadas pelas telas antigas)
+//   temAfinidadeFisica(ficha)                  Físico aparece na tabela de afinidades?
+// =========================================================================
+(() => {
+  const R = BW.core;
+
+  // ---- Atributos ----
+  // Modificador de atributo: 9 = 0; a partir de 10, +0,5 por ponto; abaixo de 9, degraus de −1
+  R.modificador = val => {
+    const v = Number(val) || 0;
+    if (v <= 2) return -4;
+    if (v <= 4) return -3;
+    if (v <= 6) return -2;
+    if (v <= 8) return -1;
+    if (v === 9) return 0;
+    return (v - 9) * 0.5;
+  };
+
+  R.formatarMod = mod => (mod > 0 ? `+${mod}` : `${mod}`);
+
+  // Slots extras por DES (técnicas) ou CON (magias)
+  R.slotsPorAtributo = attrVal => {
+    const v = Number(attrVal) || 0;
+    const extras = [];
+    if (v >= 10) extras.push('D');
+    if (v >= 14) extras.push('D');
+    if (v >= 18) extras.push('C');
+    if (v >= 22) extras.push('C');
+    if (v >= 26) extras.push('B');
+    return extras;
+  };
+
+  // Bônus de maestria por nível: Nv 0 = −3, Nv 1 = 0, Nv 2 = +1, Nv 3 = +2, Nv 4 = +3
+  R.bonusMaestria = lvl => {
+    const map = { 0: -3, 1: 0, 2: 1, 3: 2, 4: 3 };
+    return map[Number(lvl)] ?? 0;
+  };
+
+  // ---- PA ----
+  R.formulasPA = a => {
+    const n = k => Number(a[k]) || 0;
+    const paMax = Math.min(20, Math.max(8, 8 + Math.floor(n('VIT') / 3) + Math.floor(n('MEN') / 5)));
+    return {
+      paMax,
+      paInit: Math.min(paMax, Math.max(6, Math.floor((n('DES') + n('CON')) / 2))), // nunca passa do Máximo
+      paRegen: Math.max(4, Math.floor((n('AGI') + n('INT')) / 3))
+    };
+  };
+
+  // ---- Inventário ----
+  R.pesoMochila = bag => {
+    let usedKg = 0;
+    ((bag && bag.items) || []).forEach(it => {
+      const qty = Math.max(0, Number(it.qty) || 0);
+      const w = parseFloat(String(it.weight || '0').replace(',', '.')) || 0;
+      usedKg += qty * Math.max(0, w);
+    });
+    return Math.round(usedKg * 100) / 100;
+  };
+
+  // Carga: máximo = atributo de carga × 3 (mínimo 10 kg); soma equipamentos e mochilas carregadas no corpo
+  R.carga = sheet => {
+    const inv = sheet.inventoryData || { carryAttr: 'FOR' };
+    const attrKey = inv.carryAttr || 'FOR';
+    const attrVal = Number(sheet.attributes[attrKey]) || 5;
+    const maxKg = Math.max(10, attrVal * 3);
+    let usedKg = 0;
+    (inv.weightedItems || []).forEach(it => {
+      const qty = Math.max(0, Number(it.qty) || 0);
+      const w = parseFloat(String(it.weight || '0').replace(',', '.')) || 0;
+      usedKg += qty * Math.max(0, w);
+    });
+    (inv.extraBags || []).forEach(bag => {
+      if (bag && bag.countsCarry) {
+        usedKg += R.pesoMochila(bag);
+      }
+    });
+    usedKg = Math.round(usedKg * 100) / 100;
+    const pct = maxKg > 0 ? Math.min(100, Math.round((usedKg / maxKg) * 100)) : 0;
+    return { attrKey, attrVal, usedKg, maxKg, pct, overloaded: usedKg > maxKg };
+  };
+
+  // Durabilidade em texto livre: "8/10", "8 / 10" ou "8"
+  R.lerDurabilidade = str => {
+    const t = String(str ?? '').trim();
+    let m = t.match(/^(-?\d+)\s*\/\s*(\d+)/);
+    if (m) return { cur: Number(m[1]), max: Number(m[2]) };
+    m = t.match(/^(-?\d+)$/);
+    if (m) return { cur: Number(m[1]), max: null };
+    return null;
+  };
+
+  R.escreverDurabilidade = d => (d.max !== null && d.max !== undefined ? `${d.cur}/${d.max}` : `${d.cur}`);
+
+  // ---- Slots ----
+  R.slotsPreenchidos = list => (list || []).filter(x => String(x?.name || '').trim()).length;
+
+  R.resumoSlots = (expected, list, extraAny) => {
+    const total = expected.length + (extraAny || 0);
+    const filled = R.slotsPreenchidos(list);
+    const free = total - filled;
+    return { total, filled, free };
+  };
+
+  // ---- Porta da Morte ----
+  // Golpe que leva a 0 HP: > 50% do HP máximo = +3 falhas; > 25% = +2
+  R.quedaPortaDaMorte = (dmg, hpMax) => {
+    const max = Number(hpMax) || 0;
+    if (max <= 0 || !(dmg > 0)) return 0;
+    if (dmg > max * 0.5) return 3;
+    if (dmg > max * 0.25) return 2;
+    return 0;
+  };
+
+  // ---- Energia e Humor ----
+  R.estadoEnergia = val => {
+    const v = Number(val) ?? 3;
+    if (v >= 3) return { label: 'Energizado', effect: '+50% EXP', expMult: 1.5, difDelta: 0, failInjuryWeight: 1 };
+    if (v >= 1) return { label: 'Normal', effect: 'Sem bônus', expMult: 1.0, difDelta: 0, failInjuryWeight: 1 };
+    if (v === 0) return { label: 'Cansado', effect: 'Dificuldade +2', expMult: 1.0, difDelta: 2, failInjuryWeight: 1 };
+    return { label: 'Exausto', effect: 'Dif +2 • -50% EXP • Falha=2 Lesão', expMult: 0.5, difDelta: 2, failInjuryWeight: 2 };
+  };
+
+  R.estadoHumor = val => {
+    const v = Number(val) ?? 3;
+    if (v >= 2) return { label: 'Bom Humor', effect: '+3 nos testes', testMod: 3 };
+    if (v >= 0) return { label: 'Normal', effect: 'Sem bônus (0)', testMod: 0 };
+    return { label: 'Mal Humor', effect: '-3 nos testes', testMod: -3 };
+  };
+
+  // ---- Afinidades ----
+  // Afinidade física é rara: só aparece se não for Neutro (ex.: veio da raça) ou se o jogador a adicionou
+  R.temAfinidadeFisica = s => {
+    const f = s.elements?.fisico;
+    return !!f && (f.visible === true || (f.affinity || 'Neutro') !== 'Neutro');
+  };
+})();
+
+</script>
+
+<script>
 // === ui/html.js ===
 // =========================================================================
 // html`` — monta HTML com escape automático.
@@ -8939,12 +9207,6 @@ window.BW = {
   const CORES_EXTRA = [['emerald', '🟢 Verde'], ['amber', '🟡 Âmbar'], ['purple', '🟣 Roxo'], ['cyan', '🔵 Ciano'], ['rose', '🔴 Rosa']];
 
   let abaAtual = 'combate';
-
-  // Afinidade física é rara: só aparece se não for Neutro (ex.: veio da raça) ou se o jogador a adicionou
-  BW.core.temAfinidadeFisica = s => {
-    const f = s.elements?.fisico;
-    return !!f && (f.visible === true || (f.affinity || 'Neutro') !== 'Neutro');
-  };
 
   const sinal = n => (Number(n) > 0 ? '+' : '') + n;
   const sinalMod = m => (m > 0 ? 'pos' : m < 0 ? 'neg' : 'zero');
@@ -10611,6 +10873,170 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
 </script>
 
 <script>
+// === screens/mesa.js ===
+// =========================================================================
+// TELA: MODO MESA (#mesa) — ficha enxuta para jogar pelo celular.
+// Vida, efeitos, ações e testes num toque. Abre pelo botão 📱 Mesa da Ficha.
+//
+//   BW.telas.mesa.render()   (renderTableModeView continua valendo)
+//
+// As rolagens passam pelo simulador de sempre (tableRollSource,
+// tableRollAttr, tableRollComp, tableRollInitiative em qol.js); depois de
+// rolar, simAfterChange redesenha esta tela.
+// =========================================================================
+(() => {
+  const { html, cru } = BW.ui;
+  const C = BW.ui.c;
+  const $ = id => document.getElementById(id);
+  const M = BW.telas.mesa = {};
+
+  const ATRIBUTOS = ['FOR', 'VIT', 'AGI', 'DES', 'INT', 'MEN', 'CON', 'SOR'];
+  const GRUPOS = [
+    ['weapons', '⚔️ Ataques & Armas'], ['techniques', '🗡️ Técnicas'], ['spells', '🔮 Magias'],
+    ['classSkills', '🛡️ Classe'], ['raceSkills', '🧬 Raça'], ['sourceSkills', '✨ Fontes']
+  ];
+  const num = v => Number(v) || 0;
+
+  function medidor(tipo, rotulo, cur, max) {
+    return html`<div class="mesa-vital">
+      <div class="mesa-vital__topo"><span class="rotulo">${rotulo}</span><b class="medidor__num">${cur}/${max}</b></div>
+      ${C.Barra({ atual: cur, max, tipo })}
+      <div class="mesa-vital__botoes">
+        ${[-5, -1, 1, 5].map(d => html`<button type="button" class="btn ${d < 0 ? 'mesa-vital__menos' : ''}" data-acao="mesa.vital" data-arg="${tipo}|${d}" aria-label="${rotulo} ${d > 0 ? '+' : ''}${d}">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`)}
+      </div>
+    </div>`;
+  }
+
+  function ultimaRolagem() {
+    const r = simState.history[0];
+    if (!r) return '';
+    const estado = r.isCritSuccess ? 'critico' : r.isCritFail ? 'falha' : 'normal';
+    const rotuloDano = r.mode === 'cura' ? 'Cura' : r.mode === 'escudo' ? 'Escudo' : 'Dano';
+    return html`<section class="mesa-ultima" data-estado="${estado}" aria-live="polite">
+      <div class="mesa-ultima__num"><small>${r.label}</small><b>${r.totalTest}</b>${r.isCritSuccess ? html`<em>CRÍTICO!</em>` : r.isCritFail ? html`<em>Falha crítica</em>` : ''}</div>
+      ${r.mode !== 'teste' && r.finalDamage !== undefined ? html`<div class="mesa-ultima__num"><small>${rotuloDano}</small><b>${r.finalDamage}</b></div>` : ''}
+      <p class="mesa-ultima__conta">${r.testBreakdown || ''}</p>
+    </section>`;
+  }
+
+  function acoes(s) {
+    const fontes = getSimSources();
+    const grupos = GRUPOS.map(([g, rotulo]) => {
+      const lista = fontes.filter(x => x.group === g);
+      if (!lista.length) return '';
+      return html`<div class="mesa-grupo">
+        <h3 class="ficha-subtitulo">${rotulo}</h3>
+        ${lista.map(src => {
+          const pr = getRollProfile(src);
+          const detalhes = [src.obj.rank ? `Rank ${src.obj.rank}` : '', pr.costPA ? `${pr.costPA} PA` : '', pr.costMP ? `${pr.costMP} MP` : '', pr.dmgDice || ''].filter(Boolean).join(' • ');
+          return html`<button type="button" class="mesa-acao" data-acao="mesa.acao" data-arg="${src.uid}" title="${src.obj.desc || src.obj.notes || ''}">
+            <span class="mesa-acao__icone">${src.obj.icon ? cru(renderIconHTML(src.obj.icon, '⚔️', 22)) : (SIM_MODES[pr.mode]?.icon || '🎲')}</span>
+            <span class="mesa-acao__texto"><b>${src.obj.name}</b>${detalhes ? html`<small>${detalhes}</small>` : ''}</span>
+            <span class="mesa-acao__dado" aria-hidden="true">🎲</span>
+          </button>`;
+        })}
+      </div>`;
+    }).filter(Boolean);
+    return grupos.length ? grupos : html`<p class="ficha-vazio">Nenhuma ação: equipe armas ou dê nome às técnicas e magias na ficha.</p>`;
+  }
+
+  function painel(s) {
+    const v = s.vitals;
+    const token = sanitizeImageSrc(s.token) || sanitizeImageSrc(s.portrait);
+    const custos = computeDynamicCosts();
+    return html`<div class="mesa">
+      <div class="mesa-barra no-print">
+        <select class="entrada entrada--mini" aria-label="Ficha ativa" data-acao-mudar="ficha.trocar">
+          ${sheetsStore.sheets.map(slot => html`<option value="${slot.id}" ${slot.id === sheetsStore.activeId ? 'selected' : ''}>${slot.data?.info?.name || 'Sem Nome'} (Nv ${slot.data?.info?.level || 1})</option>`)}
+        </select>
+        ${cru(renderUndoButtonsHTML())}
+        <button type="button" class="btn btn--pequeno" data-acao="mesa.ficha" title="Voltar à ficha completa">📜 Ficha</button>
+      </div>
+
+      <section class="mesa-cabeca janela">
+        <div class="mesa-cabeca__token">${token ? html`<img src="${token}" alt="">` : html`<span aria-hidden="true">🧙</span>`}</div>
+        <div class="mesa-cabeca__texto">
+          <h2 class="mesa-cabeca__nome">${s.info.name || 'Sem nome'}</h2>
+          <p class="mesa-cabeca__linha">Nv ${s.info.level} • ${[s.info.race, s.info.mainClass].filter(Boolean).join(' • ')}</p>
+          <p class="ficha-ident__chips">
+            ${C.Chip({ texto: `🛡️ DEF ${v.def}` })} ${C.Chip({ texto: `💨 ESQ ${v.esq}` })} ${C.Chip({ texto: `👁️ PP ${v.pp}` })} ${C.Chip({ texto: `👑 ${v.heroPoints}`, tom: 'ouro' })}
+          </p>
+        </div>
+      </section>
+
+      <section class="janela mesa-vitais">
+        <div class="janela__corpo">
+          ${medidor('hp', 'HP', v.hpCur, v.hpMax)}
+          ${medidor('mp', 'MP', v.mpCur, v.mpMax)}
+          ${medidor('pa', 'PA', v.paCur, v.paMax)}
+        </div>
+      </section>
+
+      <section class="janela">
+        <h3 class="janela__titulo">Efeitos</h3>
+        <div class="janela__corpo mesa-efeitos">
+          <div class="mesa-efeitos__lista">${cru(renderEffectChipsHTML(s))}</div>
+          <div class="no-print">${cru(renderSearchPicker('tbl-effect-table', effectPickerOptions(s), id => addEffectFromPicker(id), { placeholder: '＋ efeito', inputCls: 'text-emerald-200' }))}</div>
+        </div>
+      </section>
+
+      <div class="mesa-rapidos no-print">
+        <button type="button" class="btn" data-acao="mesa.rodada" title="Próxima rodada: soma o PA Regen">⏭️ Rodada (+${num(v.paRegen)} PA)</button>
+        <button type="button" class="btn" data-acao="mesa.custo" title="Descontar da ficha o custo da última ação">⚡ −${custos.finalPA} PA • −${custos.finalMP} MP</button>
+        <button type="button" class="btn btn--primario" data-acao="mesa.iniciativa">🏁 Iniciativa</button>
+      </div>
+
+      ${ultimaRolagem()}
+
+      <section class="janela">
+        <h3 class="janela__titulo">Ações</h3>
+        <div class="janela__corpo mesa-acoes">${acoes(s)}</div>
+      </section>
+
+      <section class="janela">
+        <h3 class="janela__titulo">🎯 Testes rápidos</h3>
+        <div class="janela__corpo ficha-lista">
+          <div class="mesa-atributos">
+            ${ATRIBUTOS.map(k => html`<button type="button" class="mesa-atributo" data-acao="mesa.atributo" data-arg="${k}" aria-label="Teste de ${k}"><b>${k}</b><small>${formatMod(calcBitsWorldModifier(s.attributes[k] ?? 5))}</small></button>`)}
+          </div>
+          <div class="mesa-comp">
+            <select class="entrada entrada--mini" aria-label="Competência" data-acao-mudar="mesa.compEscolher">
+              <option value="-1">Competência...</option>
+              ${(s.competencies || []).map((c, i) => html`<option value="${i}" ${tableCompIdx === i ? 'selected' : ''}>${c.name} (${num(c.level) >= 0 ? '+' : ''}${c.level} • ${c.attr})</option>`)}
+            </select>
+            <button type="button" class="btn btn--primario btn--icone" data-acao="mesa.comp" aria-label="Rolar competência" title="Rolar competência">🎲</button>
+          </div>
+        </div>
+      </section>
+    </div>`;
+  }
+
+  M.render = () => {
+    setHeaderIcon('📱');
+    $('current-section-title').textContent = 'Modo Mesa';
+    $('current-section-subtitle').textContent = 'Ficha enxuta para jogar pelo celular: vida, efeitos, ações e testes num toque';
+    $('subcategory-tabs').classList.add('hidden');
+    $('header-actions-bar').classList.add('hidden');
+    if (typeof simAnimatePending !== 'undefined' && simAnimatePending) simAnimatePending = false;
+    $('content-area').innerHTML = String(painel(playerSheet));
+  };
+
+  // ------------------------------------------------------------------ ações
+  const A = BW.ui.acao;
+  A('mesa.vital', arg => { const [tipo, d] = String(arg).split('|'); tableAdjust(tipo, Number(d)); });
+  A('mesa.rodada', () => advanceSimulatorRound());
+  A('mesa.custo', () => applyCalculatedCostsToSheet());
+  A('mesa.iniciativa', () => tableRollInitiative());
+  A('mesa.acao', uid => tableRollSource(uid));
+  A('mesa.atributo', k => tableRollAttr(k));
+  A('mesa.compEscolher', (_, el) => { tableCompIdx = Number(el.value); });
+  A('mesa.comp', () => tableRollComp());
+  A('mesa.ficha', () => openCharacterSheetView());
+})();
+
+</script>
+
+<script>
 // === legacy/a11y.js ===
 // =========================================================================
 // ACESSIBILIDADE (camada única para o app inteiro)
@@ -11628,18 +12054,24 @@ function switchSheetSlot(slotId) {
 }
 
 function getEnergyStateInfo(val) {
-  const v = Number(val) ?? 3;
-  if (v >= 3) return { label: 'Energizado', effect: '+50% EXP', expMult: 1.5, difDelta: 0, failInjuryWeight: 1, color: 'text-emerald-300', border: 'border-emerald-500/60', bg: 'bg-emerald-950/40' };
-  if (v >= 1) return { label: 'Normal', effect: 'Sem bônus', expMult: 1.0, difDelta: 0, failInjuryWeight: 1, color: 'text-cyan-300', border: 'border-cyan-500/50', bg: 'bg-cyan-950/30' };
-  if (v === 0) return { label: 'Cansado', effect: 'Dificuldade +2', expMult: 1.0, difDelta: 2, failInjuryWeight: 1, color: 'text-amber-300', border: 'border-amber-500/60', bg: 'bg-amber-950/40' };
-  return { label: 'Exausto', effect: 'Dif +2 • -50% EXP • Falha=2 Lesão', expMult: 0.5, difDelta: 2, failInjuryWeight: 2, color: 'text-rose-300', border: 'border-rose-500/70', bg: 'bg-rose-950/50' };
+  const e = BW.core.estadoEnergia(val);
+  const cor = {
+    Energizado: ['text-emerald-300', 'border-emerald-500/60', 'bg-emerald-950/40'],
+    Normal: ['text-cyan-300', 'border-cyan-500/50', 'bg-cyan-950/30'],
+    Cansado: ['text-amber-300', 'border-amber-500/60', 'bg-amber-950/40'],
+    Exausto: ['text-rose-300', 'border-rose-500/70', 'bg-rose-950/50']
+  }[e.label];
+  return { ...e, color: cor[0], border: cor[1], bg: cor[2] };
 }
 
 function getMoodStateInfo(val) {
-  const v = Number(val) ?? 3;
-  if (v >= 2) return { label: 'Bom Humor', effect: '+3 nos testes', testMod: 3, color: 'text-emerald-300', border: 'border-emerald-500/60', bg: 'bg-emerald-950/40' };
-  if (v >= 0) return { label: 'Normal', effect: 'Sem bônus (0)', testMod: 0, color: 'text-slate-200', border: 'border-slate-600', bg: 'bg-slate-900/50' };
-  return { label: 'Mal Humor', effect: '-3 nos testes', testMod: -3, color: 'text-rose-300', border: 'border-rose-500/70', bg: 'bg-rose-950/50' };
+  const h = BW.core.estadoHumor(val);
+  const cor = {
+    'Bom Humor': ['text-emerald-300', 'border-emerald-500/60', 'bg-emerald-950/40'],
+    Normal: ['text-slate-200', 'border-slate-600', 'bg-slate-900/50'],
+    'Mal Humor': ['text-rose-300', 'border-rose-500/70', 'bg-rose-950/50']
+  }[h.label];
+  return { ...h, color: cor[0], border: cor[1], bg: cor[2] };
 }
 
 function addNewSheetSlot(sheetData, switchTo = true) {
@@ -12962,13 +13394,7 @@ function patchEffectsIntoBook(data) {
 const DEATH_DOOR_MAX = 5;
 
 // Golpe que leva a 0 HP: > 50% do HP máximo = +3 falhas; > 25% = +2
-function bwDeathFallExtra(dmg, hpMax) {
-  const max = Number(hpMax) || 0;
-  if (max <= 0 || !(dmg > 0)) return 0;
-  if (dmg > max * 0.5) return 3;
-  if (dmg > max * 0.25) return 2;
-  return 0;
-}
+function bwDeathFallExtra(dmg, hpMax) { return BW.core.quedaPortaDaMorte(dmg, hpMax); }
 
 function bwDeathReset(v) {
   v.deathSuccess = 0;
@@ -15850,67 +16276,19 @@ function confirmResetDatabase() {
 // === legacy/sheet.js ===
 // =========================================================================
 // CÁLCULOS DA FICHA, MÚLTIPLOS SLOTS, BARRAS VISUAIS & DESCANSOS
+// As fórmulas puras moram em core/ficha.js (BW.core); os nomes abaixo repassam.
 // =========================================================================
-function calcBitsWorldModifier(val) {
-  const v = Number(val) || 0;
-  if (v <= 2) return -4;
-  if (v <= 4) return -3;
-  if (v <= 6) return -2;
-  if (v <= 8) return -1;
-  if (v === 9) return 0;
-  return (v - 9) * 0.5;
-}
+function calcBitsWorldModifier(val) { return BW.core.modificador(val); }
 
-function formatMod(mod) {
-  return mod > 0 ? `+${mod}` : `${mod}`;
-}
+function formatMod(mod) { return BW.core.formatarMod(mod); }
 
-function calcRecommendedSlots(attrVal) {
-  const v = Number(attrVal) || 0;
-  const extras = [];
-  if (v >= 10) extras.push('D');
-  if (v >= 14) extras.push('D');
-  if (v >= 18) extras.push('C');
-  if (v >= 22) extras.push('C');
-  if (v >= 26) extras.push('B');
-  return extras;
-}
+function calcRecommendedSlots(attrVal) { return BW.core.slotsPorAtributo(attrVal); }
 
-function getMasteryBonusFromLevel(lvl) {
-  const map = { 0: -3, 1: 0, 2: 1, 3: 2, 4: 3 };
-  return map[Number(lvl)] ?? 0;
-}
+function getMasteryBonusFromLevel(lvl) { return BW.core.bonusMaestria(lvl); }
 
-function calcExtraBagWeightKg(bag) {
-  let usedKg = 0;
-  ((bag && bag.items) || []).forEach(it => {
-    const qty = Math.max(0, Number(it.qty) || 0);
-    const w = parseFloat(String(it.weight || '0').replace(',', '.')) || 0;
-    usedKg += qty * Math.max(0, w);
-  });
-  return Math.round(usedKg * 100) / 100;
-}
+function calcExtraBagWeightKg(bag) { return BW.core.pesoMochila(bag); }
 
-function calcCarryCapacityKg(sheet) {
-  const inv = sheet.inventoryData || { carryAttr: 'FOR' };
-  const attrKey = inv.carryAttr || 'FOR';
-  const attrVal = Number(sheet.attributes[attrKey]) || 5;
-  const maxKg = Math.max(10, attrVal * 3);
-  let usedKg = 0;
-  (inv.weightedItems || []).forEach(it => {
-    const qty = Math.max(0, Number(it.qty) || 0);
-    const w = parseFloat(String(it.weight || '0').replace(',', '.')) || 0;
-    usedKg += qty * Math.max(0, w);
-  });
-  (inv.extraBags || []).forEach(bag => {
-    if (bag && bag.countsCarry) {
-      usedKg += calcExtraBagWeightKg(bag);
-    }
-  });
-  usedKg = Math.round(usedKg * 100) / 100;
-  const pct = maxKg > 0 ? Math.min(100, Math.round((usedKg / maxKg) * 100)) : 0;
-  return { attrKey, attrVal, usedKg, maxKg, pct, overloaded: usedKg > maxKg };
-}
+function calcCarryCapacityKg(sheet) { return BW.core.carga(sheet); }
 
 function syncStickyHeaderOffset() {
   const header = document.querySelector('main > header');
@@ -17284,18 +17662,9 @@ function itemHasUse(it) {
 }
 
 // Durabilidade em texto livre: "8/10", "8 / 10" ou "8"
-function parseDurability(str) {
-  const t = String(str ?? '').trim();
-  let m = t.match(/^(-?\d+)\s*\/\s*(\d+)/);
-  if (m) return { cur: Number(m[1]), max: Number(m[2]) };
-  m = t.match(/^(-?\d+)$/);
-  if (m) return { cur: Number(m[1]), max: null };
-  return null;
-}
+function parseDurability(str) { return BW.core.lerDurabilidade(str); }
 
-function formatDurability(d) {
-  return d.max !== null && d.max !== undefined ? `${d.cur}/${d.max}` : `${d.cur}`;
-}
+function formatDurability(d) { return BW.core.escreverDurabilidade(d); }
 
 // ---------- moedas ----------
 const BW_DEFAULT_CURRENCY = 'B$';
@@ -18471,27 +18840,11 @@ function computeExpectedSlots(sheet, extraBonus) {
   return res;
 }
 
-function countFilledSlots(list) {
-  return (list || []).filter(x => String(x?.name || '').trim()).length;
-}
+function countFilledSlots(list) { return BW.core.slotsPreenchidos(list); }
 
-function slotSummaryText(expected, list, extraAny) {
-  const total = expected.length + (extraAny || 0);
-  const filled = countFilledSlots(list);
-  const free = total - filled;
-  return { total, filled, free };
-}
+function slotSummaryText(expected, list, extraAny) { return BW.core.resumoSlots(expected, list, extraAny); }
 
-function paFormulas(a) {
-  const n = k => Number(a[k]) || 0;
-  const paMax = Math.min(20, Math.max(8, 8 + Math.floor(n('VIT') / 3) + Math.floor(n('MEN') / 5)));
-  return {
-    paMax,
-    paInit: Math.min(paMax, Math.max(6, Math.floor((n('DES') + n('CON')) / 2))), // nunca passa do Máximo
-
-    paRegen: Math.max(4, Math.floor((n('AGI') + n('INT')) / 3))
-  };
-}
+function paFormulas(a) { return BW.core.formulasPA(a); }
 
 function pointKindLabel(kind, long) {
   if (kind === 'tech') return long ? '🗡️ Técnica' : 'pt. Técnica';
@@ -26235,8 +26588,8 @@ function renderMenuView() {
 // QUALIDADE DE VIDA (v5.4)
 //  1) Desfazer / Refazer na ficha (Ctrl+Z / Ctrl+Y) — guarda até 40 passos
 //  2) Backup completo (todas as fichas + livro + simulador) com lembrete
-//  3) Impressão bonita da ficha (layout próprio em A4, com token e cristais)
-//  4) Modo Mesa: ficha enxuta para celular durante o jogo
+//  3) Impressão da ficha (o layout A4 fica em screens/ficha-impressa.js)
+//  4) Modo Mesa: rolagens e ajustes (a tela fica em screens/mesa.js)
 // =========================================================================
 
 // ------------------------------------------------------------------ 1) UNDO
@@ -26590,102 +26943,9 @@ function tableAdjust(kind, delta) {
   else if (currentView === 'MULTIPLAYER' && typeof renderMultiplayerView === 'function') renderMultiplayerView();
 }
 
-// Painel reutilizado pelo Modo Mesa e pelo Multiplayer (ficha própria)
-function renderTablePanelHTML(s, opts = {}) {
-  const v = s.vitals;
-  const pct = (a, b) => Math.max(0, Math.min(100, Math.round(((Number(a) || 0) / Math.max(1, Number(b) || 1)) * 100)));
-  const latest = simState.history[0];
-  const sources = getSimSources();
-  const groups = [
-    ['weapons', '⚔️ Ataques & Armas'], ['techniques', '🗡️ Técnicas'], ['spells', '🔮 Magias'],
-    ['classSkills', '🛡️ Classe'], ['raceSkills', '🧬 Raça'], ['sourceSkills', '✨ Fontes']
-  ];
-  const token = sanitizeImageSrc(s.token) || sanitizeImageSrc(s.portrait);
-  const costs = computeDynamicCosts();
-  const bar = (kind, icon, cur, max, cls) => `
-    <div class="bw-tbl-bar ${cls}">
-      <div class="bw-tbl-bar-top"><span>${icon}</span><b>${esc(cur)}/${esc(max)}</b></div>
-      <div class="bw-tbl-track"><i style="width:${pct(cur, max)}%"></i></div>
-      <div class="bw-tbl-btns">
-        <button type="button" onclick="tableAdjust('${kind}', -5)">−5</button><button type="button" onclick="tableAdjust('${kind}', -1)">−1</button>
-        <button type="button" onclick="tableAdjust('${kind}', 1)">+1</button><button type="button" onclick="tableAdjust('${kind}', 5)">+5</button>
-      </div>
-    </div>`;
-  return `
-    <div class="bw-tbl">
-      <div class="bw-tbl-head">
-        <div class="bw-tbl-token">${token ? `<img src="${esc(token)}" alt="">` : '🧙'}</div>
-        <div class="min-w-0 flex-1">
-          <b>${esc(s.info.name || 'Sem nome')}</b>
-          <small>Nv ${esc(s.info.level)} • ${esc([s.info.race, s.info.mainClass].filter(Boolean).join(' • '))}</small>
-          <small>🛡️ DEF ${esc(v.def)} • 💨 ESQ ${esc(v.esq)} • 👁️ PP ${esc(v.pp)} • 👑 ${esc(v.heroPoints)}</small>
-        </div>
-        ${opts.hideNav ? '' : `<button type="button" onclick="openCharacterSheetView()" class="bw-tbl-mini">📜</button>`}
-      </div>
-      ${bar('hp', '❤️ HP', v.hpCur, v.hpMax, 'is-hp')}
-      ${bar('mp', '💧 MP', v.mpCur, v.mpMax, 'is-mp')}
-      ${bar('pa', '⚡ PA', v.paCur, v.paMax, 'is-pa')}
-      <div class="bw-tbl-fx">
-        ${renderEffectChipsHTML(s)}
-        <div class="bw-tbl-fx-add">${renderSearchPicker(`tbl-effect-${opts.pickerId || 'x'}`, effectPickerOptions(s), (id) => addEffectFromPicker(id), { placeholder: '＋ efeito', inputCls: 'text-emerald-200' })}</div>
-      </div>
-      <div class="bw-tbl-quick">
-        ${opts.hideRound ? '' : `<button type="button" onclick="advanceSimulatorRound()">⏭️ Rodada (+${esc(v.paRegen)} PA)</button>`}
-        <button type="button" onclick="applyCalculatedCostsToSheet()" title="Descontar da ficha o custo da última ação">⚡ −${costs.finalPA} PA • −${costs.finalMP} MP</button>
-        ${opts.hideInit ? '' : '<button type="button" onclick="tableRollInitiative()">🏁 Iniciativa</button>'}
-      </div>
-      ${latest ? `
-        <div class="bw-tbl-last ${latest.isCritSuccess ? 'is-crit' : latest.isCritFail ? 'is-fail' : ''}">
-          <div><small>${esc(latest.label)}</small><b>${esc(latest.totalTest)}</b>${latest.isCritSuccess ? '<em>CRÍTICO!</em>' : latest.isCritFail ? '<em>Falha crítica</em>' : ''}</div>
-          ${latest.mode !== 'teste' && latest.finalDamage !== undefined ? `<div><small>${latest.mode === 'cura' ? 'Cura' : latest.mode === 'escudo' ? 'Escudo' : 'Dano'}</small><b>${esc(latest.finalDamage)}</b></div>` : ''}
-          <p>${esc(latest.testBreakdown || '')}</p>
-        </div>` : ''}
-      <div class="bw-tbl-actions">
-        ${groups.map(([g, label]) => {
-          const list = sources.filter(x => x.group === g);
-          if (!list.length) return '';
-          return `<div class="bw-tbl-group"><h4>${label}</h4>${list.map(src => {
-            const pr = getRollProfile(src);
-            return `<button type="button" class="bw-tbl-act" onclick="${opts.rollFn || 'tableRollSource'}('${escJs(src.uid)}')" title="${esc(src.obj.desc || src.obj.notes || '')}">
-              <span class="bw-tbl-act-ic">${src.obj.icon ? renderIconHTML(src.obj.icon, '⚔️', 20) : (SIM_MODES[pr.mode]?.icon || '🎲')}</span>
-              <span class="min-w-0 flex-1"><b>${esc(src.obj.name)}</b><small>${src.obj.rank ? `Rank ${esc(src.obj.rank)} • ` : ''}${pr.costPA ? `${pr.costPA} PA` : ''}${pr.costMP ? ` • ${pr.costMP} MP` : ''}${pr.dmgDice ? ` • ${esc(pr.dmgDice)}` : ''}</small></span>
-              <span class="bw-tbl-act-roll">🎲</span>
-            </button>`;
-          }).join('')}</div>`;
-        }).join('') || '<p class="text-[11px] text-slate-400 italic">Nenhuma ação: equipe armas ou dê nome às técnicas e magias na ficha.</p>'}
-      </div>
-      <div class="bw-tbl-tests">
-        <h4>🎯 Testes rápidos</h4>
-        <div class="bw-tbl-attrs">${['FOR', 'VIT', 'AGI', 'DES', 'INT', 'MEN', 'CON', 'SOR'].map(k => `<button type="button" onclick="tableRollAttr('${k}')"><b>${k}</b><small>${formatMod(calcBitsWorldModifier(s.attributes[k] ?? 5))}</small></button>`).join('')}</div>
-        <div class="flex gap-1.5 mt-1.5">
-          <select onchange="tableCompIdx = Number(this.value)" class="sheet-input flex-1 text-xs">
-            <option value="-1">Competência...</option>
-            ${(s.competencies || []).map((c, i) => `<option value="${i}" ${tableCompIdx === i ? 'selected' : ''}>${esc(c.name)} (+${esc(c.level)} • ${esc(c.attr)})</option>`).join('')}
-          </select>
-          <button type="button" onclick="tableRollComp()" class="mmo-btn-gold px-3 rounded text-xs font-bold">🎲</button>
-        </div>
-      </div>
-    </div>`;
-}
-
+// A tela do Modo Mesa é desenhada por screens/mesa.js; este nome continua valendo.
 function renderTableModeView() {
-  setHeaderIcon('📱');
-  document.getElementById('current-section-title').textContent = 'Modo Mesa';
-  document.getElementById('current-section-subtitle').textContent = 'Ficha enxuta para jogar pelo celular: vida, efeitos, ações e testes num toque';
-  document.getElementById('subcategory-tabs').classList.add('hidden');
-  document.getElementById('header-actions-bar').classList.add('hidden');
-  const anim = typeof simAnimatePending !== 'undefined' && simAnimatePending;
-  if (anim) simAnimatePending = false;
-  document.getElementById('content-area').innerHTML = `
-    <div class="bw-tbl-wrap">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <select onchange="switchSheetSlot(this.value)" class="sheet-input text-xs font-bold text-amber-200 flex-1">
-          ${sheetsStore.sheets.map(slot => `<option value="${esc(slot.id)}" ${slot.id === sheetsStore.activeId ? 'selected' : ''}>${esc(slot.data?.info?.name || 'Sem Nome')} (Nv ${slot.data?.info?.level || 1})</option>`).join('')}
-        </select>
-        ${renderUndoButtonsHTML()}
-      </div>
-      ${renderTablePanelHTML(playerSheet, { pickerId: 'table' })}
-    </div>`;
+  BW.telas.mesa.render();
 }
 
 </script>

@@ -41,12 +41,6 @@
 
   let abaAtual = 'combate';
 
-  // Afinidade física é rara: só aparece se não for Neutro (ex.: veio da raça) ou se o jogador a adicionou
-  BW.core.temAfinidadeFisica = s => {
-    const f = s.elements?.fisico;
-    return !!f && (f.visible === true || (f.affinity || 'Neutro') !== 'Neutro');
-  };
-
   const sinal = n => (Number(n) > 0 ? '+' : '') + n;
   const sinalMod = m => (m > 0 ? 'pos' : m < 0 ? 'neg' : 'zero');
   const num = v => Number(v) || 0;

@@ -254,6 +254,29 @@ check('ataque corporal: novo, dado ▲, nome, atributo e remover', equipo.dado &
 check('progressão: +EXP soma Pontos de Maestria; pontos de habilidade', equipo.exp && equipo.pontos, equipo);
 check('história e personalidade gravam pela caixa nova', equipo.historia && equipo.personalidade, equipo);
 
+// Modo Mesa no visual novo
+const mesa = await ev(`(() => {
+  const q = s => document.querySelector(s);
+  document.querySelector('[data-acao="ficha.mesa"]').click();
+  const r = { view: currentView, legado: !document.querySelector('.bw-tbl'), acoes: document.querySelectorAll('.mesa-acao').length };
+  playerSheet.vitals.hpCur = playerSheet.vitals.hpMax; savePlayerSheet(); renderTableModeView();
+  q('[data-acao="mesa.vital"][data-arg="hp|-5"]').click();
+  r.hp = playerSheet.vitals.hpCur === playerSheet.vitals.hpMax - 5 && q('.mesa-vital .medidor__num').textContent === playerSheet.vitals.hpCur + '/' + playerSheet.vitals.hpMax;
+  const nHist = simState.history.length;
+  q('[data-acao="mesa.atributo"][data-arg="FOR"]').click();
+  r.teste = simState.history.length === nHist + 1 && !!q('.mesa-ultima') && q('.mesa-ultima').textContent.includes('FOR');
+  const sel = q('[data-acao-mudar="mesa.compEscolher"]');
+  sel.value = '0'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+  q('[data-acao="mesa.comp"]').click();
+  r.comp = simState.history.length === nHist + 2 && q('.mesa-ultima').textContent.includes(playerSheet.competencies[0].name);
+  q('[data-acao="mesa.ficha"]').click();
+  r.volta = currentView === 'SHEET';
+  return r;
+})()`);
+check('Modo Mesa abre no visual novo com as ações da ficha', mesa.view === 'TABLE' && mesa.legado && mesa.acoes > 0, mesa);
+check('Modo Mesa: HP −5, teste de atributo e de competência', mesa.hp && mesa.teste && mesa.comp, mesa);
+check('Modo Mesa volta para a ficha', mesa.volta, mesa);
+
 // Ficha impressa (A4): cheia e em branco
 const a4 = await ev(`(() => {
   const cheia = BW.telas.fichaImpressa.html(playerSheet);

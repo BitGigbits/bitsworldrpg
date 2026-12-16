@@ -1,66 +1,18 @@
 // =========================================================================
 // CÁLCULOS DA FICHA, MÚLTIPLOS SLOTS, BARRAS VISUAIS & DESCANSOS
+// As fórmulas puras moram em core/ficha.js (BW.core); os nomes abaixo repassam.
 // =========================================================================
-function calcBitsWorldModifier(val) {
-  const v = Number(val) || 0;
-  if (v <= 2) return -4;
-  if (v <= 4) return -3;
-  if (v <= 6) return -2;
-  if (v <= 8) return -1;
-  if (v === 9) return 0;
-  return (v - 9) * 0.5;
-}
+function calcBitsWorldModifier(val) { return BW.core.modificador(val); }
 
-function formatMod(mod) {
-  return mod > 0 ? `+${mod}` : `${mod}`;
-}
+function formatMod(mod) { return BW.core.formatarMod(mod); }
 
-function calcRecommendedSlots(attrVal) {
-  const v = Number(attrVal) || 0;
-  const extras = [];
-  if (v >= 10) extras.push('D');
-  if (v >= 14) extras.push('D');
-  if (v >= 18) extras.push('C');
-  if (v >= 22) extras.push('C');
-  if (v >= 26) extras.push('B');
-  return extras;
-}
+function calcRecommendedSlots(attrVal) { return BW.core.slotsPorAtributo(attrVal); }
 
-function getMasteryBonusFromLevel(lvl) {
-  const map = { 0: -3, 1: 0, 2: 1, 3: 2, 4: 3 };
-  return map[Number(lvl)] ?? 0;
-}
+function getMasteryBonusFromLevel(lvl) { return BW.core.bonusMaestria(lvl); }
 
-function calcExtraBagWeightKg(bag) {
-  let usedKg = 0;
-  ((bag && bag.items) || []).forEach(it => {
-    const qty = Math.max(0, Number(it.qty) || 0);
-    const w = parseFloat(String(it.weight || '0').replace(',', '.')) || 0;
-    usedKg += qty * Math.max(0, w);
-  });
-  return Math.round(usedKg * 100) / 100;
-}
+function calcExtraBagWeightKg(bag) { return BW.core.pesoMochila(bag); }
 
-function calcCarryCapacityKg(sheet) {
-  const inv = sheet.inventoryData || { carryAttr: 'FOR' };
-  const attrKey = inv.carryAttr || 'FOR';
-  const attrVal = Number(sheet.attributes[attrKey]) || 5;
-  const maxKg = Math.max(10, attrVal * 3);
-  let usedKg = 0;
-  (inv.weightedItems || []).forEach(it => {
-    const qty = Math.max(0, Number(it.qty) || 0);
-    const w = parseFloat(String(it.weight || '0').replace(',', '.')) || 0;
-    usedKg += qty * Math.max(0, w);
-  });
-  (inv.extraBags || []).forEach(bag => {
-    if (bag && bag.countsCarry) {
-      usedKg += calcExtraBagWeightKg(bag);
-    }
-  });
-  usedKg = Math.round(usedKg * 100) / 100;
-  const pct = maxKg > 0 ? Math.min(100, Math.round((usedKg / maxKg) * 100)) : 0;
-  return { attrKey, attrVal, usedKg, maxKg, pct, overloaded: usedKg > maxKg };
-}
+function calcCarryCapacityKg(sheet) { return BW.core.carga(sheet); }
 
 function syncStickyHeaderOffset() {
   const header = document.querySelector('main > header');

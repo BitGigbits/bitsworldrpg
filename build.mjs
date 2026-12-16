@@ -28,6 +28,7 @@ const jsOrder = [
   'legacy/diag.js',     // primeiro: registra falhas desde o início
   // ---- v1.0: base nova (BW.*) ----
   'ui/bw.js',           // cria o objeto BW
+  'core/ficha.js',      // regras puras da ficha (BW.core)
   'ui/html.js',         // html`` com escape
   'ui/actions.js',      // cliques por data-acao
   'ui/icons.js',        // ícones da interface
@@ -38,6 +39,7 @@ const jsOrder = [
   'screens/ficha-blocos.js', // abas de listas da ficha (perícias, habilidades, slots)
   'screens/ficha-equipo.js', // inventário, ataques básicos, progressão e galeria
   'screens/ficha-impressa.js', // ficha A4 para imprimir / PDF
+  'screens/mesa.js',    // Modo Mesa (#mesa)
   // ---- código antigo, migrado tela a tela nas fases F2–F6 ----
   'legacy/a11y.js',     // acessibilidade: observa a página desde o início
   'legacy/storage.js',
