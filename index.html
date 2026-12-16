@@ -1842,6 +1842,7 @@ input.bw-no-spin { -moz-appearance: textfield; appearance: textfield; }
   --z-rail: 45;            /* acima do fundo escuro da gaveta: o trilho continua clicável */
   --z-drawer: 40;
   --z-modal: 50;
+  --z-menu: 55;            /* listas flutuantes (seletor com busca) por cima das janelas */
   --z-toast: 60;
 
   /* ---- Movimento ---- */
@@ -2872,6 +2873,52 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
   .medalhao__disco svg { width: 22px; height: 22px; }
   .medalhao__nome { max-width: 72px; padding-inline: 3px; font-size: 10px; overflow-wrap: normal; } /* quebra só entre palavras */
 }
+
+/* === styles/components/seletor.css === */
+/* =========================================================================
+   PADRÃO: SELETOR COM BUSCA (ui/seletor.js)
+   .seletor                 caixa do campo
+     .seletor__campo        o input (clique ou digite para buscar)
+     .seletor__seta         ▾ à direita
+   .seletor-painel          lista flutuante única (#seletor-painel, fixa no body)
+     .seletor__opcao(.is-ativa)  uma opção (destacada pelo teclado ou mouse)
+     .seletor__icone __nome __tem (✓ na ficha) __grupo __vazio
+   ========================================================================= */
+.seletor { position: relative; min-width: 0; }
+.seletor__campo { padding-right: 28px; cursor: pointer; }
+.seletor__seta { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); color: var(--ouro-400); font-size: var(--t-xs); pointer-events: none; }
+
+.seletor-painel {
+  position: fixed;
+  z-index: var(--z-menu);
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  overflow-y: auto;
+  padding: var(--e-1);
+  background: var(--roxo-950);
+  border: 2px solid var(--latao);
+  border-radius: var(--r-2);
+  box-shadow: var(--sombra-janela);
+}
+.seletor-painel.hidden { display: none; }
+.seletor__opcao {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: 36px;
+  padding: 6px var(--e-2);
+  border-radius: var(--r-1);
+  font: 600 var(--t-sm)/1.25 var(--f-hud);
+  color: var(--tinta);
+  cursor: pointer;
+}
+.seletor__opcao.is-ativa { background: var(--roxo-600); color: var(--ouro-300); box-shadow: inset 3px 0 0 var(--ouro-400); }
+.seletor__icone { display: grid; place-items: center; flex: none; width: 20px; }
+.seletor__nome { flex: 1; min-width: 0; }
+.seletor__tem { margin-left: var(--e-1); font: 700 var(--t-xs)/1 var(--f-hud); font-style: normal; color: var(--sucesso); }
+.seletor__grupo { overflow: hidden; max-width: 45%; font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--bonus); white-space: nowrap; text-overflow: ellipsis; }
+.seletor__vazio { padding: var(--e-3); font: italic 400 var(--t-sm)/1.4 var(--f-texto); color: var(--tinta-3); text-align: center; }
 
 /* === styles/components/toast.css === */
 /* =========================================================================
@@ -9204,6 +9251,176 @@ window.BW = {
 </script>
 
 <script>
+// === ui/seletor.js ===
+// =========================================================================
+// COMPONENTE: SELETOR COM BUSCA (substitui <datalist>; funciona em qualquer navegador)
+//
+//   BW.ui.seletor.html(id, opcoes, aoEscolher, { dica, classe })   → html``
+//     opcoes: [{ value, label, group?, icon?, hint?, owned? }]
+//     aoEscolher(value, opcao): chamado ao escolher (clique, Enter)
+//   BW.ui.seletor.fechar()      fecha a lista aberta
+//   BW.ui.seletor.normalizar(t) texto sem acento e minúsculo (para buscas)
+//
+// O campo é um <input data-seletor="id">; a lista é um painel único fixo no
+// <body> (#seletor-painel), posicionado embaixo (ou em cima, se faltar espaço).
+// Teclado: ↓/↑ andam, Enter escolhe, Esc fecha. Busca por palavras soltas no
+// nome, no grupo e na dica. Mostra no máximo 250 opções.
+// Nome antigo: renderSearchPicker(id, options, onPick, { placeholder, inputCls }).
+// =========================================================================
+(() => {
+  const { html, cru } = BW.ui;
+  const S = BW.ui.seletor = {};
+  const MAX = 250;
+  const registro = {};   // id → { opcoes, aoEscolher }
+  let ativo = null;      // { id, campo, filtradas, destaque }
+
+  S.normalizar = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+  S.html = (id, opcoes, aoEscolher, { dica = '🔍 Clique ou digite para buscar...', classe = '' } = {}) => {
+    registro[id] = { opcoes: opcoes || [], aoEscolher };
+    return html`<div class="seletor">
+      <input type="text" id="picker-${id}" class="entrada entrada--mini seletor__campo ${classe}" data-seletor="${id}"
+        autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="seletor-painel" aria-autocomplete="list"
+        placeholder="${dica} (${(opcoes || []).length})" aria-label="${dica}">
+      <span class="seletor__seta" aria-hidden="true">▾</span>
+    </div>`;
+  };
+
+  function painel() {
+    let p = document.getElementById('seletor-painel');
+    if (!p) {
+      p = document.createElement('div');
+      p.id = 'seletor-painel';
+      p.className = 'seletor-painel hidden no-print';
+      p.setAttribute('role', 'listbox');
+      p.setAttribute('data-runtime-ui', '1');
+      // mousedown (e não click): escolhe antes de o campo perder o foco
+      p.addEventListener('mousedown', ev => {
+        const op = ev.target.closest('[data-i]');
+        ev.preventDefault();
+        if (op) escolher(Number(op.dataset.i));
+      });
+      p.addEventListener('mousemove', ev => {
+        const op = ev.target.closest('[data-i]');
+        if (op && ativo && Number(op.dataset.i) !== ativo.destaque) destacar(Number(op.dataset.i));
+      });
+      document.body.appendChild(p);
+    }
+    return p;
+  }
+
+  function abrir(id, campo) {
+    if (!registro[id]) return;
+    if (ativo && ativo.id === id && ativo.campo === campo) { posicionar(); return; }
+    ativo = { id, campo, filtradas: [], destaque: 0 };
+    campo.setAttribute('aria-expanded', 'true');
+    filtrar(campo.value);
+  }
+
+  function filtrar(texto) {
+    if (!ativo) return;
+    const palavras = S.normalizar(texto).split(/\s+/).filter(Boolean);
+    ativo.filtradas = registro[ativo.id].opcoes.filter(op => {
+      if (!palavras.length) return true;
+      const tudo = S.normalizar(`${op.label} ${op.group || ''} ${op.hint || ''}`);
+      return palavras.every(p => tudo.includes(p));
+    });
+    ativo.destaque = 0;
+    desenhar();
+  }
+
+  function desenhar() {
+    const p = painel();
+    if (!ativo) { p.classList.add('hidden'); return; }
+    const lista = ativo.filtradas.slice(0, MAX);
+    p.innerHTML = String(lista.length
+      ? html`${lista.map((op, i) => html`<div class="seletor__opcao ${i === ativo.destaque ? 'is-ativa' : ''}" role="option" aria-selected="${String(i === ativo.destaque)}" data-i="${i}">
+          ${op.icon ? html`<span class="seletor__icone">${cru(renderIconHTML(op.icon, '', 18))}</span>` : ''}
+          <span class="seletor__nome">${op.label}${op.owned ? html` <em class="seletor__tem">✓ na ficha</em>` : ''}</span>
+          ${op.group ? html`<span class="seletor__grupo">${op.group}</span>` : ''}
+        </div>`)}`
+      : html`<div class="seletor__vazio">Nenhum resultado encontrado.</div>`);
+    p.classList.remove('hidden');
+    posicionar();
+  }
+
+  function posicionar() {
+    const p = document.getElementById('seletor-painel');
+    if (!ativo || !p || !document.body.contains(ativo.campo)) { S.fechar(); return; }
+    const r = ativo.campo.getBoundingClientRect();
+    const largura = Math.max(r.width, 280);
+    p.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - largura - 8))}px`;
+    p.style.width = `${largura}px`;
+    const abaixo = window.innerHeight - r.bottom;
+    if (abaixo < 240 && r.top > abaixo) {
+      p.style.top = '';
+      p.style.bottom = `${window.innerHeight - r.top + 2}px`;
+      p.style.maxHeight = `${Math.min(320, r.top - 12)}px`;
+    } else {
+      p.style.bottom = '';
+      p.style.top = `${r.bottom + 2}px`;
+      p.style.maxHeight = `${Math.min(320, abaixo - 12)}px`;
+    }
+  }
+
+  function destacar(i) {
+    if (!ativo) return;
+    ativo.destaque = i;
+    document.querySelectorAll('#seletor-painel .seletor__opcao').forEach(el => {
+      const sim = Number(el.dataset.i) === i;
+      el.classList.toggle('is-ativa', sim);
+      el.setAttribute('aria-selected', String(sim));
+    });
+    const el = document.querySelector('#seletor-painel .seletor__opcao.is-ativa');
+    if (el) el.scrollIntoView({ block: 'nearest' });
+  }
+
+  function escolher(i) {
+    if (!ativo) return;
+    const op = ativo.filtradas[i];
+    const reg = registro[ativo.id];
+    const campo = ativo.campo;
+    campo.value = '';
+    S.fechar();
+    campo.blur();
+    if (op && reg && typeof reg.aoEscolher === 'function') reg.aoEscolher(op.value, op);
+  }
+
+  S.fechar = () => {
+    if (ativo && ativo.campo) ativo.campo.setAttribute('aria-expanded', 'false');
+    ativo = null;
+    const p = document.getElementById('seletor-painel');
+    if (p) p.classList.add('hidden');
+  };
+
+  // ------------------------------------------------------------------ eventos (delegados)
+  const campoDe = ev => (ev.target && ev.target.closest ? ev.target.closest('[data-seletor]') : null);
+  document.addEventListener('focusin', ev => { const c = campoDe(ev); if (c) abrir(c.dataset.seletor, c); });
+  document.addEventListener('click', ev => { const c = campoDe(ev); if (c) abrir(c.dataset.seletor, c); });
+  document.addEventListener('input', ev => { const c = campoDe(ev); if (c && ativo && ativo.campo === c) filtrar(c.value); });
+  document.addEventListener('focusout', ev => {
+    const c = campoDe(ev);
+    if (!c) return;
+    setTimeout(() => { if (ativo && ativo.campo === c && document.activeElement !== c) S.fechar(); }, 120);
+  });
+  // Captura na janela: roda antes do Esc global (que fecha janelas e a gaveta)
+  window.addEventListener('keydown', ev => {
+    const c = campoDe(ev);
+    if (!c) return;
+    if (!ativo || ativo.campo !== c) { if (ev.key === 'ArrowDown') abrir(c.dataset.seletor, c); return; }
+    const ultimo = Math.min(ativo.filtradas.length, MAX) - 1;
+    if (ev.key === 'ArrowDown') { ev.preventDefault(); destacar(Math.min(ultimo, ativo.destaque + 1)); }
+    else if (ev.key === 'ArrowUp') { ev.preventDefault(); destacar(Math.max(0, ativo.destaque - 1)); }
+    else if (ev.key === 'Enter') { ev.preventDefault(); if (ativo.filtradas.length) escolher(ativo.destaque); }
+    else if (ev.key === 'Escape') { ev.stopPropagation(); S.fechar(); c.blur(); }
+  }, true);
+  window.addEventListener('scroll', () => { if (ativo) posicionar(); }, true);
+  window.addEventListener('resize', () => { if (ativo) posicionar(); });
+})();
+
+</script>
+
+<script>
 // === shell/shell.js ===
 // =========================================================================
 // CASCA (v1.0): trilho de medalhões, gaveta, topo, barra de atalhos e rotas.
@@ -13686,180 +13903,16 @@ function iconFieldClear(inputId, previewId, fallback = '📜') {
 }
 
 // -------------------------------------------------------------------------
-// DROPDOWN PESQUISÁVEL (substitui <datalist>, funciona em qualquer navegador)
+// SELETOR COM BUSCA: agora em ui/seletor.js (BW.ui.seletor). Nomes antigos continuam valendo.
 // options: [{ value, label, group?, icon?, hint?, owned? }]
 // -------------------------------------------------------------------------
-const bwPickers = {};
-let bwPickerActive = null; // { id, input, filtered, highlight }
-
-function normalizeSearchText(s) {
-  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-}
+function normalizeSearchText(s) { return BW.ui.seletor.normalizar(s); }
 
 function renderSearchPicker(id, options, onPick, { placeholder = '🔍 Clique ou digite para buscar...', inputCls = '' } = {}) {
-  bwPickers[id] = { options: options || [], onPick };
-  return `
-    <div class="bw-picker">
-      <input type="text" id="picker-${esc(id)}" autocomplete="off" spellcheck="false"
-        placeholder="${esc(placeholder)} (${(options || []).length})"
-        class="sheet-input w-full text-[11px] ${inputCls}"
-        onfocus="bwPickerOpen('${escJs(id)}', this)"
-        onclick="bwPickerOpen('${escJs(id)}', this)"
-        oninput="bwPickerFilter('${escJs(id)}', this.value)"
-        onkeydown="bwPickerKey(event, '${escJs(id)}')"
-        onblur="bwPickerBlur('${escJs(id)}')" />
-      <span class="bw-picker-caret">▾</span>
-    </div>
-  `;
+  return String(BW.ui.seletor.html(id, options, onPick, { dica: placeholder, classe: inputCls }));
 }
 
-function getBwPickerPanel() {
-  let panel = document.getElementById('bw-picker-panel');
-  if (!panel) {
-    panel = document.createElement('div');
-    panel.id = 'bw-picker-panel';
-    panel.setAttribute('data-runtime-ui', '1');
-    panel.className = 'bw-picker-panel hidden no-print';
-    document.body.appendChild(panel);
-  }
-  return panel;
-}
-
-function bwPickerOpen(id, input) {
-  if (!bwPickers[id]) return;
-  if (bwPickerActive && bwPickerActive.id === id && bwPickerActive.input === input) {
-    positionBwPicker();
-    return;
-  }
-  bwPickerActive = { id, input, filtered: [], highlight: 0 };
-  bwPickerFilter(id, input.value);
-}
-
-function bwPickerFilter(id, query) {
-  const picker = bwPickers[id];
-  if (!picker || !bwPickerActive || bwPickerActive.id !== id) return;
-  const tokens = normalizeSearchText(query).split(/\s+/).filter(Boolean);
-  bwPickerActive.filtered = picker.options.filter(opt => {
-    if (tokens.length === 0) return true;
-    const blob = normalizeSearchText(`${opt.label} ${opt.group || ''} ${opt.hint || ''}`);
-    return tokens.every(t => blob.includes(t));
-  });
-  bwPickerActive.highlight = 0;
-  renderBwPickerPanel();
-}
-
-function renderBwPickerPanel() {
-  const panel = getBwPickerPanel();
-  const act = bwPickerActive;
-  if (!act) {
-    panel.classList.add('hidden');
-    return;
-  }
-  const list = act.filtered.slice(0, 250);
-  panel.innerHTML = list.length === 0
-    ? `<div class="bw-picker-empty">Nenhum resultado encontrado.</div>`
-    : list.map((opt, i) => `
-        <div class="bw-picker-opt ${i === act.highlight ? 'is-active' : ''}" data-idx="${i}"
-          onmousedown="event.preventDefault(); bwPickerChoose(${i})"
-          onmouseenter="bwPickerHighlight(${i})">
-          ${opt.icon ? `<span class="bw-picker-icon">${renderIconHTML(opt.icon, '', 18)}</span>` : ''}
-          <span class="bw-picker-label">${esc(opt.label)}${opt.owned ? ' <em class="bw-picker-owned">✓ na ficha</em>' : ''}</span>
-          ${opt.group ? `<span class="bw-picker-group">${esc(opt.group)}</span>` : ''}
-        </div>
-      `).join('');
-  panel.classList.remove('hidden');
-  positionBwPicker();
-}
-
-function positionBwPicker() {
-  const act = bwPickerActive;
-  const panel = document.getElementById('bw-picker-panel');
-  if (!act || !panel || !document.body.contains(act.input)) {
-    closeBwPicker();
-    return;
-  }
-  const rect = act.input.getBoundingClientRect();
-  const width = Math.max(rect.width, 280);
-  const left = Math.min(rect.left, window.innerWidth - width - 8);
-  panel.style.left = `${Math.max(8, left)}px`;
-  panel.style.width = `${width}px`;
-  const spaceBelow = window.innerHeight - rect.bottom;
-  if (spaceBelow < 240 && rect.top > spaceBelow) {
-    panel.style.top = '';
-    panel.style.bottom = `${window.innerHeight - rect.top + 2}px`;
-    panel.style.maxHeight = `${Math.min(320, rect.top - 12)}px`;
-  } else {
-    panel.style.bottom = '';
-    panel.style.top = `${rect.bottom + 2}px`;
-    panel.style.maxHeight = `${Math.min(320, spaceBelow - 12)}px`;
-  }
-}
-
-function bwPickerHighlight(i) {
-  if (!bwPickerActive) return;
-  bwPickerActive.highlight = i;
-  document.querySelectorAll('#bw-picker-panel .bw-picker-opt').forEach(el => {
-    el.classList.toggle('is-active', Number(el.dataset.idx) === i);
-  });
-}
-
-function bwPickerChoose(i) {
-  const act = bwPickerActive;
-  if (!act) return;
-  const opt = act.filtered[i];
-  const picker = bwPickers[act.id];
-  act.input.value = '';
-  closeBwPicker();
-  act.input.blur();
-  if (opt && picker && typeof picker.onPick === 'function') picker.onPick(opt.value, opt);
-}
-
-function bwPickerKey(e, id) {
-  const act = bwPickerActive;
-  if (!act || act.id !== id) {
-    if (e.key === 'ArrowDown') bwPickerOpen(id, e.target);
-    return;
-  }
-  const max = Math.min(act.filtered.length, 250) - 1;
-  if (e.key === 'ArrowDown') {
-    e.preventDefault();
-    bwPickerHighlight(Math.min(max, act.highlight + 1));
-    scrollBwPickerToActive();
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault();
-    bwPickerHighlight(Math.max(0, act.highlight - 1));
-    scrollBwPickerToActive();
-  } else if (e.key === 'Enter') {
-    e.preventDefault();
-    if (act.filtered.length > 0) bwPickerChoose(act.highlight);
-  } else if (e.key === 'Escape') {
-    e.stopPropagation();
-    closeBwPicker();
-    e.target.blur();
-  }
-}
-
-function scrollBwPickerToActive() {
-  const el = document.querySelector('#bw-picker-panel .bw-picker-opt.is-active');
-  if (el) el.scrollIntoView({ block: 'nearest' });
-}
-
-function bwPickerBlur(id) {
-  setTimeout(() => {
-    if (bwPickerActive && bwPickerActive.id === id && document.activeElement !== bwPickerActive.input) {
-      closeBwPicker();
-    }
-  }, 120);
-}
-
-function closeBwPicker() {
-  bwPickerActive = null;
-  const panel = document.getElementById('bw-picker-panel');
-  if (panel) panel.classList.add('hidden');
-}
-
-window.addEventListener('scroll', () => { if (bwPickerActive) positionBwPicker(); }, true);
-window.addEventListener('resize', () => { if (bwPickerActive) positionBwPicker(); });
+function closeBwPicker() { BW.ui.seletor.fechar(); }
 
 </script>
 

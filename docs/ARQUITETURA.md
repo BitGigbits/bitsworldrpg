@@ -55,6 +55,10 @@ tests/                  testes (navegador sem janela) e a foto das regras
 - **CSS de tela:** os arquivos de `styles/screens/` entram em ordem alfabética, e `ficha-equipo.css` vem antes de `ficha.css` ("-" antes de "."). Para sobrescrever uma regra de `ficha.css` num desses arquivos, use um seletor mais forte (ex.: `.ficha-colunas.ficha-colunas--3`).
 - **Mudar uma fórmula:** edite `js/core/ficha.js`, rode `node tests/golden.test.mjs` (vai acusar a mudança) e, se ela for de propósito, grave a foto de novo com `--gravar`.
 - **Mexer na ficha impressa:** `js/screens/ficha-impressa.js` gera o documento A4 inteiro (CSS próprio, tema claro). `buildPrintableSheetHTML` continua existindo porque a Sala do Mestre usa.
+- **Mexer no Livro (Livro, Compêndio, Grimório):** `js/screens/livro.js` desenha os cartões (`.verbete`), as abas de subcategoria, a busca e a janela de leitura. `renderMainContent()` e `openDetailModal()` continuam existindo e só repassam para lá. A Linha do Tempo também usa a janela de leitura (`#detail-modal`).
+- **Mexer no editor do Mestre:** os campos fixos estão em `src/index.html` (`#editor-modal`); abrir e salvar continuam em `grimoire.js` (`openEditorModal`) e `app.js` (submit do formulário). As partes que mudam (dados mecânicos, afinidades, tabela, habilidades, sub-raças e efeitos) são de `js/screens/editor.js`. Cada campo aponta para o dado por um caminho curto no `data-arg`: `m` (mecânica da raça), `h:i` (habilidade i), `r:i` (sub-raça i), `s:i:j` (habilidade j da sub-raça i). Desenhar não cria `mechanics` vazio.
+- **Janelas:** use o padrão `.modal` (`components/modal.css`). Ela aparece tirando `.hidden`; não ponha a classe `flex` nela.
+- **Lista com busca** (escolher efeito, item, vantagem…): `BW.ui.seletor.html(id, opcoes, aoEscolher, { dica })` em `js/ui/seletor.js`. O nome antigo `renderSearchPicker` repassa para lá.
 - **Mudar onde um capítulo aparece** (Livro, Compêndio ou Grimório): no Modo Mestre, edite o capítulo e use o campo "Aparece em". Sem escolha, vale o mapa em `js/shell/shell.js` (`LAYOUT_PADRAO`).
 
 ## Compatibilidade
@@ -69,8 +73,8 @@ As chaves do `localStorage` não mudaram (`bits_world_rpg_custom_v44`, `bits_wor
 | F1 | Tokens, componentes, fontes, casca nova, rotas, guia de estilo; Compêndio e Grimório num medalhão só; Modo Mesa só dentro da Ficha | feita |
 | F2 | Ficha nova: barra de ferramentas, cabeça de status (retrato, nível, EXP, defesas), vitais, atributos, tabela de afinidades sempre aberta, 8 abas com Q/E, Identidade, Combate, História; ficha A4 cheia e em branco | feita |
 | F2b | Perícias, Habilidades, Slots, Inventário, Progressão, Ataques e galeria da História no visual novo; Modo Mesa novo; fórmulas da ficha em `BW.core` (foto das regras ampliada) | feita |
-| F3 | Livro, Compêndio, Grimório e editor do Mestre (inclui a busca do grimório como componente) | próxima |
-| F4 | Wizard e Gerador | |
-| F5 | Simulador e Roll20 | |
+| F3 | Livro, Compêndio, Grimório (cartões, busca, leitura), janelas do Mestre (senha, capítulo, confirmar, mover), editor do Mestre e seletor com busca como componente | feita |
+| F4 | Wizard e Gerador | próxima |
+| F5 | Simulador e Roll20 (inclui o bloco "Efeitos & Condições", que a Ficha e o Simulador dividem) | |
 | F6 | Linha do tempo, Treino, Menu; remoção do CSS e do JS antigos (menos o que o Multiplayer ainda usa) | |
 | F7 | Multiplayer (Sala) refeito do zero, por último. O jeito atual não agradou: a tela e o fluxo serão reorganizados do começo | |

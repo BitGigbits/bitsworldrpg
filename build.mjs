@@ -33,6 +33,7 @@ const jsOrder = [
   'ui/actions.js',      // cliques por data-acao
   'ui/icons.js',        // ícones da interface
   'ui/components.js',   // componentes (dados → HTML)
+  'ui/seletor.js',      // seletor com busca (lista pesquisável)
   'shell/shell.js',     // trilho, gaveta, atalhos e rotas
   'screens/estilo.js',  // guia de estilo (#estilo)
   'screens/ficha.js',   // ficha de personagem (#ficha)

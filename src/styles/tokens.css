@@ -112,6 +112,7 @@
   --z-rail: 45;            /* acima do fundo escuro da gaveta: o trilho continua clicável */
   --z-drawer: 40;
   --z-modal: 50;
+  --z-menu: 55;            /* listas flutuantes (seletor com busca) por cima das janelas */
   --z-toast: 60;
 
   /* ---- Movimento ---- */

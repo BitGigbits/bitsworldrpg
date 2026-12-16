@@ -1,0 +1,44 @@
+/* =========================================================================
+   PADRÃO: SELETOR COM BUSCA (ui/seletor.js)
+   .seletor                 caixa do campo
+     .seletor__campo        o input (clique ou digite para buscar)
+     .seletor__seta         ▾ à direita
+   .seletor-painel          lista flutuante única (#seletor-painel, fixa no body)
+     .seletor__opcao(.is-ativa)  uma opção (destacada pelo teclado ou mouse)
+     .seletor__icone __nome __tem (✓ na ficha) __grupo __vazio
+   ========================================================================= */
+.seletor { position: relative; min-width: 0; }
+.seletor__campo { padding-right: 28px; cursor: pointer; }
+.seletor__seta { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); color: var(--ouro-400); font-size: var(--t-xs); pointer-events: none; }
+
+.seletor-painel {
+  position: fixed;
+  z-index: var(--z-menu);
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  overflow-y: auto;
+  padding: var(--e-1);
+  background: var(--roxo-950);
+  border: 2px solid var(--latao);
+  border-radius: var(--r-2);
+  box-shadow: var(--sombra-janela);
+}
+.seletor-painel.hidden { display: none; }
+.seletor__opcao {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: 36px;
+  padding: 6px var(--e-2);
+  border-radius: var(--r-1);
+  font: 600 var(--t-sm)/1.25 var(--f-hud);
+  color: var(--tinta);
+  cursor: pointer;
+}
+.seletor__opcao.is-ativa { background: var(--roxo-600); color: var(--ouro-300); box-shadow: inset 3px 0 0 var(--ouro-400); }
+.seletor__icone { display: grid; place-items: center; flex: none; width: 20px; }
+.seletor__nome { flex: 1; min-width: 0; }
+.seletor__tem { margin-left: var(--e-1); font: 700 var(--t-xs)/1 var(--f-hud); font-style: normal; color: var(--sucesso); }
+.seletor__grupo { overflow: hidden; max-width: 45%; font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--bonus); white-space: nowrap; text-overflow: ellipsis; }
+.seletor__vazio { padding: var(--e-3); font: italic 400 var(--t-sm)/1.4 var(--f-texto); color: var(--tinta-3); text-align: center; }
