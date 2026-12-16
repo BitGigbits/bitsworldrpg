@@ -46,8 +46,8 @@
   </select>`;
 
   // Caixa de texto que cresce com o conteúdo
-  const caixaTexto = (valor, acao, arg, dica) =>
-    html`<textarea class="entrada entrada--texto bw-no-autosize" rows="2" placeholder="${dica}" aria-label="${dica}" data-acao-digitar="${acao}" data-arg="${arg}">${valor || ''}</textarea>`;
+  const caixaTexto = (valor, acao, arg, dica, extra = '') =>
+    html`<textarea class="entrada entrada--texto bw-no-autosize ${extra}" rows="2" placeholder="${dica}" aria-label="${dica}" data-acao-digitar="${acao}" data-arg="${arg}">${valor || ''}</textarea>`;
 
   // Ícone de habilidade: imagem enviada, link ou emoji de reserva
   const iconeSlot = (lista, i, icone, reserva) => {
@@ -70,6 +70,8 @@
   };
 
   B.mover = mover;
+  // Peças reaproveitadas pelas outras abas (ficha-equipo.js e ficha.js)
+  B.pecas = { janela, botaoNovo, mover, remover, rotulado, caixaTexto };
 
   const vazio = texto => html`<p class="ficha-vazio">${texto}</p>`;
   const busca = pickerHTML => html`<div class="ficha-busca no-print">${cru(pickerHTML)}</div>`;

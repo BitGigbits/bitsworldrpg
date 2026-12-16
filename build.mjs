@@ -36,6 +36,7 @@ const jsOrder = [
   'screens/estilo.js',  // guia de estilo (#estilo)
   'screens/ficha.js',   // ficha de personagem (#ficha)
   'screens/ficha-blocos.js', // abas de listas da ficha (perícias, habilidades, slots)
+  'screens/ficha-equipo.js', // inventário, ataques básicos, progressão e galeria
   'screens/ficha-impressa.js', // ficha A4 para imprimir / PDF
   // ---- código antigo, migrado tela a tela nas fases F2–F6 ----
   'legacy/a11y.js',     // acessibilidade: observa a página desde o início

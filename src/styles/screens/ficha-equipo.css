@@ -1,0 +1,218 @@
+/* =========================================================================
+   FICHA — INVENTÁRIO, ATAQUES BÁSICOS, PROGRESSÃO E GALERIA
+   (screens/ficha-equipo.js)
+   .ficha-colunas--3          três caixas lado a lado (Progressão)
+   .carga                     linha de carga, moedas e peso da mochila
+     .carga__selo[data-estado=ok|sobrecarga|neutro] · __moedas
+   .ficha-colunas--mochilas   mochilas extras (não esticam quando há só uma)
+   .estoque[data-cor]         grupo de itens (Livre, Equipamentos, mochila extra)
+     __topo __opcoes __icone · --mochila
+   .objeto[data-cor][data-equipado]  um item do inventário
+     __linha __mini __curto __equipar __marca
+     __mec (tipo, preço, efeitos, durabilidade, Usar, ⚙️) __efeitos __vao
+     __dur[data-quebrado] __editor __largo
+   .ataque[data-cor]          linha de ataque básico
+     __nome __dado __maestria __soma __acoes
+   .prog-topo                 nível, EXP e botão de subir
+     .prog-nivel .prog-exp(__topo|__ctrl) .prog-acao(__subir)
+   .prog-status[data-ok]      situação da subclasse · .prog-aviso
+   .prog-ponto[data-zero]     contador de pontos de habilidade
+   .prog-log                  histórico de Level Up (details)
+   .galeria                   imagens da História · __topo __grade __item __ver __falta
+   Cores (data-cor): ouro · ciano · verde · rubi
+   Atenção: este arquivo carrega ANTES de ficha.css (ordem alfabética:
+   "-" vem antes de "."). Por isso as variantes de .ficha-colunas usam
+   dois seletores (.ficha-colunas.ficha-colunas--3) para valer.
+   ========================================================================= */
+.ficha-colunas.ficha-colunas--3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+
+/* ---- Carga ---- */
+.carga {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--e-2) var(--e-3);
+  padding: var(--e-2) var(--e-3);
+  background: var(--roxo-950);
+  border-radius: var(--r-1);
+}
+.carga__selo {
+  align-self: center;
+  padding: 4px var(--e-2);
+  border: 1.5px solid var(--roxo-linha);
+  border-radius: var(--r-1);
+  background: var(--roxo-900);
+  font: 700 var(--t-xs)/1.3 var(--f-hud);
+  color: var(--tinta-2);
+  white-space: nowrap;
+}
+.carga__selo[data-estado="ok"] { border-color: var(--sucesso); color: #c9f7d6; }
+.carga__selo[data-estado="sobrecarga"] { border-color: var(--perigo); background: var(--perigo-escuro); color: #ffd6da; }
+.carga__moedas { width: 140px; color: var(--ouro-300); font-weight: 700; }
+
+/* ---- Grupos e itens ---- */
+.estoque {
+  --cor: var(--roxo-linha);
+  display: grid;
+  gap: var(--e-2);
+  align-content: start;
+  padding: var(--e-3);
+  border: 1.5px solid var(--cor);
+  border-radius: var(--r-2);
+  background: rgba(0, 0, 0, .14);
+}
+.estoque[data-cor="ouro"], .objeto[data-cor="ouro"], .ataque[data-cor="ouro"] { --cor: var(--ouro-500); }
+.estoque[data-cor="ciano"], .objeto[data-cor="ciano"] { --cor: var(--bonus); }
+.estoque[data-cor="verde"], .objeto[data-cor="verde"] { --cor: var(--sucesso); }
+.ataque[data-cor="rubi"] { --cor: var(--hp); }
+.estoque__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
+.estoque__topo .ficha-subtitulo { margin: 0; color: var(--cor); }
+.estoque--mochila .estoque__topo { justify-content: flex-start; }
+.estoque__icone { width: auto; flex: none; font-size: 18px; }
+.estoque__topo .registro__nome { flex: 1 1 160px; width: auto; min-width: 0; }
+.ficha-colunas.ficha-colunas--mochilas { grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); }
+.estoque__opcoes { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--e-2); }
+
+.objeto {
+  --cor: var(--roxo-linha);
+  display: grid;
+  gap: 6px;
+  padding: var(--e-2);
+  background: var(--roxo-700);
+  border-left: 4px solid var(--cor);
+  border-radius: var(--r-1);
+  box-shadow: inset 0 0 0 1px var(--roxo-500);
+}
+.objeto[data-equipado="true"] { box-shadow: inset 0 0 0 2px var(--hp); }
+.objeto__linha { display: flex; align-items: end; gap: var(--e-1); }
+.objeto__linha .registro__nome { flex: 1 1 0; min-width: 0; align-self: end; }
+.objeto__mini { display: grid; gap: 2px; }
+.objeto__mini .campo__rotulo { font-size: 10px; }
+.objeto__mini .entrada--num { width: 54px; }
+.objeto__curto { width: 68px; }
+.objeto__equipar { align-self: end; }
+.objeto__marca { display: inline-flex; align-items: center; gap: var(--e-1); font: 600 var(--t-xs)/1.3 var(--f-hud); color: var(--tinta-2); cursor: pointer; }
+.objeto__marca input { width: 16px; height: 16px; accent-color: var(--ouro-400); }
+
+.objeto__mec { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); }
+.objeto__efeitos { font: 600 var(--t-xs)/1.3 var(--f-hud); color: var(--bonus); }
+.objeto__vao { flex: 1; }
+.objeto__dur {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1);
+  padding: 2px 6px;
+  border: 1px solid var(--roxo-linha);
+  border-radius: var(--r-1);
+  font: 700 var(--t-xs)/1 var(--f-hud);
+  color: var(--tinta-2);
+}
+.objeto__dur[data-quebrado="true"] { border-color: var(--perigo); color: var(--perigo); }
+.objeto__dur .mover__botao { height: 20px; width: 22px; font-size: 12px; }
+.objeto__editor {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  align-items: end;
+  gap: var(--e-2);
+  padding: var(--e-2);
+  background: var(--roxo-950);
+  border: 1px dashed var(--roxo-linha);
+  border-radius: var(--r-1);
+}
+.objeto__editor small { font-size: var(--t-xs); color: var(--tinta-3); }
+.objeto__largo { grid-column: 1 / -1; }
+
+/* ---- Ataques Básicos ---- */
+.ataque {
+  --cor: var(--roxo-linha);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--e-1) var(--e-2);
+  padding: var(--e-2);
+  background: var(--roxo-700);
+  border-left: 4px solid var(--cor);
+  border-radius: var(--r-1);
+  box-shadow: inset 0 0 0 1px var(--roxo-500);
+}
+.ataque__nome { display: grid; flex: 1 1 180px; min-width: 0; align-self: center; }
+.ataque__nome strong { font: 700 var(--t-sm)/1.2 var(--f-hud); color: var(--ouro-300); }
+.ataque__nome small { font-size: var(--t-xs); color: var(--tinta-3); }
+.ataque .entrada { width: auto; }
+.ataque .ataque__dado { width: 72px; font-family: var(--f-hud); font-weight: 700; color: #ffc2c8; text-align: center; }
+.ataque__maestria { flex: 1 1 150px; }
+.ataque__maestria .entrada { width: 100%; }
+.ataque > .mover { align-self: end; margin-bottom: 1px; }
+.ataque__soma {
+  align-self: center;
+  padding: 4px var(--e-2);
+  border-radius: var(--r-1);
+  background: var(--roxo-950);
+  font: 700 var(--t-sm)/1.2 var(--f-hud);
+  color: var(--tinta);
+  white-space: nowrap;
+}
+.ataque__acoes { display: flex; align-items: center; gap: var(--e-1); margin-left: auto; align-self: center; }
+
+/* ---- Progressão ---- */
+.prog-topo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e-4);
+  padding: var(--e-3);
+  background: var(--roxo-950);
+  border-radius: var(--r-2);
+}
+.prog-nivel { display: grid; justify-items: center; gap: var(--e-4); padding-inline: var(--e-2); }
+.prog-nivel small { font: 600 var(--t-xs)/1 var(--f-hud); color: var(--tinta-3); }
+.prog-exp { display: grid; gap: var(--e-2); min-width: 0; }
+.prog-exp__topo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--e-2); }
+.prog-exp__ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); }
+.prog-exp__ctrl .entrada { width: 90px; color: var(--ouro-300); }
+.prog-acao { display: grid; gap: var(--e-2); }
+.prog-acao__subir { display: grid; justify-items: center; gap: 2px; min-height: 64px; padding-inline: var(--e-4); }
+.prog-acao__subir small { font: 600 var(--t-xs)/1 var(--f-hud); opacity: .85; }
+.prog-acao__subir[data-pronto="true"] { animation: prog-pulso 1.6s ease-in-out infinite; }
+@keyframes prog-pulso {
+  50% { box-shadow: 0 0 0 3px var(--ouro-300), 0 0 18px rgba(255, 213, 79, .6); }
+}
+@media (prefers-reduced-motion: reduce) { .prog-acao__subir[data-pronto="true"] { animation: none; } }
+.prog-status { margin: 0; font: 700 var(--t-sm)/1.4 var(--f-hud); color: var(--tinta-2); }
+.prog-status[data-ok="true"] { color: var(--pa); }
+.prog-aviso { color: var(--ouro-300); }
+.prog-ponto { min-width: 28px; text-align: center; font: 700 var(--t-md)/1 var(--f-hud); color: var(--ouro-300); }
+.prog-ponto[data-zero="true"] { color: var(--tinta-3); }
+.prog-log { padding: var(--e-2) var(--e-3); border: 1.5px solid var(--roxo-linha); border-radius: var(--r-1); }
+.prog-log > summary { cursor: pointer; font: 700 var(--t-sm)/1.4 var(--f-hud); color: var(--lavanda); }
+.prog-log ul { display: grid; gap: var(--e-1); margin: var(--e-2) 0 0; padding-left: var(--e-4); font-size: var(--t-sm); }
+.prog-log small { color: var(--tinta-3); }
+
+/* ---- Galeria da História ---- */
+.galeria { display: grid; gap: var(--e-2); margin-top: var(--e-3); }
+.galeria__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
+.galeria__topo .ficha-subtitulo { margin: 0; }
+.galeria__grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--e-3); }
+.galeria__item {
+  display: grid;
+  gap: var(--e-1);
+  margin: 0;
+  padding: var(--e-1);
+  background: var(--roxo-950);
+  border: 2px solid var(--latao);
+  border-radius: var(--r-2);
+}
+.galeria__ver { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.galeria__ver img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-1); }
+.galeria__falta { display: grid; place-items: center; aspect-ratio: 4 / 3; color: var(--tinta-3); font-size: var(--t-xs); }
+.galeria__item figcaption { display: flex; align-items: center; gap: var(--e-1); }
+.galeria__item figcaption .mover { flex-direction: row; }
+
+/* ---- Telas menores ---- */
+@media (max-width: 760px) {
+  .prog-topo { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+  .prog-nivel { grid-auto-flow: column; justify-content: start; align-items: center; }
+  .ataque__acoes { margin-left: 0; }
+  .objeto__linha { flex-wrap: wrap; }
+  .objeto__linha .registro__nome { flex-basis: 100%; }
+}

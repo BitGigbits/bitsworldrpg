@@ -10,8 +10,8 @@
 //   vital-label-*, vital-bar-*, input-*Cur, input-extraCur-i, vital-bar-extra-i,
 //   attr-mod-KEY, sheet-header-level-label, sheet-slot-selector,
 //   sheet-death-door, sheet-effects-box e as seções sheet-sec-* (validador).
-// Os blocos que ainda usam o visual antigo (perícias, habilidades, slots,
-// inventário, progressão, ataques) entram nas abas como estão.
+// As abas de listas ficam em ficha-blocos.js; inventário, ataques,
+// progressão e galeria da História em ficha-equipo.js.
 // =========================================================================
 (() => {
   const { html, cru } = BW.ui;
@@ -330,7 +330,7 @@
         </div>
       </section>
     </div>
-    ${cru(renderBasicAttacksPanelHTML(s))}`;
+    ${F.equipo.ataques(s)}`;
   }
 
   function abaIdentidade(s) {
@@ -408,7 +408,7 @@
           ${campo('Locais', texto('info.places', s.info.places, 'Lugares importantes…'))}
           ${campo('Objetivos', texto('info.goals', s.info.goals, 'Meta pessoal…'))}
           <div class="campo ficha-campos--todo"><span class="campo__rotulo">Traços de personalidade</span>
-            ${cru(renderExpandableSheetTextarea(s.info.personality || '', "updateSheetField('info.personality', this.value)", 'Temperamento, manias, ideais, medos e jeito de agir do personagem...', 2, 'text-xs leading-relaxed'))}
+            ${F.blocos.pecas.caixaTexto(s.info.personality, 'ficha.texto', 'info.personality', 'Temperamento, manias, ideais, medos e jeito de agir do personagem...')}
           </div>
         </div>
       </div>
@@ -419,8 +419,8 @@
     return html`<section id="sheet-sec-story" class="janela">
       <h3 class="janela__titulo">Background &amp; História</h3>
       <div class="janela__corpo texto">
-        ${cru(renderExpandableSheetTextarea(s.background || '', "updateSheetField('background', this.value)", 'Escreva aqui a história completa do seu personagem... (arraste o canto inferior para expandir mais)', 10, 'font-lore text-base leading-relaxed p-3 bw-story-textarea'))}
-        ${cru(renderStoryGalleryHTML(s))}
+        ${F.blocos.pecas.caixaTexto(s.background, 'ficha.texto', 'background', 'Escreva aqui a história completa do seu personagem... (arraste o canto inferior para expandir mais)', 'entrada--historia')}
+        ${F.equipo.galeria(s)}
       </div>
     </section>`;
   }
@@ -431,8 +431,8 @@
     pericias: s => F.blocos.pericias(s),
     habilidades: s => F.blocos.habilidades(s),
     slots: s => F.blocos.slots(s),
-    inventario: s => cru(renderSheetInventoryBlockHTML(s)),
-    progressao: s => cru(renderProgressionPanel(s)),
+    inventario: s => F.equipo.inventario(s),
+    progressao: s => F.equipo.progressao(s),
     historia: abaHistoria
   };
 

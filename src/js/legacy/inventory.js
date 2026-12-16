@@ -188,51 +188,6 @@ function updateItemMech(ref, idx, prop, value) {
   savePlayerSheet();
 }
 
-// Barra extra de cada item (sem atrapalhar os campos que já existiam)
-function renderItemMechBar(ref, idx, it) {
-  const key = `${ref}:${idx}`;
-  const open = invMechOpen === key;
-  const kind = ITEM_KINDS[it.kind || ''] || ITEM_KINDS[''];
-  const dur = parseDurability(it.durability);
-  const u = it.use || {};
-  const refJs = escJs(ref);
-  const useBits = [u.hp && `❤️ ${u.hp}`, u.mp && `💧 ${u.mp}`, u.pa && `⚡ ${u.pa}`, u.addEffect && `✨ ${u.addEffect}`, u.removeEffects && `🚫 ${u.removeEffects}`].filter(Boolean);
-  return `
-    <div class="bw-item-mech no-print">
-      <span class="bw-item-kind" title="Tipo do item">${kind.icon} ${esc(kind.label)}</span>
-      ${it.price !== undefined && it.price !== '' ? `<span class="bw-item-price">💰 ${esc(it.price)}</span>` : ''}
-      ${useBits.length ? `<span class="bw-item-usebits">${esc(useBits.join(' • '))}</span>` : ''}
-      <span class="flex-1"></span>
-      ${dur ? `
-        <span class="bw-item-dur ${dur.cur === 0 ? 'is-broken' : ''}" title="Durabilidade">
-          <button type="button" onclick="adjustItemDurability('${refJs}', ${idx}, -1)" title="−1 durabilidade">−</button>
-          🔨 ${esc(formatDurability(dur))}
-          <button type="button" onclick="adjustItemDurability('${refJs}', ${idx}, 1)" title="+1 durabilidade (reparo)">＋</button>
-        </span>` : ''}
-      ${itemHasUse(it) ? `<button type="button" class="bw-item-use" onclick="useInventoryItem('${refJs}', ${idx})" title="Usar: rola e aplica na ficha${u.consume === false ? '' : ' (gasta 1)'}">🧪 Usar</button>` : ''}
-      <button type="button" class="bw-item-gear ${open ? 'is-on' : ''}" onclick="toggleItemMech('${refJs}', ${idx})" title="Mecânica do item: tipo, preço e efeito ao usar">⚙️</button>
-    </div>
-    ${open ? `
-      <div class="bw-item-mech-editor no-print">
-        <label>Tipo
-          <select onchange="updateItemMech('${refJs}', ${idx}, 'kind', this.value); renderCharacterSheetView();" class="sheet-input">
-            ${Object.entries(ITEM_KINDS).map(([k, v]) => `<option value="${k}" ${(it.kind || '') === k ? 'selected' : ''}>${v.icon} ${v.label}</option>`).join('')}
-          </select>
-        </label>
-        <label>Preço <input type="text" value="${esc(it.price ?? '')}" oninput="updateItemMech('${refJs}', ${idx}, 'price', this.value)" placeholder="Ex: 50" class="sheet-input" /></label>
-        <label title="Dado de cura ao usar. Ex: 2d4+2">❤️ Cura HP <input type="text" value="${esc(u.hp || '')}" oninput="updateItemMech('${refJs}', ${idx}, 'use.hp', this.value)" placeholder="2d4+2" class="sheet-input" /></label>
-        <label title="Ex: 1d6">💧 Recupera MP <input type="text" value="${esc(u.mp || '')}" oninput="updateItemMech('${refJs}', ${idx}, 'use.mp', this.value)" placeholder="1d6" class="sheet-input" /></label>
-        <label title="Ex: 2">⚡ PA <input type="text" value="${esc(u.pa || '')}" oninput="updateItemMech('${refJs}', ${idx}, 'use.pa', this.value)" placeholder="2" class="sheet-input" /></label>
-        <label title="Nome do efeito que o item aplica em quem usa">✨ Aplica efeito <input type="text" list="bw-effects-datalist" value="${esc(u.addEffect || '')}" oninput="updateItemMech('${refJs}', ${idx}, 'use.addEffect', this.value)" placeholder="Ex: Regeneração" class="sheet-input" /></label>
-        <label>⏳ Rodadas <input type="number" min="0" value="${esc(u.addRounds || '')}" oninput="updateItemMech('${refJs}', ${idx}, 'use.addRounds', this.value)" placeholder="∞" class="sheet-input" /></label>
-        <label title="Efeitos que o item remove (separe por vírgula)">🚫 Remove efeitos <input type="text" value="${esc(u.removeEffects || '')}" oninput="updateItemMech('${refJs}', ${idx}, 'use.removeEffects', this.value)" placeholder="Ex: Envenenado, Queimado" class="sheet-input" /></label>
-        <label class="is-wide" title="Texto curto que aparece ao usar">📝 Nota ao usar <input type="text" value="${esc(u.note || '')}" oninput="updateItemMech('${refJs}', ${idx}, 'use.note', this.value)" placeholder="Ex: ilumina 6m por 1h" class="sheet-input" /></label>
-        <label class="is-check"><input type="checkbox" ${u.consume === false ? '' : 'checked'} onchange="updateItemMech('${refJs}', ${idx}, 'use.consume', this.checked)" /> Gasta 1 ao usar</label>
-        <small>Durabilidade: escreva "8/10" no campo Durab. para ganhar os botões − / ＋.</small>
-      </div>` : ''}
-  `;
-}
-
 function renderEffectsDatalist() {
   if (typeof getEffectsCatalog !== 'function') return '';
   return `<datalist id="bw-effects-datalist">${getEffectsCatalog().map(e => `<option value="${esc(e.name)}"></option>`).join('')}</datalist>`;

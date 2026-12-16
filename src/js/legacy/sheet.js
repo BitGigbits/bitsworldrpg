@@ -262,17 +262,12 @@ function refreshInventoryWeightUI() {
   const carry = calcCarryCapacityKg(playerSheet);
   const el = document.getElementById('inventory-carry-badge');
   if (el) {
-    el.textContent = `Carga itens: ${carry.usedKg} / ${carry.maxKg} kg (${carry.attrKey})`;
-    el.className = `px-2 py-0.5 rounded font-mono text-[10px] font-bold border ${
-      carry.overloaded ? 'bg-rose-950 border-rose-500 text-rose-300' : 'bg-emerald-950/60 border-emerald-500/50 text-emerald-300'
-    }`;
+    el.textContent = BW.telas.ficha.equipo.textoCarga(carry);
+    el.dataset.estado = carry.overloaded ? 'sobrecarga' : 'ok';
   }
   (playerSheet.inventoryData.extraBags || []).forEach((bag, bIdx) => {
     const bEl = document.getElementById(`extra-bag-weight-${bIdx}`);
-    if (bEl) {
-      const kg = calcExtraBagWeightKg(bag);
-      bEl.textContent = bag.maxWeight ? `${kg} / ${bag.maxWeight}` : `${kg} kg`;
-    }
+    if (bEl) bEl.textContent = BW.telas.ficha.equipo.pesoMochila(bag);
   });
 }
 
@@ -1023,71 +1018,6 @@ function sortCompetenciesByValue(list) {
 // Listas que o jogador pode reordenar livremente (Técnicas/Magias ficam de fora: a ordem dos slots importa).
 const SHEET_REORDERABLE_LISTS = ['competencies', 'masteries', 'advantages', 'sourceSkills', 'raceSkills', 'classSkills', 'superiorElements', 'basicAttacks'];
 
-// Painel "Ataques Básicos": ataques do corpo (editáveis aqui) + armas equipadas do inventário.
-// Os campos gravam o mesmo perfil de rolagem que o simulador usa (obj.roll).
-function renderBasicAttacksPanelHTML(s) {
-  const sources = getSimSources(s).filter(x => x.group === 'weapons');
-  const body = sources.filter(x => x.listKey === 'basicAttacks');
-  const gear = sources.filter(x => x.listKey !== 'basicAttacks');
-  const attrSel = (u, field, cur) => `
-    <select onchange="setRollSingleAttr('${u}', '${field}', this.value)" class="sheet-input text-[11px]">
-      <option value="">—</option>
-      ${SIM_ATTRS.map(k => `<option value="${k}" ${cur.length === 1 && cur[0] === k ? 'selected' : ''}>${k} ${formatMod(calcBitsWorldModifier(s.attributes[k] ?? 5))}</option>`).join('')}
-      ${cur.length > 1 ? `<option value="" selected disabled>${cur.join('+')}</option>` : ''}
-    </select>`;
-  const row = (src, i, len) => {
-    const pr = getRollProfile(src);
-    const u = src.uid;
-    const isBody = src.listKey === 'basicAttacks';
-    const hitMod = pr.hitAttrs.reduce((t, k) => t + calcBitsWorldModifier(s.attributes[k] ?? 5), 0)
-      + (pr.hitMastery ? getMasteryBonusFromLevel((s.masteries || []).find(m => m.name === pr.hitMastery)?.level) : 0)
-      + (Number(pr.hitBonus) || 0);
-    const dmgMod = pr.dmgAttrs.reduce((t, k) => t + calcBitsWorldModifier(s.attributes[k] ?? 5), 0) + (Number(pr.dmgBonus) || 0);
-    return `
-      <div class="bw-basic-atk">
-        <div class="bw-basic-atk-name">
-          ${isBody
-            ? `<input type="text" value="${esc(src.obj.name)}" onchange="setBasicAttackName('${u}', this.value)" class="sheet-input w-full font-semibold text-rose-200" />`
-            : `<span class="font-semibold text-amber-200">${esc(src.obj.name)}</span><small>${src.listKey === 'inv:weightedItems' ? 'equipada' : 'item equipado'}</small>`}
-        </div>
-        <label><span>Dano</span><input type="text" value="${esc(pr.dmgDice)}" onchange="setRollField('${u}', 'dmgDice', this.value)" placeholder="1d8" class="sheet-input w-16 text-center font-mono font-bold text-rose-200" /></label>
-        <div class="bw-basic-atk-step no-print">
-          <button type="button" onclick="stepRollDice('${u}', 1)" title="Sobe 1 passo de dado (1d2→1d4→…→1d12→2d8)">▲</button>
-          <button type="button" onclick="stepRollDice('${u}', -1)" title="Desce 1 passo de dado">▼</button>
-        </div>
-        <label><span>+ Atrib.</span>${attrSel(u, 'dmgAttrs', pr.dmgAttrs)}</label>
-        <label><span>Acerto</span>${attrSel(u, 'hitAttrs', pr.hitAttrs)}</label>
-        <label class="grow"><span>Maestria</span>
-          <select onchange="setRollField('${u}', 'hitMastery', this.value)" class="sheet-input w-full text-[11px]">
-            <option value="">Nenhuma</option>
-            ${(s.masteries || []).map(m => `<option value="${esc(m.name)}" ${pr.hitMastery === m.name ? 'selected' : ''}>${esc(m.name)} (${formatMod(getMasteryBonusFromLevel(m.level))})</option>`).join('')}
-          </select>
-        </label>
-        <label><span>Elemento</span><select onchange="setRollField('${u}', 'element', this.value)" class="sheet-input text-[11px] w-28">${simElementOptions(pr.element)}</select></label>
-        <div class="bw-basic-atk-sum" title="3d6 ${formatMod(hitMod)} para acertar • dano ${esc(pr.dmgDice || '0')} ${formatMod(dmgMod)}">🎯 ${formatMod(hitMod)} · 💥 ${esc(pr.dmgDice || '0')}${dmgMod ? formatMod(dmgMod) : ''}</div>
-        <div class="bw-basic-atk-actions no-print">
-          <button type="button" onclick="rollBasicAttackInSimulator('${u}')" class="px-2 py-1 rounded mmo-btn text-amber-200 text-[11px] cursor-pointer" title="Rolar no Simulador">🎲</button>
-          ${isBody ? `${renderListMoveButtons('basicAttacks', i, len)}<button type="button" onclick="removeBasicAttack(${i})" class="px-1.5 py-1 rounded bg-red-950 text-red-300 text-[10px] cursor-pointer" title="Remover">✕</button>`
-                   : `<button type="button" onclick="toggleInventoryEquipped('${src.listKey.replace('inv:', '')}', ${src.idx})" class="px-1.5 py-1 rounded mmo-btn text-slate-300 text-[10px] cursor-pointer" title="Desequipar (volta para a mochila)">🎒</button>`}
-        </div>
-      </div>`;
-  };
-  return `
-    <div id="sheet-sec-basic-attacks" class="mmo-window overflow-hidden">
-      <div class="px-4 py-2.5 mmo-titlebar flex flex-wrap items-center justify-between gap-2">
-        <span class="font-display font-bold text-xs sm:text-sm text-rose-300 uppercase tracking-wider">⚔️ Ataques Básicos</span>
-        <span class="text-[10px] font-mono text-slate-400">Corpo + armas equipadas • vão direto para o Simulador</span>
-        <button type="button" onclick="addBasicAttack()" class="px-2.5 py-1 rounded mmo-btn text-rose-200 text-[11px] font-bold cursor-pointer no-print">＋ Ataque Corporal</button>
-      </div>
-      <div class="p-3 space-y-1.5 text-xs">
-        <div class="bw-basic-atk-group">👊 Corpo (punhos, chutes, mordidas, garras...)</div>
-        ${body.length ? body.map((x, i) => row(x, i, body.length)).join('') : '<p class="text-[11px] text-slate-500 italic">Nenhum ataque corporal. Use "＋ Ataque Corporal".</p>'}
-        <div class="bw-basic-atk-group">🗡️ Armas equipadas (inventário)</div>
-        ${gear.length ? gear.map(x => row(x, 0, 0)).join('') : '<p class="text-[11px] text-slate-500 italic">Nenhuma arma equipada. No Inventário, toque em ⚔️ ao lado de uma arma, catalisador ou escudo para equipar.</p>'}
-      </div>
-    </div>`;
-}
-
 function moveSheetListItem(listKey, index, dir) {
   if (!SHEET_REORDERABLE_LISTS.includes(listKey)) return;
   const list = playerSheet[listKey];
@@ -1103,13 +1033,6 @@ function sortSheetCompetencies() {
   savePlayerSheet();
   renderCharacterSheetView();
   showToast('🎯 Competências ordenadas por valor.', 'success');
-}
-
-function renderListMoveButtons(listKey, i, len) {
-  return `<span class="bw-move-btns no-print">
-    <button type="button" onclick="moveSheetListItem('${listKey}', ${i}, -1)" ${i === 0 ? 'disabled' : ''} title="Mover para cima">▲</button>
-    <button type="button" onclick="moveSheetListItem('${listKey}', ${i}, 1)" ${i >= len - 1 ? 'disabled' : ''} title="Mover para baixo">▼</button>
-  </span>`;
 }
 
 function updateSheetListItem(listKey, index, prop, value) {
@@ -1233,39 +1156,6 @@ function readImageAsResizedMedia(file, maxSide) {
 // =========================================================================
 // IMAGENS & GIFS DA HISTÓRIA
 // =========================================================================
-function renderStoryGalleryHTML(s) {
-  const list = Array.isArray(s.storyImages) ? s.storyImages : [];
-  return `
-    <div class="bw-story-gallery">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="font-mono text-[11px] text-amber-300 font-bold uppercase">🖼️ Imagens &amp; GIFs da História (${list.length})</span>
-        <label class="px-2.5 py-1 rounded mmo-btn text-amber-200 text-[11px] font-bold cursor-pointer no-print">
-          ＋ Adicionar Imagem / GIF
-          <input type="file" accept="image/*" multiple class="hidden" onchange="handleStoryImageUpload(event)" />
-        </label>
-      </div>
-      ${list.length === 0 ? `<p class="text-[11px] text-slate-500 italic no-print">Ilustre a história: mapas, cenas, lembranças, retratos de NPCs... GIFs ficam animados.</p>` : `
-        <div class="bw-story-grid">
-          ${list.map((it, i) => {
-            const src = sanitizeImageSrc(it.image);
-            return `
-              <figure class="bw-story-item">
-                ${src ? `<img src="${esc(src)}" alt="${esc(it.caption || 'Imagem da história')}" onclick="openStoryImageViewer(${i})" title="Clique para ampliar" />` : '<div class="bw-story-missing">Imagem indisponível</div>'}
-                <figcaption>
-                  <input type="text" value="${esc(it.caption || '')}" oninput="updateStoryImageCaption(${i}, this.value)" placeholder="Legenda..." class="sheet-input w-full text-[11px] font-lore" />
-                  <span class="flex gap-1 no-print">
-                    <button type="button" onclick="moveStoryImage(${i}, -1)" ${i === 0 ? 'disabled' : ''} title="Mover para trás">◀</button>
-                    <button type="button" onclick="moveStoryImage(${i}, 1)" ${i === list.length - 1 ? 'disabled' : ''} title="Mover para frente">▶</button>
-                    <button type="button" onclick="removeStoryImage(${i})" class="is-danger" title="Remover">✕</button>
-                  </span>
-                </figcaption>
-              </figure>`;
-          }).join('')}
-        </div>`}
-    </div>
-  `;
-}
-
 async function handleStoryImageUpload(event) {
   const files = Array.from(event.target.files || []);
   if (!files.length) return;
@@ -1481,14 +1371,6 @@ function autoResizeAllTextareas() {
   });
 }
 
-function renderExpandableSheetTextarea(value, oninputJs, placeholder, rows = 2, extraClass = 'text-xs') {
-  const safeVal = esc(value || '');
-  return `
-    <textarea rows="${rows}" oninput="${oninputJs}; autoResizeTextarea(this);" placeholder="${esc(placeholder || '')}" class="sheet-input w-full ${extraClass} auto-expand-textarea print-hide-textarea overflow-hidden">${safeVal}</textarea>
-    <div class="print-only-mirror ${extraClass}">${safeVal}</div>
-  `;
-}
-
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeprint', autoResizeAllTextareas);
 }
@@ -1501,175 +1383,6 @@ function printCharacterSheet() {
 // =========================================================================
 // RENDERIZAÇÃO DA FICHA INTERATIVA
 // =========================================================================
-// =========================================================================
-// BLOCOS DA FICHA AINDA NO VISUAL ANTIGO — a tela nova (screens/ficha.js)
-// os encaixa nas abas. Cada um devolve o HTML de uma seção, com o mesmo id
-// de sempre (sheet-sec-*), que o validador e a navegação usam.
-// =========================================================================
-// Inventário estruturado e anotações
-function renderSheetInventoryBlockHTML(s) {
-  const carry = calcCarryCapacityKg(s);
-  return `
-      <div id="sheet-sec-inventory" class="space-y-5">
-        <div class="mmo-window-gold overflow-hidden">
-          <div class="px-4 py-2.5 mmo-titlebar-gold flex flex-wrap items-center justify-between gap-2">
-            <span class="font-display font-bold text-xs sm:text-sm text-amber-300 uppercase tracking-wider">🎒 Inventário &amp; Mochilas</span>
-            <div class="flex flex-wrap items-center gap-2.5 text-[11px] font-mono">
-              <span id="inventory-carry-badge" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold border ${carry.overloaded ? 'bg-rose-950 border-rose-500 text-rose-300' : 'bg-emerald-950/60 border-emerald-500/50 text-emerald-300'}">
-                Carga itens: ${carry.usedKg} / ${carry.maxKg} kg (${carry.attrKey})
-              </span>
-              <span class="text-slate-300">Moedas (B$): <input type="text" value="${esc(s.inventoryData.coins || '')}" oninput="updateInventoryMeta('coins', this.value)" placeholder="Ex: 150 B$" class="sheet-input w-28 text-amber-300 font-bold" /></span>
-              <span class="text-emerald-300 flex items-center gap-1">⚖️ Mochila:
-                <input type="text" value="${esc(s.inventoryData.bagWeight || '')}" oninput="updateInventoryMeta('bagWeight', this.value)" placeholder="Ex: 12 / 25 kg" class="sheet-input w-28 text-emerald-200 font-bold text-center" />
-              </span>
-              <button type="button" onclick="addInventoryExtraBag()" class="px-2.5 py-1 rounded mmo-btn text-emerald-200 text-[11px] font-bold cursor-pointer no-print" title="Adicionar outra bolsa, baú, veículo ou casa">
-                ＋ Nova Mochila / Local
-              </button>
-              ${typeof openShopModal === 'function' ? `<button type="button" onclick="openShopModal()" class="px-2.5 py-1 rounded mmo-btn-gold text-[11px] font-bold cursor-pointer no-print" title="Comprar itens com as moedas da ficha">🏪 Loja</button>` : ''}
-            </div>
-          </div>
-          ${typeof renderEffectsDatalist === 'function' ? renderEffectsDatalist() : ''}
-
-          <div class="p-4 space-y-4 text-xs">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <!-- Coluna 1: Inventário Livre -->
-            <div class="p-3 rounded bg-grimoire-950 border border-cyan-500/40 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <div>
-                  <span class="font-display font-bold text-xs text-cyan-300 uppercase">🪶 Inventário Livre (Itens Leves / Bolsos)</span>
-                  <p class="text-[10px] font-mono text-slate-400">Poções, pergaminhos, chaves, amuletos e consumíveis</p>
-                </div>
-                <button type="button" onclick="addInventoryFreeItem()" class="px-2.5 py-1 rounded mmo-btn text-cyan-200 text-[11px] font-bold cursor-pointer no-print">＋ Item Livre</button>
-              </div>
-              ${s.inventoryData.freeItems.length === 0
-                ? `<p class="text-[11px] text-slate-500 italic py-2">Nenhum item livre cadastrado.</p>`
-                : `<div class="space-y-2">
-                    ${s.inventoryData.freeItems.map((it, idx) => `
-                      <div class="p-2 rounded bg-grimoire-900 border border-slate-800 space-y-1.5">
-                        <div class="flex items-center gap-1.5">
-                          <input type="text" value="${esc(it.name)}" oninput="updateInventoryFreeItem(${idx}, 'name', this.value)" placeholder="Nome do item leve" class="sheet-input flex-1 min-w-0 font-semibold text-cyan-200" />
-                          <input type="number" min="1" value="${it.qty}" oninput="updateInventoryFreeItem(${idx}, 'qty', Number(this.value))" title="Quantidade" class="sheet-input w-12 text-center font-mono" />
-                          <input type="text" value="${esc(it.durability || '')}" oninput="updateInventoryFreeItem(${idx}, 'durability', this.value)" placeholder="Durab." class="sheet-input w-16 text-center font-mono text-amber-300" />
-                          <button type="button" onclick="removeInventoryFreeItem(${idx})" class="px-1.5 py-1 rounded bg-red-950 text-red-300 text-[10px] cursor-pointer no-print">✕</button>
-                        </div>
-                        <input type="text" value="${esc(it.notes || '')}" oninput="updateInventoryFreeItem(${idx}, 'notes', this.value)" placeholder="Efeito, cargas ou observação..." class="sheet-input w-full text-[11px] text-slate-300" />
-                        ${typeof renderItemMechBar === 'function' ? renderItemMechBar('free', idx, it) : ''}
-                      </div>
-                    `).join('')}
-                  </div>`
-              }
-            </div>
-
-            <!-- Coluna 2: Equipamentos & Mochila Principal -->
-            <div class="p-3 rounded bg-grimoire-950 border border-amber-500/40 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <div>
-                  <span class="font-display font-bold text-xs text-amber-300 uppercase">⚔️ Equipamentos &amp; Mochila Principal</span>
-                  <p class="text-[10px] font-mono text-slate-400">Armas, armaduras, escudos, catalisadores e suprimentos</p>
-                </div>
-                <button type="button" onclick="addInventoryWeightedItem()" class="px-2.5 py-1 rounded mmo-btn text-amber-200 text-[11px] font-bold cursor-pointer no-print">＋ Equipamento</button>
-              </div>
-              ${s.inventoryData.weightedItems.length === 0
-                ? `<p class="text-[11px] text-slate-500 italic py-2">Nenhuma arma, armadura ou equipamento cadastrado.</p>`
-                : `<div class="space-y-2">
-                    ${s.inventoryData.weightedItems.map((it, idx) => `
-                      <div class="p-2 rounded bg-grimoire-900 border ${it.equipped ? 'border-rose-500/60' : 'border-slate-800'} space-y-1.5">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          <button type="button" onclick="toggleInventoryEquipped('weightedItems', ${idx})" class="bw-equip-btn ${it.equipped ? 'is-on' : ''} no-print" title="${it.equipped ? 'Equipada: aparece em Ataques Básicos e no Simulador. Clique para guardar.' : 'Equipar (arma, catalisador, escudo...): vira um Ataque Básico no Simulador'}">${it.equipped ? '⚔️ Equipada' : '⚔️ Equipar'}</button>
-                          <input type="text" value="${esc(it.name)}" oninput="updateInventoryWeightedItem(${idx}, 'name', this.value)" onchange="if (${Boolean(it.equipped)}) renderCharacterSheetView()" placeholder="Arma, Armadura, Catalisador..." class="sheet-input flex-1 min-w-[120px] font-semibold text-amber-200" />
-                          <div class="flex items-center gap-1 font-mono text-[10px]">
-                            <span class="text-slate-400">Qtd:</span>
-                            <input type="number" min="1" value="${it.qty}" oninput="updateInventoryWeightedItem(${idx}, 'qty', Number(this.value))" class="sheet-input w-11 text-center" />
-                            <span class="text-slate-400">Peso:</span>
-                            <input type="text" value="${esc(it.weight ?? '')}" oninput="updateInventoryWeightedItem(${idx}, 'weight', this.value)" placeholder="Ex: 2kg" class="sheet-input w-16 text-center text-emerald-300" />
-                          </div>
-                          <input type="text" value="${esc(it.durability || '')}" oninput="updateInventoryWeightedItem(${idx}, 'durability', this.value)" placeholder="Durab." class="sheet-input w-16 text-center font-mono text-cyan-300" />
-                          <button type="button" onclick="removeInventoryWeightedItem(${idx})" class="px-1.5 py-1 rounded bg-red-950 text-red-300 text-[10px] cursor-pointer no-print">✕</button>
-                        </div>
-                        <input type="text" value="${esc(it.notes || '')}" oninput="updateInventoryWeightedItem(${idx}, 'notes', this.value)" placeholder="Dano, DEF, bônus ou propriedades..." class="sheet-input w-full text-[11px] text-slate-300" />
-                        ${typeof renderItemMechBar === 'function' ? renderItemMechBar('weighted', idx, it) : ''}
-                      </div>
-                    `).join('')}
-                  </div>`
-              }
-            </div>
-            </div>
-
-            <!-- Mochilas Extras, Veículos, Casas & Baús -->
-            ${(s.inventoryData.extraBags || []).length > 0 ? `
-              <div class="pt-3 border-t border-amber-500/30 space-y-3">
-                <div class="flex items-center justify-between">
-                  <span class="font-display font-bold text-xs text-emerald-300 uppercase">🧳 Mochilas Extras, Veículos, Casas &amp; Depósitos (${s.inventoryData.extraBags.length})</span>
-                </div>
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  ${s.inventoryData.extraBags.map((bag, bIdx) => {
-                    const bagKg = calcExtraBagWeightKg(bag);
-                    return `
-                      <div class="p-3 rounded bg-grimoire-950 border border-emerald-500/40 space-y-2.5 print-avoid-break">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          <select onchange="updateInventoryExtraBagMeta(${bIdx}, 'icon', this.value)" class="sheet-input px-1.5 py-1 text-sm" title="Tipo de compartimento">
-                            ${['🎒', '👜', '🧰', '🐎', '🛒', '🏠', '📦'].map(ic => `<option value="${ic}" ${(bag.icon || '🎒') === ic ? 'selected' : ''}>${ic}</option>`).join('')}
-                          </select>
-                          <input type="text" value="${esc(bag.name || '')}" oninput="updateInventoryExtraBagMeta(${bIdx}, 'name', this.value)" placeholder="Ex: Bolsa Extra, Carroça, Casa..." class="sheet-input flex-1 min-w-[120px] font-bold text-emerald-200" />
-                          <span id="extra-bag-weight-${bIdx}" class="px-2 py-1 rounded bg-grimoire-900 border border-emerald-500/40 font-mono text-[10px] text-emerald-300 font-bold">
-                            ${bag.maxWeight ? `${bagKg} / ${esc(bag.maxWeight)}` : `${bagKg} kg`}
-                          </span>
-                          <button type="button" onclick="addInventoryExtraBagItem(${bIdx})" class="px-2 py-1 rounded mmo-btn text-emerald-200 text-[11px] font-bold cursor-pointer no-print">＋ Item</button>
-                          <button type="button" onclick="removeInventoryExtraBag(${bIdx})" class="px-1.5 py-1 rounded bg-red-950 text-red-300 text-[10px] cursor-pointer no-print" title="Remover mochila/local">🗑️</button>
-                        </div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-300">
-                          <label class="flex items-center gap-1.5 cursor-pointer">
-                            <input type="checkbox" ${bag.countsCarry ? 'checked' : ''} onchange="updateInventoryExtraBagMeta(${bIdx}, 'countsCarry', this.checked)" />
-                            <span>Carregada no corpo (somar na carga)</span>
-                          </label>
-                          <span class="flex items-center gap-1">Cap. Máx:
-                            <input type="text" value="${esc(bag.maxWeight || '')}" oninput="updateInventoryExtraBagMeta(${bIdx}, 'maxWeight', this.value)" placeholder="Ex: 50 kg" class="sheet-input w-20 text-center text-[10px]" />
-                          </span>
-                        </div>
-                        ${(!bag.items || bag.items.length === 0)
-                          ? `<p class="text-[11px] text-slate-500 italic py-1.5">Compartimento vazio.</p>`
-                          : `<div class="space-y-2">
-                              ${bag.items.map((it, iIdx) => `
-                                <div class="p-2 rounded bg-grimoire-900 border border-slate-800 space-y-1.5">
-                                  <div class="flex flex-wrap items-center gap-1.5">
-                                    <input type="text" value="${esc(it.name)}" oninput="updateInventoryExtraBagItem(${bIdx}, ${iIdx}, 'name', this.value)" placeholder="Nome do item..." class="sheet-input flex-1 min-w-[120px] font-semibold text-emerald-200" />
-                                    <div class="flex items-center gap-1 font-mono text-[10px]">
-                                      <span class="text-slate-400">Qtd:</span>
-                                      <input type="number" min="1" value="${it.qty}" oninput="updateInventoryExtraBagItem(${bIdx}, ${iIdx}, 'qty', Number(this.value))" class="sheet-input w-11 text-center" />
-                                      <span class="text-slate-400">Peso:</span>
-                                      <input type="text" value="${esc(it.weight ?? '')}" oninput="updateInventoryExtraBagItem(${bIdx}, ${iIdx}, 'weight', this.value)" placeholder="0.5kg" class="sheet-input w-14 text-center text-emerald-300" />
-                                    </div>
-                                    <input type="text" value="${esc(it.durability || '')}" oninput="updateInventoryExtraBagItem(${bIdx}, ${iIdx}, 'durability', this.value)" placeholder="Durab." class="sheet-input w-14 text-center font-mono text-cyan-300" />
-                                    <button type="button" onclick="removeInventoryExtraBagItem(${bIdx}, ${iIdx})" class="px-1.5 py-1 rounded bg-red-950 text-red-300 text-[10px] cursor-pointer no-print">✕</button>
-                                  </div>
-                                  <input type="text" value="${esc(it.notes || '')}" oninput="updateInventoryExtraBagItem(${bIdx}, ${iIdx}, 'notes', this.value)" placeholder="Quantidade, conteúdo, notas..." class="sheet-input w-full text-[11px] text-slate-300" />
-                                  ${typeof renderItemMechBar === 'function' ? renderItemMechBar(`bag:${bIdx}`, iIdx, it) : ''}
-                                </div>
-                              `).join('')}
-                            </div>`
-                        }
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            ` : ''}
-          </div>
-        </div>
-
-        <!-- Anotações Gerais -->
-        <div class="mmo-window overflow-hidden">
-          <div class="px-4 py-2 mmo-titlebar">
-            <span class="font-display font-bold text-xs text-slate-300 uppercase">📓 Anotações de Campanha, Idiomas &amp; Sequelas</span>
-          </div>
-          <div class="p-3.5">
-            ${renderExpandableSheetTextarea(s.notes, "updateSheetField('notes', this.value)", 'Idiomas conhecidos, aliados, pactos, contratos e anotações de sessão...', 4, 'text-xs leading-relaxed')}
-          </div>
-        </div>
-      </div>
-`;
-}
-
 // A ficha é desenhada pela tela nova; este nome continua valendo para o resto do código.
 function renderCharacterSheetView() {
   BW.telas.ficha.render();

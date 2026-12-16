@@ -2,7 +2,8 @@
    PADRÃO: PÍLULA, FICHA (CHIP) E TECLA
    .pilula               número em caixa clara (valor de atributo)
    .chip                 etiqueta pequena (custo, elemento, origem)
-     .chip--pa .chip--mp .chip--perigo .chip--bonus .chip--ouro
+     .chip--pa .chip--mp .chip--perigo .chip--bonus .chip--ouro .chip--mitica
+     .chip em              detalhe em fonte menor (ex.: "Nv 3")
    .tecla                tecla de atalho ("Ctrl", "Q")
    ========================================================================= */
 .pilula {
@@ -35,6 +36,8 @@
 .chip--perigo { border-color: var(--perigo); color: #ffc2c8; }
 .chip--bonus { border-color: var(--bonus); color: #b8f6f8; }
 .chip--ouro { border-color: var(--ouro-400); color: var(--ouro-300); }
+.chip--mitica { border-color: #c084fc; color: #ead5ff; box-shadow: 0 0 6px rgba(192, 132, 252, .45); }
+.chip em { font-style: normal; font-weight: 600; font-size: .9em; color: var(--tinta-3); }
 
 .tecla {
   display: inline-grid;

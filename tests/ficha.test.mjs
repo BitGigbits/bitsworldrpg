@@ -172,6 +172,88 @@ check('vantagem: descrição grava ao digitar', listas.vantagem, listas);
 check('slot de magia novo com reserva', listas.magiaNova && listas.reserva, listas);
 check('slot manual e bônus de DES atualizam', listas.slotManual && listas.bonusDES, listas);
 
+// Inventário, Ataques Básicos, Progressão e História no visual novo
+const equipo = await ev(`(() => {
+  const q = s => document.querySelector(s);
+  const digitar = (el, v, tipo = 'input') => { el.value = v; el.dispatchEvent(new Event(tipo, { bubbles: true })); };
+  const inv = playerSheet.inventoryData;
+  inv.weightedItems = [{ name: 'Lança', qty: 1, weight: 3, durability: '5/10', notes: '' }];
+  inv.freeItems = [{ name: 'Poção', qty: 2, durability: '', notes: '', kind: 'consumivel', use: { hp: '5', consume: true } }];
+  inv.extraBags = [];
+  savePlayerSheet(); renderCharacterSheetView();
+  const r = {};
+  r.legado = !q('#sheet-sec-inventory .mmo-window-gold, #sheet-sec-basic-attacks.mmo-window, #sheet-sec-progress.bw-prog-panel, .bw-story-gallery, .auto-expand-textarea');
+  // carga atualiza o selo sem redesenhar
+  const peso = q('[data-acao-digitar="ficha.invItem"][data-arg="weighted|0|weight"]');
+  peso.dataset.t = '1';
+  digitar(peso, '9999');
+  const selo = document.getElementById('inventory-carry-badge');
+  r.carga = inv.weightedItems[0].weight === '9999' && selo.dataset.estado === 'sobrecarga' && selo.textContent.includes('Carga itens') && peso.dataset.t === '1';
+  digitar(q('[data-acao-digitar="ficha.invItem"][data-arg="weighted|0|weight"]'), '3');
+  r.cargaOk = document.getElementById('inventory-carry-badge').dataset.estado === 'ok';
+  // quantidade grava como número
+  digitar(q('[data-acao-digitar="ficha.invItem"][data-arg="free|0|qty"]'), '3');
+  r.qtd = inv.freeItems[0].qty === 3;
+  // durabilidade −1 e usar item
+  q('[data-acao="ficha.mecDur"][data-arg="weighted|0|-1"]').click();
+  r.dur = inv.weightedItems[0].durability === '4/10';
+  playerSheet.vitals.hpCur = 1; savePlayerSheet(); renderCharacterSheetView();
+  q('[data-acao="ficha.mecUsar"][data-arg="free|0"]').click();
+  r.usar = playerSheet.vitals.hpCur > 1 && playerSheet.inventoryData.freeItems[0].qty === 2;
+  // editor de mecânica abre e grava
+  q('[data-acao="ficha.mec"][data-arg="free|0"]').click();
+  const nota = q('[data-acao-digitar="ficha.mecCampo"][data-arg="free|0|use.note"]');
+  digitar(nota, 'brilha');
+  r.mec = !!nota && playerSheet.inventoryData.freeItems[0].use.note === 'brilha';
+  q('[data-acao="ficha.mec"][data-arg="free|0"]').click();
+  // mochila extra: nova, item, peso
+  q('[data-acao="ficha.mochilaNova"]').click();
+  q('[data-acao="ficha.invNovo"][data-arg="bag:0"]').click();
+  digitar(q('[data-acao-digitar="ficha.invItem"][data-arg="bag:0|0|weight"]'), '7');
+  r.mochila = playerSheet.inventoryData.extraBags[0].items[0].weight === '7' && document.getElementById('extra-bag-weight-0').textContent.includes('7');
+  // equipar vira Ataque Básico
+  q('[data-acao="ficha.invEquipar"][data-arg="weightedItems|0"]').click();
+  const nomesAtq = [...document.querySelectorAll('#sheet-sec-basic-attacks .ataque')].map(a => a.textContent);
+  r.equipar = playerSheet.inventoryData.weightedItems[0].equipped === true && nomesAtq.some(t => t.includes('Lança'));
+  // ataque corporal: novo, dado sobe, nome, remover
+  const nAtq = (playerSheet.basicAttacks || []).length;
+  q('[data-acao="ficha.atqNovo"]').click();
+  const novo = playerSheet.basicAttacks[nAtq];
+  const uid = getSimSources(playerSheet).find(x => x.obj === novo).uid;
+  q('[data-acao="ficha.atqDado"][data-arg="' + uid + '|1"]').click();
+  r.dado = playerSheet.basicAttacks[nAtq].roll.dmgDice === '1d4';
+  digitar(q('[data-acao-mudar="ficha.atqNome"][data-arg="' + uid + '"]'), 'Cabeçada', 'change');
+  r.nomeAtq = playerSheet.basicAttacks[nAtq].name === 'Cabeçada';
+  digitar(q('[data-acao-mudar="ficha.atqAtr"][data-arg="' + uid + '|hitAttrs"]'), 'AGI', 'change');
+  r.atrAtq = JSON.stringify(playerSheet.basicAttacks[nAtq].roll.hitAttrs) === '["AGI"]';
+  q('[data-acao="ficha.atqRemover"][data-arg="' + nAtq + '"]').click();
+  r.removerAtq = playerSheet.basicAttacks.length === nAtq;
+  // progressão: +10 EXP soma EXP e Pontos de Maestria; pontos de habilidade
+  const exp0 = Number(playerSheet.info.exp) || 0, mp0 = Number(playerSheet.progression.masteryPoints) || 0;
+  q('[data-acao="ficha.expSomar"][data-arg="10"]').click();
+  r.exp = playerSheet.info.exp === exp0 + 10 && playerSheet.progression.masteryPoints === mp0 + 10 && document.getElementById('prog-exp-num').textContent.startsWith(String(exp0 + 10));
+  const pt0 = playerSheet.progression.points.tech;
+  q('[data-acao="ficha.progPontos"][data-arg="tech|1"]').click();
+  r.pontos = playerSheet.progression.points.tech === pt0 + 1;
+  q('[data-acao="ficha.progPontos"][data-arg="tech|-1"]').click();
+  // história: caixa nova grava
+  const hist = q('[data-arg="background"]');
+  digitar(hist, 'Era uma vez');
+  r.historia = playerSheet.background === 'Era uma vez' && hist.classList.contains('entrada--historia');
+  const pers = q('[data-arg="info.personality"]');
+  digitar(pers, 'Calmo');
+  r.personalidade = playerSheet.info.personality === 'Calmo';
+  return r;
+})()`);
+check('inventário, ataques, progressão e história sem visual antigo', equipo.legado, equipo);
+check('inventário: peso atualiza a carga sem redesenhar; quantidade é número', equipo.carga && equipo.cargaOk && equipo.qtd, equipo);
+check('inventário: durabilidade −1, usar item e editor de mecânica', equipo.dur && equipo.usar && equipo.mec, equipo);
+check('inventário: mochila extra com item e peso', equipo.mochila, equipo);
+check('equipar arma vira Ataque Básico', equipo.equipar, equipo);
+check('ataque corporal: novo, dado ▲, nome, atributo e remover', equipo.dado && equipo.nomeAtq && equipo.atrAtq && equipo.removerAtq, equipo);
+check('progressão: +EXP soma Pontos de Maestria; pontos de habilidade', equipo.exp && equipo.pontos, equipo);
+check('história e personalidade gravam pela caixa nova', equipo.historia && equipo.personalidade, equipo);
+
 // Ficha impressa (A4): cheia e em branco
 const a4 = await ev(`(() => {
   const cheia = BW.telas.fichaImpressa.html(playerSheet);

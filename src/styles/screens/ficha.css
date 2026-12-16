@@ -375,7 +375,7 @@
 .registro__linha--fim { justify-content: flex-end; }
 .registro__nome { flex: 1 1 auto; min-width: 0; font-weight: 700; color: var(--ouro-300); }
 /* Seletores ao lado do nome ficam do tamanho do texto: o nome leva o resto */
-.registro__linha .entrada:not(.registro__nome) { flex: none; width: auto; }
+.registro__linha .entrada:not(.registro__nome):not(.registro__curto) { flex: none; width: auto; }
 .registro__num {
   flex: none;
   padding: 2px 6px;
