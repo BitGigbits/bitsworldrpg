@@ -40,8 +40,12 @@ export async function openApp(title, { width = 1300, height = 1000 } = {}) {
   const browser = BROWSERS.find(p => fs.existsSync(p));
   if (!browser) throw new Error('Nenhum Edge/Chrome encontrado.');
   const port = 9400 + Math.floor(Math.random() * 400);
-  const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'bw-test-'));
-  const proc = spawn(browser, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' });
+  // Perfis temporários numa pasta só (Temp/bitsworld-tests); sobras com mais de 30 min são apagadas (disco limitado)
+  const base = path.join(os.tmpdir(), 'bitsworld-tests');
+  fs.mkdirSync(base, { recursive: true });
+  for (const d of fs.readdirSync(base)) { const p = path.join(base, d); try { if (Date.now() - fs.statSync(p).mtimeMs > 30 * 60e3) fs.rmSync(p, { recursive: true, force: true }); } catch { } }
+  const prof = fs.mkdtempSync(path.join(base, 'p-'));
+  const proc = spawn(browser, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, '--allow-file-access-from-files', '--no-first-run', '--disable-extensions', '--disable-component-update', '--disk-cache-size=1', 'about:blank'], { stdio: 'ignore' });
   let tabs;
   for (let i = 0; i < 80 && !tabs; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(250); } }
   if (!tabs) { proc.kill(); throw new Error('O navegador não abriu.'); }
@@ -81,9 +85,10 @@ export async function openApp(title, { width = 1300, height = 1000 } = {}) {
   };
   const finish = async () => {
     check('nenhum erro de JavaScript na página', pageErrors.length === 0, pageErrors.slice(0, 3));
+    try { await Promise.race([send('Browser.close'), sleep(1500)]); } catch { }
     ws.close();
     proc.kill();
-    try { fs.rmSync(prof, { recursive: true, force: true }); } catch { /* o navegador ainda pode estar soltando o perfil */ }
+    for (let i = 0; i < 10; i++) { try { fs.rmSync(prof, { recursive: true, force: true }); break; } catch { await sleep(300); } }
     process.exitCode = done() ? 1 : 0;
   };
   return { ev, send, sleep, mouse, check, finish, pageErrors };
