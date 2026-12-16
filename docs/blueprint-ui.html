@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blueprint Bit's World</title>
+<meta name="claude:search" content="Blueprint da nova interface do aplicativo de RPG de mesa Bit's World: design system roxo e amarelo, mockups da ficha de personagem, do livro de regras, do compêndio, do grimório e do simulador, ficha imprimível A4, auditoria de funcionalidades e arquitetura de front-end em fases. Parece a tela de status de um RPG japonês de console.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ===== TOKENS (os mesmos nomes vão para src/styles/tokens.css) ===== */
+:root{
+  color-scheme:dark;
+  --roxo-950:#140a26; --roxo-900:#1f1140; --roxo-800:#2c1858; --roxo-700:#3b2272; --roxo-600:#4d2f8f;
+  --roxo-linha:#6e52b0; --lavanda:#c9b8f0; --lavanda-50:#efe9fb;
+  --ouro-300:#ffe680; --ouro-400:#ffd23f; --ouro-500:#f5b800; --ouro-700:#a87a00; --latao:#b88a3a;
+  --selecao-a:#ff8a1f; --selecao-b:#ffc94d;
+  --bonus:#2fd0d6; --hp:#ffc233; --mp:#3f8cff; --pa:#9be15d; --perigo:#ff4d5e; --heroi:#ff7ab8;
+  --tinta:#f4efff; --tinta-2:#cbbfe6; --tinta-3:#9a8cc0;
+  --f-titulo:"Cinzel",Georgia,serif; --f-ui:"Inter",system-ui,sans-serif; --f-num:"JetBrains Mono",ui-monospace,monospace; --f-lore:"Crimson Pro",Georgia,serif;
+  --r-1:6px; --r-2:10px; --r-pill:999px;
+  --sombra:0 6px 0 rgba(0,0,0,.35),0 14px 30px rgba(0,0,0,.35);
+  --contorno:0 1px 0 #1a0b33,1px 0 0 #1a0b33,-1px 0 0 #1a0b33,0 -1px 0 #1a0b33,0 2px 0 #1a0b33;
+  --losango:conic-gradient(from 45deg,#3a1f6e 25%,#331a62 0 50%,#3a1f6e 0 75%,#331a62 0);
+}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--roxo-950);color:var(--tinta);font:16px/1.55 var(--f-ui);overflow-x:clip}
+h1,h2,h3{font-family:var(--f-titulo);line-height:1.08;margin:0 0 .4em;color:var(--ouro-400);text-shadow:var(--contorno)}
+h1{font-size:clamp(32px,5vw,52px);font-weight:900}
+h2{font-size:clamp(26px,3.2vw,36px)}
+h3{font-size:19px}
+p{margin:0 0 .8em;max-width:70ch}
+a{color:var(--ouro-300)}
+code,pre{font-family:var(--f-num);font-size:13.5px}
+pre,.scroll{overflow-x:auto}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.alt{background:var(--roxo-900)}
+.nota{font-size:13px;color:var(--tinta-3)}
+nav.secoes{position:sticky;top:0;z-index:5;background:#0e0620ee;border-bottom:2px solid var(--ouro-700);display:flex;gap:4px;padding:8px max(5vw,16px);overflow-x:auto;white-space:nowrap}
+nav.secoes a{flex:none;text-decoration:none;color:var(--tinta-2);padding:8px 12px;border-radius:var(--r-pill);font-size:14px}
+nav.secoes a:hover,nav.secoes a:focus-visible{background:var(--roxo-700);color:var(--ouro-300)}
+:focus-visible{outline:3px solid var(--ouro-400);outline-offset:2px}
+
+/* ===== MOCKUP: MOLDURA DO APP ===== */
+.hero{background:var(--losango);background-size:64px 64px;padding:clamp(20px,3vw,40px) max(3vw,12px)}
+.hero header{max-width:1240px;margin:0 auto 18px}
+.hero header p{color:var(--tinta-2)}
+.app{max-width:1240px;margin:auto;display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;border:3px solid var(--latao);border-radius:14px;background:#1a0d36cc;box-shadow:var(--sombra);overflow:hidden}
+.trilho{grid-row:1/3;background:linear-gradient(#1a0d36,#120828);border-right:2px solid var(--roxo-linha);padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.med{width:70px;display:grid;justify-items:center;gap:0;background:none;border:0;color:var(--tinta);cursor:pointer;font:inherit}
+.med i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#4b2d85,#1d0f3c 70%);border:3px solid var(--latao);box-shadow:inset 0 0 0 3px #120828,0 3px 0 #000}
+.med svg{width:28px;height:28px;fill:none;stroke:var(--lavanda);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.med b{margin-top:-9px;font:700 11px/1 var(--f-titulo);background:#120828;border:1.5px solid var(--latao);border-radius:4px;padding:3px 5px;color:var(--tinta);text-shadow:var(--contorno)}
+.med.on i{background:radial-gradient(circle at 40% 35%,var(--ouro-300),var(--ouro-500) 60%,var(--ouro-700));border-color:#fff3b0}
+.med.on svg{stroke:#2a1400}
+.med.on b{background:var(--ouro-400);color:#2a1400;text-shadow:none}
+.abas{display:flex;align-items:center;gap:6px;padding:10px 12px;background:linear-gradient(#2c1858,#1f1140);border-bottom:2px solid var(--roxo-linha);overflow-x:auto}
+.abas .k{flex:none}
+.aba{flex:none;font:700 14px var(--f-titulo);padding:8px 16px;border-radius:10px 10px 4px 4px;border:2px solid #120828;background:linear-gradient(#45297e,#2c1858);color:var(--tinta);text-shadow:var(--contorno);cursor:pointer}
+.aba.on{background:linear-gradient(var(--ouro-300),var(--ouro-500));color:#2a1400;text-shadow:none;border-color:#fff3b0;position:relative}
+.aba.on::after{content:"";position:absolute;left:50%;bottom:-9px;width:10px;height:10px;background:var(--ouro-400);transform:translateX(-50%) rotate(45deg);border:2px solid #120828}
+.k{display:inline-grid;place-items:center;min-width:26px;height:24px;padding:0 6px;border:1.5px solid var(--tinta-2);border-radius:6px;font:700 12px var(--f-num);color:var(--tinta);background:#0e0620}
+.tela{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;padding:16px}
+.dica{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px 16px;background:#0b0418;border-top:2px solid var(--ouro-700);font-size:13px;color:var(--tinta-2)}
+.dica span{display:flex;gap:6px;align-items:center}
+.dica .gm{margin-left:auto;color:var(--ouro-300)}
+
+/* ===== PADRÃO FICHA ===== */
+.painel{background:var(--roxo-800);border:2px solid #120828;border-radius:var(--r-2);box-shadow:inset 0 0 0 2px var(--roxo-600);padding:6px;display:grid;gap:4px}
+.pilha{display:grid;gap:10px}
+.linha{display:grid;grid-template-columns:minmax(84px,128px) minmax(0,1fr);align-items:center;gap:10px;background:var(--roxo-700);border-radius:var(--r-1);padding:6px 10px;box-shadow:inset 0 0 0 1px #5a3c9a}
+.rot{font:700 17px/1 var(--f-titulo);color:var(--ouro-400);text-shadow:var(--contorno);letter-spacing:.02em}
+.val{font-weight:600;color:var(--tinta)}
+.topo{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:6px 10px}
+.topo .nv{font:900 20px var(--f-titulo);color:var(--ouro-400);text-shadow:var(--contorno)}
+.topo .nv em{font:900 30px var(--f-num);font-style:normal;color:var(--tinta)}
+.topo .nome{font:600 22px var(--f-ui);border-bottom:2px solid var(--roxo-linha);flex:1;min-width:160px}
+.selo{display:inline-grid;place-items:center;width:30px;height:30px;font:900 13px var(--f-num);background:var(--perigo);color:#fff;border:2px solid #fff;border-radius:5px;transform:rotate(0)}
+.num{font:700 19px var(--f-num);color:var(--tinta);text-align:right;letter-spacing:.02em}
+.barra{position:relative;height:16px;border-radius:4px;background:#120828;border:2px solid #0a0318;overflow:hidden}
+.barra>s{position:absolute;inset:0 auto 0 0;text-decoration:none;background:linear-gradient(#ffe680,#f5b800 55%,#c78f00)}
+.barra.mp>s{background:linear-gradient(#9cc4ff,#3f8cff 55%,#2457c9)}
+.barra.pa>s{background:linear-gradient(#d6f7b0,#9be15d 55%,#5ea52a)}
+.barra.exp>s{background:linear-gradient(#ffe680,#f5b800)}
+.barra>u{position:absolute;inset:0 auto 0 0;text-decoration:none;background:linear-gradient(#a6fbff,#2fd0d6 55%,#139ca1)}
+.barra::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 11px,rgba(10,3,24,.55) 11px 13px)}
+.vbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.vbar .num{font-size:16px}
+.atr{grid-template-columns:62px 52px minmax(0,1fr)}
+.pill{display:grid;place-items:center;height:28px;border-radius:7px;background:linear-gradient(#f4efff,#cbbfe6);color:#1f1140;font:700 17px var(--f-num);box-shadow:inset 0 -2px 0 #9a8cc0}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mini div{background:var(--roxo-700);border-radius:var(--r-1);padding:6px 8px;box-shadow:inset 0 0 0 1px #5a3c9a;text-align:center}
+.mini small{display:block;font:700 12px var(--f-titulo);color:var(--ouro-400)}
+.mini b{font:700 18px var(--f-num)}
+.retrato{position:relative;border:3px solid var(--latao);border-radius:var(--r-2);background:var(--losango);background-size:44px 44px;min-height:420px;display:grid;place-items:end center;overflow:hidden}
+.retrato svg{width:82%;max-width:330px;height:auto}
+.retrato .cap{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center}
+.cristal{width:44px;height:44px;display:grid;place-items:center;transform:rotate(45deg);background:linear-gradient(135deg,var(--ouro-300),var(--ouro-500));border:2px solid #fff3b0;box-shadow:0 0 0 2px #120828}
+.cristal b{transform:rotate(-45deg);font:900 15px var(--f-num);color:#2a1400}
+.heroi{display:flex;gap:6px}
+.heroi i{width:16px;height:16px;transform:rotate(45deg);border:2px solid var(--heroi);background:transparent}
+.heroi i.on{background:var(--heroi)}
+.elems{display:flex;flex-wrap:wrap;gap:6px;padding:4px}
+.el{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 8px;border-radius:var(--r-pill);background:#120828;border:1.5px solid var(--roxo-linha)}
+.el.res{border-color:var(--bonus)}.el.fra{border-color:var(--perigo)}
+.el em{font-style:normal;font:700 12px var(--f-num)}
+
+/* ===== PADRÕES DE TELA ===== */
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:22px;margin-top:18px}
+.fig{background:var(--roxo-800);border:2px solid var(--latao);border-radius:12px;overflow:hidden;box-shadow:var(--sombra)}
+.fig>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:linear-gradient(#3b2272,#2c1858);border-bottom:2px solid var(--ouro-700)}
+.fig>header b{font:700 16px var(--f-titulo);color:var(--ouro-400);text-shadow:var(--contorno)}
+.fig>footer{padding:10px 14px;font-size:14px;color:var(--tinta-2);border-top:1px solid var(--roxo-600)}
+/* Livro: índice claro + leitura escura */
+.livro{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);min-height:300px}
+.indice{background:var(--lavanda-50);color:#1f1140;font-size:14px}
+.filtros{display:flex;flex-wrap:wrap;background:#1f1140}
+.filtros span{flex:1;text-align:center;font:600 12px var(--f-ui);padding:6px 4px;color:var(--tinta);border-right:1px solid #45297e}
+.filtros span.on{background:var(--ouro-400);color:#2a1400}
+.indice ol{list-style:none;margin:0;padding:6px 0}
+.indice li{display:flex;gap:10px;padding:5px 12px}
+.indice li em{font:500 12px var(--f-num);font-style:normal;color:#6e52b0;width:26px}
+.indice li.on{background:#d8ccf2;font-weight:700}
+.indice li.sep{justify-content:center;color:#6e52b0;font:700 12px var(--f-titulo)}
+.leitura{background:linear-gradient(#24135a,#1a0d40);padding:14px 16px;font:400 17px/1.5 var(--f-lore);color:#efe9fb}
+.leitura h4{margin:0 0 8px;font:700 17px var(--f-titulo);color:var(--ouro-300)}
+/* Compêndio: lista com selo + painel de dados */
+.comp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px}
+.reg{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;border-radius:var(--r-1);background:var(--roxo-700);margin-bottom:6px;box-shadow:inset 0 0 0 1px #5a3c9a}
+.reg .th{width:40px;height:40px;border-radius:6px;display:grid;place-items:center;font:900 16px var(--f-titulo);color:#1f1140}
+.reg.on{background:linear-gradient(90deg,var(--selecao-a),var(--selecao-b));color:#2a1400;font-weight:700;box-shadow:inset 0 0 0 2px #fff3b0}
+.dmini{width:26px;height:26px;display:grid;place-items:center;transform:rotate(45deg);background:var(--ouro-400);border:2px solid #fff3b0}
+.dmini b{transform:rotate(-45deg);font:900 11px var(--f-num);color:#2a1400}
+.dados{background:var(--roxo-900);border:2px solid var(--roxo-linha);border-radius:var(--r-1);padding:8px;font-size:14px}
+.dados .tit{font:700 12px var(--f-titulo);color:var(--ouro-400);background:var(--roxo-700);padding:4px 8px;border-radius:4px;margin:6px 0 4px}
+.dados .tit:first-child{margin-top:0}
+.dados p{margin:0;padding:2px 8px}
+/* Grimório: card de habilidade */
+.cards{display:grid;gap:10px;padding:12px}
+.skill{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;padding:10px;border-radius:var(--r-2);background:linear-gradient(#3b2272,#2c1858);border:2px solid #120828;box-shadow:inset 0 0 0 1px var(--roxo-linha)}
+.rank{width:42px;height:42px;display:grid;place-items:center;transform:rotate(45deg);margin:4px;background:linear-gradient(135deg,#b8f0ff,#2fd0d6);border:2px solid #e8fdff}
+.rank b{transform:rotate(-45deg);font:900 18px var(--f-titulo);color:#06343a}
+.skill h5{margin:0;font:700 16px var(--f-titulo);color:var(--tinta)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font:700 12px var(--f-num);padding:2px 8px;border-radius:var(--r-pill);background:#120828;border:1.5px solid var(--roxo-linha)}
+.chip.pa{border-color:var(--pa);color:#d6f7b0}.chip.mp{border-color:var(--mp);color:#bcd6ff}.chip.fogo{border-color:#ff7a3d;color:#ffc2a3}
+.skill p{font-size:14px;color:var(--tinta-2);margin:0}
+/* Wizard: fitas */
+.wiz{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:10px;padding:10px}
+.fita{display:block;margin:0 0 6px;padding:7px 18px 7px 12px;font:700 14px var(--f-titulo);color:var(--tinta);background:linear-gradient(90deg,#5a35a3,#3b2272);clip-path:polygon(0 0,96% 6%,100% 40%,94% 62%,99% 100%,3% 94%,0 60%,2% 30%);text-shadow:var(--contorno)}
+.fita.on{background:linear-gradient(90deg,var(--selecao-a),var(--selecao-b));color:#2a1400;text-shadow:none}
+.desc{grid-column:1/3;background:#120828;border:2px solid var(--roxo-linha);border-radius:var(--r-1);padding:8px 12px;font-size:14px}
+/* HUD / Log */
+.log{padding:10px;display:grid;gap:6px;font-size:14px}
+.ln{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 10px;border-radius:var(--r-1);background:#120828;border-left:4px solid var(--roxo-linha)}
+.ln.ok{border-left-color:var(--ouro-400)}.ln.dano{border-left-color:var(--perigo)}
+.d6{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;background:var(--lavanda-50);color:#1f1140;font:700 13px var(--f-num);margin-right:2px}
+.ln b{font-family:var(--f-num)}
+.turno{display:flex;gap:6px;padding:10px;overflow-x:auto}
+.turno span{flex:none;padding:4px 10px;border-radius:var(--r-pill);background:var(--roxo-700);font-size:13px}
+.turno span.on{background:var(--ouro-400);color:#2a1400;font-weight:700}
+
+/* ===== DESIGN SYSTEM ===== */
+.cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.cor{border-radius:var(--r-1);overflow:hidden;border:1.5px solid #000;background:var(--roxo-900)}
+.cor i{display:block;height:58px}
+.cor div{padding:6px 8px;font-size:13px}
+.cor code{display:block;color:var(--tinta-2);font-size:12px}
+.tipos{display:grid;gap:12px;margin-top:10px}
+.tipos div{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:12px;align-items:baseline;border-bottom:1px solid var(--roxo-600);padding-bottom:8px}
+.tipos small{color:var(--tinta-3);font-size:13px}
+.comps{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+.btn{font:700 15px var(--f-titulo);padding:10px 18px;border-radius:var(--r-1);border:2px solid #120828;cursor:pointer;min-height:44px;background:linear-gradient(#45297e,#2c1858);color:var(--tinta);box-shadow:inset 0 0 0 1px var(--roxo-linha),0 3px 0 #000}
+.btn.prim{background:linear-gradient(var(--ouro-300),var(--ouro-500));color:#2a1400;box-shadow:inset 0 0 0 1px #fff3b0,0 3px 0 #000}
+.btn.perigo{background:linear-gradient(#ff7a86,#c42a3a);color:#fff}
+.btn:active{transform:translateY(2px);box-shadow:none}
+
+/* ===== IMPRESSÃO ===== */
+.a4wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:16px}
+.a4{aspect-ratio:210/297;background:#fff;color:#1f1140;border-radius:4px;padding:4%;font-size:10px;display:grid;grid-template-rows:auto auto auto 1fr;gap:3%;box-shadow:var(--sombra)}
+.a4 .cab{display:grid;grid-template-columns:minmax(0,1fr) 22%;gap:3%;border-bottom:3px solid #3b2272;padding-bottom:3%}
+.a4 .cab h6{margin:0;font:900 17px var(--f-titulo);color:#3b2272}
+.a4 .cab h6 span{color:var(--ouro-700)}
+.a4 .campo{border-bottom:1px solid #6e52b0;padding:3px 0 1px;color:#6e52b0;font:600 8px var(--f-ui);text-transform:uppercase}
+.a4 .foto{border:1.5px solid #3b2272;border-radius:4px;aspect-ratio:1;display:grid;place-items:center;color:#9a8cc0;font-size:9px}
+.a4 .atrs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2%}
+.a4 .atrs div{border:1.5px solid #3b2272;border-radius:4px;text-align:center;padding:3px 0}
+.a4 .atrs b{display:block;font:900 9px var(--f-titulo);color:#3b2272;border-bottom:1px solid #c9b8f0;padding-bottom:2px}
+.a4 .atrs i{display:block;height:16px}
+.a4 .vit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3%}
+.a4 .vit div{border:1.5px solid #3b2272;border-radius:4px;padding:4px;font:900 9px var(--f-titulo);color:#3b2272}
+.a4 .vit div::after{content:"";display:block;height:14px;border-top:1px dashed #c9b8f0;margin-top:4px}
+.a4 .duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3%}
+.a4 .box{border:1.5px solid #3b2272;border-radius:4px}
+.a4 .box b{display:block;background:#3b2272;color:#ffe680;font:700 8.5px var(--f-titulo);padding:2px 6px}
+.a4 .box p{margin:0;border-bottom:1px solid #e3dcf5;height:13px}
+.a4 .cris{display:flex;gap:2px;padding:2px 6px;border-bottom:1px solid #e3dcf5;align-items:center;font-size:8px}
+.a4 .cris i{width:7px;height:7px;transform:rotate(45deg);border:1px solid #3b2272}
+
+/* ===== TEXTO ===== */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--roxo-600);vertical-align:top}
+th{font:700 13px var(--f-titulo);color:var(--ouro-400);background:var(--roxo-800)}
+td:first-child{font-weight:700;color:var(--ouro-300);white-space:nowrap}
+.passos{display:grid;gap:8px;margin-top:14px}
+.passo{display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,220px);gap:12px;align-items:center;background:var(--roxo-800);border-radius:var(--r-1);padding:10px 12px;box-shadow:inset 0 0 0 1px var(--roxo-600)}
+.passo .f{font:900 20px var(--f-titulo);color:var(--ouro-400);text-shadow:var(--contorno)}
+.passo small{display:block;color:var(--tinta-2);font-size:14px}
+.passo .peso{height:12px;border-radius:4px;background:#120828;overflow:hidden}
+.passo .peso s{display:block;height:100%;background:linear-gradient(90deg,var(--ouro-500),var(--ouro-300))}
+.lista{display:grid;gap:10px;margin-top:12px;padding:0;list-style:none}
+.lista li{background:var(--roxo-800);border-left:4px solid var(--ouro-500);padding:10px 14px;border-radius:0 var(--r-1) var(--r-1) 0}
+.lista li.ruim{border-left-color:var(--perigo)}
+.lista li b{color:var(--ouro-300)}
+.colunas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+pre.arvore{background:#0b0418;border:2px solid var(--roxo-600);border-radius:var(--r-2);padding:14px;line-height:1.5;color:var(--tinta-2)}
+pre.arvore b{color:var(--ouro-300);font-weight:700}
+.camadas{display:grid;gap:6px;margin-top:10px}
+.camadas div{padding:10px 12px;border-radius:var(--r-1);background:var(--roxo-800);border:1.5px solid var(--roxo-linha)}
+.camadas div b{color:var(--ouro-300)}
+.camadas div:nth-child(1){border-color:var(--ouro-500)}
+.camadas .seta{background:none;border:0;padding:0;text-align:center;color:var(--tinta-3)}
+
+@media (max-width:900px){
+  .tela{grid-template-columns:minmax(0,1fr)}
+  .retrato{min-height:280px;order:-1}
+  .colunas,.a4wrap{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .trilho{grid-row:auto;flex-direction:row;overflow-x:auto;justify-content:flex-start;padding:8px;border-right:0;border-bottom:2px solid var(--roxo-linha);order:3}
+  .dica{grid-column:1}
+  .livro,.comp,.wiz{grid-template-columns:minmax(0,1fr)}
+  .desc{grid-column:1}
+  .passo{grid-template-columns:56px minmax(0,1fr)}
+  .passo .peso{grid-column:1/3}
+  .mini{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="hero" id="ficha">
+  <header>
+    <h1>Bit's World: nova interface</h1>
+    <p>Blueprint para validação (Etapa 1). A tela abaixo é a ficha do Odinson desenhada no padrão novo: medalhões à esquerda, abas no topo, painéis empilhados e o retrato à direita sobre o losango roxo.</p>
+  </header>
+
+  <div class="app" role="img" aria-label="Mockup da tela de status da ficha de personagem">
+    <aside class="trilho" id="trilho"></aside>
+    <div class="abas" id="abas"></div>
+    <div class="tela">
+      <div class="pilha">
+        <div class="painel">
+          <div class="topo"><span class="nv">Nv <em>9</em></span><span class="nome">Odinson Tokimekingarth</span><span class="selo" title="Ficha validada">✓</span></div>
+          <div class="linha"><span class="rot">Raça</span><span class="val">Humano</span></div>
+          <div class="linha"><span class="rot">Classe</span><span class="val">Warrior · Arcane Warrior, Warrior+ ×2</span></div>
+        </div>
+        <div class="painel">
+          <div class="linha"><span class="rot">EXP</span><div class="vbar"><div class="barra exp"><s style="width:0%"></s></div><span class="num">0/100</span></div></div>
+        </div>
+        <div class="painel" id="vitais"></div>
+        <div class="painel" id="atributos"></div>
+        <div class="mini">
+          <div><small>ESQ</small><b>12,5</b></div><div><small>DEF</small><b>13,5</b></div><div><small>PP</small><b>8,5</b></div><div><small>Desl.</small><b>7m</b></div>
+        </div>
+      </div>
+      <div class="pilha">
+        <div class="retrato">
+          <div class="cap"><span class="cristal" title="Nível"><b>9</b></span><span class="heroi" title="Pontos de Herói"><i></i><i></i><i></i></span></div>
+          <svg viewBox="0 0 300 360" aria-hidden="true">
+            <defs><linearGradient id="cp" x1="0" x2="1"><stop offset="0" stop-color="#5a35a3"/><stop offset="1" stop-color="#2c1858"/></linearGradient></defs>
+            <ellipse cx="150" cy="352" rx="120" ry="10" fill="#0a0318" opacity=".6"/>
+            <path d="M40 360 C44 270 86 232 150 228 C214 232 256 270 260 360Z" fill="url(#cp)" stroke="#b88a3a" stroke-width="4"/>
+            <path d="M86 300 L150 250 L214 300" fill="none" stroke="#ffd23f" stroke-width="5"/>
+            <path d="M118 226 L118 196 L182 196 L182 226 C170 238 130 238 118 226Z" fill="#3b2272"/>
+            <path d="M150 52 C206 52 222 100 216 140 C212 178 186 206 150 206 C114 206 88 178 84 140 C78 100 94 52 150 52Z" fill="#4d2f8f" stroke="#b88a3a" stroke-width="4"/>
+            <path d="M84 132 C70 70 120 30 160 38 C214 46 236 96 216 136 C204 100 176 88 150 92 C122 96 98 104 84 132Z" fill="#1f1140"/>
+            <path d="M118 150 L140 146 M160 146 L182 150" stroke="#ffe680" stroke-width="6" stroke-linecap="round"/>
+            <path d="M214 150 L262 126 L254 160Z" fill="#ffd23f" stroke="#120828" stroke-width="3"/>
+          </svg>
+        </div>
+        <div class="painel">
+          <div class="linha" style="grid-template-columns:minmax(0,1fr)"><span class="rot">Afinidades</span></div>
+          <div class="elems" id="elems"></div>
+        </div>
+      </div>
+    </div>
+    <div class="dica" id="dica"></div>
+  </div>
+  <p class="nota" style="max-width:1240px;margin:10px auto 0">Valores da ficha Ficha_BitsWorld_Odinson_Tokimekingarth.json. O retrato é um desenho provisório; no app entra a imagem da ficha. Nas barras de atributo, amarelo é o valor base e ciano é o bônus (raça, subclasse); a divisão aqui é ilustrativa.</p>
+</section>
+
+<nav class="secoes" aria-label="Seções">
+  <a href="#ficha">Ficha</a><a href="#referencias">Referências</a><a href="#sistema">Design system</a><a href="#padroes">Padrões por domínio</a><a href="#impressao">Impressão</a><a href="#funcoes">Funcionalidades</a><a href="#arquitetura">Arquitetura</a><a href="#fases">Fases</a><a href="#problemas">Problemas</a><a href="#decisoes">Para validar</a>
+</nav>
+
+<section class="band" id="referencias"><div class="wrap">
+  <h2>O que cada referência dá ao Bit's World</h2>
+  <p>Tirei das capturas a linguagem visual (molduras, hierarquia, barras, seleção), sem copiar arte, logotipo nem ícones do jogo. O coração de afinidade vira o cristal, que já é o símbolo do Controle Elemental no app.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Captura</th><th>Elemento visual</th><th>Vira no Bit's World</th></tr></thead>
+    <tbody id="refs"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band alt" id="sistema"><div class="wrap">
+  <h2>Design system: roxo de base, amarelo de comando</h2>
+  <p>Roxo é o chão e os painéis, em cinco degraus. Amarelo é tudo o que é rótulo, seleção ou ação principal. Ciano fica só para bônus e resistência, e vermelho só para perigo e fraqueza. Cada cor sai de uma variável em <code>tokens.css</code>: muda ali, muda no app inteiro.</p>
+  <div class="cores" id="cores"></div>
+  <h3 style="margin-top:28px">Tipografia (as 4 fontes já estão embutidas no app)</h3>
+  <div class="tipos">
+    <div><small>Cinzel 700/900 · títulos e rótulos</small><span style="font:700 26px var(--f-titulo);color:var(--ouro-400);text-shadow:var(--contorno)">FOR · VIT · AGI</span></div>
+    <div><small>JetBrains Mono · todo número</small><span style="font:700 24px var(--f-num)">97/97 · 3d6+5 = 16</span></div>
+    <div><small>Inter · interface e campos</small><span style="font:500 17px var(--f-ui)">Mercenário solitário, fala pouco e resolve muito.</span></div>
+    <div><small>Crimson Pro · lore e texto do livro</small><span style="font:400 19px var(--f-lore)">O Grande Cristal o reconheceu nas pedreiras de lava.</span></div>
+  </div>
+  <h3 style="margin-top:28px">Componentes-base</h3>
+  <div class="comps">
+    <button class="btn prim" type="button">Rolar ataque</button>
+    <button class="btn" type="button">Descanso curto</button>
+    <button class="btn perigo" type="button">Excluir ficha</button>
+    <span class="pill" style="width:52px">21</span>
+    <span class="cristal"><b>9</b></span>
+    <span class="chip pa">PA 4</span><span class="chip mp">MP 4</span><span class="chip fogo">Fogo</span>
+    <span class="k">Ctrl</span><span class="k">Z</span>
+  </div>
+  <p class="nota" style="margin-top:14px">Regras de legibilidade: número nunca abaixo de 16px na ficha, contraste mínimo 4,5:1 para texto, alvos de toque de 44px, foco amarelo de 3px sempre visível e nenhuma animação com prefers-reduced-motion.</p>
+</div></section>
+
+<section class="band" id="padroes"><div class="wrap">
+  <h2>Um padrão por tipo de dado</h2>
+  <p>Cada domínio tem um componente próprio, documentado no topo do arquivo. Para mudar como toda habilidade aparece, você edita um arquivo só.</p>
+  <div class="grade">
+    <article class="fig">
+      <header><b>Livro de Regras</b><span class="k">/</span></header>
+      <div class="livro">
+        <div class="indice">
+          <div class="filtros"><span class="on">Todos</span><span>Novos</span><span>Lidos</span><span>Mestre</span></div>
+          <ol>
+            <li class="sep">— Combate —</li>
+            <li><em>11.1</em>Rodada, Turno &amp; Iniciativa</li>
+            <li class="on"><em>11.2</em>Pontos de Ação (PA)</li>
+            <li><em>11.3</em>Reações, ESQ &amp; DEF</li>
+            <li><em>11.4</em>Resistências &amp; Fraquezas</li>
+            <li><em>11.5</em>Porta da Morte</li>
+          </ol>
+        </div>
+        <div class="leitura"><h4>11.2 Pontos de Ação</h4>Cada ação tem um custo em PA. No início do turno você recupera o valor de regeneração, até o máximo da ficha…</div>
+      </div>
+      <footer>Índice claro à esquerda com separadores e filtros; leitura escura em fonte de livro à direita. Serve a Introdução, Combate, Elementos e os capítulos de regra.</footer>
+    </article>
+
+    <article class="fig">
+      <header><b>Compêndio</b><span class="nota">Raças · Classes · Monstros</span></header>
+      <div class="comp">
+        <div>
+          <div class="reg"><span class="th" style="background:#ffe680">H</span><span>Humano</span><span class="dmini"><b>8</b></span></div>
+          <div class="reg on"><span class="th" style="background:#c9b8f0">R</span><span>Rakshasa</span><span class="dmini"><b>8</b></span></div>
+          <div class="reg"><span class="th" style="background:#a6fbff">A</span><span>Anjo</span><span class="dmini"><b>8</b></span></div>
+          <div class="reg"><span class="th" style="background:#ffc2a3">S</span><span>Slime</span><span class="dmini"><b>8</b></span></div>
+        </div>
+        <div class="dados">
+          <div class="tit">Família</div><p>Demônios</p>
+          <div class="tit">Modificadores</div><p>Tabela racial da raça</p>
+          <div class="tit">Habilidades raciais</div><p>Lista com rank e custo</p>
+        </div>
+      </div>
+      <footer>Lista com miniatura e selo à esquerda, painel de dados à direita. O selo mostra a contagem de habilidades ou o nível do monstro.</footer>
+    </article>
+
+    <article class="fig">
+      <header><b>Grimório</b><span class="nota">Técnicas · Magias · Fontes</span></header>
+      <div class="cards">
+        <div class="skill"><span class="rank"><b>D</b></span><div><h5>Fenda de Magma</h5><div class="chips"><span class="chip pa">PA 4</span><span class="chip mp">MP 4</span><span class="chip fogo">Fogo</span><span class="chip">Técnica</span></div><p>Abre o chão sob o alvo. Rola acerto e dano com o perfil salvo no item.</p></div></div>
+        <div class="skill"><span class="rank"><b>D</b></span><div><h5>Armadura de Magma</h5><div class="chips"><span class="chip pa">PA 3</span><span class="chip mp">MP 5</span><span class="chip fogo">Fogo</span></div><p>Mesmo card na ficha, no livro e no simulador.</p></div></div>
+      </div>
+      <footer>Card único de habilidade: losango de rank, custos em fichas coloridas, elemento e origem. O mesmo componente aparece na ficha, no livro, no simulador e no multiplayer.</footer>
+    </article>
+
+    <article class="fig">
+      <header><b>Criação de personagem</b><span class="nota">Wizard · Gerador</span></header>
+      <div class="abas" style="border:0"><span class="k">Q</span><span class="aba">Raça</span><span class="aba on">Classe</span><span class="aba">Atributos</span><span class="k">E</span></div>
+      <div class="wiz">
+        <div><span class="fita">Warrior</span><span class="fita on">Brawler</span><span class="fita">Mage</span><span class="fita">White Mage</span><span class="fita">Anti-mage</span></div>
+        <div class="painel" id="wizatr"></div>
+        <div class="desc">Lutador de curta distância. A prévia mostra os atributos como ficariam com a escolha, antes de confirmar.</div>
+      </div>
+      <footer>Os 6 passos viram abas com Q/E; as opções são fitas; a prévia ao lado mostra o efeito da escolha na hora.</footer>
+    </article>
+
+    <article class="fig">
+      <header><b>Simulador e Mesa</b><span class="nota">HUD · Log</span></header>
+      <div class="turno"><span>Rodada 2</span><span class="on">Odinson</span><span>Lobo de Cinza</span><span>Kira</span></div>
+      <div class="log">
+        <div class="ln ok"><span><i class="d6">5</i><i class="d6">3</i><i class="d6">6</i></span><span>Fenda de Magma · acerto +5 contra ESQ 12</span><b>19 ✓</b></div>
+        <div class="ln dano"><span><i class="d6">7</i></span><span>Dano de Fogo, fraqueza do alvo ×1,5</span><b>−15 HP</b></div>
+        <div class="ln"><span><i class="d6">2</i><i class="d6">2</i><i class="d6">4</i></span><span>Lobo de Cinza · ataque contra ESQ 12,5</span><b>8 ✗</b></div>
+      </div>
+      <footer>Faixa de iniciativa no topo, uma linha por rolagem com os dados à mostra, cor pelo resultado. Mesmo log no Simulador e no Multiplayer. Rolagens de exemplo.</footer>
+    </article>
+
+    <article class="fig">
+      <header><b>Editor do Mestre</b><span class="k">M</span></header>
+      <div class="cards">
+        <div class="linha"><span class="rot">Nome</span><span class="val" style="border-bottom:2px solid var(--ouro-400)">Rakshasa</span></div>
+        <div class="linha"><span class="rot">Família</span><span class="val">Demônios ▾</span></div>
+        <div class="linha"><span class="rot">Ícone</span><span class="val">Imagem enquadrada · Trocar</span></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button">Cancelar</button><button class="btn prim" type="button">Salvar no livro</button></div>
+      </div>
+      <footer>O editor deixa de ser um modal gigante: abre como painel lateral sobre o registro, em blocos que abrem e fecham (Texto, Mecânica, Tabela racial, Habilidades, Sub-raças).</footer>
+    </article>
+  </div>
+</div></section>
+
+<section class="band alt" id="impressao"><div class="wrap">
+  <h2>Ficha impressa: clara, para lápis</h2>
+  <div class="a4wrap">
+    <div class="a4" aria-label="Prévia da ficha A4">
+      <div class="cab">
+        <div><h6>BIT'S <span>WORLD</span></h6><div class="campo">Nome</div><div class="campo">Raça · Sub-raça</div><div class="campo">Classe · Subclasses</div><div class="campo">Nível · EXP · Tendência</div></div>
+        <div class="foto">retrato</div>
+      </div>
+      <div class="atrs" id="a4atr"></div>
+      <div class="vit"><div>HP</div><div>MP</div><div>PA</div></div>
+      <div class="duas">
+        <div class="box"><b>Técnicas &amp; Magias</b><p></p><p></p><p></p><p></p><p></p><p></p><p></p></div>
+        <div class="box"><b>Elementos · Controle</b><div id="a4el"></div></div>
+      </div>
+    </div>
+    <div>
+      <p>A ficha impressa usa o mesmo desenho em tema claro: fundo branco, linhas roxas, títulos em Cinzel e acentos dourados. Gasta pouca tinta e dá para escrever por cima.</p>
+      <ul class="lista">
+        <li><b>Duas saídas.</b> “Imprimir preenchida” sai com os dados da ficha. “Imprimir em branco” sai para a mesa física.</li>
+        <li><b>A4 retrato, 2 páginas.</b> Página 1: identidade, atributos, vitais, elementos e ataques. Página 2: habilidades, inventário e história.</li>
+        <li><b>Os cristais são caixinhas.</b> O Controle Elemental vira losangos para pintar a lápis, de −3 a +3.</li>
+        <li><b>Um único arquivo de estilo.</b> Tudo fica em <code>print.css</code>, sem depender da tela.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="funcoes"><div class="wrap">
+  <h2>Auditoria: nada sai, tudo muda de lugar</h2>
+  <p>Funções encontradas nos 25 arquivos de <code>src/js</code> (cerca de 20 mil linhas) e onde cada uma fica na nova interface.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Área</th><th>O que existe hoje</th><th>Arquivos</th><th>Onde fica</th></tr></thead>
+    <tbody id="funcs"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band alt" id="arquitetura"><div class="wrap">
+  <h2>Arquitetura: regra sem HTML, tela sem cálculo</h2>
+  <div class="colunas">
+    <div>
+<pre class="arvore"><b>src/</b>
+  index.html          casca: pontos de montagem, sem lógica
+  <b>styles/</b>
+    tokens.css        a única fonte de cor, fonte e espaço
+    base.css          reset, tipografia, foco
+    components/       1 arquivo por padrão (barra, painel…)
+    screens/          layout de cada tela
+    print.css         ficha A4
+  <b>data/</b>
+    database.json     livro padrão (sem mudanças)
+  <b>js/core/</b>           regras puras, sem DOM
+    dice  modifiers  combat  elements
+    effects  deathdoor  progression
+    inventory  validator  charbuild  training
+  <b>js/state/</b>
+    store  storage  migrations  media  backup
+  <b>js/ui/</b>
+    html.js           html`` com escape automático
+    actions.js        cliques por data-action
+    mount.js          redesenha só a região que mudou
+    components/       Bar, Pill, Crystal, SkillCard…
+  <b>js/screens/</b>
+    menu  sheet  wizard  generator  book
+    compendium  grimoire  simulator
+    multiplayer  table  timeline  training  gm
+  <b>js/integrations/</b>   roll20  roll20bio  peer
+  app.js              rotas (#ficha, #livro…) e atalhos
+build.mjs             junta tudo em 1 HTML, sem npm
+tests/                regras + compatibilidade</pre>
+    </div>
+    <div>
+      <div class="camadas">
+        <div><b>core</b>: as fórmulas de hoje, movidas sem reescrever. Recebem dados e devolvem números. Nenhuma linha de HTML.</div>
+        <div class="seta">↓</div>
+        <div><b>state</b>: guarda e carrega com as mesmas chaves do localStorage de hoje, migra fichas antigas e avisa as telas quando algo muda.</div>
+        <div class="seta">↓</div>
+        <div><b>ui/components</b>: funções puras que recebem dados e devolvem HTML já escapado. Um componente por padrão.</div>
+        <div class="seta">↓</div>
+        <div><b>screens</b>: montam os componentes e registram ações (<code>data-action="hp.dano"</code>). Acabam os <code>onclick</code> com texto da ficha dentro.</div>
+      </div>
+      <ul class="lista">
+        <li><b>Por que não módulos ES.</b> Em <code>file://</code> o navegador bloqueia <code>import</code>, e o .exe e o “Salvar App Atualizado” dependem do HTML único. Cada arquivo registra no objeto <code>BW</code> (<code>BW.core</code>, <code>BW.ui</code>…), sem os 1160 nomes globais de hoje.</li>
+        <li><b>GitHub Pages.</b> O build gera o <code>index.html</code> único: o mesmo arquivo serve o Pages, o .exe e o uso offline. O build continua só concatenando, sem dependências.</li>
+        <li><b>Tailwind sai.</b> As classes viram componentes com tokens. Os 4 arquivos de fonte continuam embutidos.</li>
+        <li><b>Compatibilidade.</b> As chaves do localStorage ficam iguais (<code>bits_world_rpg_custom_v44</code>, <code>…sheets_store_v1</code>…). A ficha continua <code>sheetVersion 2.2</code>, e a importação aceita ficha avulsa, backup completo e livro. As migrações de hoje (<code>ensureSheetStructure</code>) vão para <code>state/migrations.js</code>, uma função por versão, com teste.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="fases"><div class="wrap">
+  <h2>Implementação em fases, sempre com o app funcionando</h2>
+  <p>Reescrever 1,5 MB de uma vez é o jeito mais fácil de perder uma regra sem perceber. Por isso a lógica é <b>movida</b>, não reescrita, e as telas são trocadas uma a uma dentro da casca nova. Ao fim de cada fase o build passa, os testes passam e as fichas antigas abrem.</p>
+  <div class="passos" id="passos"></div>
+</div></section>
+
+<section class="band alt" id="problemas"><div class="wrap">
+  <h2>Problemas encontrados na auditoria</h2>
+  <ul class="lista" id="probs"></ul>
+</div></section>
+
+<section class="band" id="decisoes"><div class="wrap">
+  <h2>Para validar antes da Etapa 2</h2>
+  <ul class="lista" id="decs"></ul>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic={
+  menu:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+  ficha:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M12 8v8M8.5 11.5h7"/>',
+  livro:'<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>',
+  comp:'<path d="M5 20c0-6 3-9 7-9s7 3 7 9"/><circle cx="12" cy="7" r="3.5"/><path d="M4 9l3 2M20 9l-3 2"/>',
+  dados:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/>',
+  mesa:'<path d="M3 10h18M6 10v9M18 10v9"/><path d="M7 6l2-3 3 2 3-2 2 3"/>',
+  tempo:'<path d="M7 3h10M7 21h10M8 3c0 6 8 6 8 9s-8 3-8 9M16 3c0 6-8 6-8 9"/>'
+};
+$('trilho').innerHTML=[['menu','Menu'],['ficha','Ficha',1],['livro','Livro'],['comp','Compêndio'],['dados','Simular'],['mesa','Mesa'],['tempo','Tempo']]
+  .map(([k,n,on])=>`<button class="med${on?' on':''}" type="button" tabindex="-1"><i><svg viewBox="0 0 24 24">${ic[k]}</svg></i><b>${n}</b></button>`).join('');
+$('abas').innerHTML='<span class="k">Q</span>'+['Status','Combate','Habilidades','Inventário','Elementos','Progressão','História'].map((a,i)=>`<span class="aba${i?'':' on'}">${a}</span>`).join('')+'<span class="k">E</span>';
+$('dica').innerHTML=[['Ctrl','Z','Desfazer'],['Q','E','Trocar aba'],['/','','Buscar'],['P','','Imprimir'],['R','','Rolar']]
+  .map(([a,b,t])=>`<span><span class="k">${a}</span>${b?`<span class="k">${b}</span>`:''}${t}</span>`).join('')+'<span class="gm">Modo Mestre: trancado</span>';
+const vit=[['HP',97,97,''],['MP',50.5,50.5,'mp'],['PA',8,14,'pa']];
+$('vitais').innerHTML=vit.map(([n,c,m,k])=>`<div class="linha"><span class="rot">${n}</span><div class="vbar"><div class="barra ${k}"><s style="width:${c/m*100}%"></s></div><span class="num">${String(c).replace('.',',')}/${String(m).replace('.',',')}</span></div></div>`).join('');
+const atr=[['FOR',21,6],['VIT',16,3],['AGI',12,2],['DES',10,0],['INT',13,3],['MEN',9,0],['CON',6,0],['SOR',7,0]];
+const teto=30;
+const atrRow=([n,v,b])=>`<div class="linha atr"><span class="rot">${n}</span><span class="pill">${String(v).padStart(2,'0')}</span><div class="barra"><s style="width:${(v-b)/teto*100}%"></s><u style="left:${(v-b)/teto*100}%;width:${b/teto*100}%"></u></div></div>`;
+$('atributos').innerHTML=atr.map(atrRow).join('');
+$('wizatr').innerHTML=[['FOR',9,3],['VIT',9,2],['AGI',9,1],['DES',9,0]].map(([n,v,b])=>atrRow([n,v+b,b])).join('');
+const els=[['Fogo','Resistência','+3','res'],['Terra','Resistência','+3','res'],['Água','Fraqueza','−1','fra'],['Vento','Fraqueza','−1','fra']];
+$('elems').innerHTML=els.map(([n,a,c,k])=>`<span class="el ${k}">${n} · ${a} <em>${c}</em></span>`).join('');
+
+const cores=[
+  ['--roxo-950','#140a26','Fundo da página'],['--roxo-900','#1f1140','Faixas e janelas'],['--roxo-800','#2c1858','Painel'],['--roxo-700','#3b2272','Linha de painel'],['--roxo-linha','#6e52b0','Contornos'],['--lavanda','#c9b8f0','Texto secundário, índice'],
+  ['--ouro-400','#ffd23f','Rótulos, aba ativa'],['--ouro-500','#f5b800','Botão principal, HP'],['--latao','#b88a3a','Moldura de medalhão'],['--selecao','#ff8a1f → #ffc94d','Item selecionado'],
+  ['--bonus','#2fd0d6','Bônus, resistência'],['--mp','#3f8cff','MP'],['--pa','#9be15d','PA'],['--perigo','#ff4d5e','Dano, fraqueza, excluir'],['--heroi','#ff7ab8','Pontos de Herói']];
+$('cores').innerHTML=cores.map(([n,h,u])=>`<div class="cor"><i style="background:${h.includes('→')?'linear-gradient(90deg,#ff8a1f,#ffc94d)':h}"></i><div>${u}<code>${n} ${h}</code></div></div>`).join('');
+
+const refs=[
+  ['Status (Lv 60)','Painéis roxos empilhados com rótulo dourado em serifa e contorno escuro; número em pílula clara; barra amarela + ciano; retrato grande sobre losangos; medalhões redondos à esquerda.','Tela de Status da ficha (acima). Barra de atributo: amarelo = base, ciano = bônus.'],
+  ['Manutenção','Lista com miniatura e selo de nível; item escolhido em laranja; painel DATA com títulos em faixa; cadeado nas skills.','Padrão Compêndio. O cadeado marca o que só o Mestre vê.'],
+  ['Criação (JP e EN)','Abas no topo com L/R; opções em fitas pinceladas; prévia dos atributos ao lado; caixa de descrição embaixo.','Wizard e Gerador: abas com Q/E, fitas, prévia imediata.'],
+  ['Tips List','Índice claro com separadores por letra, filtros (Todos, Novos…), busca no topo, leitura em painel escuro.','Padrão Livro de Regras, com o filtro “Novos” ligado à atualização do livro.'],
+  ['Todas','Barra de comandos no rodapé com os botões do controle.','Barra de atalhos do teclado, com o estado do Modo Mestre.']];
+$('refs').innerHTML=refs.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+const funcs=[
+  ['Casca e menu','Quadro de avisos, busca global, atalhos, personagem ativo, toasts, confirmação, acessibilidade, diagnóstico','menu, ui, a11y, diag, app','Medalhão Menu + barra de atalhos'],
+  ['Modo Mestre','Senha, nova seção, tornar padrão, Salvar App (.html), HTML/JSON para jogadores, restaurar padrão, capítulos trancados','grimoire, storage','Medalhão com cadeado: painel “Mestre”'],
+  ['Livro','12 capítulos, subcategorias, cards com imagem (IndexedDB, enquadramento), leitura detalhada, mover registro, atualização do livro com conflitos','grimoire, catalog, bookupdate','Livro / Compêndio / Grimório'],
+  ['Editor do livro','Campos, mecânica estruturada, efeitos editáveis, tabela racial, habilidades, sub-raças, rascunho','grimoire, mechanics','Painel lateral do Mestre'],
+  ['Fichas','Vários slots, duplicar, importar e exportar JSON, retrato e token, desfazer e refazer','sheet, storage, qol','Seletor de ficha no topo da tela Ficha'],
+  ['Ficha: status','Identidade, HP/MP/PA, barras extras, Pontos de Herói, Porta da Morte automática, descansos, ESQ/DEF/PP','sheet, deathdoor','Aba Status'],
+  ['Ficha: combate','Ataques básicos, técnicas, magias, slots e reserva, troca no descanso longo, efeitos e condições','sheet, effects, simskills','Aba Combate (cards do Grimório)'],
+  ['Ficha: perfil','Atributos, sociais, competências, maestrias, vantagens, habilidades fonte, de raça e de classe','sheet','Abas Status e Habilidades'],
+  ['Elementos','Controle (cristais), afinidades, elementos superiores','sheet','Aba Elementos'],
+  ['Inventário e loja','Mochilas, peso, itens usáveis, durabilidade, moedas, loja do Mestre','inventory','Aba Inventário'],
+  ['Progressão','EXP 100, level up, subclasses, rolagem de HP/MP, maestria, validador','levelup, validator','Aba Progressão'],
+  ['Criação','Wizard de 6 passos com rascunho; gerador com 9 arquétipos','wizard, charbuild, generator','Tela Criação'],
+  ['Simulador','3d6, dano, custo automático, rolagem inteligente com componentes combinados','simulator, simskills','Medalhão Simular (HUD + log)'],
+  ['Multiplayer','Sala PeerJS e abas locais, lobby, iniciativa, turno, defesa, alvo, testes do Mestre, dados livres, validar fichas','mp','Medalhão Mesa'],
+  ['Modo Mesa','Ficha enxuta para celular','qol','Layout da Ficha abaixo de 640px'],
+  ['Impressão','Ficha A4 com token e cristais','qol','print.css (preenchida ou em branco)'],
+  ['Roll20','Macros e ficha Bio & Info','roll20, roll20bio','Ficha → Exportar'],
+  ['Treinamento','Energia, humor, previsão, lesões, EXP de treino','training','Medalhão próprio (ver decisão 3)'],
+  ['Linha do tempo','Campanhas, conexões, campanhas secretas','timeline','Medalhão Tempo'],
+  ['Backup','Backup completo, carregar, lembrete periódico','qol, storage','Menu → Dados']];
+$('funcs').innerHTML=funcs.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+const passos=[
+  ['F0','Rede de segurança','Git no projeto; testes “foto” das regras: cada fórmula roda sobre a ficha do Odinson e o livro, e o resultado fica gravado. Se mudar um número, o teste acusa.',8],
+  ['F1','Fundação','tokens.css, componentes CSS, html``, ações, montagem por região, casca (medalhões, abas, atalhos) e rotas. As telas antigas rodam dentro da casca nova.',16],
+  ['F2','Ficha','Abas Status, Combate, Habilidades, Inventário, Elementos, Progressão e História; Modo Mesa; impressão A4. É a maior fase.',30],
+  ['F3','Livro, Compêndio, Grimório','Leitura, cards, editor lateral do Mestre, loja, atualização do livro.',18],
+  ['F4','Criação','Wizard e Gerador no padrão de fitas, com prévia.',10],
+  ['F5','Simulador e Mesa','HUD, log, iniciativa, Multiplayer, Roll20.',12],
+  ['F6','Fechamento','Linha do tempo, Treino, Menu; remoção do Tailwind e do CSS antigo; revisão de acessibilidade em 360px.',6]];
+$('passos').innerHTML=passos.map(([f,t,d,p])=>`<div class="passo"><span class="f">${f}</span><div><b>${t}</b><small>${d}</small></div><div class="peso" title="Peso relativo"><s style="width:${p/30*100}%"></s></div></div>`).join('')+'<p class="nota">Barra = peso relativo de cada fase.</p>';
+
+const probs=[
+  ['128 de 404 classes do Tailwind usadas no código não existem no CSS.','O tailwind-base.css é um recorte fixo do Tailwind 3.4: classes como sm:grid-cols-12, max-w-3xl e mt-1 ficam sem efeito e o layout cai no padrão sem aviso.'],
+  ['Zero variáveis CSS, 57 !important e cerca de 870 listas de classes dentro do JavaScript.','Por isso trocar uma cor hoje exige caçar em 25 arquivos.'],
+  ['A versão está diferente em cada lugar.','O título e o rodapé dizem v4.3, a análise diz v5.5.2 e a chave do localStorage diz v44. Proponho uma constante única, BW.VERSION.'],
+  ['O “Salvar App Atualizado” reescreve o próprio script por expressão regular.','Ele troca a STORAGE_KEY dentro do texto do JS, e isso só funciona com o arquivo único. A arquitetura nova mantém o arquivo único e troca a regex por um marcador explícito.'],
+  ['onclick com texto vindo de ficha importada.','Um nome com aspas ou < quebra a tela ou injeta código. O padrão data-action + html`` resolve isso na raiz.'],
+  ['Kaien_Hoshimura.json não é do Bit\'s World.','É uma ficha do MegaTen (app “megaten-comp”). Ela fica fora do teste de compatibilidade. A da raiz que vale é a do Odinson.'],
+  ['As pendências de regra do ANALISE_SISTEMA.md continuam abertas.','Porta da Morte, crítico no 18 e roda de elementos. O redesenho não muda nenhuma regra; se quiser mexer nelas, é uma tarefa separada.']];
+$('probs').innerHTML=probs.map(([t,d])=>`<li class="ruim"><b>${esc(t)}</b> ${esc(d)}</li>`).join('');
+
+const decs=[
+  ['1. Navegação por medalhões.','Trilho de medalhões à esquerda (vira barra embaixo no celular) no lugar da barra lateral de capítulos. Os capítulos passam para o índice do Livro. Recomendo.'],
+  ['2. Dividir o livro em três telas.','Livro (Introdução, Combate, regras de Elementos, Competências, Maestrias), Compêndio (Raças, Classes, Subclasses, Monstros e NPCs, Itens) e Grimório (Habilidades Fonte, Vantagens, Efeitos). Os dados não mudam: cada capítulo ganha um campo “layout”, que o Mestre pode trocar.'],
+  ['3. Treinamento.','Entra só na fase F6 com visual novo e sem revisão de regra, ou fica de fora por enquanto.'],
+  ['4. Git.','Iniciar um repositório git local na pasta antes da F0, sem enviar nada para fora.'],
+  ['5. Ordem.','Começar pela Ficha (F2) logo depois da fundação, porque é a tela mais usada na mesa.']];
+$('decs').innerHTML=decs.map(([t,d])=>`<li><b>${esc(t)}</b> ${esc(d)}</li>`).join('');
+
+$('a4atr').innerHTML=['FOR','VIT','AGI','DES','INT','MEN','CON','SOR'].map(a=>`<div><b>${a}</b><i></i></div>`).join('');
+$('a4el').innerHTML=['Água/Gelo','Fogo','Terra','Vento','Trovão','Veneno','Ácido','Psíquico','Escuridão','Luz'].map(e=>`<div class="cris"><span style="flex:1">${e}</span>${'<i></i>'.repeat(7)}</div>`).join('');
+}
+</script>
+</body>
+</html>

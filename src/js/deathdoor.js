@@ -1,0 +1,207 @@
+// =========================================================================
+// PORTA DA MORTE AUTOMÁTICA (livro, regra 11.5)
+// Chamado depois de cada mudança de HP por dano ou cura (ficha, multiplayer).
+// Digitar o HP direto na caixa continua sendo ajuste livre do Mestre.
+//
+// vitals.deathState:
+//   ''         de pé (HP > 0)
+//   'down'     inconsciente na Porta da Morte (testes de Fortitude dif. 11)
+//   'fighting' escolheu Continuar Lutando a 0 HP
+//   'stable'   desmaiado estabilizado (sem testes); qualquer cura traz de volta
+//   'dead'     5 falhas
+// vitals.deathFallExtra: falhas que o golpe da queda somou (devolvidas se escolher Continuar Lutando)
+// vitals.deathCanChoose: acabou de cair e ainda pode escolher Continuar Lutando
+// =========================================================================
+const DEATH_DOOR_MAX = 5;
+
+// Golpe que leva a 0 HP: > 50% do HP máximo = +3 falhas; > 25% = +2
+function bwDeathFallExtra(dmg, hpMax) {
+  const max = Number(hpMax) || 0;
+  if (max <= 0 || !(dmg > 0)) return 0;
+  if (dmg > max * 0.5) return 3;
+  if (dmg > max * 0.25) return 2;
+  return 0;
+}
+
+function bwDeathReset(v) {
+  v.deathSuccess = 0;
+  v.deathFail = 0;
+  v.deathState = '';
+  v.deathFallExtra = 0;
+  v.deathCanChoose = false;
+}
+
+// Acerta o estado a partir do HP e dos contadores (também depois de editar os contadores à mão)
+function bwDeathSync(sheet) {
+  const v = sheet && sheet.vitals;
+  if (!v) return '';
+  if ((Number(v.hpCur) || 0) > 0) {
+    if (v.deathState) bwDeathReset(v);
+    return '';
+  }
+  if ((Number(v.deathFail) || 0) >= DEATH_DOOR_MAX) v.deathState = 'dead';
+  else if (v.deathState === 'dead') v.deathState = 'down';
+  if (!v.deathState) v.deathState = 'down';
+  if (v.deathState === 'down' && (Number(v.deathSuccess) || 0) >= DEATH_DOOR_MAX) { v.deathState = 'stable'; v.deathCanChoose = false; }
+  return v.deathState;
+}
+
+// Quantos sucessos uma cura vale na Porta da Morte, lido do texto da habilidade:
+// "Porta da Morte: Conta como 3 sucessos imediatos" • "(1 sucesso na Porta da Morte)". Sem menção = 1.
+function bwDeathHealSuccesses(text) {
+  const t = String(text || '');
+  const m = t.match(/porta da morte[^.\n]{0,40}?(\d+)\s+sucessos?/i) || t.match(/(\d+)\s+sucessos?[^.\n]{0,40}?porta da morte/i);
+  return m ? Math.max(0, Math.min(DEATH_DOOR_MAX, Number(m[1]))) : 1;
+}
+
+// before = HP antes da mudança; amount = negativo (dano) ou positivo (cura) já aplicado em vitals.hpCur.
+// opts.successes: quantos sucessos a cura vale em quem está caído (padrão 1; ver bwDeathHealSuccesses).
+// Pode mexer em vitals.hpCur (cura em quem está caído só vale como sucesso). Devolve a mensagem ('' = nada a dizer).
+function bwDeathAfterHpChange(sheet, before, amount, opts = {}) {
+  const v = sheet && sheet.vitals;
+  const healSucc = opts.successes === undefined || opts.successes === null ? 1 : Math.max(0, Number(opts.successes) || 0);
+  if (!v || (!amount && !(amount === 0 && opts.successes > 0))) return '';
+  before = Number(before) || 0;
+  const after = Number(v.hpCur) || 0;
+  const max = Number(v.hpMax) || 0;
+  const st = before > 0 ? '' : (v.deathState || 'down');
+  const fails = () => Number(v.deathFail) || 0;
+  const succ = () => Number(v.deathSuccess) || 0;
+  const deadMsg = () => (fails() >= DEATH_DOOR_MAX ? (v.deathState = 'dead', ' ☠️ 5 falhas: morreu.') : '');
+  let msg = '';
+
+  if (amount < 0) {
+    const dmg = -amount;
+    if (before > 0 && after <= 0) {
+      const extra = bwDeathFallExtra(dmg, max);
+      v.deathSuccess = 0;
+      v.deathFail = Math.min(DEATH_DOOR_MAX, extra);
+      v.deathState = 'down';
+      v.deathFallExtra = extra;
+      v.deathCanChoose = true;
+      msg = extra
+        ? `💀 Caiu na Porta da Morte com ${extra} falhas (golpe de ${Math.round(dmg / max * 100)}% do HP máx.).`
+        : '💀 Caiu na Porta da Morte.';
+    } else if (before <= 0 && st !== 'dead') {
+      v.deathCanChoose = false;
+      if (st === 'fighting') {
+        v.deathState = 'down';
+        v.deathFail = Math.max(fails(), 3);
+        msg = '💀 Continuou lutando e levou outro golpe: cai inconsciente com 3 falhas e uma Sequela grave.' + deadMsg();
+      } else {
+        v.deathState = 'down';
+        v.deathFail = Math.min(DEATH_DOOR_MAX, fails() + 1);
+        msg = `💀 Golpe na Porta da Morte: +1 falha (${fails()}/5).` + deadMsg();
+      }
+    }
+  } else if (before <= 0) {
+    if (st === 'dead') { v.hpCur = 0; msg = '☠️ Morto: a cura não faz efeito.'; }
+    else if (st === 'fighting' || st === 'stable') {
+      if (after > 0) { bwDeathReset(v); msg = st === 'stable' ? `💚 A cura trouxe de volta quem estava desmaiado: ${after} HP.` : `💚 De pé de novo com ${after} HP.`; }
+    } else if (healSucc > 0) {
+      v.deathCanChoose = false;
+      v.deathSuccess = Math.min(DEATH_DOOR_MAX, succ() + healSucc);
+      if (succ() >= DEATH_DOOR_MAX && after > 0) { bwDeathReset(v); msg = `💚 A cura deu o 5º sucesso: estabilizou já com ${after} HP e pode voltar ao combate!`; }
+      else if (succ() >= DEATH_DOOR_MAX) { v.hpCur = 0; v.deathState = 'stable'; msg = '💚 5 sucessos: estabilizado (desmaiado). Uma cura o traz de volta.'; }
+      else { v.hpCur = 0; msg = `💚 Cura na Porta da Morte: +${healSucc} sucesso${healSucc > 1 ? 's' : ''} (${succ()}/5).`; }
+    } else v.hpCur = 0;
+  }
+  if (typeof playerSheet !== 'undefined' && sheet === playerSheet && typeof bwDeathRefreshSheetBox === 'function') setTimeout(bwDeathRefreshSheetBox, 0);
+  return msg;
+}
+
+// Continuar Lutando a 0 HP: devolve as falhas que o golpe da queda somou
+function bwDeathKeepFighting(sheet) {
+  const v = sheet && sheet.vitals;
+  if (!v || (Number(v.hpCur) || 0) > 0 || !v.deathCanChoose || v.deathState !== 'down') return false;
+  v.deathFail = Math.max(0, (Number(v.deathFail) || 0) - (Number(v.deathFallExtra) || 0));
+  v.deathSuccess = 0;
+  v.deathFallExtra = 0;
+  v.deathCanChoose = false;
+  v.deathState = 'fighting';
+  return true;
+}
+
+// Fim do combate: quem estava Continuando a Lutar desmaia já estabilizado
+function bwDeathCombatEnd(sheet) {
+  const v = sheet && sheet.vitals;
+  if (!v || (Number(v.hpCur) || 0) > 0) return '';
+  v.deathCanChoose = false;
+  if (v.deathState === 'fighting') { v.deathState = 'stable'; return '😵 O combate acabou: desmaiou estabilizado. Uma cura o traz de volta.'; }
+  return '';
+}
+
+// Teste de morte: 3d6 + mod. de VIT + Fortitude contra dif. 11 (≥ 11 = sucesso). Críticos não têm efeito especial.
+// dice: opcional (testes); senão rola. Devolve null se não estiver caído.
+function bwDeathRollTest(sheet, dice = null) {
+  const v = sheet && sheet.vitals;
+  if (!v || bwDeathSync(sheet) !== 'down') return null;
+  const d = Array.isArray(dice) && dice.length === 3 ? dice.map(Number) : [0, 0, 0].map(() => 1 + Math.floor(Math.random() * 6));
+  const mod = typeof calcBitsWorldModifier === 'function' ? calcBitsWorldModifier(Number(sheet.attributes?.VIT ?? 5)) : 0;
+  const fort = Number(((sheet.competencies || []).find(c => /^fortitude$/i.test(String(c.name || '').trim())) || {}).level) || 0;
+  const total = d[0] + d[1] + d[2] + mod + fort;
+  const ok = total >= 11;
+  if (ok) v.deathSuccess = Math.min(DEATH_DOOR_MAX, (Number(v.deathSuccess) || 0) + 1);
+  else v.deathFail = Math.min(DEATH_DOOR_MAX, (Number(v.deathFail) || 0) + 1);
+  v.deathCanChoose = false;
+  const st = bwDeathSync(sheet);
+  const tail = st === 'stable' ? ' 5 sucessos: estabilizado!' : st === 'dead' ? ' ☠️ 5 falhas: morreu.' : '';
+  const sign = (n) => (n >= 0 ? `+${n}` : `${n}`);
+  const msg = `🎲 Teste de morte: ${d.join('+')} ${sign(mod)} (VIT)${fort ? ` ${sign(fort)} (Fortitude)` : ''} = ${total} vs 11 → ${ok ? 'sucesso' : 'falha'} (${Number(v.deathSuccess) || 0}✔ / ${Number(v.deathFail) || 0}✘).${tail}`;
+  return { dice: d, mod, fort, total, ok, state: st, msg };
+}
+
+// ------------------------------------------------------------------ caixa da ficha
+function bwDeathBoxInner(s) {
+  const v = s.vitals;
+  const st = bwDeathSync(s);
+  const label = {
+    down: '<b class="text-rose-300">Inconsciente</b>',
+    fighting: '<b class="text-amber-300">⚔️ Continuando a lutar a 0 HP</b>',
+    stable: '<b class="text-emerald-300">😵 Desmaiado, estabilizado</b>',
+    dead: '<b class="text-rose-500">☠️ Morto</b>'
+  }[st] || '<span class="text-slate-500">de pé</span>';
+  const btn = (fn, txt, title, cls) => `<button type="button" onclick="${fn}" title="${title}" class="px-2 py-0.5 rounded border font-bold cursor-pointer ${cls}">${txt}</button>`;
+  const actions = [
+    st === 'down' ? btn('sheetDeathRoll()', '🎲 Teste de morte', '3d6 + VIT + Fortitude contra dificuldade 11 (11 ou mais = sucesso).', 'bg-rose-950 border-rose-600 text-rose-200 hover:bg-rose-900') : '',
+    st === 'down' && v.deathCanChoose ? btn('sheetDeathKeepFighting()', '⚔️ Continuar Lutando', 'Age normalmente a 0 HP. Outro golpe: cai com 3 falhas e uma Sequela grave. As falhas do golpe da queda são devolvidas.', 'bg-amber-950 border-amber-600 text-amber-200 hover:bg-amber-900') : '',
+    st === 'fighting' ? btn('sheetDeathCombatEnd()', '🏁 Fim do combate', 'Combate acabou com você de pé: desmaia estabilizado e uma cura o traz de volta.', 'bg-slate-900 border-slate-600 text-slate-200 hover:bg-slate-800') : ''
+  ].join('');
+  return `
+    <span class="text-slate-400 cursor-help" title="Ao cair: golpe acima de 25% do HP máx. = +2 falhas; acima de 50% = +3 falhas (Continuar Lutando: 3 falhas, não soma).&#10;Golpe = +1 falha; Cura = +1 sucesso. A cura que dá o 5º sucesso já cura o HP e o alvo pode voltar ao combate.&#10;Continuar Lutando: se o combate acabar com você de pé, desmaia estabilizado e uma cura o traz de volta.&#10;Os botões −/+ de HP e o multiplayer aplicam isso sozinhos; digitar o HP na caixa é ajuste livre.">💀 Porta da Morte (Dif. 11) ⓘ:</span>
+    <span class="text-[10px]">${label}</span>
+    ${actions ? `<span class="flex items-center gap-1.5">${actions}</span>` : ''}
+    <div class="flex items-center gap-3">
+      <span class="text-emerald-400">Sucessos: <input type="number" min="0" max="5" value="${Number(v.deathSuccess) || 0}" oninput="updateSheetField('vitals.deathSuccess', Number(this.value))" onchange="bwDeathSync(playerSheet); savePlayerSheet(); bwRenderWhenIdle(bwDeathRefreshSheetBox)" class="sheet-input w-11 text-center" />/5</span>
+      <span class="text-rose-400">Falhas: <input type="number" min="0" max="5" value="${Number(v.deathFail) || 0}" oninput="updateSheetField('vitals.deathFail', Number(this.value))" onchange="bwDeathSync(playerSheet); savePlayerSheet(); bwRenderWhenIdle(bwDeathRefreshSheetBox)" class="sheet-input w-11 text-center" />/5</span>
+    </div>`;
+}
+
+function bwDeathRefreshSheetBox() {
+  const box = document.getElementById('sheet-death-door');
+  if (box && typeof playerSheet !== 'undefined' && playerSheet) box.innerHTML = bwDeathBoxInner(playerSheet);
+}
+
+function sheetDeathRoll() {
+  const r = bwDeathRollTest(playerSheet);
+  if (!r) return;
+  savePlayerSheet();
+  bwDeathRefreshSheetBox();
+  showToast(r.msg, r.ok ? 'success' : 'warning');
+  if (typeof mpAnnounce === 'function') mpAnnounce(`${playerSheet.info?.name || 'Personagem'} — ${r.msg}`);
+}
+
+function sheetDeathKeepFighting() {
+  if (!bwDeathKeepFighting(playerSheet)) return;
+  savePlayerSheet();
+  bwDeathRefreshSheetBox();
+  showToast('⚔️ Continuando a lutar a 0 HP. Outro golpe: cai com 3 falhas e uma Sequela grave.', 'warning');
+}
+
+function sheetDeathCombatEnd() {
+  const msg = bwDeathCombatEnd(playerSheet);
+  if (!msg) return;
+  savePlayerSheet();
+  bwDeathRefreshSheetBox();
+  showToast(msg, 'info');
+}
