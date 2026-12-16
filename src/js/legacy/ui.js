@@ -72,7 +72,8 @@ function bwAddNumberSteppers(root) {
 // sozinhas ao aparecer. As que só atualizam no lugar mantêm as setinhas nativas. Para excluir: classe "bw-no-step".
 function bwNumberRedraws(inp) {
   const h = `${inp.getAttribute('onchange') || ''} ${inp.getAttribute('oninput') || ''}`;
-  return !!inp.getAttribute('onchange') || /render|RenderWhenIdle/.test(h);
+  // Código novo: data-acao-mudar faz o papel do onchange
+  return !!inp.getAttribute('onchange') || inp.hasAttribute('data-acao-mudar') || /render|RenderWhenIdle/.test(h);
 }
 function bwAutoSteppers() {
   const list = [...document.querySelectorAll('input[type=number]:not([data-bw-step]):not(.bw-no-step)')].filter(bwNumberRedraws);

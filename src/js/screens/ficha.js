@@ -305,7 +305,7 @@
       <div class="estado__topo"><span class="rotulo">${rotulo}</span><strong>${info.label}</strong></div>
       <div class="estado__ctrl">
         <button type="button" class="btn btn--pequeno no-print" data-acao="ficha.estado" data-arg="${prop}|-1">−1</button>
-        <input class="entrada entrada--num" type="number" min="-10" max="10" value="${valor}" aria-label="${rotulo}" data-acao-digitar="ficha.numero" data-acao-mudar="ficha.redesenhar" data-arg="vitals.${prop}">
+        <input class="entrada entrada--num bw-no-step" type="number" min="-10" max="10" value="${valor}" aria-label="${rotulo}" data-acao-digitar="ficha.numero" data-acao-mudar="ficha.redesenhar" data-arg="vitals.${prop}">
         <button type="button" class="btn btn--pequeno no-print" data-acao="ficha.estado" data-arg="${prop}|1">+1</button>
       </div>
       <p class="estado__efeito">${info.effect}</p>
@@ -398,7 +398,7 @@
           <div class="campo ficha-campos--largo"><span class="campo__rotulo">Subclasses / Títulos</span>${pickerSubclasse ? html`<div class="no-print">${cru(pickerSubclasse)}</div>` : ''}${texto('info.subclasses', s.info.subclasses, 'Ex: Arcane Warrior (Nv 3)')}</div>
           <label class="campo" title="Para subir de nível use ⬆️ Subir de Nível. Este campo é só para correções do Mestre.">
             <span class="campo__rotulo">Nível (correção manual)</span>
-            <input class="entrada entrada--num" type="number" min="1" max="20" value="${lvl}" data-acao-mudar="ficha.nivel">
+            <input class="entrada entrada--num" type="number" min="1" max="20" value="${lvl}" data-acao-mudar="ficha.nivel" data-arg="info.level">
           </label>
           ${campo('Idade', texto('info.age', s.info.age, 'Ex: 22 anos'))}
           ${campo('Altura', texto('info.height', s.info.height, 'Ex: 1,78m'))}

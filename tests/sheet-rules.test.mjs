@@ -78,9 +78,9 @@ const rs = await ev(`(async () => {
   playerSheet.techniques = [{ name: 'Golpe', rank: 'E', costPA: '2', costMP: '0', sources: '', icon: '', desc: '', reserve: { name: 'Antiga', rank: 'E' } }];
   playerSheet.spells = [{ name: 'Bola', rank: 'E', element: 'Fogo', costPA: '2', costMP: '2', sources: '', icon: '', desc: '', reserve: { name: 'Raio', rank: 'E' } }];
   renderCharacterSheetView(); await wait();
-  const cards = [...document.querySelectorAll('.skill-card')];
+  const cards = [...document.querySelectorAll('.registro--icone')];
   const card = (n) => cards.find(c => [...c.querySelectorAll('input[type=text]')].some(i => i.value === n));
-  const r = { tecReserva: !!card('Golpe')?.querySelector('.bw-reserve'), magReserva: !!card('Bola')?.querySelector('.bw-reserve') };
+  const r = { tecReserva: !!card('Golpe')?.querySelector('.reserva'), magReserva: !!card('Bola')?.querySelector('.reserva') };
   openSkillSwapModal(); await wait();
   r.troca = [...document.querySelectorAll('#skill-swap-modal input[data-swap]')].map(b => b.dataset.swap);
   closeSkillSwapModal();
@@ -88,7 +88,7 @@ const rs = await ev(`(async () => {
   r.iconImgur = playerSheet.techniques[0].icon;
   setSheetSkillIconLink('spells', 0, 'https://exemplo.com/fogo.png'); await wait();
   r.iconDireto = playerSheet.spells[0].icon;
-  r.img = !!card('Bola') && !![...document.querySelectorAll('.skill-card img')].find(i => i.getAttribute('src') === 'https://exemplo.com/fogo.png');
+  r.img = !!card('Bola') && !![...document.querySelectorAll('.registro--icone img')].find(i => i.getAttribute('src') === 'https://exemplo.com/fogo.png');
   setSheetSkillIconLink('spells', 0, 'fogo.png'); r.semHttp = playerSheet.spells[0].icon;
   setSheetSkillIconLink('spells', 0, ''); r.limpo = playerSheet.spells[0].icon;
   return r;

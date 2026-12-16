@@ -39,17 +39,19 @@ check('todas as caixas numéricas do Treinamento têm − / +', all.length > 0 &
 const g = await ev(`(async () => {
   const wait = () => new Promise(r => setTimeout(r, 150));
   renderCharacterSheetView(); await wait();
-  const wrapped = (re) => [...document.querySelectorAll('input[type=number]')].filter(i => re.test((i.getAttribute('onchange') || '') + (i.getAttribute('oninput') || ''))).map(i => !!i.closest('.bw-num-step'));
+  // O que a caixa faz: onchange/oninput (código antigo) ou data-acao-mudar:data-arg (código novo)
+  const faz = i => (i.getAttribute('onchange') || '') + (i.getAttribute('oninput') || '') + ' ' + (i.dataset.acaoMudar || '') + ':' + (i.dataset.arg || '');
+  const wrapped = (re) => [...document.querySelectorAll('input[type=number]')].filter(i => re.test(faz(i))).map(i => !!i.closest('.bw-num-step'));
   const r = {
-    nivel: wrapped(/info\\.level/), maestria: wrapped(/updateSheetMasteryField\\(\\d+, 'level'/),
-    energia: wrapped(/vitals\\.energy/), humor: wrapped(/vitals\\.mood/), pool: wrapped(/setMasteryPool/),
+    nivel: wrapped(/info\\.level/), maestria: wrapped(/ficha\\.maestria:\\d+\\|level/),
+    energia: wrapped(/vitals\\.energy/), humor: wrapped(/vitals\\.mood/), pool: wrapped(/ficha\\.poolMaestriaValor/),
     duplos: [...document.querySelectorAll('.bw-num-step')].filter(w => w.parentNode.querySelectorAll(':scope > button').length > 0 && /[−+]1|^[-+]$/.test([...w.parentNode.querySelectorAll(':scope > button')].map(b => b.textContent.trim()).join(' '))).length
   };
   renderDiceSimulatorView(); await wait();
   r.simulador = [...document.querySelectorAll('#content-area input[type=number]')].filter(i => i.getAttribute('onchange')).map(i => !!i.closest('.bw-num-step'));
   // clique no + do nível da maestria funciona e redesenha sem duplicar
   renderCharacterSheetView(); await wait();
-  const inp = [...document.querySelectorAll('input[type=number]')].find(i => /updateSheetMasteryField\\(0, 'level'/.test(i.getAttribute('onchange') || ''));
+  const inp = [...document.querySelectorAll('input[type=number]')].find(i => /ficha\\.maestria:0\\|level/.test(faz(i)));
   const before = playerSheet.masteries[0].level;
   inp.parentNode.querySelectorAll('.bw-num-step-btn')[1].click(); await wait();
   r.maestriaSubiu = playerSheet.masteries[0].level - before;

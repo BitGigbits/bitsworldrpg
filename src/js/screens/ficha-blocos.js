@@ -139,7 +139,7 @@
         <span class="campo__rotulo">Pontos de Maestria livres</span>
         <span class="pontos__ctrl no-print">
           <button type="button" class="btn btn--pequeno" data-acao="ficha.poolMaestria" data-arg="-1" aria-label="Menos um ponto">−</button>
-          <input class="entrada entrada--mini entrada--num" type="number" min="0" value="${livres}" aria-label="Pontos livres" data-acao-mudar="ficha.poolMaestriaValor">
+          <input class="entrada entrada--mini entrada--num bw-no-step" type="number" min="0" value="${livres}" aria-label="Pontos livres" data-acao-mudar="ficha.poolMaestriaValor">
           <button type="button" class="btn btn--pequeno" data-acao="ficha.poolMaestria" data-arg="1" aria-label="Mais um ponto">+</button>
         </span>
         <small>Vêm da EXP de personagem. Use "Alocar" numa maestria para colocar os pontos nela.</small>
