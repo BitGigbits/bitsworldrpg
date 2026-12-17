@@ -35,6 +35,8 @@ const jsOrder = [
   'ui/icons.js',        // ícones da interface
   'ui/components.js',   // componentes (dados → HTML)
   'ui/seletor.js',      // seletor com busca (lista pesquisável)
+  'ui/dados.js',        // dados com formato próprio (d2…d100) e animação
+  'ui/rolagem.js',      // painel de resultado de rolagem sobre a tela (Ficha)
   'shell/shell.js',     // trilho, gaveta, atalhos e rotas
   'screens/estilo.js',  // guia de estilo (#estilo)
   'screens/ficha.js',   // ficha de personagem (#ficha)
@@ -46,6 +48,7 @@ const jsOrder = [
   'screens/editor.js',  // Editor do Mestre: mecânica, atributos, habilidades, sub-raças e efeitos
   'screens/wizard.js',  // Wizard de criação: os 6 passos
   'screens/gerador.js', // Gerador de personagem / NPC: opções
+  'screens/linha-do-tempo.js', // Linha do Tempo: ordem manual e arrastar
   // ---- código antigo, migrado tela a tela nas fases F2–F6 ----
   'legacy/a11y.js',     // acessibilidade: observa a página desde o início
   'legacy/storage.js',

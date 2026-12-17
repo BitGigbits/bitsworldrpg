@@ -1074,34 +1074,16 @@ function luRoll(kind) {
   const tray = document.getElementById(`lu-tray-${kind}`);
   const resultEl = document.getElementById(`lu-result-${kind}`);
   if (tray) {
-    tray.innerHTML = faces.map((f, idx) => `<div class="bw-die is-rolling" data-idx="${idx}"><b>?</b><small>d${f.sides}</small></div>`).join('');
+    tray.innerHTML = faces.map(f => BW.ui.dados.html(f.sides, f.value, { estado: 'rolando', tamanho: tray.classList.contains('is-small') ? 'p' : 'm' })).join('');
   }
   if (resultEl) resultEl.innerHTML = '<span class="text-slate-400">Rolando…</span>';
-  const dieEls = tray ? Array.from(tray.querySelectorAll('.bw-die')) : [];
-  const start = performance.now();
-  const duration = 1100;
-  const tick = () => {
-    const t = performance.now() - start;
-    dieEls.forEach((el, idx) => {
-      const settleAt = duration - (faces.length - 1 - idx) * 120;
-      const b = el.querySelector('b');
-      if (t < settleAt) b.textContent = rollDie(faces[idx].sides);
-      else if (el.classList.contains('is-rolling')) {
-        b.textContent = faces[idx].value;
-        el.classList.remove('is-rolling');
-        el.classList.add('is-final');
-        if (faces[idx].value === faces[idx].sides) el.classList.add('is-max');
-        if (faces[idx].value === 1) el.classList.add('is-min');
-      }
-    });
-    if (t < duration + 60) setTimeout(tick, 55);
-    else {
-      luState.rolls[kind] = result;
-      luState.rolling = false;
-      renderLevelUpModal();
-    }
+  const fim = () => {
+    luState.rolls[kind] = result;
+    luState.rolling = false;
+    renderLevelUpModal();
   };
-  tick();
+  if (tray) BW.ui.dados.animar(tray.querySelectorAll('.dado'), { duracao: Math.max(500, 1100 - (faces.length - 1) * 120), intervalo: 120, aoFim: () => setTimeout(fim, 60) });
+  else fim();
 }
 
 function luRollBoth() {
@@ -1133,9 +1115,9 @@ function renderRollResultHTML(r, kind) {
   </div>`;
 }
 
-function luSnapshotDiceTray(r) {
+function luSnapshotDiceTray(r, small = false) {
   if (!r) return '';
-  return r.faces.map(f => `<div class="bw-die is-final ${f.value === f.sides ? 'is-max' : ''} ${f.value === 1 ? 'is-min' : ''}"><b>${f.value}</b><small>d${f.sides}</small></div>`).join('');
+  return r.faces.map(f => BW.ui.dados.html(f.sides, f.value, { tamanho: small ? 'p' : 'm' })).join('');
 }
 
 function renderLevelUpModal() {
@@ -1347,7 +1329,7 @@ function renderLevelUpModal() {
     const retro = pend ? computeRetroVitals(s.attributes, attrs, luState.to) : { hp: 0, mp: 0 };
     const mpBonus = pend && getSubclassRules(pend.obj).mpBonus ? roundHalf(getSubclassRules(pend.obj).mpBonus.calc(attrs)) : 0;
     const fails = pend ? luAfterChecksFailing(pend.obj) : [];
-    const idleDice = (parts, extraD4) => parts.map(p => Array.from({ length: p.n }, () => `<div class="bw-die is-idle"><b>?</b><small>d${p.sides}</small></div>`).join('')).join('') + (extraD4 ? '<div class="bw-die is-idle"><b>?</b><small>d4</small></div>' : '');
+    const idleDice = (parts, extraD4) => parts.map(p => Array.from({ length: p.n }, () => BW.ui.dados.html(p.sides, null, { estado: 'vazio' })).join('')).join('') + (extraD4 ? BW.ui.dados.html(4, null, { estado: 'vazio' }) : '');
     content = `
       <div class="bw-lu-sec">
         <div class="bw-lu-sec-title">🎲 Dados de crescimento</div>
@@ -1377,7 +1359,7 @@ function renderLevelUpModal() {
       ${needDivine ? `
         <div class="bw-lu-dicebox is-hp mt-2">
           <div class="bw-lu-dicebox-title">✨ Divine Resistance — +1d4 de HP por nível já passado (${luState.to}d4)</div>
-          <div class="bw-dice-tray is-small">${luState.rolls.divine ? luSnapshotDiceTray(luState.rolls.divine) : Array.from({ length: luState.to }, () => '<div class="bw-die is-idle"><b>?</b><small>d4</small></div>').join('')}</div>
+          <div class="bw-dice-tray is-small">${luState.rolls.divine ? luSnapshotDiceTray(luState.rolls.divine, true) : Array.from({ length: luState.to }, () => BW.ui.dados.html(4, null, { estado: 'vazio', tamanho: 'p' })).join('')}</div>
           ${luState.rolls.divine ? `<div class="bw-lu-result"><strong class="text-rose-300">= +${luState.rolls.divine.total} HP Máx</strong></div>` : `<button type="button" onclick="luRollDivine()" class="bw-roll-btn">🎲 Rolar ${luState.to}d4</button>`}
         </div>` : ''}
       ${!luState.rolls.hp && !luState.rolls.mp && !waiting ? `<div class="text-center mt-2"><button type="button" onclick="luRollBoth()" class="px-3 py-1.5 rounded mmo-btn text-amber-200 text-xs font-bold cursor-pointer">🎲🎲 Rolar os dois</button></div>` : ''}

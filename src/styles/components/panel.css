@@ -6,6 +6,7 @@
      .janela__acoes      botões no lado direito da barra de título
      .janela__dica       texto curto de ajuda na barra de título
      .janela__conta      contador ao lado do título (ex.: 12 itens)
+     .janela__recolher   título que recolhe/abre a janela (.janela.is-recolhida) · __seta
    .painel               bloco roxo arredondado (a "placa" das telas de status)
      .painel__linha      linha interna: rótulo dourado + valor
    .rotulo               nome de campo em dourado com contorno (FOR, HP, Raça…)
@@ -34,6 +35,28 @@
 .janela__acoes { display: flex; flex-wrap: wrap; gap: var(--e-1); }
 .janela__conta { display: inline-grid; place-items: center; min-width: 26px; height: 22px; margin-left: 6px; padding: 0 6px; border-radius: var(--r-pill); background: var(--roxo-950); color: var(--tinta-2); font-size: var(--t-xs); text-shadow: none; vertical-align: middle; }
 .janela__dica { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-2); text-shadow: none; }
+.janela__recolher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: 36px;
+  margin: -4px 0 -4px -8px;
+  padding: 2px var(--e-2);
+  border: 0;
+  border-radius: var(--r-1);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-shadow: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.janela__recolher:hover { background: rgba(255, 255, 255, .06); }
+.janela__corpo[hidden] { display: none; }
+.janela__seta { display: inline-block; flex: none; width: 1em; text-align: center; transition: transform .15s ease; }
+.janela.is-recolhida .janela__seta { transform: rotate(-90deg); }
+.janela.is-recolhida > .janela__titulo { border-bottom-width: 0; }
+@media (prefers-reduced-motion: reduce) { .janela__seta { transition: none; } }
 
 .painel {
   display: grid;

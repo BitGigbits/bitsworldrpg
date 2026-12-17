@@ -1,0 +1,68 @@
+/* =========================================================================
+   RESULTADO DE ROLAGEM SOBRE A TELA (js/ui/rolagem.js)
+   .rolagem(.is-entrando)        painel no canto inferior esquerdo (celular: no topo)
+     __topo __textos __titulo __hora
+     __dados(--dano)             bandejas de dados (teste 3d6 / dano)
+     __resultado(.is-escondido)  aparece quando os dados param
+     __selo[data-tom=ouro|perigo]  crítico
+     __nota                      vantagem/desvantagem
+     __totais __total[data-tom=dano|cura|escudo]
+     __conta                     a conta completa (abre/fecha)
+     __acoes                     Aplicar custo / Abrir no Simulador
+   Só o painel recebe cliques: o resto da tela continua usável.
+   ========================================================================= */
+.rolagem {
+  position: fixed;
+  left: calc(var(--rail-w) + var(--e-4));
+  bottom: calc(var(--hint-h) + var(--e-3));
+  z-index: var(--z-toast);
+  width: min(360px, calc(100vw - var(--rail-w) - 2 * var(--e-4)));
+  max-height: calc(100vh - var(--topbar-h) - var(--hint-h) - 2 * var(--e-4));
+  overflow-y: auto;
+  display: grid;
+  gap: var(--e-3);
+  padding: var(--e-3) var(--e-4) var(--e-4);
+  background: rgba(23, 12, 48, .96);
+  border: 2px solid var(--latao);
+  border-radius: var(--r-3);
+  box-shadow: var(--sombra-janela), 0 0 0 1px var(--roxo-950);
+  color: var(--tinta);
+}
+.rolagem.is-entrando { animation: rolagem-entra .22s ease-out; }
+@keyframes rolagem-entra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rolagem.is-entrando { animation: none; } }
+
+.rolagem__topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e-2); }
+.rolagem__textos { display: grid; gap: 2px; min-width: 0; }
+.rolagem__titulo { font: 700 var(--t-md)/1.25 var(--f-hud); color: var(--ouro-300); overflow-wrap: anywhere; }
+.rolagem__hora { font: 600 var(--t-xs)/1 var(--f-hud); color: var(--tinta-3); }
+.rolagem__dados { padding: var(--e-2); border-radius: var(--r-2); background: var(--roxo-950); }
+.rolagem__dados--dano { padding-block: var(--e-1); }
+
+.rolagem__resultado { display: grid; gap: var(--e-2); }
+.rolagem__resultado.is-escondido { visibility: hidden; height: 0; overflow: hidden; }
+.rolagem__selo { margin: 0; padding: var(--e-1) var(--e-2); border: 1px solid; border-radius: var(--r-1); font: 700 var(--t-sm)/1.2 var(--f-hud); text-align: center; text-transform: uppercase; letter-spacing: .06em; }
+.rolagem__selo[data-tom="ouro"] { color: var(--ouro-300); border-color: var(--ouro-500); background: rgba(255, 213, 79, .1); }
+.rolagem__selo[data-tom="perigo"] { color: #ffc2c8; border-color: var(--perigo); background: rgba(225, 29, 72, .12); }
+.rolagem__nota { margin: 0; font: 600 var(--t-xs)/1.4 var(--f-hud); color: var(--bonus); text-align: center; }
+.rolagem__totais { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--e-2); }
+.rolagem__total { display: grid; justify-items: center; gap: 2px; padding: var(--e-2); border: 1px solid var(--bonus); border-radius: var(--r-2); background: var(--roxo-800); }
+.rolagem__total span { font: 700 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-3); text-transform: uppercase; text-align: center; }
+.rolagem__total strong { font: 700 28px/1 var(--f-hud); font-variant-numeric: tabular-nums; color: var(--tinta); }
+.rolagem__total[data-tom="dano"] { border-color: var(--perigo); }
+.rolagem__total[data-tom="dano"] strong { color: #ffc2c8; }
+.rolagem__total[data-tom="cura"] { border-color: var(--sucesso); }
+.rolagem__total[data-tom="cura"] strong { color: #a7f3c4; }
+.rolagem__total[data-tom="escudo"] strong { color: var(--bonus); }
+.rolagem__conta { font: 400 var(--t-xs)/1.5 var(--f-hud); color: var(--tinta-2); }
+.rolagem__conta summary { cursor: pointer; font-weight: 700; color: var(--tinta-3); }
+.rolagem__conta p { margin: var(--e-1) 0 0; overflow-wrap: anywhere; }
+.rolagem__acoes { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+
+@media (max-width: 760px) {
+  .rolagem { left: var(--e-2); right: var(--e-2); top: var(--e-2); bottom: auto; width: auto; max-height: 60vh; gap: var(--e-2); padding: var(--e-2) var(--e-3) var(--e-3); }
+  .rolagem .dado { --dado-tam: 40px; }
+  .rolagem .dado--p { --dado-tam: 30px; }
+  .rolagem__dados { padding: var(--e-1); }
+  .rolagem__total strong { font-size: 22px; }
+}

@@ -62,7 +62,9 @@ function countTimelineConnections(id, connections) {
 function renderTimelineView() {
   setHeaderIcon('⏳');
   document.getElementById('current-section-title').textContent = 'Linha do Tempo das Campanhas';
-  document.getElementById('current-section-subtitle').textContent = 'Da campanha mais antiga (topo) à mais recente (base). Campanhas do mesmo ano ficam lado a lado.';
+  document.getElementById('current-section-subtitle').textContent = Array.isArray(getTimelineData().order) && getTimelineData().order.length
+    ? 'Na ordem escolhida pelo Mestre. Campanhas vizinhas do mesmo ano ficam lado a lado.'
+    : 'Da campanha mais antiga (topo) à mais recente (base). Campanhas do mesmo ano ficam lado a lado.';
   document.getElementById('subcategory-tabs').classList.add('hidden');
   document.getElementById('header-actions-bar').classList.add('hidden');
 
@@ -80,9 +82,9 @@ function renderTimelineView() {
     return;
   }
 
-  const entries = getVisibleTimelineEntries().slice().sort((a, b) =>
-    timelineSortKey(a) - timelineSortKey(b) || String(a.name).localeCompare(String(b.name))
-  );
+  // Por data, ou na ordem que o Mestre arrastou (screens/linha-do-tempo.js)
+  const entries = BW.telas.linhaTempo.ordenar(getVisibleTimelineEntries());
+  const manual = Array.isArray(tl.order) && tl.order.length > 0;
   const connections = getTimelineConnections(entries);
 
   // Agrupa por ano de início: mesmo ano = lado a lado
@@ -119,9 +121,11 @@ function renderTimelineView() {
           <span class="flex items-center gap-1 text-amber-300"><svg width="34" height="10"><line x1="0" y1="5" x2="26" y2="5" stroke="#d4af37" stroke-width="3"/><path d="M26,1 L34,5 L26,9 z" fill="#d4af37"/></svg> Sequência</span>
           <span class="flex items-center gap-1 text-cyan-300"><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#22d3ee" stroke-width="3" stroke-dasharray="6 5"/></svg> Relacionada</span>
           ${tl.restricted ? '<span class="text-amber-300">🔒 Trancada para jogadores</span>' : ''}
+          ${isGMMode && entries.length > 1 && !timelineLinkMode ? '<span class="text-slate-300">✋ Arraste as campanhas para mudar a ordem</span>' : ''}
         </div>
         ${isGMMode ? `
           <div class="flex flex-wrap items-center gap-1.5">
+            ${manual ? '<button type="button" onclick="BW.telas.linhaTempo.porData()" class="px-3 py-1.5 rounded mmo-btn text-slate-200 font-bold cursor-pointer" title="Desfaz a ordem arrastada e volta a ordenar por data">↺ Ordem por data</button>' : ''}
             <button type="button" onclick="toggleTimelineLock()" class="px-3 py-1.5 rounded mmo-btn text-amber-300 font-bold cursor-pointer" title="Trancar/destrancar a Linha do Tempo para jogadores">${tl.restricted ? '🔓 Destrancar' : '🔒 Trancar'}</button>
             <button type="button" onclick="openTimelineModal()" class="px-3.5 py-1.5 rounded mmo-btn-gold font-bold cursor-pointer">＋ Nova Campanha</button>
           </div>
@@ -158,6 +162,7 @@ function renderTimelineView() {
     </div>
   `;
 
+  BW.telas.linhaTempo.ligar(document.getElementById('timeline-board'));
   requestAnimationFrame(drawTimelineLinks);
   setTimeout(drawTimelineLinks, 350);
 }

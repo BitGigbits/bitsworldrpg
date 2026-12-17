@@ -1,0 +1,40 @@
+/* =========================================================================
+   TELA: LINHA DO TEMPO — arrastar para reordenar (js/screens/linha-do-tempo.js)
+   .tl-arrastavel            cartão que o Mestre pode arrastar
+   .is-arrastando            cartão de origem (fica apagado enquanto arrasta)
+   .is-alvo-antes / -depois  onde ele vai cair (barra amarela do lado)
+   .tl-fantasma              cópia que segue o mouse/dedo
+   body.tl-arrastando        sem seleção de texto durante o arrasto
+   Os cartões em si continuam no CSS antigo (bw-tl-*) até a F6.
+   ========================================================================= */
+.tl-arrastavel { cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.tl-arrastavel:focus-visible { outline: 3px solid var(--ouro-300); outline-offset: 3px; }
+.tl-arrastavel.is-arrastando { opacity: .35; }
+.tl-arrastavel.is-alvo-antes, .tl-arrastavel.is-alvo-depois { position: relative; }
+.tl-arrastavel.is-alvo-antes::before, .tl-arrastavel.is-alvo-depois::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  border-radius: var(--r-pill);
+  background: var(--ouro-300);
+  box-shadow: 0 0 10px rgba(255, 213, 79, .9);
+  pointer-events: none;
+}
+/* lado a lado: barra vertical; sozinho na linha: barra horizontal */
+.tl-arrastavel.is-alvo-antes::before { top: 0; bottom: 0; left: -9px; width: 4px; }
+.tl-arrastavel.is-alvo-depois::after { top: 0; bottom: 0; right: -9px; width: 4px; }
+.tl-arrastavel:only-child.is-alvo-antes::before { top: -9px; bottom: auto; left: 0; right: 0; width: auto; height: 4px; }
+.tl-arrastavel:only-child.is-alvo-depois::after { top: auto; bottom: -9px; left: 0; right: 0; width: auto; height: 4px; }
+.tl-fantasma {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-menu);
+  margin: 0;
+  pointer-events: none;
+  opacity: .92;
+  cursor: grabbing;
+  box-shadow: 0 0 0 3px var(--ouro-300), 0 16px 32px rgba(0, 0, 0, .6);
+  rotate: 2deg;
+}
+body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select: none; user-select: none; }

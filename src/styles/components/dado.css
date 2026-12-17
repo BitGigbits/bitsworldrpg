@@ -1,0 +1,83 @@
+/* =========================================================================
+   DADO (js/ui/dados.js)
+   .dado[data-lados]          um dado; o formato vem do SVG (d2…d100)
+     __dentro                 silhueta + número
+     __forma __corpo __face __aresta   partes do SVG
+     __num                    número sorteado, centralizado na face
+     __tipo                   "d20" embaixo
+   .dado--g / --m / --p / --pp  tamanhos · .dado--dano  dado de dano (vermelho)
+   .is-rolando (treme) · .is-pousou (assenta) · .is-vazio (ainda não rolado)
+   .is-maximo (dourado) · .is-minimo (vermelho)
+   ========================================================================= */
+.dado {
+  --dado-tam: 58px;
+  --dado-cy: 50;
+  --dado-fonte: .38;
+  --dado-corpo: #f3e7c4;
+  --dado-face: #fff8e3;
+  --dado-borda: #4a3510;
+  --dado-tinta: #1a1206;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.dado__dentro { position: relative; display: block; width: var(--dado-tam); height: var(--dado-tam); filter: drop-shadow(0 3px 0 rgba(20, 8, 40, .9)) drop-shadow(0 5px 8px rgba(0, 0, 0, .45)); }
+.dado__forma { display: block; width: 100%; height: 100%; overflow: visible; }
+.dado__corpo { fill: var(--dado-corpo); stroke: var(--dado-borda); stroke-width: 4; stroke-linejoin: round; }
+.dado__face { fill: var(--dado-face); stroke: var(--dado-borda); stroke-width: 1.5; stroke-opacity: .45; stroke-linejoin: round; }
+.dado__aresta line { stroke: var(--dado-borda); stroke-width: 1.5; stroke-opacity: .45; }
+.dado__num {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--dado-cy) * 1%);
+  transform: translate(-50%, -50%);
+  font: 700 calc(var(--dado-tam) * var(--dado-fonte))/1 var(--f-hud);
+  font-variant-numeric: tabular-nums;
+  color: var(--dado-tinta);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.dado__tipo { font: 700 10px/1 var(--f-hud); color: var(--tinta-3); letter-spacing: .04em; }
+
+/* posição do número no centro visual de cada formato e tamanho que cabe nele */
+.dado[data-lados="2"] { --dado-fonte: .36; }
+.dado[data-lados="4"] { --dado-cy: 64; --dado-fonte: .28; }
+.dado[data-lados="8"] { --dado-fonte: .32; }
+.dado[data-lados="10"] { --dado-cy: 45; --dado-fonte: .32; }
+.dado[data-lados="12"] { --dado-cy: 56; --dado-fonte: .32; }
+.dado[data-lados="20"] { --dado-cy: 55; --dado-fonte: .27; }
+.dado[data-lados="100"] { --dado-fonte: .29; }
+
+.dado--g { --dado-tam: 72px; }
+.dado--p { --dado-tam: 42px; }
+.dado--pp { --dado-tam: 30px; }
+.dado--pp .dado__tipo { font-size: 8px; }
+.dado--dano { --dado-corpo: #f2c4c4; --dado-face: #fde4e4; --dado-borda: #6b1414; }
+
+.dado.is-vazio { opacity: .55; }
+.dado.is-rolando .dado__dentro { animation: dado-treme .18s linear infinite; }
+.dado.is-pousou .dado__dentro { animation: dado-pousa .35s ease-out; }
+.dado.is-maximo { --dado-corpo: #f5b800; --dado-face: #ffe680; --dado-borda: #5a3d00; }
+.dado.is-maximo .dado__dentro { filter: drop-shadow(0 3px 0 rgba(20, 8, 40, .9)) drop-shadow(0 0 10px rgba(255, 213, 79, .85)); }
+.dado.is-minimo { --dado-corpo: #e11d48; --dado-face: #fecdd3; --dado-borda: #4c0519; }
+
+@keyframes dado-treme {
+  0% { transform: translate(0, 0) rotate(0); }
+  25% { transform: translate(-3px, -4px) rotate(-14deg); }
+  50% { transform: translate(3px, 1px) rotate(10deg); }
+  75% { transform: translate(-2px, 3px) rotate(-6deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+@keyframes dado-pousa {
+  0% { transform: scale(1.3) rotate(-8deg); }
+  70% { transform: scale(.94) rotate(2deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dado.is-rolando .dado__dentro, .dado.is-pousou .dado__dentro { animation: none; }
+}
+
+/* Bandeja de dados (Simulador, Level Up, Multiplayer, resultado na ficha) */
+.bandeja { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: var(--e-2); }

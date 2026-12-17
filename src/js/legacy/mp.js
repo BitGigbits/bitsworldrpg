@@ -1796,16 +1796,10 @@ function mpEnsureTicker() {
 function mpTick() {
   if (!MP.role || (currentView !== 'MULTIPLAYER' && !MP.defense)) { clearInterval(MP.ticker); MP.ticker = null; return; }
   const now = Date.now();
-  document.querySelectorAll('#content-area .bw-die.is-rolling[data-end]').forEach(el => {
-    const sides = Number(el.dataset.sides) || 6;
-    const b = el.querySelector('b');
-    if (now < Number(el.dataset.end)) { if (b) b.textContent = Math.floor(Math.random() * sides) + 1; return; }
-    const v = Number(el.dataset.final);
-    if (b) b.textContent = v;
-    el.classList.remove('is-rolling');
-    el.classList.add('is-final');
-    if (v === sides) el.classList.add('is-max');
-    if (v === 1) el.classList.add('is-min');
+  document.querySelectorAll('#content-area .dado.is-rolando[data-end]').forEach(el => {
+    if (now < Number(el.dataset.end)) { el.querySelector('.dado__num').textContent = Math.floor(Math.random() * (Number(el.dataset.lados) || 6)) + 1; return; }
+    el.removeAttribute('data-end');
+    BW.ui.dados.pousar(el, el.dataset.final);
   });
   document.querySelectorAll('#content-area [data-reveal-at]').forEach(el => {
     if (now >= Number(el.dataset.revealAt)) { el.classList.remove('bw-mp-veiled'); el.removeAttribute('data-reveal-at'); }
@@ -2072,8 +2066,8 @@ function mpLogDiceHTML(e) {
   const start = MP.animStart[e.id] || 0;
   const now = Date.now();
   const faces = [
-    ...(Array.isArray(e.dice) ? e.dice : []).map(v => ({ v: mpNum(v), s: 6, cls: '' })),
-    ...(Array.isArray(e.dmgFaces) ? e.dmgFaces : []).map(f => ({ v: mpNum(f?.v), s: mpNum(f?.s, 6), cls: 'is-dmg', neg: !!f?.neg }))
+    ...(Array.isArray(e.dice) ? e.dice : []).map(v => ({ v: mpNum(v), s: 6, tom: '' })),
+    ...(Array.isArray(e.dmgFaces) ? e.dmgFaces : []).map(f => ({ v: mpNum(f?.v), s: mpNum(f?.s, 6), tom: 'dano', neg: !!f?.neg }))
   ];
   if (!faces.length) return { html: '', revealAt: 0 };
   let revealAt = 0;
@@ -2081,7 +2075,8 @@ function mpLogDiceHTML(e) {
     const end = start ? start + 700 + i * 120 : 0;
     revealAt = Math.max(revealAt, end);
     const rolling = end && now < end;
-    return `<div class="bw-die ${f.cls} ${rolling ? 'is-rolling' : (f.v === f.s ? 'is-max' : f.v === 1 ? 'is-min' : '')}" ${rolling ? `data-end="${end}"` : ''} data-final="${f.v}" data-sides="${f.s}"><b>${rolling ? '?' : f.v}</b><small>${f.neg ? '−' : ''}d${f.s}</small></div>`;
+    const dado = BW.ui.dados.html(f.s, f.v, { estado: rolling ? 'rolando' : 'parado', tom: f.tom, tamanho: 'pp', negativo: f.neg });
+    return rolling ? dado.replace('<span class="dado ', `<span data-end="${end}" class="dado `) : dado;
   }).join('');
   return { html: `<div class="bw-dice-tray bw-mp-dice">${html}</div>`, revealAt: revealAt > now ? revealAt : 0 };
 }

@@ -307,8 +307,7 @@ function openTableModeView() {
 }
 
 function tableRollSource(uid) {
-  simUseAsMain(uid, true);
-  executeSimAction();
+  rollSimSourceInPlace(uid);
 }
 
 function tableRollAttr(k) {

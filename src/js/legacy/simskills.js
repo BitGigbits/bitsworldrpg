@@ -116,12 +116,11 @@ function toggleInventoryEquipped(listKey, idx) {
   showToast(it.equipped ? `⚔️ "${it.name}" equipada — já aparece nos Ataques Básicos e no simulador.` : `🎒 "${it.name}" guardada.`, 'info');
 }
 
-function rollBasicAttackInSimulator(uid) {
-  const src = findSimSource(uid);
-  if (!src) return;
-  currentView = 'SIMULATOR';
-  simUseAsMain(uid);
-  openDiceSimulatorView();
+// Rola uma arma/habilidade na tela atual (Ficha, Modo Mesa), sem abrir o Simulador
+function rollSimSourceInPlace(uid) {
+  if (!findSimSource(uid)) return;
+  simUseAsMain(uid, true);
+  executeSimAction();
 }
 
 function findSimSource(uid) {

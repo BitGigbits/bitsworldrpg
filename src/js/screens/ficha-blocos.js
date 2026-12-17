@@ -22,11 +22,23 @@
   const sinal = v => (num(v) < 0 ? 'neg' : num(v) > 0 ? 'pos' : 'zero');
 
   // ------------------------------------------------------------------ peças comuns
-  // Janela com título, contador e botões
-  const janela = (titulo, conta, acoes, corpo, extra = '') => html`<section class="janela ${extra}">
-    <h3 class="janela__titulo"><span>${titulo}${conta !== null ? html` <span class="janela__conta">${conta}</span>` : ''}</span>${acoes ? html`<span class="janela__acoes no-print">${acoes}</span>` : ''}</h3>
-    <div class="janela__corpo ficha-lista">${corpo}</div>
+  // Janelas que o jogador pode recolher (Habilidades e Slots): lembradas neste navegador,
+  // fora da ficha (não vão para o JSON nem mudam o que é impresso)
+  const RECOLHIDAS = 'bw_ficha_recolhidas_v1';
+  const recolhidas = () => { try { return new Set(JSON.parse(localStorage.getItem(RECOLHIDAS) || '[]')); } catch (e) { return new Set(); } };
+  const guardarRecolhidas = conjunto => { try { localStorage.setItem(RECOLHIDAS, JSON.stringify([...conjunto])); } catch (e) { bwDiagLog('ficha', 'Não consegui guardar as janelas recolhidas', e, 'info'); } };
+
+  // Janela com título, contador e botões; com "chave", o título vira botão de recolher/abrir
+  const janela = (titulo, conta, acoes, corpo, extra = '', chave = '') => {
+    const contador = conta !== null ? html` <span class="janela__conta">${conta}</span>` : '';
+    const fechada = chave && recolhidas().has(chave);
+    return html`<section class="janela ${extra} ${fechada ? 'is-recolhida' : ''}" ${chave ? html`data-recolhe="${chave}"` : ''}>
+    <h3 class="janela__titulo">${chave
+      ? html`<button type="button" class="janela__recolher" data-acao="ficha.recolher" data-arg="${chave}" aria-expanded="${fechada ? 'false' : 'true'}" aria-controls="ficha-janela-${chave}" title="${fechada ? 'Abrir' : 'Recolher'}"><span class="janela__seta" aria-hidden="true">▾</span><span>${titulo}${contador}</span></button>`
+      : html`<span>${titulo}${contador}</span>`}${acoes ? html`<span class="janela__acoes no-print">${acoes}</span>` : ''}</h3>
+    <div class="janela__corpo ficha-lista" ${chave ? html`id="ficha-janela-${chave}"` : ''} ${fechada ? 'hidden' : ''}>${corpo}</div>
   </section>`;
+  };
 
   const botaoNovo = (acao, arg, texto = '＋ Manual') => html`<button type="button" class="btn btn--pequeno" data-acao="${acao}" data-arg="${arg}">${texto}</button>`;
 
@@ -208,7 +220,7 @@
         { placeholder: '🔍 Buscar Fonte (Rank F)', inputCls: 'text-amber-200 border-amber-500/50' }))}
       ${s.sourceSkills.length
         ? cartoes(s.sourceSkills.map((f, i) => cartaoHabilidade('sourceSkills', i, f, s.sourceSkills.length, { cor: 'ouro', reserva: '✨', dicaNome: 'Ex: Kan, Golpeador, Eshar…', dicaDesc: 'Efeito base da Fonte (Rank F)…' })))
-        : vazio('Puxe suas Fontes (Kan, Golpeador, Eshar, Mayar…) na busca acima.')}`);
+        : vazio('Puxe suas Fontes (Kan, Golpeador, Eshar, Mayar…) na busca acima.')}`, '', 'fontes');
 
     const racaSkills = catalog.allSkills.map((sk, i) => ({ sk, i })).filter(({ sk }) => sk.sectionId === 'racas');
     const raca = janela('🧬 Habilidades de Raça', s.raceSkills.length, botaoNovo('ficha.novo', 'raceSkills'), html`
@@ -218,7 +230,7 @@
         { placeholder: '🔍 Buscar habilidade racial', inputCls: 'text-purple-200 border-purple-500/50' }))}
       ${s.raceSkills.length
         ? cartoes(s.raceSkills.map((r, i) => cartaoHabilidade('raceSkills', i, r, s.raceSkills.length, { cor: 'lavanda', reserva: '🧬', dicaNome: 'Nome da habilidade racial', dicaDesc: 'Descrição, custos e efeitos…', comRank: true })))
-        : vazio('Escolha sua Raça na Identidade ou puxe uma habilidade racial acima.')}`);
+        : vazio('Escolha sua Raça na Identidade ou puxe uma habilidade racial acima.')}`, '', 'raca');
 
     const classeSkills = catalog.allSkills.map((sk, i) => ({ sk, i })).filter(({ sk }) => sk.sectionId === 'classes' || sk.sectionId === 'subclasses');
     const classe = janela('⚔️ Habilidades de Classe', s.classSkills.length, botaoNovo('ficha.novo', 'classSkills'), html`
@@ -228,7 +240,7 @@
         { placeholder: '🔍 Buscar habilidade de classe/subclasse', inputCls: 'text-cyan-200 border-cyan-500/50' }))}
       ${s.classSkills.length
         ? cartoes(s.classSkills.map((c, i) => cartaoHabilidade('classSkills', i, c, s.classSkills.length, { cor: 'ciano', reserva: '⚔️', dicaNome: 'Nome da habilidade de classe', dicaDesc: 'Descrição, custos e efeitos…', comRank: true })))
-        : vazio('Puxe sua especialização de classe ou subclasse na busca acima.')}`);
+        : vazio('Puxe sua especialização de classe ou subclasse na busca acima.')}`, '', 'classe');
 
     return html`<div id="sheet-sec-skills" class="ficha-pilha">${fontes}${raca}${classe}</div>`;
   };
@@ -291,7 +303,7 @@
           <span class="registro__num">#${i + 1}</span>
           ${campoItem(lista, i, 'name', sl.name, magia ? 'Nome da magia criada' : 'Nome da técnica criada', 'registro__nome')}
           ${seletorRank(lista, i, sl.rank, 'Rank ')}
-          <button type="button" class="btn btn--pequeno btn--fantasma btn--icone no-print" data-acao="ficha.simularSkill" data-arg="${tipoSim}|${i}" title="Carregar no Simulador de Rolagem & Custos">🎲</button>
+          <button type="button" class="btn btn--pequeno btn--fantasma btn--icone no-print" data-acao="ficha.rolarSkill" data-arg="${tipoSim}|${i}" title="Rolar esta habilidade aqui (acerto, dano e custo)" aria-label="Rolar habilidade">🎲</button>
           ${remover(lista, i, magia ? 'Remover magia' : 'Remover técnica')}
         </div>
         <div class="registro__sub">
@@ -313,12 +325,12 @@
       botaoNovo('ficha.novo', 'techniques', '＋ Slot de Técnica'), html`
       <p class="ficha-legenda" id="slots-des-summary">${textoBonus('Destreza', s.attributes.DES)}</p>
       ${orcamento(s, 'tech')}
-      ${s.techniques.length ? s.techniques.map((t, i) => slotCartao('techniques', i, t, false)) : vazio('Nenhum slot de Técnica alocado.')}`);
+      ${s.techniques.length ? s.techniques.map((t, i) => slotCartao('techniques', i, t, false)) : vazio('Nenhum slot de Técnica alocado.')}`, '', 'tecnicas');
     const magias = janela('🔮 Slots de Magias', s.spells.length,
       botaoNovo('ficha.novo', 'spells', '＋ Slot de Magia'), html`
       <p class="ficha-legenda" id="slots-con-summary">${textoBonus('Conhecimento', s.attributes.CON)}</p>
       ${orcamento(s, 'spell')}
-      ${s.spells.length ? s.spells.map((sp, i) => slotCartao('spells', i, sp, true)) : vazio('Nenhum slot de Magia alocado.')}`);
+      ${s.spells.length ? s.spells.map((sp, i) => slotCartao('spells', i, sp, true)) : vazio('Nenhum slot de Magia alocado.')}`, '', 'magias');
     return html`<div id="sheet-sec-slots" class="ficha-colunas ficha-colunas--2">${tecnicas}${magias}</div>`;
   };
 
@@ -348,6 +360,20 @@
     techniques: () => ({ name: '', rank: 'E', costPA: '2', costMP: '0', sources: '', icon: '', desc: '' }),
     spells: () => ({ name: '', rank: 'E', element: 'Neutro', costPA: '2', costMP: '2', sources: '', icon: '', desc: '' })
   };
+  // Recolher/abrir uma janela: só mexe no que está na tela (sem redesenhar a ficha)
+  A('ficha.recolher', chave => {
+    const caixa = document.querySelector(`[data-recolhe="${chave}"]`);
+    if (!caixa) return;
+    const fechar = !caixa.classList.contains('is-recolhida');
+    caixa.classList.toggle('is-recolhida', fechar);
+    caixa.querySelector('.janela__corpo').hidden = fechar;
+    const botao = caixa.querySelector('.janela__recolher');
+    botao.setAttribute('aria-expanded', fechar ? 'false' : 'true');
+    botao.title = fechar ? 'Abrir' : 'Recolher';
+    const conjunto = recolhidas();
+    if (fechar) conjunto.add(chave); else conjunto.delete(chave);
+    guardarRecolhidas(conjunto);
+  });
   A('ficha.novo', lista => { if (NOVOS[lista]) addSheetListItem(lista, NOVOS[lista]()); });
   A('ficha.mover', arg => {
     const [lista, i, d] = partes(arg);
@@ -386,7 +412,7 @@
   A('ficha.subirMaestria', i => levelUpWeaponMastery(Number(i)));
 
   // Slots
-  A('ficha.simularSkill', arg => { const [tipo, i] = partes(arg); loadSkillIntoSimulator(tipo, Number(i)); });
+  A('ficha.rolarSkill', arg => { const [tipo, i] = partes(arg); rollSheetSlotSkill(tipo, Number(i)); });
   A('ficha.slotManual', arg => { const [tipo, d] = partes(arg); adjustManualSlots(tipo, Number(d)); });
   A('ficha.reserva', (arg, el) => {
     const [lista, i, prop] = partes(arg);

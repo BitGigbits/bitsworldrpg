@@ -203,7 +203,7 @@
           <select class="entrada entrada--mini" aria-label="Elemento" data-acao-mudar="ficha.atqCampo" data-arg="${uid}|element">${cru(simElementOptions(pr.element))}</select></label>
         <span class="ataque__soma" title="3d6 ${formatMod(acerto)} para acertar • dano ${pr.dmgDice || '0'} ${formatMod(dano)}">🎯 ${formatMod(acerto)} · 💥 ${pr.dmgDice || '0'}${dano ? formatMod(dano) : ''}</span>
         <span class="ataque__acoes no-print">
-          <button type="button" class="btn btn--pequeno btn--icone" data-acao="ficha.atqRolar" data-arg="${uid}" title="Rolar no Simulador" aria-label="Rolar no Simulador">🎲</button>
+          <button type="button" class="btn btn--pequeno btn--icone" data-acao="ficha.atqRolar" data-arg="${uid}" title="Rolar este ataque aqui" aria-label="Rolar ataque">🎲</button>
           ${doCorpo
             ? html`${P().mover('basicAttacks', src.idx, s.basicAttacks.length)}
               <button type="button" class="btn btn--pequeno btn--perigo btn--icone" data-acao="ficha.atqRemover" data-arg="${src.idx}" aria-label="Remover ataque" title="Remover">✕</button>`
@@ -413,7 +413,7 @@
   A('ficha.atqCampo', (arg, el) => { const [uid, campo] = ultimo(arg); setRollField(uid, campo, el.value); });
   A('ficha.atqAtr', (arg, el) => { const [uid, campo] = ultimo(arg); setRollSingleAttr(uid, campo, el.value); });
   A('ficha.atqDado', arg => { const [uid, d] = ultimo(arg); stepRollDice(uid, Number(d)); });
-  A('ficha.atqRolar', uid => rollBasicAttackInSimulator(uid));
+  A('ficha.atqRolar', uid => rollSimSourceInPlace(uid));
 
   // Progressão
   A('ficha.exp', (_, el) => updateSheetExp(el.value));

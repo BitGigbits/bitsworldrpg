@@ -1,5 +1,7 @@
 // =========================================================================
 // SIMULADOR DE ROLAGENS, DANO & CÁLCULO AUTOMÁTICO DE CUSTOS (3D6)
+// Os testes rápidos (atributo, social, competência) rolam onde foram pedidos:
+// na Ficha, o resultado aparece no painel BW.ui.rolagem (ver simAfterChange).
 // =========================================================================
 function quickRollAttribute(attrKey) {
   simState.rollType = 'attribute';
@@ -7,15 +9,13 @@ function quickRollAttribute(attrKey) {
   simState.compIndex = -1;
   simState.masteryIndex = -1;
   saveSimState();
-  openDiceSimulatorView();
-  execute3d6Simulation();
+  execute3d6Simulation(`Teste de ${attrKey}`);
 }
 
 function quickRollSocial(label, val) {
   simState.rollType = 'custom';
   simState.bonusMisc = val;
   saveSimState();
-  openDiceSimulatorView();
   execute3d6Simulation(`Teste Social: ${label}`);
 }
 
@@ -26,21 +26,19 @@ function quickRollCompetency(compIdx) {
   simState.attrKey = comp.attr;
   simState.compIndex = compIdx;
   saveSimState();
-  openDiceSimulatorView();
   execute3d6Simulation(`Competência: ${comp.name}`);
 }
 
-function loadSkillIntoSimulator(kind, idx) {
+// Técnica/magia de um slot da Ficha: rola ali mesmo, com o perfil de rolagem dela
+function rollSheetSlotSkill(kind, idx) {
   const item = kind === 'technique' ? playerSheet.techniques[idx] : playerSheet.spells[idx];
   if (!item) return;
   if (!String(item.name || '').trim()) {
-    showToast('⚠️ Dê um nome à habilidade antes de levá-la ao simulador.', 'warning');
+    showToast('⚠️ Dê um nome à habilidade antes de rolar.', 'warning');
     return;
   }
   getSimSources(); // garante o uid
-  currentView = 'SIMULATOR';
-  simUseAsMain(item.uid);
-  openDiceSimulatorView();
+  rollSimSourceInPlace(item.uid);
 }
 
 function computeDynamicCosts() {
@@ -123,7 +121,11 @@ function simAfterChange() {
   if (currentView === 'SIMULATOR') renderDiceSimulatorView();
   else if (currentView === 'TABLE' && typeof renderTableModeView === 'function') renderTableModeView();
   else if (currentView === 'MULTIPLAYER' && typeof renderMultiplayerView === 'function') renderMultiplayerView();
-  else if (currentView === 'SHEET') renderCharacterSheetView();
+  else if (currentView === 'SHEET') {
+    renderCharacterSheetView();
+    // rolagem feita na Ficha: dados e resultado no painel, sem sair da Ficha
+    if (simAnimatePending) { simAnimatePending = false; BW.ui.rolagem.mostrar(simState.history[0]); }
+  }
   else if (currentView === 'MENU' && typeof renderMenuView === 'function') renderMenuView();
 }
 
@@ -578,12 +580,12 @@ function renderDiceSimulatorView() {
                 <div class="p-4 rounded-lg bg-grimoire-950 border-2 ${latest.isCritSuccess ? 'border-emerald-400' : latest.isCritFail ? 'border-rose-500' : 'border-grimoire-gold'} space-y-3 text-center">
                   <div class="text-xs font-mono text-slate-400">${esc(latest.label)} • ${latest.time}</div>
                   <div class="bw-dice-tray" id="sim-dice-test">
-                    ${latest.dice.map(d => `<div class="bw-die ${anim ? 'is-rolling' : (d === 6 ? 'is-max' : d === 1 ? 'is-min' : '')}" data-final="${d}" data-sides="6"><b>${anim ? '?' : d}</b><small>d6</small></div>`).join('')}
+                    ${latest.dice.map(d => BW.ui.dados.html(6, d, { estado: anim ? 'rolando' : 'parado' })).join('')}
                   </div>
                   ${(latest.dmgFaces || []).length ? `
                     <div class="text-[10px] font-mono text-rose-300 uppercase">Dados de dano</div>
                     <div class="bw-dice-tray is-small" id="sim-dice-dmg">
-                      ${latest.dmgFaces.map(f => `<div class="bw-die is-dmg ${anim ? 'is-rolling' : ''}" data-final="${f.v}" data-sides="${f.s}"><b>${anim ? '?' : f.v}</b><small>${f.neg ? '−' : ''}d${f.s}</small></div>`).join('')}
+                      ${latest.dmgFaces.map(f => BW.ui.dados.html(f.s, f.v, { estado: anim ? 'rolando' : 'parado', tom: 'dano', tamanho: 'p', negativo: f.neg })).join('')}
                     </div>` : ''}
                   <div id="sim-result-details" class="space-y-3 ${anim ? 'bw-sim-hidden' : ''}">
                   ${latest.isCritSuccess ? `<div class="px-3 py-1 rounded bg-emerald-950 border border-emerald-400 text-emerald-300 font-display font-bold text-xs uppercase tracking-widest">✨ ACERTO CRÍTICO! (Dano 1.5x)</div>` : ''}
@@ -649,29 +651,8 @@ let simAnimatePending = false;
 
 // Dados girando: cada dado para em sequência e só então o resultado aparece
 function animateSimulatorDice() {
-  const dice = Array.from(document.querySelectorAll('#sim-dice-test .bw-die, #sim-dice-dmg .bw-die'));
   const details = document.getElementById('sim-result-details');
-  const start = performance.now();
-  const tick = () => {
-    const t = performance.now() - start;
-    let done = true;
-    dice.forEach((el, i) => {
-      if (!el.classList.contains('is-rolling')) return;
-      const sides = Number(el.dataset.sides) || 6;
-      if (t < 750 + i * 140) {
-        done = false;
-        el.querySelector('b').textContent = Math.floor(Math.random() * sides) + 1;
-      } else {
-        const v = Number(el.dataset.final);
-        el.querySelector('b').textContent = v;
-        el.classList.remove('is-rolling');
-        el.classList.add('is-final');
-        if (v === sides) el.classList.add('is-max');
-        if (v === 1) el.classList.add('is-min');
-      }
-    });
-    if (!done) setTimeout(tick, 55);
-    else if (details) details.classList.remove('bw-sim-hidden');
-  };
-  tick();
+  BW.ui.dados.animar(document.querySelectorAll('#sim-dice-test .dado, #sim-dice-dmg .dado'), {
+    aoFim: () => { if (details) details.classList.remove('bw-sim-hidden'); }
+  });
 }
