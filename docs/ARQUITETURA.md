@@ -14,16 +14,17 @@
 
 ```
 src/
-  index.html            casca: trilho, gaveta, topo, barra de atalhos e as janelas antigas
+  index.html            casca: trilho, gaveta, topo, barra de atalhos e as janelas fixas (.modal)
   data/database.json    livro padrão
   fonts/                Chakra Petch e Libre Baskerville (embutidas pelo build)
   styles/
     tokens.css          ÚNICA fonte de cor, fonte, espaço e borda
-    base.css            reset, tipografia e o estado .hidden
+    reset.css           reset do navegador (camada "reset", a mais fraca)
+    base.css            tipografia, foco e o estado .hidden
     components/         um arquivo por padrão visual (cabeçalho explica as classes)
     shell.css           onde cada parte da casca fica
     screens/            ajustes de cada tela nova
-    legacy/             CSS antigo, em @layer legacy (sai na fase F6)
+    legacy/mp.css       CSS antigo que só o Multiplayer usa, em @layer legacy (sai na F7)
   js/
     core/               regras puras (BW.core): fórmulas da ficha, sem DOM
     ui/                 BW, html``, ações (data-acao), ícones e componentes
@@ -61,7 +62,13 @@ tests/                  testes (navegador sem janela) e a foto das regras
   - A **ficha técnica** (Pré-requisitos, Crescimento, Deslocamento…) é uma vista sobre as linhas de `item.stats`: o Wizard, o Level Up e o catálogo leem esse texto, então cada campo regrava só a sua linha e o formato salvo não muda. Para um campo novo, acrescente `L(chave, rótulo, regex)` na lista `linhas` do molde.
   - Campos novos, só presentes quando têm conteúdo: `callouts` (destaques: `{ kind: example|note|warning, title, text }`), `customTable` (agora editável), `template`; `subraceOptional` ganhou campo.
   - Um bloco fora do molde aparece se o registro tiver dado nele (nada some) ou se o Mestre o acrescentar. A mecânica aparece pelo capítulo (Classes, Subclasses, Raças), porque é de lá que as regras leem.
-- **Janelas:** use o padrão `.modal` (`components/modal.css`). Ela aparece tirando `.hidden`; não ponha a classe `flex` nela.
+- **Janelas:** use o padrão `.modal` (`components/modal.css`). As fixas do `index.html` aparecem tirando `.hidden`; não ponha a classe `flex` nela.
+- **Janela criada na hora:** `BW.ui.janela.abrir(id, { titulo, icone, sub, faixa, corpo, rodape, tamanho, aoFechar })` (`js/ui/janela.js`). Redesenhar é chamar de novo (o foco volta ao mesmo botão); fechar remove do DOM. O Esc fecha a de cima (a confirmação `#confirm-modal` antes de todas). O `a11y.js` prende o Tab e devolve o foco ao fechar.
+- **Level Up:** desenho em `js/screens/levelup.js` (6 passos, ações `lu.*`); regras, elegibilidade, dados e o plano continuam em `legacy/levelup.js`. Botões com `data-lu-trava` travam enquanto os dados rolam.
+- **Janelas pequenas:** Fichas salvas, troca de skills e enquadrar imagem em `js/screens/janelas-ficha.js`; Loja em `js/screens/loja.js`; Validador, Diagnóstico, Acessibilidade, Atualização do Livro e Verificar Mecânicas em `js/screens/paineis.js` (a janela genérica é `openBwInfoModal`); Desfazer/Refazer e o lembrete de backup em `js/screens/utilidades.js`.
+- **Menu, Linha do Tempo e Treino:** `js/screens/menu.js`, `linha-do-tempo.js` e `treino.js`; as regras ficam nos arquivos de mesmo assunto em `legacy/`.
+- **Acessibilidade:** as preferências viram atributos no `<html>` (`data-contraste`, `data-sem-animacao`, `data-sublinhar`), lidos por `components/acessibilidade.css`.
+- **Caixa numérica com − / +:** aparece sozinha em `input[type=number]` com `data-acao-mudar` (`.passo-num`, em `components/field.css`).
 - **Lista com busca** (escolher efeito, item, vantagem…): `BW.ui.seletor.html(id, opcoes, aoEscolher, { dica })` em `js/ui/seletor.js`. O nome antigo `renderSearchPicker` repassa para lá.
 - **Wizard e Gerador:** o desenho está em `js/screens/wizard.js` e `js/screens/gerador.js` (CSS em `styles/screens/criacao.css`); regras, rascunho e navegação continuam em `legacy/wizard.js`, `legacy/generator.js` e `legacy/charbuild.js`. Um campo do Wizard grava pelo caminho no estado: `data-acao-mudar="wiz.valor" data-arg="caminho|num|campos,que,zeram"` (ex.: `allocations.FOR|num`, `selectedComps.2.idx|num`, `raceId||subraceIdx,selectedRaceChoiceSkillIdx`). Texto livre usa `wiz.texto`; caixas de marcar, `wiz.marca`.
 - **Dados:** `BW.ui.dados.html(lados, valor, { estado, tom, tamanho, negativo })` desenha d2, d4, d6, d8, d10, d12, d20 e d100, cada um com o seu formato e o número no centro (outros lados viram círculo). Para animar, use `BW.ui.dados.animar(elementos, { duracao, aoFim })`; o valor final vai em `data-final`.
@@ -92,5 +99,5 @@ As chaves do `localStorage` não mudaram (`bits_world_rpg_custom_v44`, `bits_wor
 | F3 | Livro, Compêndio, Grimório (cartões, busca, leitura), janelas do Mestre (senha, capítulo, confirmar, mover), editor do Mestre, seletor com busca como componente; moldes Geral / Raça / Classe no editor e na leitura | feita |
 | F4 | Wizard (6 passos, trilha de passos clicável, rascunho) e Gerador no visual novo, sem handlers inline | feita |
 | F5 | Simulador e Roll20 (inclui o bloco "Efeitos & Condições", que a Ficha e o Simulador dividem); dados com formato próprio, rolagem da Ficha em aviso flutuante | feita |
-| F6 | Linha do tempo, Treino, Menu; remoção do CSS e do JS antigos (menos o que o Multiplayer ainda usa) | próxima |
-| F7 | Multiplayer (Sala) refeito do zero, por último. O jeito atual não agradou: a tela e o fluxo serão reorganizados do começo | |
+| F6 | Linha do tempo, Treino, Menu, Level Up e as janelas pequenas; CSS antigo trocado por `reset.css` + `legacy/mp.css` (só o Multiplayer) | feita |
+| F7 | Multiplayer (Sala) refeito do zero, por último. O jeito atual não agradou: a tela e o fluxo serão reorganizados do começo. No fim, apagar `legacy/mp.css`, a ponte de cores/fontes e o gerador de utilitários do `build.mjs` | próxima |
