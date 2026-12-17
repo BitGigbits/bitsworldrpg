@@ -43,11 +43,11 @@
 }
 .topo__icone img { width: 100%; height: 100%; object-fit: cover; }
 .topo__titulo {
-  font: 700 var(--t-lg)/1.1 var(--f-hud);
+  font: 700 var(--t-titulo)/1.1 var(--f-hud);
   color: var(--ouro-400);
   text-shadow: var(--contorno-texto);
 }
-.topo__sub { font-size: var(--t-sm); color: var(--tinta-2); } /* só para leitor de tela; o texto vira a dica do título */
+.topo__sub { font-size: var(--t-rotulo); color: var(--tinta-2); } /* só para leitor de tela; o texto vira a dica do título */
 .topo__ajuda { flex: none; order: 99; }
 
 /* Sub-navegação do medalhão aceso (Ficha · Treino; Quadro de Avisos · Linha do Tempo; Jogar · Ajustes avançados) */
@@ -63,7 +63,7 @@
   border-radius: var(--r-1);
   background: transparent;
   color: var(--tinta-2);
-  font: 700 var(--t-sm)/1 var(--f-hud);
+  font: 700 var(--t-rotulo)/1 var(--f-hud);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -97,7 +97,7 @@
   border-radius: 10px 10px 4px 4px;
   background: linear-gradient(var(--roxo-600), var(--roxo-800));
   color: var(--tinta);
-  font: 700 var(--t-sm)/1.1 var(--f-hud);
+  font: 700 var(--t-rotulo)/1.1 var(--f-hud);
   text-shadow: var(--contorno-texto);
 }
 .aba:hover { filter: brightness(1.15); }
@@ -107,4 +107,4 @@
   color: var(--ouro-tinta);
   text-shadow: none;
 }
-.aba__conta { margin-left: 6px; opacity: .75; font-size: var(--t-xs); }
+.aba__conta { margin-left: 6px; opacity: .75; font-size: var(--t-rotulo); }

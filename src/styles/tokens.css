@@ -69,14 +69,13 @@
   --f-hud: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;     /* títulos, números, botões, rótulos */
   --f-texto: 'Libre Baskerville', Georgia, 'Times New Roman', serif; /* livro, lore, descrições */
 
-  /* ---- Escala de tipo ---- */
-  --t-xs: 13px;
-  --t-sm: 14px;
-  --t-md: 16px;
-  --t-lg: 19px;
-  --t-xl: 24px;
-  --t-2xl: 32px;
-  --t-num: 18px;           /* números da ficha: nunca menores que 16px */
+  /* ---- Escala de tipo (2.4): só 4 tamanhos de letra ----
+     Glifos (emoji/ícone dentro de moldura), mostradores numéricos (cristais,
+     dados, total da rolagem) e as placas do trilho são desenho, não texto. */
+  --t-rotulo: 14px;        /* rótulos, botões, texto auxiliar */
+  --t-corpo: 16px;         /* texto corrido e campos */
+  --t-titulo: 20px;        /* títulos de seção e números da ficha */
+  --t-destaque: 32px;      /* nome do personagem e números de destaque */
 
   /* ---- Espaço ---- */
   --e-1: 4px;

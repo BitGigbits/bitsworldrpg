@@ -20,8 +20,8 @@
 
 .modal__caixa.codex-busca { width: min(100%, 640px); align-self: start; margin-top: 10vh; }
 .codex-busca__campo { padding: var(--e-3) var(--e-4) 0; }
-.codex-busca__campo .entrada { width: 100%; min-height: 44px; font-size: var(--t-md); }
-.codex-busca__dica { margin: 0; color: var(--tinta-2); font-size: var(--t-sm); }
+.codex-busca__campo .entrada { width: 100%; min-height: 44px; font-size: var(--t-corpo); }
+.codex-busca__dica { margin: 0; color: var(--tinta-2); font-size: var(--t-rotulo); }
 .codex-busca__lista { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .codex-achado {
   display: grid;
@@ -41,9 +41,9 @@
 .codex-achado.is-atual { border-color: var(--ouro-400); }
 .codex-achado__icone { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--roxo-950); color: var(--lavanda); }
 .codex-achado__textos { display: grid; gap: 2px; min-width: 0; }
-.codex-achado__textos b { font: 700 var(--t-sm)/1.2 var(--f-hud); overflow-wrap: anywhere; }
-.codex-achado__textos small { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.codex-achado__tipo { font: 700 var(--t-xs)/1 var(--f-hud); color: var(--tinta-3); text-transform: uppercase; letter-spacing: .04em; }
+.codex-achado__textos b { font: 700 var(--t-rotulo)/1.2 var(--f-hud); overflow-wrap: anywhere; }
+.codex-achado__textos small { font: 600 var(--t-rotulo)/1.2 var(--f-hud); color: var(--tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.codex-achado__tipo { font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--tinta-3); text-transform: uppercase; letter-spacing: .04em; }
 .codex-achado[data-tipo="efeito"] .codex-achado__icone { color: var(--heroi); }
 .codex-achado[data-tipo="ficha"] .codex-achado__icone { color: var(--ouro-300); }
 .codex-achado[data-tipo="tela"] .codex-achado__icone { color: var(--bonus); }

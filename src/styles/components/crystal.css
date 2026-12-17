@@ -57,7 +57,7 @@ button.cristais__item:hover { opacity: .9; }
 .cristais__valor {
   min-width: 3ch;
   margin-left: var(--e-1);
-  font: 700 var(--t-md)/1 var(--f-hud);
+  font: 700 var(--t-corpo)/1 var(--f-hud);
   text-align: right;
 }
-.cristais__fora { font: 600 var(--t-xs)/1 var(--f-hud); font-style: normal; color: var(--tinta-3); }
+.cristais__fora { font: 600 var(--t-rotulo)/1 var(--f-hud); font-style: normal; color: var(--tinta-3); }

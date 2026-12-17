@@ -29,10 +29,8 @@
   // ---- Cabeça compacta ----
   function cabeca(s) {
     const v = s.vitals;
-    const img = sanitizeImageSrc(s.token) || sanitizeImageSrc(s.portrait);
     const chip = (rotulo, valor, tom = '') => html`<span class="jogo-chip" ${tom ? html`data-tom="${tom}"` : ''}><small>${rotulo}</small><b>${valor}</b></span>`;
     return html`<section class="janela jogo-cabeca">
-      <div class="jogo-cabeca__retrato">${img ? html`<img src="${img}" alt="">` : BW.ui.icone('personagem')}</div>
       <div class="jogo-cabeca__texto">
         <h2 class="jogo-cabeca__nome">${s.info.name || 'Sem nome'}</h2>
         <p class="jogo-cabeca__linha">Nv ${s.info.level || 1} · ${[s.info.race, s.info.subrace, s.info.mainClass].filter(Boolean).join(' · ') || 'Raça e classe não definidas'}</p>
@@ -41,6 +39,21 @@
         ${chip('DEF', v.def)} ${chip('ESQ', v.esq)} ${chip('PP', v.pp)} ${chip('Desl.', v.speed || '—')} ${chip('Herói', num(v.heroPoints), 'heroi')}
       </div>
     </section>`;
+  }
+
+  // ---- Arte do personagem: grande, no centro da tela (2.4) ----
+  function arte(s) {
+    const img = sanitizeImageSrc(s.portrait) || sanitizeImageSrc(s.token);
+    const nome = s.info.name || 'Sem nome';
+    return html`<figure class="jogo-arte">
+      ${img
+        ? html`<img class="jogo-arte__img" src="${img}" alt="Arte de ${nome}">`
+        : html`<div class="jogo-arte__vazio">
+            ${BW.ui.icone('personagem')}
+            <figcaption>Sem arte do personagem</figcaption>
+            <button type="button" class="btn btn--pequeno btn--fantasma no-print" data-acao="ficha.modo" data-arg="editar">${BW.ui.icone('imagem')} Pôr arte no modo Editar</button>
+          </div>`}
+    </figure>`;
   }
 
   // ---- Vitais, rodada, Porta da Morte e efeitos ----
@@ -153,7 +166,7 @@
       ${cabeca(s)}
       <div class="jogo-colunas">
         <div class="jogo-principal">
-          ${vitais(s)}
+          <div class="jogo-palco">${vitais(s)}${arte(s)}</div>
           ${acoes()}
           ${testes(s)}
         </div>

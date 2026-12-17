@@ -13,7 +13,7 @@
    ========================================================================= */
 .campo { display: grid; gap: var(--e-1); }
 .campo__rotulo {
-  font: 700 var(--t-xs)/1.2 var(--f-hud);
+  font: 700 var(--t-rotulo)/1.2 var(--f-hud);
   color: var(--tinta-2);
   letter-spacing: .03em;
 }
@@ -25,16 +25,16 @@
   border-radius: var(--r-1);
   background: var(--roxo-950);
   color: var(--tinta);
-  font: 500 var(--t-md)/1.3 var(--f-hud);
+  font: 500 var(--t-corpo)/1.3 var(--f-hud);
 }
 .entrada::placeholder { color: var(--tinta-3); }
 .entrada:focus { outline: none; border-color: var(--ouro-400); box-shadow: var(--foco); }
 textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-texto); line-height: 1.6; }
 .entrada--num { text-align: center; font-weight: 700; }
-.entrada--mini { min-height: 34px; padding: 4px var(--e-2); font-size: var(--t-sm); }
+.entrada--mini { min-height: 34px; padding: 4px var(--e-2); font-size: var(--t-rotulo); }
 /* Cresce com o texto pelo próprio navegador (field-sizing), sem medir por script */
-.entrada--texto { field-sizing: content; min-height: 56px; max-height: 70vh; resize: vertical; overflow-y: auto; font: 400 var(--t-sm)/1.5 var(--f-texto); }
-.entrada--historia { min-height: 240px; max-height: 520px; padding: var(--e-3); font-size: var(--t-md); line-height: 1.7; }
+.entrada--texto { field-sizing: content; min-height: 56px; max-height: 70vh; resize: vertical; overflow-y: auto; font: 400 var(--t-rotulo)/1.5 var(--f-texto); }
+.entrada--historia { min-height: 240px; max-height: 520px; padding: var(--e-3); font-size: var(--t-corpo); line-height: 1.7; }
 .entrada--rank { width: auto; font-family: var(--f-hud); font-weight: 700; color: var(--ouro-300); }
 
 .busca { position: relative; display: flex; align-items: center; }
@@ -58,11 +58,11 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
   border-radius: var(--r-1);
   background: transparent;
   color: var(--tinta-2);
-  font-size: var(--t-md);
+  font-size: var(--t-corpo);
 }
 .busca__limpar:hover { background: var(--roxo-700); color: var(--tinta); }
 
-.marcar { display: flex; align-items: center; gap: var(--e-2); font-size: var(--t-sm); }
+.marcar { display: flex; align-items: center; gap: var(--e-2); font-size: var(--t-rotulo); }
 .marcar input { width: 20px; height: 20px; accent-color: var(--ouro-400); }
 
 /* ---- Peças de formulário das janelas (editor do Mestre, capítulo, senha) ----
@@ -70,7 +70,7 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
    .campo-icone          ícone por emoji ou imagem: prévia + texto + botões
      __previa __texto
    .marca                caixa de marcar com texto ao lado */
-.entrada--senha { text-align: center; letter-spacing: .3em; font: 700 var(--t-lg)/1 var(--f-hud); color: var(--ouro-300); }
+.entrada--senha { text-align: center; letter-spacing: .3em; font: 700 var(--t-titulo)/1 var(--f-hud); color: var(--ouro-300); }
 .campo-icone { display: flex; align-items: center; gap: var(--e-1); }
 .campo-icone__previa {
   display: grid;
@@ -85,8 +85,8 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
   font-size: 22px;
 }
 .campo-icone__previa img { width: 100%; height: 100%; object-fit: cover; }
-.campo-icone__texto { flex: 1; min-width: 0; text-align: center; font-size: var(--t-lg); }
-.marca { display: flex; align-items: center; gap: var(--e-2); font: 600 var(--t-sm)/1.4 var(--f-hud); color: var(--tinta-2); cursor: pointer; }
+.campo-icone__texto { flex: 1; min-width: 0; text-align: center; font-size: var(--t-titulo); }
+.marca { display: flex; align-items: center; gap: var(--e-2); font: 600 var(--t-rotulo)/1.4 var(--f-hud); color: var(--tinta-2); cursor: pointer; }
 .marca input { width: 18px; height: 18px; flex: none; accent-color: var(--ouro-400); }
 
 /* ---- Caixa numérica com − / + (legacy/ui.js: bwAddNumberSteppers) ----
@@ -97,7 +97,7 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
 .passo-num--cheio > input { flex: 1 1 auto; width: auto; }
 .passo-num__botao {
   flex: 0 0 auto; min-width: 26px; padding: 0 6px;
-  font: 700 var(--t-sm)/1 var(--f-hud); color: var(--tinta-2);
+  font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--tinta-2);
   background: var(--roxo-800); border: 2px solid var(--roxo-linha);
   cursor: pointer; user-select: none;
 }
@@ -105,7 +105,7 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
 .passo-num__botao:last-child { border-radius: 0 var(--r-1) var(--r-1) 0; border-left: 0; }
 .passo-num__botao:hover { color: var(--ouro-300); background: var(--roxo-700); }
 .passo-num__botao:active { background: var(--roxo-600); }
-.passo-num:not(.passo-num--cheio) > .passo-num__botao { min-width: 20px; padding: 0 3px; font-size: var(--t-xs); }
+.passo-num:not(.passo-num--cheio) > .passo-num__botao { min-width: 20px; padding: 0 3px; font-size: var(--t-rotulo); }
 input.sem-setas::-webkit-inner-spin-button, input.sem-setas::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 

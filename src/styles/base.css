@@ -15,7 +15,7 @@ body {
   min-height: 100vh;
   background: var(--roxo-950);
   color: var(--tinta);
-  font: 500 var(--t-md)/1.5 var(--f-hud);
+  font: 500 var(--t-corpo)/1.5 var(--f-hud);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
@@ -46,7 +46,7 @@ button { cursor: pointer; }
 .texto {
   font-family: var(--f-texto);
   font-weight: 400;
-  font-size: var(--t-md);
+  font-size: var(--t-corpo);
   line-height: 1.7;
   color: var(--lavanda-50);
 }

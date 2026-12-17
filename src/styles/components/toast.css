@@ -23,7 +23,7 @@
 .aviso-rapido {
   max-width: min(420px, 100%);
   padding: var(--e-2) var(--e-3);
-  font: 600 var(--t-sm)/1.4 var(--f-hud);
+  font: 600 var(--t-rotulo)/1.4 var(--f-hud);
   color: var(--tinta);
   background: var(--roxo-900);
   border: 2px solid var(--tom, var(--ouro-500));

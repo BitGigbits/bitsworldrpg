@@ -42,7 +42,7 @@
   border: 1.5px solid var(--roxo-linha);
   border-radius: var(--r-1);
   background: var(--roxo-900);
-  font: 700 var(--t-xs)/1.3 var(--f-hud);
+  font: 700 var(--t-rotulo)/1.3 var(--f-hud);
   color: var(--tinta-2);
   white-space: nowrap;
 }
@@ -87,15 +87,15 @@
 .objeto__linha { display: flex; align-items: end; gap: var(--e-1); }
 .objeto__linha .registro__nome { flex: 1 1 0; min-width: 0; align-self: end; }
 .objeto__mini { display: grid; gap: 2px; }
-.objeto__mini .campo__rotulo { font-size: 10px; }
+.objeto__mini .campo__rotulo { font-size: var(--t-rotulo); }
 .objeto__mini .entrada--num { width: 54px; }
 .objeto__curto { width: 68px; }
 .objeto__equipar { align-self: end; }
-.objeto__marca { display: inline-flex; align-items: center; gap: var(--e-1); font: 600 var(--t-xs)/1.3 var(--f-hud); color: var(--tinta-2); cursor: pointer; }
+.objeto__marca { display: inline-flex; align-items: center; gap: var(--e-1); font: 600 var(--t-rotulo)/1.3 var(--f-hud); color: var(--tinta-2); cursor: pointer; }
 .objeto__marca input { width: 16px; height: 16px; accent-color: var(--ouro-400); }
 
 .objeto__mec { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); }
-.objeto__efeitos { font: 600 var(--t-xs)/1.3 var(--f-hud); color: var(--bonus); }
+.objeto__efeitos { font: 600 var(--t-rotulo)/1.3 var(--f-hud); color: var(--bonus); }
 .objeto__vao { flex: 1; }
 .objeto__dur {
   display: inline-flex;
@@ -104,7 +104,7 @@
   padding: 2px 6px;
   border: 1px solid var(--roxo-linha);
   border-radius: var(--r-1);
-  font: 700 var(--t-xs)/1 var(--f-hud);
+  font: 700 var(--t-rotulo)/1 var(--f-hud);
   color: var(--tinta-2);
 }
 .objeto__dur[data-quebrado="true"] { border-color: var(--perigo); color: var(--perigo); }
@@ -119,7 +119,7 @@
   border: 1px dashed var(--roxo-linha);
   border-radius: var(--r-1);
 }
-.objeto__editor small { font-size: var(--t-xs); color: var(--tinta-3); }
+.objeto__editor small { font-size: var(--t-rotulo); color: var(--tinta-3); }
 .objeto__largo { grid-column: 1 / -1; }
 
 /* ---- Ataques Básicos ---- */
@@ -136,8 +136,8 @@
   box-shadow: inset 0 0 0 1px var(--roxo-500);
 }
 .ataque__nome { display: grid; flex: 1 1 180px; min-width: 0; align-self: center; }
-.ataque__nome strong { font: 700 var(--t-sm)/1.2 var(--f-hud); color: var(--ouro-300); }
-.ataque__nome small { font-size: var(--t-xs); color: var(--tinta-3); }
+.ataque__nome strong { font: 700 var(--t-rotulo)/1.2 var(--f-hud); color: var(--ouro-300); }
+.ataque__nome small { font-size: var(--t-rotulo); color: var(--tinta-3); }
 .ataque .entrada { width: auto; }
 .ataque .ataque__dado { width: 72px; font-family: var(--f-hud); font-weight: 700; color: #ffc2c8; text-align: center; }
 .ataque__maestria { flex: 1 1 150px; }
@@ -148,7 +148,7 @@
   padding: 4px var(--e-2);
   border-radius: var(--r-1);
   background: var(--roxo-950);
-  font: 700 var(--t-sm)/1.2 var(--f-hud);
+  font: 700 var(--t-rotulo)/1.2 var(--f-hud);
   color: var(--tinta);
   white-space: nowrap;
 }
@@ -165,27 +165,27 @@
   border-radius: var(--r-2);
 }
 .prog-nivel { display: grid; justify-items: center; gap: var(--e-4); padding-inline: var(--e-2); }
-.prog-nivel small { font: 600 var(--t-xs)/1 var(--f-hud); color: var(--tinta-3); }
+.prog-nivel small { font: 600 var(--t-rotulo)/1 var(--f-hud); color: var(--tinta-3); }
 .prog-exp { display: grid; gap: var(--e-2); min-width: 0; }
 .prog-exp__topo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--e-2); }
 .prog-exp__ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); }
 .prog-exp__ctrl .entrada { width: 90px; color: var(--ouro-300); }
 .prog-acao { display: grid; gap: var(--e-2); }
 .prog-acao__subir { display: grid; justify-items: center; gap: 2px; min-height: 64px; padding-inline: var(--e-4); }
-.prog-acao__subir small { font: 600 var(--t-xs)/1 var(--f-hud); opacity: .85; }
+.prog-acao__subir small { font: 600 var(--t-rotulo)/1 var(--f-hud); opacity: .85; }
 .prog-acao__subir[data-pronto="true"] { animation: prog-pulso 1.6s ease-in-out infinite; }
 @keyframes prog-pulso {
   50% { box-shadow: 0 0 0 3px var(--ouro-300), 0 0 18px rgba(255, 213, 79, .6); }
 }
 @media (prefers-reduced-motion: reduce) { .prog-acao__subir[data-pronto="true"] { animation: none; } }
-.prog-status { margin: 0; font: 700 var(--t-sm)/1.4 var(--f-hud); color: var(--tinta-2); }
+.prog-status { margin: 0; font: 700 var(--t-rotulo)/1.4 var(--f-hud); color: var(--tinta-2); }
 .prog-status[data-ok="true"] { color: var(--pa); }
 .prog-aviso { color: var(--ouro-300); }
-.prog-ponto { min-width: 28px; text-align: center; font: 700 var(--t-md)/1 var(--f-hud); color: var(--ouro-300); }
+.prog-ponto { min-width: 28px; text-align: center; font: 700 var(--t-corpo)/1 var(--f-hud); color: var(--ouro-300); }
 .prog-ponto[data-zero="true"] { color: var(--tinta-3); }
 .prog-log { padding: var(--e-2) var(--e-3); border: 1.5px solid var(--roxo-linha); border-radius: var(--r-1); }
-.prog-log > summary { cursor: pointer; font: 700 var(--t-sm)/1.4 var(--f-hud); color: var(--lavanda); }
-.prog-log ul { display: grid; gap: var(--e-1); margin: var(--e-2) 0 0; padding-left: var(--e-4); font-size: var(--t-sm); }
+.prog-log > summary { cursor: pointer; font: 700 var(--t-rotulo)/1.4 var(--f-hud); color: var(--lavanda); }
+.prog-log ul { display: grid; gap: var(--e-1); margin: var(--e-2) 0 0; padding-left: var(--e-4); font-size: var(--t-rotulo); }
 .prog-log small { color: var(--tinta-3); }
 
 /* ---- Galeria da História ---- */
@@ -204,7 +204,7 @@
 }
 .galeria__ver { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .galeria__ver img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-1); }
-.galeria__falta { display: grid; place-items: center; aspect-ratio: 4 / 3; color: var(--tinta-3); font-size: var(--t-xs); }
+.galeria__falta { display: grid; place-items: center; aspect-ratio: 4 / 3; color: var(--tinta-3); font-size: var(--t-rotulo); }
 .galeria__item figcaption { display: flex; align-items: center; gap: var(--e-1); }
 .galeria__item figcaption .mover { flex-direction: row; }
 

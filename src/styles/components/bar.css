@@ -44,7 +44,7 @@
   gap: var(--e-1) var(--e-3);
 }
 .medidor__num {
-  font: 700 var(--t-num)/1 var(--f-hud);
+  font: 700 var(--t-titulo)/1 var(--f-hud);
   color: var(--tinta);
   text-align: right;
   min-width: 5.5ch;

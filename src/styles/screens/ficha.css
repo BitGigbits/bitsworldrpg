@@ -91,7 +91,7 @@
   box-shadow: var(--sombra-janela);
 }
 .ficha-mais__menu .btn { justify-content: flex-start; }
-.ficha-mais__secao { display: flex; align-items: center; gap: 6px; margin-top: var(--e-1); padding: var(--e-1) var(--e-1) 2px; border-top: 1px solid var(--roxo-linha); font: 700 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-3); text-transform: uppercase; letter-spacing: .04em; }
+.ficha-mais__secao { display: flex; align-items: center; gap: 6px; margin-top: var(--e-1); padding: var(--e-1) var(--e-1) 2px; border-top: 1px solid var(--roxo-linha); font: 700 var(--t-rotulo)/1.2 var(--f-hud); color: var(--tinta-3); text-transform: uppercase; letter-spacing: .04em; }
 
 /* ---- Cabeça ---- */
 .ficha-cabeca {
@@ -122,12 +122,12 @@
 .ficha-ident__textos { min-width: 0; }
 .ficha-ident__nome {
   margin: 0;
-  font: 700 var(--t-2xl)/1.1 var(--f-hud);
+  font: 700 var(--t-destaque)/1.1 var(--f-hud);
   color: var(--ouro-300);
   text-shadow: var(--contorno-texto);
   overflow-wrap: anywhere;
 }
-.ficha-ident__linha { margin: var(--e-1) 0 0; font: 600 var(--t-md)/1.3 var(--f-hud); color: var(--tinta-2); }
+.ficha-ident__linha { margin: var(--e-1) 0 0; font: 600 var(--t-corpo)/1.3 var(--f-hud); color: var(--tinta-2); }
 .ficha-ident__chips { display: flex; flex-wrap: wrap; gap: var(--e-1); margin: var(--e-2) 0 0; }
 
 .ficha-exp {
@@ -158,7 +158,7 @@
 .ficha-defesa--pp { --cor: var(--lavanda); }
 .ficha-defesa--desl { --cor: var(--tinta-2); }
 .ficha-defesa--heroi { --cor: var(--heroi); }
-.ficha-defesa__rotulo { font: 700 var(--t-xs)/1 var(--f-hud); color: var(--cor); letter-spacing: .04em; text-transform: uppercase; }
+.ficha-defesa__rotulo { font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--cor); letter-spacing: .04em; text-transform: uppercase; }
 .ficha-defesa__valor {
   width: 100%;
   min-height: 34px;
@@ -166,7 +166,7 @@
   border: 0;
   background: transparent;
   color: var(--tinta);
-  font: 700 var(--t-xl)/1 var(--f-hud);
+  font: 700 var(--t-titulo)/1 var(--f-hud);
   text-align: center;
 }
 .ficha-defesa__valor:focus { outline: none; box-shadow: var(--foco); border-radius: var(--r-1); }
@@ -183,7 +183,7 @@
   border-radius: var(--r-1);
 }
 .vital__topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); }
-.vital__entrada { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 2px var(--e-1); font-family: var(--f-hud); font-size: var(--t-num); }
+.vital__entrada { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 2px var(--e-1); font-family: var(--f-hud); font-size: var(--t-titulo); }
 
 /* Número clicável + barra: abrem o ajuste */
 .vital__abrir {
@@ -218,7 +218,7 @@
 }
 .vital__pop[hidden] { display: none; }
 .vital__modos { display: grid; grid-template-columns: minmax(64px, 1fr) repeat(3, auto); gap: var(--e-1); align-items: center; }
-.vital__qtd { min-height: 36px; padding: 2px var(--e-1); font-family: var(--f-hud); font-size: var(--t-num); text-align: center; }
+.vital__qtd { min-height: 36px; padding: 2px var(--e-1); font-family: var(--f-hud); font-size: var(--t-titulo); text-align: center; }
 .vital__modo { min-height: 36px; }
 .vital__modo--dano { color: #ffc2c8; }
 .vital__modo--cura { color: var(--sucesso); }
@@ -231,13 +231,13 @@
   border-radius: 999px;
   background: var(--roxo-800);
   color: var(--tinta);
-  font: 700 var(--t-sm)/1 var(--f-hud);
+  font: 700 var(--t-rotulo)/1 var(--f-hud);
   cursor: pointer;
 }
 .vital__chip--menos { color: #ffc2c8; }
 .vital__chip:hover { border-color: var(--ouro-400); }
 .vital__chip:focus-visible { outline: none; box-shadow: var(--foco); }
-.vital__max { display: flex; align-items: center; gap: var(--e-2); color: var(--tinta-2); font: 700 var(--t-xs)/1 var(--f-hud); text-transform: uppercase; letter-spacing: .04em; }
+.vital__max { display: flex; align-items: center; gap: var(--e-2); color: var(--tinta-2); font: 700 var(--t-rotulo)/1 var(--f-hud); text-transform: uppercase; letter-spacing: .04em; }
 .vital__max .vital__entrada { flex: 0 1 120px; }
 .vital__nome {
   flex: 1;
@@ -247,7 +247,7 @@
   border-bottom: 1.5px solid var(--roxo-linha);
   background: transparent;
   color: var(--titulo-painel);
-  font: 700 var(--t-lg)/1 var(--f-hud);
+  font: 700 var(--t-titulo)/1 var(--f-hud);
   text-transform: uppercase;
 }
 .vital__nome:focus { outline: none; border-color: var(--ouro-400); }
@@ -272,7 +272,7 @@
   background: var(--roxo-950);
   border: 2px solid var(--roxo-600);
   border-radius: var(--r-1);
-  font: 600 var(--t-sm)/1.3 var(--f-hud);
+  font: 600 var(--t-rotulo)/1.3 var(--f-hud);
 }
 
 .atr {
@@ -293,11 +293,11 @@
   background: linear-gradient(var(--lavanda-50), var(--lavanda));
   box-shadow: inset 0 -2px 0 var(--tinta-3);
   color: var(--roxo-900);
-  font: 700 var(--t-num)/1 var(--f-hud);
+  font: 700 var(--t-titulo)/1 var(--f-hud);
   text-align: center;
 }
 .atr__valor:focus { outline: none; box-shadow: var(--foco); }
-.atr__mod { font: 700 var(--t-md)/1 var(--f-hud); text-align: center; color: var(--tinta-2); }
+.atr__mod { font: 700 var(--t-corpo)/1 var(--f-hud); text-align: center; color: var(--tinta-2); }
 .atr__mod[data-sinal="pos"] { color: var(--pa); }
 .atr__mod[data-sinal="neg"] { color: var(--perigo); }
 
@@ -308,7 +308,7 @@
   justify-content: flex-start;
   gap: var(--e-2);
   margin: var(--e-4) 0 var(--e-2);
-  font: 700 var(--t-md)/1.2 var(--f-hud);
+  font: 700 var(--t-corpo)/1.2 var(--f-hud);
   color: var(--titulo-painel);
   text-shadow: var(--contorno-texto);
 }
@@ -324,11 +324,11 @@
   border-radius: var(--r-1);
   box-shadow: inset 0 0 0 1px var(--roxo-500);
 }
-.social__nome { font: 600 var(--t-sm)/1.2 var(--f-hud); color: var(--tinta); }
+.social__nome { font: 600 var(--t-rotulo)/1.2 var(--f-hud); color: var(--tinta); }
 
 /* ---- Afinidades ---- */
 .ficha-afinidades__sup { margin-top: var(--e-2); }
-.ficha-fisico { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); margin: var(--e-3) 0 0; font-size: var(--t-xs); color: var(--tinta-3); }
+.ficha-fisico { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); margin: var(--e-3) 0 0; font-size: var(--t-rotulo); color: var(--tinta-3); }
 .ficha-superior { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); width: 100%; }
 .ficha-superior .entrada { flex: 1 1 120px; min-height: 32px; padding: 2px var(--e-2); }
 .ficha-superior .ficha-superior__emoji { flex: 0 0 52px; text-align: center; }
@@ -369,10 +369,10 @@
 .estado[data-tom="alerta"] { --cor: var(--hp); }
 .estado[data-tom="ruim"] { --cor: var(--perigo); }
 .estado__topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); }
-.estado__topo strong { font: 700 var(--t-sm)/1 var(--f-hud); color: var(--cor); }
+.estado__topo strong { font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--cor); }
 .estado__ctrl { display: flex; align-items: center; gap: var(--e-1); }
 .estado__ctrl .entrada { min-height: 34px; padding: 2px; }
-.estado__efeito { margin: 0; font-size: var(--t-xs); color: var(--tinta-2); text-align: center; }
+.estado__efeito { margin: 0; font-size: var(--t-rotulo); color: var(--tinta-2); text-align: center; }
 .ficha-descansos { display: flex; flex-wrap: wrap; gap: var(--e-2); }
 
 /* ---- Identidade ---- */
@@ -404,7 +404,7 @@
 .ficha-pilha { display: grid; gap: var(--e-4); }
 .ficha-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: var(--e-2) var(--e-3); align-items: start; }
 .ficha-busca { margin-bottom: var(--e-1); }
-.ficha-legenda { margin: 0; font: 600 var(--t-xs)/1.4 var(--f-hud); color: var(--tinta-3); }
+.ficha-legenda { margin: 0; font: 600 var(--t-rotulo)/1.4 var(--f-hud); color: var(--tinta-3); }
 
 .comp {
   display: grid;
@@ -416,7 +416,7 @@
 /* − / + em volta do nível: a caixa ocupa a coluna toda e o número fica legível */
 .comp > span:has(> .comp__nivel) { display: flex; width: 100%; }
 .comp > span > .comp__nivel { flex: 1 1 auto; width: auto; min-width: 0; padding-inline: 2px; }
-.comp-ordem { display: inline-flex; align-items: center; gap: var(--e-1); font: 700 var(--t-sm)/1 var(--f-hud); color: var(--tinta-2); }
+.comp-ordem { display: inline-flex; align-items: center; gap: var(--e-1); font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--tinta-2); }
 .comp-ordem .entrada { width: auto; }
 .comp__nivel[data-sinal="neg"] { color: var(--perigo); }
 .comp__nivel[data-sinal="zero"] { color: var(--tinta-2); }
@@ -462,13 +462,13 @@
   border-radius: var(--r-1);
   background: var(--roxo-950);
   color: var(--cor);
-  font: 700 var(--t-xs)/1.2 var(--f-hud);
+  font: 700 var(--t-rotulo)/1.2 var(--f-hud);
 }
 .registro__campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--e-2); }
 .registro__campos--maestria { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.registro__valor { display: grid; place-items: center; min-height: 34px; font: 700 var(--t-md)/1 var(--f-hud); color: var(--ouro-300); }
+.registro__valor { display: grid; place-items: center; min-height: 34px; font: 700 var(--t-corpo)/1 var(--f-hud); color: var(--ouro-300); }
 .registro__curto { width: 72px; flex: none; }
-.registro__aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); font: 700 var(--t-sm)/1.2 var(--f-hud); color: var(--pa); }
+.registro__aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); font: 700 var(--t-rotulo)/1.2 var(--f-hud); color: var(--pa); }
 
 .mover { display: inline-flex; flex-direction: column; gap: 2px; flex: none; }
 .mover__botao {
@@ -516,7 +516,7 @@
   border-radius: var(--r-1);
   box-shadow: var(--sombra-janela);
 }
-.icone-slot__pop small { font-size: var(--t-xs); color: var(--tinta-3); }
+.icone-slot__pop small { font-size: var(--t-rotulo); color: var(--tinta-3); }
 
 .pontos {
   display: grid;
@@ -528,7 +528,7 @@
   border-radius: var(--r-1);
 }
 .pontos.is-ativo { border-style: solid; border-color: var(--ouro-400); background: rgba(255, 213, 79, .06); }
-.pontos small { grid-column: 1 / -1; font-size: var(--t-xs); color: var(--tinta-3); }
+.pontos small { grid-column: 1 / -1; font-size: var(--t-rotulo); color: var(--tinta-3); }
 .pontos__ctrl { display: flex; align-items: center; gap: var(--e-1); }
 .pontos__ctrl .entrada { width: 72px; }
 
@@ -542,7 +542,7 @@
   padding: 6px var(--e-3);
   background: var(--roxo-950);
   border-radius: var(--r-1);
-  font: 600 var(--t-xs)/1.4 var(--f-hud);
+  font: 600 var(--t-rotulo)/1.4 var(--f-hud);
   color: var(--tinta-2);
 }
 .orcamento[data-estado="livre"] { --cor: var(--pa); }
@@ -554,10 +554,10 @@
 
 .reserva { padding: var(--e-2); border: 1.5px dashed var(--roxo-linha); border-radius: var(--r-1); }
 .reserva[open] { display: grid; gap: var(--e-2); border-style: solid; }
-.reserva > summary { cursor: pointer; font: 700 var(--t-xs)/1.4 var(--f-hud); color: var(--lavanda); }
+.reserva > summary { cursor: pointer; font: 700 var(--t-rotulo)/1.4 var(--f-hud); color: var(--lavanda); }
 .reserva > summary strong { color: var(--ouro-300); }
 .reserva__dica { font-weight: 500; color: var(--tinta-3); }
-.reserva__aviso { margin: 0; font-size: var(--t-xs); color: var(--hp); }
+.reserva__aviso { margin: 0; font-size: var(--t-rotulo); color: var(--hp); }
 
 /* ---- Telas menores ---- */
 @media (max-width: 1100px) {
@@ -568,7 +568,7 @@
   .ficha-cabeca { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
   .ficha-retrato__moldura { width: 132px; height: 132px; }
   .ficha-retrato--card .ficha-retrato__moldura { height: 185px; }
-  .ficha-ident__nome { font-size: var(--t-xl); }
+  .ficha-ident__nome { font-size: var(--t-titulo); }
   .ficha-defesas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ficha-exp { grid-template-columns: auto minmax(0, 1fr); }
   .ficha-exp .btn, .ficha-exp .chip { grid-column: 1 / -1; justify-self: stretch; }
@@ -589,7 +589,7 @@
 /* ---- Impressão pelo navegador (Ctrl+P): todas as abas, uma depois da outra ---- */
 @media print {
   .ficha-painel[hidden] { display: grid !important; }
-  .ficha-painel__titulo { display: block; margin: var(--e-4) 0 0; font: 700 var(--t-lg)/1.2 var(--f-hud); }
+  .ficha-painel__titulo { display: block; margin: var(--e-4) 0 0; font: 700 var(--t-titulo)/1.2 var(--f-hud); }
   .ficha-status { grid-template-columns: 1fr 1fr; }
 }
 

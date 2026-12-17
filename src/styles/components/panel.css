@@ -1,6 +1,7 @@
 /* =========================================================================
    PADRÃO: PAINEL E JANELA
-   .janela               caixa com moldura de latão e barra de título
+   .janela               superfície lisa dentro do painel principal (2.4: a única
+                         moldura forte é a da .conteudo, em shell.css)
      .janela__titulo     faixa roxa com título claro (dourado só no que importa)
      .janela__corpo      conteúdo
      .janela__acoes      botões no lado direito da barra de título
@@ -14,20 +15,18 @@
    ========================================================================= */
 .janela {
   background: var(--roxo-900);
-  border: 1px solid var(--moldura);
-  border-radius: var(--r-3);
-  box-shadow: var(--sombra-janela);
+  border-radius: var(--r-2);
   overflow: hidden;
 }
+.janela .janela { background: var(--roxo-800); }
 .janela__titulo {
   display: flex;
   align-items: center;
   justify-content: flex-start;
   gap: var(--e-2);
-  padding: var(--e-2) var(--e-4);
-  background: linear-gradient(var(--roxo-700), var(--roxo-800));
+  padding: var(--e-3) var(--e-4) var(--e-2);
   border-bottom: 1px solid var(--moldura);
-  font: 700 var(--t-lg)/1.2 var(--f-hud);
+  font: 700 var(--t-titulo)/1.2 var(--f-hud);
   color: var(--titulo-painel);
   text-shadow: var(--contorno-texto);
 }
@@ -36,8 +35,8 @@
 .janela__titulo > .janela__acoes, .janela__titulo > .janela__dica:last-child { margin-left: auto; }
 .janela__corpo { padding: var(--e-4); }
 .janela__acoes { display: flex; flex-wrap: wrap; gap: var(--e-1); }
-.janela__conta { display: inline-grid; place-items: center; min-width: 26px; height: 22px; margin-left: 6px; padding: 0 6px; border-radius: var(--r-pill); background: var(--roxo-950); color: var(--tinta-2); font-size: var(--t-xs); text-shadow: none; vertical-align: middle; }
-.janela__dica { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-2); text-shadow: none; }
+.janela__conta { display: inline-grid; place-items: center; min-width: 26px; height: 22px; margin-left: 6px; padding: 0 6px; border-radius: var(--r-pill); background: var(--roxo-950); color: var(--tinta-2); font-size: var(--t-rotulo); text-shadow: none; vertical-align: middle; }
+.janela__dica { font: 600 var(--t-rotulo)/1.2 var(--f-hud); color: var(--tinta-2); text-shadow: none; }
 .janela__recolher {
   display: inline-flex;
   align-items: center;
@@ -77,7 +76,7 @@
 }
 
 .rotulo {
-  font: 700 var(--t-lg)/1 var(--f-hud);
+  font: 700 var(--t-titulo)/1 var(--f-hud);
   color: var(--titulo-painel);
   text-shadow: var(--contorno-texto);
   letter-spacing: .03em;
@@ -91,7 +90,7 @@
   align-items: center;
   gap: var(--e-2);
   margin: 0 0 var(--e-3);
-  font: 700 var(--t-xl)/1.1 var(--f-hud);
+  font: 700 var(--t-titulo)/1.1 var(--f-hud);
   color: var(--titulo-painel);
   text-shadow: var(--contorno-texto);
 }

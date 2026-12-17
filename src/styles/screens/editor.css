@@ -23,7 +23,7 @@
    .efeito                     uma linha: __nome __corpo __tirar
      __item __mini __nota __num __texto __lista
    ========================================================================= */
-.editor .janela__titulo { flex-wrap: wrap; justify-content: flex-start; font-size: var(--t-md); }
+.editor .janela__titulo { flex-wrap: wrap; justify-content: flex-start; font-size: var(--t-corpo); }
 .editor__acao-titulo { margin-left: auto; }
 .editor__grade { display: grid; gap: var(--e-3); align-items: end; }
 .editor__grade--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -35,9 +35,9 @@
 .editor__pilha { display: grid; gap: var(--e-3); }
 .editor__lista { display: grid; gap: var(--e-3); }
 .editor__cabeca { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
-.editor__subtitulo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); margin: 0; font: 700 var(--t-sm)/1.2 var(--f-hud); color: var(--ouro-300); text-transform: uppercase; letter-spacing: .04em; }
-.editor__dica { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-3); text-transform: none; letter-spacing: 0; }
-.editor__vazio { grid-column: 1 / -1; margin: 0; font: italic 400 var(--t-sm)/1.5 var(--f-texto); color: var(--tinta-3); }
+.editor__subtitulo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); margin: 0; font: 700 var(--t-rotulo)/1.2 var(--f-hud); color: var(--ouro-300); text-transform: uppercase; letter-spacing: .04em; }
+.editor__dica { font: 600 var(--t-rotulo)/1.2 var(--f-hud); color: var(--tinta-3); text-transform: none; letter-spacing: 0; }
+.editor__vazio { grid-column: 1 / -1; margin: 0; font: italic 400 var(--t-rotulo)/1.5 var(--f-texto); color: var(--tinta-3); }
 .editor__centro { text-align: center; }
 .editor__corta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .editor__mover { padding: var(--e-3); border: 2px solid #a855f7; border-radius: var(--r-2); background: var(--roxo-950); }
@@ -47,18 +47,18 @@
 .editor__previa-tirar { position: absolute; top: var(--e-2); right: var(--e-2); }
 .editor__cartao { border: 1px solid var(--moldura); border-radius: var(--r-2); }
 
-.editor .editor__lore { font: italic 400 var(--t-md)/1.7 var(--f-texto); }
-.editor .editor__regras { font: 400 var(--t-sm)/1.6 var(--f-hud); }
+.editor .editor__lore { font: italic 400 var(--t-corpo)/1.7 var(--f-texto); }
+.editor .editor__regras { font: 400 var(--t-rotulo)/1.6 var(--f-hud); }
 
 .editor__mecanica { border-color: var(--sucesso); }
 .editor__afinidades { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--e-2); }
 .editor__afinidade { display: grid; gap: var(--e-1); align-content: start; padding: var(--e-2); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); }
-.editor__elemento { display: flex; align-items: center; gap: var(--e-1); overflow: hidden; font: 700 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta); white-space: nowrap; text-overflow: ellipsis; }
+.editor__elemento { display: flex; align-items: center; gap: var(--e-1); overflow: hidden; font: 700 var(--t-rotulo)/1.2 var(--f-hud); color: var(--tinta); white-space: nowrap; text-overflow: ellipsis; }
 .editor__rascunho { align-items: flex-start; }
 .editor__rascunho strong { color: var(--ouro-300); }
 
 .editor__efeitos { border: 1px dashed var(--sucesso); border-radius: var(--r-2); background: rgba(0, 0, 0, .18); }
-.editor__efeitos > summary { padding: var(--e-2) var(--e-3); font: 700 var(--t-sm)/1.2 var(--f-hud); color: #a7f3c4; cursor: pointer; }
+.editor__efeitos > summary { padding: var(--e-2) var(--e-3); font: 700 var(--t-rotulo)/1.2 var(--f-hud); color: #a7f3c4; cursor: pointer; }
 .editor__efeitos[open] > summary { border-bottom: 1px dashed var(--roxo-linha); }
 .editor__efeitos > .efeitos { padding: var(--e-3); }
 
@@ -80,11 +80,11 @@
 .efeitos { display: grid; gap: var(--e-2); }
 .efeitos__novo { justify-self: start; width: auto; color: #a7f3c4; }
 .efeito { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: var(--e-2); align-items: center; padding: var(--e-2); border-radius: var(--r-1); background: var(--roxo-700); box-shadow: inset 0 0 0 1px var(--roxo-500); }
-.efeito__nome { font: 700 var(--t-xs)/1.2 var(--f-hud); color: var(--ouro-300); }
+.efeito__nome { font: 700 var(--t-rotulo)/1.2 var(--f-hud); color: var(--ouro-300); }
 .efeito__corpo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); min-width: 0; }
 .efeito__item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); padding: var(--e-1); border-radius: var(--r-1); background: var(--roxo-900); }
-.efeito__mini { display: inline-flex; align-items: center; gap: var(--e-1); font: 700 var(--t-xs)/1 var(--f-hud); color: var(--tinta-2); }
-.efeito__nota { font: 400 var(--t-xs)/1.3 var(--f-texto); color: var(--tinta-3); }
+.efeito__mini { display: inline-flex; align-items: center; gap: var(--e-1); font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--tinta-2); }
+.efeito__nota { font: 400 var(--t-rotulo)/1.3 var(--f-texto); color: var(--tinta-3); }
 .efeito__num { width: 64px; }
 .efeito__texto { width: 200px; max-width: 100%; }
 .efeito__lista { width: auto; }
@@ -112,9 +112,9 @@
    .editor-destaque[data-tipo=example|note|warning]  um destaque · __linha __tipo
    .editor-tabela(__rolagem __cab)  construtor da tabela de regras */
 .editor__ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-3); }
-.editor .editor__campo-linha { min-height: 40px; font: 500 var(--t-sm)/1.45 var(--f-hud); }
-.editor .editor__regras--leitura { font: 400 var(--t-md)/1.7 var(--f-texto); }
-.editor__aviso { padding: var(--e-1) var(--e-2); border-left: 3px solid var(--bonus); background: rgba(0, 0, 0, .2); font: 600 var(--t-xs)/1.4 var(--f-hud); color: var(--tinta-2); }
+.editor .editor__campo-linha { min-height: 40px; font: 500 var(--t-rotulo)/1.45 var(--f-hud); }
+.editor .editor__regras--leitura { font: 400 var(--t-corpo)/1.7 var(--f-texto); }
+.editor__aviso { padding: var(--e-1) var(--e-2); border-left: 3px solid var(--bonus); background: rgba(0, 0, 0, .2); font: 600 var(--t-rotulo)/1.4 var(--f-hud); color: var(--tinta-2); }
 .editor__extras { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); padding: var(--e-2) var(--e-3); border: 1px dashed var(--roxo-linha); border-radius: var(--r-2); }
 .editor__curto { max-width: 360px; }
 

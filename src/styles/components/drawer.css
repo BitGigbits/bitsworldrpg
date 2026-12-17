@@ -40,7 +40,7 @@
   border-bottom: 1px solid var(--moldura);
 }
 .gaveta__titulo {
-  font: 700 var(--t-lg)/1.1 var(--f-hud);
+  font: 700 var(--t-titulo)/1.1 var(--f-hud);
   color: var(--titulo-painel);
   text-shadow: var(--contorno-texto);
 }
@@ -61,7 +61,7 @@
 }
 .gaveta__bloco { display: grid; gap: var(--e-2); }
 .gaveta__bloco-titulo {
-  font: 700 var(--t-xs)/1.2 var(--f-hud);
+  font: 700 var(--t-rotulo)/1.2 var(--f-hud);
   color: var(--tinta-2);
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -90,8 +90,8 @@
   background: var(--roxo-800);
   box-shadow: inset 0 0 0 1px var(--roxo-linha);
 }
-.mestre-estado__nome { font: 700 var(--t-md)/1.2 var(--f-hud); color: var(--ouro-300); }
-.mestre-estado__texto { font-size: var(--t-xs); color: var(--tinta-2); }
+.mestre-estado__nome { font: 700 var(--t-corpo)/1.2 var(--f-hud); color: var(--ouro-300); }
+.mestre-estado__texto { font-size: var(--t-rotulo); color: var(--tinta-2); }
 .mestre-estado__texto[data-ativo="1"] { color: var(--sucesso); font-weight: 700; }
 
 /* Linha de capítulo do livro (gerada por renderSidebar) */
@@ -106,7 +106,7 @@
   background: var(--roxo-800);
   box-shadow: inset 0 0 0 1px var(--roxo-600);
   color: var(--tinta);
-  font-size: var(--t-sm);
+  font-size: var(--t-rotulo);
   cursor: pointer;
 }
 .capitulo:hover { background: var(--roxo-700); }
@@ -126,7 +126,7 @@
   border-radius: var(--r-pill);
   background: var(--roxo-950);
   color: var(--tinta-2);
-  font: 700 12px/1.3 var(--f-hud);
+  font: 700 var(--t-rotulo)/1.3 var(--f-hud);
   text-align: center;
 }
 .capitulo.is-ativo .capitulo__conta { background: rgba(42, 20, 0, .2); color: var(--ouro-tinta); }
@@ -137,7 +137,7 @@
   border: 0;
   border-radius: var(--r-1);
   background: transparent;
-  font-size: var(--t-sm);
+  font-size: var(--t-rotulo);
 }
 .capitulo__acoes button:hover { background: rgba(0, 0, 0, .25); }
 
