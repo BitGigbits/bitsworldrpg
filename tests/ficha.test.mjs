@@ -21,7 +21,7 @@ const base = await ev(`({
   nome: document.getElementById('ficha-nome')?.textContent,
   nivel: document.getElementById('sheet-header-level-label')?.textContent,
   afinidades: document.querySelectorAll('#sheet-sec-elements .afinidades')[0]?.querySelectorAll('.afinidade').length,
-  abas: document.querySelectorAll('.ficha-abas .aba').length,
+  abas: document.querySelectorAll('.ficha-abas [role=tab]').length,
   secoes: ['identity','progress','vitals','attrs','elements','comp','skills','slots','basic-attacks','inventory','story'].filter(k => !document.getElementById('sheet-sec-' + k))
 })`);
 check('ficha antiga abre na tela nova com nome e nível', base.view === 'SHEET' && base.nome === await ev(`playerSheet.info.name || 'Sem Nome'`) && base.nivel === String(await ev(`playerSheet.info.level`)), base);
@@ -58,6 +58,21 @@ const pop = await ev(`(async () => {
 })()`);
 check('ajuste da barra: Dano/Cura/Definir, Porta da Morte e um aberto por vez',
   pop.aberto && pop.dano === 28 && pop.cura === 33 && pop.def === 7 && pop.zero === 0 && pop.morte === 'down' && pop.rotulo === '0/40' && pop.trocou && pop.fora, pop);
+
+// Abas logo abaixo da cabeça (antes dos Vitais); tocar rola até o painel; Status volta
+const ab = await ev(`(async () => {
+  renderCharacterSheetView(); window.scrollTo(0, 0); await new Promise(r => setTimeout(r, 60));
+  const nav = document.querySelector('.ficha-abas'), cab = document.querySelector('.ficha-cabeca'), st = document.getElementById('ficha-status');
+  const o = { ordem: !!(cab.compareDocumentPosition(nav) & 4) && !!(nav.compareDocumentPosition(st) & 4), preso: getComputedStyle(nav).position === 'sticky' };
+  document.querySelector('[data-acao="ficha.aba"][data-arg="habilidades"]').click(); await new Promise(r => setTimeout(r, 900));
+  const p = document.getElementById('ficha-painel-habilidades').getBoundingClientRect();
+  o.rolou = window.scrollY > 300 && p.top >= 0 && p.top < window.innerHeight / 2 && !document.getElementById('ficha-painel-habilidades').hidden;
+  document.querySelector('[data-acao="ficha.status"]').click(); await new Promise(r => setTimeout(r, 900));
+  o.voltou = Math.abs(document.getElementById('ficha-status').getBoundingClientRect().top - nav.getBoundingClientRect().bottom) < 60;
+  document.querySelector('[data-acao="ficha.aba"][data-arg="combate"]').click(); window.scrollTo(0, 0);
+  return o;
+})()`);
+check('abas logo abaixo da cabeça, presas; tocar rola até o painel e Status volta', ab.ordem && ab.preso && ab.rolou && ab.voltou, ab);
 
 // Faixa de afinidades: 10 botões, Neutro sem controle apagado; tocar abre e fecha o cartão
 const fx = await ev(`(async () => {

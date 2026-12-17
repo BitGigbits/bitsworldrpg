@@ -26,7 +26,8 @@
      .ficha-superior         controles de um elemento superior · __emoji
    .ficha-subtitulo          título dentro de uma janela
    .ficha-vazio              aviso de lista vazia
-   .ficha-abas               abas (presas sob o topo ao rolar)
+   .ficha-abas               abas logo abaixo da cabeça, presas sob o topo ao rolar
+     __status                botão que volta para Vitais/Atributos · __lista (as abas)
    .ficha-painel             conteúdo de uma aba · __titulo (só na impressão)
    .ficha-grade              grade de janelas dentro de uma aba
    .ficha-estados / .estado  Energia e Humor (data-tom=bom|normal|alerta|ruim)
@@ -347,6 +348,9 @@
   border-radius: var(--r-2);
   box-shadow: 0 6px 12px rgba(0, 0, 0, .35);
 }
+.ficha-abas__lista { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.ficha-abas__status { padding-right: var(--e-3); margin-right: var(--e-1); border-right-color: var(--roxo-linha); }
+
 .ficha-painel { display: grid; gap: var(--e-4); }
 .ficha-painel__titulo { display: none; }
 .ficha-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--e-4); align-items: start; }
@@ -574,6 +578,7 @@
   .ficha-identidade { grid-template-columns: minmax(0, 1fr); }
   .ficha-campos--largo { grid-column: 1 / -1; }
   .ficha-abas { top: 0; flex-wrap: nowrap; overflow-x: auto; }
+  .ficha-abas__lista { flex-wrap: nowrap; }
   .ficha-abas .aba { flex: none; }
   /* nome na linha inteira; atributo, nível, 🎲, ▲▼ e ✕ na linha de baixo */
   .comp { grid-template-columns: 76px 110px auto auto auto; justify-content: start; }

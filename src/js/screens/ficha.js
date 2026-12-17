@@ -454,16 +454,25 @@
     historia: abaHistoria
   };
 
-  function abas(s) {
-    return html`<nav class="abas ficha-abas no-print" role="tablist" aria-label="Seções da ficha">
-        <span class="tecla" title="Aba anterior">Q</span>
-        ${ABAS.map(a => html`<button type="button" class="aba ${a.id === abaAtual ? 'is-ativa' : ''}" role="tab" id="ficha-aba-${a.id}" aria-selected="${String(a.id === abaAtual)}" aria-controls="ficha-painel-${a.id}" data-acao="ficha.aba" data-arg="${a.id}">${BW.ui.icone(a.icone)} ${a.nome}</button>`)}
-        <span class="tecla" title="Próxima aba">E</span>
-      </nav>
-      ${ABAS.map(a => html`<div class="ficha-painel" id="ficha-painel-${a.id}" role="tabpanel" aria-labelledby="ficha-aba-${a.id}" data-aba-painel="${a.id}" ${a.id === abaAtual ? '' : 'hidden'}>
+  // Abas logo abaixo do cabeçalho do personagem, presas ao rolar (1.8). Os painéis
+  // continuam no fim da ficha: tocar numa aba troca o painel e rola até ele;
+  // "Status" volta para Vitais, Atributos e Afinidades.
+  function navAbas() {
+    return html`<nav class="abas ficha-abas no-print" aria-label="Seções da ficha">
+        <button type="button" class="aba ficha-abas__status" data-acao="ficha.status" title="Voltar para Vitais, Atributos e Afinidades">${BW.ui.icone('coracao')} Status</button>
+        <span class="ficha-abas__lista" role="tablist" aria-label="Abas da ficha">
+          <span class="tecla" title="Aba anterior">Q</span>
+          ${ABAS.map(a => html`<button type="button" class="aba ${a.id === abaAtual ? 'is-ativa' : ''}" role="tab" id="ficha-aba-${a.id}" aria-selected="${String(a.id === abaAtual)}" aria-controls="ficha-painel-${a.id}" data-acao="ficha.aba" data-arg="${a.id}">${BW.ui.icone(a.icone)} ${a.nome}</button>`)}
+          <span class="tecla" title="Próxima aba">E</span>
+        </span>
+      </nav>`;
+  }
+
+  function paineis(s) {
+    return ABAS.map(a => html`<div class="ficha-painel" id="ficha-painel-${a.id}" role="tabpanel" aria-labelledby="ficha-aba-${a.id}" data-aba-painel="${a.id}" ${a.id === abaAtual ? '' : 'hidden'}>
         <h2 class="ficha-painel__titulo">${BW.ui.icone(a.icone)} ${a.nome}</h2>
         ${CONTEUDO_ABA[a.id](s)}
-      </div>`)}`;
+      </div>`);
   }
 
   // ------------------------------------------------------------------ tela
@@ -478,19 +487,30 @@
     $('content-area').innerHTML = String(html`<div class="ficha">
       ${barraFerramentas(s)}
       ${cabeca(s)}
-      <div class="ficha-status">
+      ${navAbas()}
+      <div class="ficha-status" id="ficha-status">
         ${vitais(s)}
         ${atributos(s)}
       </div>
       ${afinidades(s)}
-      ${abas(s)}
+      ${paineis(s)}
     </div>`);
     autoResizeAllTextareas();
     syncStickyHeaderOffset();
   };
 
   // Troca de aba sem redesenhar a ficha (os campos continuam onde estão)
-  F.aba = id => {
+  // rolar: leva a tela até o painel (toque na aba e Q / E); o validador rola sozinho
+  const rolarAte = el => {
+    if (!el) return;
+    syncStickyHeaderOffset();
+    const nav = document.querySelector('.ficha-abas');
+    const header = document.querySelector('main > header');
+    const off = (nav ? nav.offsetHeight : 0) + (header ? header.offsetHeight : 0) + 12;
+    const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - off, behavior: suave ? 'smooth' : 'auto' });
+  };
+  F.aba = (id, rolar = false) => {
     if (!CONTEUDO_ABA[id]) return;
     abaAtual = id;
     document.querySelectorAll('.ficha-abas .aba').forEach(b => {
@@ -500,6 +520,7 @@
     });
     document.querySelectorAll('[data-aba-painel]').forEach(p => { p.hidden = p.dataset.abaPainel !== id; });
     autoResizeAllTextareas(); // caixas de texto que estavam escondidas não tinham altura
+    if (rolar) rolarAte($(`ficha-painel-${id}`));
   };
 
   // Mostra a aba que contém um elemento (usado pelo validador e por scrollSheetSection)
@@ -677,7 +698,8 @@
   A('ficha.supRemover', i => removeSheetListItem('superiorElements', Number(i)));
 
   // Abas
-  A('ficha.aba', id => F.aba(id));
+  A('ficha.aba', id => F.aba(id, true));
+  A('ficha.status', () => rolarAte($('ficha-status')));
 
   // Q / E trocam de aba (fora de campos de texto e sem janela aberta)
   document.addEventListener('keydown', ev => {
@@ -690,7 +712,7 @@
     const i = ABAS.findIndex(a => a.id === abaAtual);
     const prox = ABAS[(i + (k === 'e' ? 1 : -1) + ABAS.length) % ABAS.length];
     ev.preventDefault();
-    F.aba(prox.id);
+    F.aba(prox.id, true);
     const botao = $(`ficha-aba-${prox.id}`);
     if (botao) botao.focus({ preventScroll: true });
   });

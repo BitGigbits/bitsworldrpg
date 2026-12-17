@@ -21,7 +21,7 @@ Status possíveis: `a fazer`, `em andamento`, `feito`, `feito (com pendência)`.
 | 1.5 | Afinidades em faixa compacta; Neutro apagado; detalhe ao tocar | feito |
 | 1.6 | Barra da Ficha enxuta: seletor + Desfazer; o resto no "Mais" | feito |
 | 1.7 | Cabeçalho de uma linha; atalhos de teclado numa janela com "?" | feito |
-| 1.8 | Abas da Ficha no topo, presas ao rolar | a fazer |
+| 1.8 | Abas da Ficha no topo, presas ao rolar | feito |
 | 1.9 | Rolagem diz SUCESSO / FALHA / CRÍTICO e não cobre os vitais | feito |
 | 1.10 | Mais contraste no texto secundário; fundo liso atrás do conteúdo | feito |
 
@@ -94,7 +94,7 @@ Status possíveis: `a fazer`, `em andamento`, `feito`, `feito (com pendência)`.
 
 | # | Item | Status |
 |---|---|---|
-| 2.1 | Uma ficha só, com "Jogar" e "Editar" (engole Simulador e Modo Mesa) | a fazer |
+| 2.1 | Uma ficha só, com "Jogar" e "Editar" (engole Simulador e Modo Mesa) | em andamento |
 | 2.2 | Navegação por intenção: Jogar / Personagem / Códex / Campanha | a fazer |
 | 2.3 | Códex: busca única (Ctrl+K), leitura em painel lateral, tudo com link | a fazer |
 | 2.4 | Identidade: uma moldura forte por tela, arte grande, tipografia com papéis | a fazer |
