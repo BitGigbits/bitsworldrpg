@@ -172,6 +172,15 @@
     const sec = getCurrentSection();
     S.abrirGaveta(currentView === 'GRIMOIRE' ? MEDALHAO_DO_LAYOUT[S.layoutDoCapitulo(sec)] : 'livro');
   });
+  // Botões fixos da gaveta (Mestre, livro, exportar) e do topo do livro
+  BW.ui.acao('gaveta.mestre', () => handleGMButtonClick());
+  BW.ui.acao('gaveta.novoCapitulo', () => openSectionModal());
+  BW.ui.acao('gaveta.padrao', () => requestSetAsDefaultBook());
+  BW.ui.acao('gaveta.exportarHtml', quem => exportUpdatedAppHTML(quem === 'jogadores'));
+  BW.ui.acao('gaveta.exportarJson', quem => (quem === 'jogadores' ? exportJSON(true) : exportJSON()));
+  BW.ui.acao('gaveta.importar', (_, el, ev) => importJSON(ev));
+  BW.ui.acao('gaveta.restaurar', () => confirmResetDatabase());
+  BW.ui.acao('livro.novoRegistro', () => openEditorModal(currentSectionId));
   BW.ui.acao('casca.estilo', () => { S.fecharGaveta(); S.ir('estilo'); });
 
   // ---- Teclado ----

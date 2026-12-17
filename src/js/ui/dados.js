@@ -60,7 +60,7 @@
     el.setAttribute('aria-label', `d${n}: ${v}`);
   };
 
-  const semMovimento = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const semMovimento = () => document.documentElement.hasAttribute('data-sem-animacao') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   D.animar = (dados, { duracao = 750, intervalo = 140, aoFim } = {}) => {
     const lista = [...dados];

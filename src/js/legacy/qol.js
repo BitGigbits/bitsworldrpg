@@ -76,11 +76,8 @@ function refreshUndoButtons() {
   });
 }
 
-function renderUndoButtonsHTML() {
-  return `
-    <button type="button" data-undo-btn="undo" onclick="undoSheet()" ${undoState.stack.length ? '' : 'disabled'} class="bw-undo-btn" title="Desfazer a última alteração da ficha (Ctrl+Z)">↶ Desfazer <em>${undoState.stack.length || ''}</em></button>
-    <button type="button" data-undo-btn="redo" onclick="redoSheet()" ${undoState.redo.length ? '' : 'disabled'} class="bw-undo-btn" title="Refazer (Ctrl+Y)">↷ <em>${undoState.redo.length || ''}</em></button>`;
-}
+// Desenho: js/screens/utilidades.js
+function renderUndoButtonsHTML() { return String(BW.telas.utilidades.desfazer()); }
 
 document.addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
@@ -91,7 +88,7 @@ document.addEventListener('keydown', (e) => {
   if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
   if (!['SHEET', 'SIMULATOR', 'TABLE', 'TRAINING', 'MENU', 'MULTIPLAYER'].includes(currentView)) return;
   if (typeof mpSheetOverride !== 'undefined' && mpSheetOverride) return; // Mestre controlando NPC: sem desfazer
-  if (document.querySelector('.fixed.inset-0.flex:not(.hidden)')) return; // algum modal aberto
+  if (document.querySelector('.modal:not(.hidden)')) return; // alguma janela aberta
   e.preventDefault();
   if (k === 'y' || (k === 'z' && e.shiftKey)) redoSheet();
   else undoSheet();
@@ -234,38 +231,10 @@ function checkBackupReminder() {
   const el = document.createElement('div');
   el.id = 'bw-backup-reminder';
   el.setAttribute('data-runtime-ui', '1');
-  el.className = 'bw-backup-reminder no-print';
-  el.innerHTML = `
-    <b>💾 ${st.days === null ? 'Você ainda não fez um backup completo' : `Faz ${st.days} dia(s) sem backup`}</b>
-    <p>Suas fichas ficam só neste navegador. Um backup protege contra limpeza de dados ou troca de computador.</p>
-    <div>
-      <button type="button" onclick="downloadFullBackup()" class="mmo-btn-gold">Baixar backup agora</button>
-      <button type="button" onclick="snoozeBackupReminder()" class="mmo-btn">Amanhã</button>
-      <button type="button" onclick="setBackupInterval(0); hideBackupReminder();" class="mmo-btn" title="Desligar o lembrete (dá para religar no Menu)">🔕</button>
-    </div>`;
+  el.className = 'util-lembrete no-print';
+  el.setAttribute('role', 'status');
+  el.innerHTML = String(BW.telas.utilidades.lembrete(st));
   document.body.appendChild(el);
-}
-
-function renderBackupPanelHTML() {
-  const st = backupStatus();
-  const lastTxt = st.lastBackupAt ? `${new Date(st.lastBackupAt).toLocaleDateString('pt-BR')} (${st.days === 0 ? 'hoje' : `há ${st.days} dia(s)`})` : 'nunca';
-  return `
-    <section class="mmo-window overflow-hidden">
-      <div class="px-4 py-2.5 mmo-titlebar flex items-center justify-between">
-        <span class="font-display font-bold text-xs text-emerald-300 uppercase">💾 Backup Completo</span>
-        <span class="text-[10px] font-mono ${st.due ? 'text-amber-300' : 'text-slate-400'}">último: ${lastTxt}</span>
-      </div>
-      <div class="p-3 space-y-2 text-[11px]">
-        <p class="text-slate-300">Todas as fichas, o livro (com suas edições) e o simulador em um arquivo só.</p>
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" onclick="downloadFullBackup()" class="px-2.5 py-1 rounded mmo-btn-gold text-[11px] font-bold">💾 Baixar backup</button>
-          <label class="px-2.5 py-1 rounded mmo-btn text-cyan-200 text-[11px] cursor-pointer">♻️ Restaurar<input type="file" accept=".json" class="hidden" onchange="importFullBackup(event)" /></label>
-          <select onchange="setBackupInterval(this.value)" class="sheet-input text-[11px]" title="Lembrete de backup">
-            ${[[0, '🔕 Sem lembrete'], [3, '🔔 A cada 3 dias'], [7, '🔔 A cada 7 dias'], [14, '🔔 A cada 14 dias'], [30, '🔔 A cada 30 dias']].map(([d, l]) => `<option value="${d}" ${st.intervalDays === d ? 'selected' : ''}>${l}</option>`).join('')}
-          </select>
-        </div>
-      </div>
-    </section>`;
 }
 
 // ------------------------------------------------------------------ 3) IMPRESSÃO

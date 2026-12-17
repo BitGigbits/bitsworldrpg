@@ -42,17 +42,17 @@
             <div class="mestre-estado__nome">Modo Mestre</div>
             <p id="gm-status-text" class="mestre-estado__texto">Trancado (Modo Jogador)</p>
           </div>
-          <button id="gm-auth-btn" type="button" onclick="handleGMButtonClick()" class="btn btn--pequeno">🔑 Desbloquear</button>
+          <button id="gm-auth-btn" type="button" data-acao="gaveta.mestre" class="btn btn--pequeno">🔑 Desbloquear</button>
         </div>
         <div id="gm-extra-actions" class="gaveta__bloco hidden">
           <span class="gaveta__bloco-titulo">Livro</span>
-          <button id="add-section-btn" type="button" onclick="openSectionModal()" class="btn btn--bloco">✦ Novo capítulo</button>
-          <button id="set-default-book-btn" type="button" onclick="requestSetAsDefaultBook()" class="btn btn--bloco" title="Salva suas edições atuais como o novo padrão do livro neste navegador">📌 Tornar novo padrão do livro</button>
+          <button id="add-section-btn" type="button" data-acao="gaveta.novoCapitulo" class="btn btn--bloco">✦ Novo capítulo</button>
+          <button id="set-default-book-btn" type="button" data-acao="gaveta.padrao" class="btn btn--bloco" title="Salva suas edições atuais como o novo padrão do livro neste navegador">📌 Tornar novo padrão do livro</button>
           <span class="gaveta__bloco-titulo">Exportar</span>
-          <button id="export-html-btn" type="button" onclick="exportUpdatedAppHTML()" class="btn btn--primario btn--bloco" title="Salva uma cópia completa deste aplicativo já com todas as edições e imagens embutidas">💾 Salvar app atualizado (.html)</button>
+          <button id="export-html-btn" type="button" data-acao="gaveta.exportarHtml" data-arg="todos" class="btn btn--primario btn--bloco" title="Salva uma cópia completa deste aplicativo já com todas as edições e imagens embutidas">💾 Salvar app atualizado (.html)</button>
           <div class="gaveta__grade">
-            <button id="export-players-html-btn" type="button" onclick="exportUpdatedAppHTML(true)" class="btn btn--pequeno" title="Gera um .html para os jogadores, sem capítulos trancados e campanhas secretas">👥 HTML jogadores</button>
-            <button id="export-players-json-btn" type="button" onclick="exportJSON(true)" class="btn btn--pequeno" title="Gera um .json para os jogadores, sem capítulos trancados e campanhas secretas">👥 JSON jogadores</button>
+            <button id="export-players-html-btn" type="button" data-acao="gaveta.exportarHtml" data-arg="jogadores" class="btn btn--pequeno" title="Gera um .html para os jogadores, sem capítulos trancados e campanhas secretas">👥 HTML jogadores</button>
+            <button id="export-players-json-btn" type="button" data-acao="gaveta.exportarJson" data-arg="jogadores" class="btn btn--pequeno" title="Gera um .json para os jogadores, sem capítulos trancados e campanhas secretas">👥 JSON jogadores</button>
           </div>
         </div>
       </div>
@@ -61,12 +61,12 @@
       <div class="gaveta__bloco" data-gaveta="dados">
         <span class="gaveta__bloco-titulo">Backup do livro</span>
         <div class="gaveta__grade">
-          <button type="button" onclick="exportJSON()" class="btn btn--pequeno">📤 Backup JSON</button>
+          <button type="button" data-acao="gaveta.exportarJson" data-arg="todos" class="btn btn--pequeno">📤 Backup JSON</button>
           <label class="btn btn--pequeno">📥 Carregar JSON
-            <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importJSON(event)" />
+            <input type="file" id="import-json-input" accept=".json" class="hidden" data-acao-mudar="gaveta.importar" />
           </label>
         </div>
-        <button id="reset-db-btn" type="button" onclick="confirmResetDatabase()" class="btn btn--perigo btn--pequeno btn--bloco hidden">↺ Restaurar padrão do livro</button>
+        <button id="reset-db-btn" type="button" data-acao="gaveta.restaurar" class="btn btn--perigo btn--pequeno btn--bloco hidden">↺ Restaurar padrão do livro</button>
         <span class="gaveta__bloco-titulo">Manutenção</span>
         <button type="button" class="btn btn--bloco" data-acao="casca.estilo">🎨 Guia de estilo</button>
       </div>
@@ -93,7 +93,7 @@
               <input type="search" id="global-search" class="entrada" placeholder="Buscar no livro…  ( / )" aria-label="Buscar no livro" />
               <button id="clear-search-btn" type="button" class="busca__limpar hidden" aria-label="Limpar busca">✕</button>
             </div>
-            <button id="add-item-btn" type="button" onclick="openEditorModal(currentSectionId)" class="btn btn--primario hidden">＋ Novo registro</button>
+            <button id="add-item-btn" type="button" data-acao="livro.novoRegistro" class="btn btn--primario hidden">＋ Novo registro</button>
           </div>
         </div>
         <div id="subcategory-tabs" class="abas hidden"></div>
@@ -342,25 +342,7 @@
     </div>
   </div>
 
-  <!-- MODAL 8: GERENCIADOR DE SLOTS DE FICHAS -->
-  <div id="sheets-manager-modal" class="fixed inset-0 z-50 items-center justify-center p-2 sm:p-5 bg-black/85 hidden no-print">
-    <div class="mmo-window-emerald max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="px-4 py-3 mmo-titlebar-emerald flex items-center justify-between">
-        <div>
-          <h3 class="font-display text-base font-bold text-emerald-300 flex items-center gap-2">🗂️ Gerenciador de Personagens &amp; NPCs</h3>
-          <p class="text-[11px] font-mono text-emerald-200/80">Alterne, duplique ou crie múltiplas fichas salvas no navegador</p>
-        </div>
-        <button type="button" onclick="closeSheetsManagerModal()" class="w-8 h-8 rounded mmo-btn text-slate-200 font-bold cursor-pointer">✕</button>
-      </div>
-      <div id="sheets-manager-body" class="p-4 overflow-y-auto space-y-2.5 bg-grimoire-900 flex-1 text-xs"></div>
-      <div class="px-4 py-3 bg-grimoire-950 border-t border-emerald-500/30 flex items-center justify-between gap-2">
-        <button type="button" onclick="createNewSheetSlot()" class="px-3.5 py-2 rounded bg-emerald-700 hover:bg-emerald-600 border border-emerald-400 text-white font-bold text-xs cursor-pointer">
-          ＋ Criar Nova Ficha em Branco
-        </button>
-        <button type="button" onclick="closeSheetsManagerModal()" class="px-4 py-2 rounded mmo-btn text-slate-300 text-xs font-bold cursor-pointer">Fechar</button>
-      </div>
-    </div>
-  </div>
+  <!-- MODAL 8 (Fichas salvas): criado por js/screens/janelas-ficha.js -->
 
   <!-- MODAL 9: MOVER REGISTRO PARA OUTRO CAPÍTULO -->
   <div id="move-item-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="move-item-titulo">

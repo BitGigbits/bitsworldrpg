@@ -52,9 +52,9 @@ const ui = await ev(`(async () => {
   renderCharacterSheetView(); await new Promise(r => setTimeout(r, 100));
   adjustSheetVital('hp', -5); await new Promise(r => setTimeout(r, 50));
   const box = document.getElementById('sheet-death-door');
-  const a = { hp: playerSheet.vitals.hpCur, st: playerSheet.vitals.deathState, txt: box && box.textContent.replace(/\\s+/g, ' ').trim(), btn: !!(box && box.querySelector('[onclick="sheetDeathKeepFighting()"]')) };
+  const a = { hp: playerSheet.vitals.hpCur, st: playerSheet.vitals.deathState, txt: box && box.textContent.replace(/\\s+/g, ' ').trim(), btn: !!(box && box.querySelector('[data-acao="morte.lutar"]')) };
   sheetDeathKeepFighting(); await new Promise(r => setTimeout(r, 50));
-  a.btnFim = !!document.querySelector('#sheet-death-door [onclick="sheetDeathCombatEnd()"]');
+  a.btnFim = !!document.querySelector('#sheet-death-door [data-acao="morte.fim"]');
   sheetDeathCombatEnd(); a.st2 = playerSheet.vitals.deathState;
   adjustSheetVital('hp', 5); a.hp2 = playerSheet.vitals.hpCur; a.st3 = playerSheet.vitals.deathState;
   // multiplayer: golpe e cura aplicados na ficha
@@ -105,7 +105,7 @@ check('teste de morte: falha soma 1 falha', sp.falha && !sp.falha.ok && sp.falha
 check('teste de morte: crítico (18) vale só 1 sucesso', sp.criticoOk === 2, sp.criticoOk);
 check('teste de morte: 5º sucesso estabiliza', sp.estab === 'stable', sp.estab);
 check('teste de morte: não rola em quem está de pé', sp.emPe === null, sp.emPe);
-const btn = await ev(`(async () => { playerSheet.vitals.hpMax = 40; playerSheet.vitals.hpCur = 5; bwDeathReset(playerSheet.vitals); renderCharacterSheetView(); await new Promise(r => setTimeout(r, 80)); adjustSheetVital('hp', -5); await new Promise(r => setTimeout(r, 50)); const b = document.querySelector('#sheet-death-door [onclick="sheetDeathRoll()"]'); if (!b) return null; b.click(); return (playerSheet.vitals.deathSuccess || 0) + (playerSheet.vitals.deathFail || 0); })()`);
+const btn = await ev(`(async () => { playerSheet.vitals.hpMax = 40; playerSheet.vitals.hpCur = 5; bwDeathReset(playerSheet.vitals); renderCharacterSheetView(); await new Promise(r => setTimeout(r, 80)); adjustSheetVital('hp', -5); await new Promise(r => setTimeout(r, 50)); const b = document.querySelector('#sheet-death-door [data-acao="morte.teste"]'); if (!b) return null; b.click(); return (playerSheet.vitals.deathSuccess || 0) + (playerSheet.vitals.deathFail || 0); })()`);
 check('ficha: botão 🎲 Teste de morte rola e marca 1 resultado', btn === 1, btn);
 
 await app.finish();

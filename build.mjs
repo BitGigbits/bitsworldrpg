@@ -38,6 +38,7 @@ const jsOrder = [
   'ui/dados.js',        // dados com formato próprio (d2…d100) e animação
   'ui/rolagem.js',      // painel de resultado de rolagem sobre a tela (Ficha)
   'ui/efeitos.js',      // Efeitos & Condições: selos, bloco e janela (Ficha, Simulador, Mesa)
+  'ui/janela.js',       // janelas criadas em tempo de execução (.modal)
   'shell/shell.js',     // trilho, gaveta, atalhos e rotas
   'screens/estilo.js',  // guia de estilo (#estilo)
   'screens/ficha.js',   // ficha de personagem (#ficha)
@@ -53,7 +54,12 @@ const jsOrder = [
   'screens/simulador.js', // Simulador de rolagens, dano e custos
   'screens/roll20.js',  // janela de exportação para o Roll20
   'screens/menu.js',    // Menu: busca, avisos, atalhos e backup
-  'screens/treino.js',  // Centro de Treinamento
+  'screens/treino.js',         // Centro de Treinamento
+  'screens/levelup.js',        // janela de Level Up (regras em legacy/levelup.js)
+  'screens/paineis.js',        // Validador, Diagnóstico, Acessibilidade, Atualização do Livro, Mecânicas
+  'screens/loja.js',           // janela da Loja (regras em legacy/inventory.js)
+  'screens/utilidades.js',     // botões Desfazer/Refazer e lembrete de backup
+  'screens/janelas-ficha.js',  // Fichas salvas, troca de skills, enquadrar imagem
   // ---- código antigo, migrado tela a tela nas fases F2–F6 ----
   'legacy/a11y.js',     // acessibilidade: observa a página desde o início
   'legacy/storage.js',

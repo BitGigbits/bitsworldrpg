@@ -191,110 +191,20 @@ let shopQty = {};
 let shopEditId = '';
 let shopFilter = '';
 
+// Desenho da janela: js/screens/loja.js
 function openShopModal() {
   getShopData();
-  let m = document.getElementById('bw-shop-modal');
-  if (!m) {
-    m = document.createElement('div');
-    m.id = 'bw-shop-modal';
-    m.setAttribute('data-runtime-ui', '1');
-    m.className = 'bw-shop-modal no-print';
-    m.addEventListener('mousedown', e => { if (e.target === m) closeShopModal(); });
-    document.body.appendChild(m);
-  }
-  renderShopModal();
+  BW.telas.loja.render();
 }
 
 function closeShopModal() {
-  const m = document.getElementById('bw-shop-modal');
-  if (m) m.remove();
+  BW.ui.janela.fechar('bw-shop-modal');
   shopEditId = '';
   if (currentView === 'SHEET') renderCharacterSheetView();
 }
 
 function renderShopModal() {
-  const m = document.getElementById('bw-shop-modal');
-  if (!m) return;
-  const shop = getShopData();
-  const coins = parseCoins(playerSheet.inventoryData.coins);
-  const q = normalizeSearchText(shopFilter);
-  const items = shop.items.filter(it => !q || normalizeSearchText(`${it.name} ${it.desc} ${ITEM_KINDS[it.kind || '']?.label}`).includes(q));
-  m.innerHTML = `
-    <div class="bw-shop-card mmo-window-gold">
-      <header class="mmo-titlebar-gold">
-        <span class="font-display font-bold text-amber-300 uppercase text-sm">🏪 Loja ${isGMMode ? '<em>(Mestre: editando)</em>' : ''}</span>
-        <span class="bw-shop-wallet" title="Moedas da ficha ativa">💰 ${esc(playerSheet.inventoryData.coins || `0 ${shop.currency}`)} — ${esc(playerSheet.info.name || 'Sem nome')}</span>
-        <button type="button" onclick="closeShopModal()" class="bw-fx-x">✕</button>
-      </header>
-      <div class="bw-shop-tools">
-        <input type="text" value="${esc(shopFilter)}" oninput="shopFilter = this.value; renderShopModal(); document.getElementById('shop-filter').focus();" id="shop-filter" placeholder="🔍 Filtrar itens..." class="sheet-input flex-1" />
-        ${isGMMode ? `
-          <label class="text-[11px] font-mono text-slate-300">Moeda <input type="text" value="${esc(shop.currency)}" onchange="getShopData().currency = this.value || BW_DEFAULT_CURRENCY; saveDataToLocal(); renderShopModal();" class="sheet-input w-14 text-center" /></label>
-          <button type="button" onclick="addShopItem()" class="px-2.5 py-1 rounded mmo-btn-gold text-xs font-bold">＋ Item na loja</button>` : ''}
-      </div>
-      <div class="bw-shop-list">
-        ${items.length ? items.map(it => renderShopRow(it, coins)).join('') : '<p class="text-[11px] text-slate-400 italic p-4 text-center">Nenhum item na loja.</p>'}
-      </div>
-      <footer>Comprar desconta o preço das moedas da ficha ativa (o primeiro número do campo "Moedas / Ouro") e coloca o item no inventário${isGMMode ? '. Itens sem preço só o Mestre pode dar.' : '.'}</footer>
-    </div>`;
-}
-
-function renderShopRow(it, coins) {
-  const kind = ITEM_KINDS[it.kind || ''] || ITEM_KINDS[''];
-  const price = it.price === '' || it.price === undefined || it.price === null ? null : Number(String(it.price).replace(',', '.'));
-  const qty = Math.max(1, Number(shopQty[it.id]) || 1);
-  const cost = price === null ? null : price * qty;
-  const canBuy = price !== null && !Number.isNaN(price) && coins.value >= cost;
-  const u = it.use || {};
-  const useBits = [u.hp && `❤️ ${u.hp}`, u.mp && `💧 ${u.mp}`, u.pa && `⚡ ${u.pa}`, u.addEffect && `✨ ${u.addEffect}`, u.removeEffects && `🚫 ${u.removeEffects}`].filter(Boolean);
-  const editing = isGMMode && shopEditId === it.id;
-  const idJs = escJs(it.id);
-  return `
-    <div class="bw-shop-row ${editing ? 'is-editing' : ''}">
-      <span class="bw-shop-ic">${renderIconHTML(it.icon || kind.icon, kind.icon, 26)}</span>
-      <div class="min-w-0 flex-1">
-        <b>${esc(it.name || 'Item')}</b>
-        <small>${kind.icon} ${esc(kind.label)}${it.weight ? ` • ${esc(it.weight)} kg` : ''}${it.durability ? ` • 🔨 ${esc(it.durability)}` : ''}${useBits.length ? ` • ${esc(useBits.join(' • '))}` : ''}</small>
-        ${it.desc ? `<p>${esc(it.desc)}</p>` : ''}
-      </div>
-      <div class="bw-shop-buy">
-        <span class="bw-shop-price">${price === null || Number.isNaN(price) ? '<em>sem preço</em>' : `💰 ${esc(String(price))}`}</span>
-        <input type="number" min="1" value="${qty}" oninput="shopQty['${idJs}'] = this.value" onchange="renderShopModal()" class="sheet-input w-12 text-center" title="Quantidade" />
-        <button type="button" ${canBuy || isGMMode ? '' : 'disabled'} onclick="buyShopItem('${idJs}')" class="${canBuy ? 'mmo-btn-gold' : 'mmo-btn'}" title="${canBuy ? `Comprar por ${cost}` : price === null ? 'Sem preço: o Mestre pode dar' : 'Moedas insuficientes'}">${canBuy ? '🛒 Comprar' : isGMMode ? '🎁 Dar' : '🛒'}</button>
-        ${isGMMode ? `<button type="button" onclick="shopEditId = shopEditId === '${idJs}' ? '' : '${idJs}'; renderShopModal();" class="mmo-btn">✏️</button>` : ''}
-      </div>
-      ${editing ? renderShopItemEditor(it) : ''}
-    </div>`;
-}
-
-function renderShopItemEditor(it) {
-  const idJs = escJs(it.id);
-  const u = it.use || {};
-  const f = (prop, label, ph = '', cls = '') => `<label class="${cls}">${label}<input type="text" value="${esc(prop.startsWith('use.') ? (u[prop.slice(4)] ?? '') : (it[prop] ?? ''))}" oninput="updateShopItem('${idJs}', '${prop}', this.value)" placeholder="${esc(ph)}" class="sheet-input" /></label>`;
-  return `
-    <div class="bw-shop-editor">
-      ${f('name', 'Nome')}
-      <label>Ícone (emoji)<input type="text" value="${esc(isImageIcon(it.icon) ? '' : (it.icon || ''))}" oninput="updateShopItem('${idJs}', 'icon', this.value)" class="sheet-input" placeholder="🧪" /></label>
-      <label>Tipo
-        <select onchange="updateShopItem('${idJs}', 'kind', this.value); renderShopModal();" class="sheet-input">
-          ${Object.entries(ITEM_KINDS).map(([k, v]) => `<option value="${k}" ${(it.kind || '') === k ? 'selected' : ''}>${v.icon} ${v.label}</option>`).join('')}
-        </select>
-      </label>
-      ${f('price', 'Preço', 'vazio = sem preço')}
-      ${f('weight', 'Peso (kg)', '0 = item livre')}
-      ${f('durability', 'Durabilidade', '10/10')}
-      ${f('use.hp', '❤️ Cura HP', '2d4')}
-      ${f('use.mp', '💧 MP', '1d6')}
-      ${f('use.pa', '⚡ PA', '2')}
-      ${f('use.addEffect', '✨ Aplica efeito', 'Regeneração')}
-      ${f('use.addRounds', '⏳ Rodadas', '3')}
-      ${f('use.removeEffects', '🚫 Remove efeitos', 'Envenenado')}
-      ${f('desc', 'Descrição', '', 'is-wide')}
-      <div class="is-wide flex justify-end gap-2">
-        <button type="button" onclick="deleteShopItem('${idJs}')" class="px-2 py-1 rounded bg-red-950 border border-red-700 text-red-300 text-xs">🗑️ Tirar da loja</button>
-        <button type="button" onclick="shopEditId = ''; renderShopModal();" class="px-2 py-1 rounded mmo-btn-gold text-xs font-bold">✓ Pronto</button>
-      </div>
-    </div>`;
+  if (BW.ui.janela.aberta('bw-shop-modal')) BW.telas.loja.render();
 }
 
 function addShopItem() {

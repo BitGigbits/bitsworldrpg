@@ -208,13 +208,9 @@ function showToast(message, type = 'info') {
   const container = document.getElementById('toast-container');
   if (!container) return;
   const toast = document.createElement('div');
-  const styles = {
-    success: 'bg-emerald-950 border-emerald-500 text-emerald-200',
-    warning: 'bg-amber-950 border-amber-500 text-amber-200',
-    error: 'bg-red-950 border-red-500 text-red-200',
-    info: 'bg-grimoire-900 border-grimoire-gold text-amber-200'
-  };
-  toast.className = `pointer-events-auto px-3.5 py-2.5 rounded border-2 shadow-lg text-xs font-medium ${styles[type] || styles.info}`;
+  const tom = { success: 'bom', warning: 'aviso', error: 'ruim', info: 'info' }[type] || 'info';
+  toast.className = 'aviso-rapido'; // components/toast.css
+  toast.dataset.tom = tom;
   toast.textContent = message;
   container.appendChild(toast);
   setTimeout(() => toast.remove(), 3400);

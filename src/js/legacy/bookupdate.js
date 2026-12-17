@@ -131,63 +131,8 @@ function openBookUpdateModal(changes) {
   openBwInfoModal('📚 Atualização do Livro', renderBookUpdateBody());
 }
 
-function renderBookUpdateBody() {
-  const st = bookUpdateState;
-  const def = getBookUpdateDefault();
-  const TYPE = {
-    new: ['🆕 Novo no livro padrão', 'is-new'],
-    update: ['🔄 Atualizado no padrão (você não tinha mexido)', 'is-update'],
-    removed: ['🗑️ Tirado do livro padrão (você não tinha mexido)', 'is-removed'],
-    conflict: ['⚠️ Conflito: o padrão mudou e você também editou', 'is-conflict'],
-    differs: ['❔ Diferente do livro padrão', 'is-differs']
-  };
-  const revUser = Number(appData.bookRevision) || 0;
-  const revDef = Number(def?.bookRevision) || 0;
-  if (!st.changes.length) {
-    return `<p class="bw-wiz-ok">✅ Seu livro está em dia com o livro padrão deste arquivo (revisão ${revDef}).</p>`;
-  }
-  const groups = Object.keys(TYPE).map(t => ({ t, list: st.changes.map((c, i) => ({ c, i })).filter(x => x.c.type === t) })).filter(g => g.list.length);
-  const titleOf = (c) => (c.restricted && !isGMMode) ? '🔒 Item de capítulo do Mestre' : c.title;
-  const secTitle = (id) => (appData.sections.find(s => s.id === id) || def.sections.find(s => s.id === id) || {}).title || id;
-  return `
-    <p class="text-xs text-slate-300">Este arquivo traz o livro padrão <strong>revisão ${revDef}</strong>${revUser ? ` (seu livro veio da revisão ${revUser})` : ''}. Marque o que quer trazer para o seu livro. O que você escreveu e o padrão não mudou fica como está.</p>
-    ${!appData.bookBase ? '<p class="text-[11px] text-amber-300 mt-1">Primeira comparação: não dá para saber o que foi editado por você. Os itens diferentes vêm desmarcados; confira os campos antes de marcar.</p>' : ''}
-    <div class="flex flex-wrap gap-2 my-2.5">
-      <button type="button" onclick="bookUpdateSelectAll(true)" class="px-2.5 py-1 rounded mmo-btn text-slate-200 text-xs cursor-pointer">☑️ Marcar todos</button>
-      <button type="button" onclick="bookUpdateSelectAll(false)" class="px-2.5 py-1 rounded mmo-btn text-slate-200 text-xs cursor-pointer">⬜ Desmarcar todos</button>
-    </div>
-    ${groups.map(g => `
-      <fieldset class="bw-bu-group ${TYPE[g.t][1]}">
-        <legend>${TYPE[g.t][0]} (${g.list.length})</legend>
-        ${g.list.map(({ c, i }) => `
-          <div class="bw-bu-item">
-            <label class="flex items-start gap-2 cursor-pointer">
-              <input type="checkbox" ${c.checked ? 'checked' : ''} onchange="bookUpdateState.changes[${i}].checked = this.checked" />
-              <span><strong>${esc(titleOf(c))}</strong> <small class="text-slate-400">— ${esc(secTitle(c.secId))}</small>
-                ${c.fields.length ? `<br><small class="text-cyan-300">Muda: ${esc(c.fields.join(', '))}</small>` : ''}</span>
-            </label>
-            ${(c.type === 'conflict' || c.type === 'differs') && !(c.restricted && !isGMMode) ? `
-              <details><summary>Ver as duas versões</summary>${renderBookUpdateCompare(c)}</details>` : ''}
-          </div>`).join('')}
-      </fieldset>`).join('')}
-    <div class="flex flex-wrap gap-2 mt-3 pt-3 border-t border-grimoire-border">
-      <button type="button" onclick="applyBookUpdate()" class="px-3 py-1.5 rounded mmo-btn text-emerald-300 text-xs font-bold cursor-pointer">✅ Aplicar marcados</button>
-      <button type="button" onclick="snoozeBookUpdate()" class="px-3 py-1.5 rounded mmo-btn text-slate-200 text-xs cursor-pointer" title="Não abre sozinho de novo até o livro padrão mudar; continua no Menu">⏭️ Agora não</button>
-      <button type="button" onclick="ignoreBookUpdate()" class="px-3 py-1.5 rounded mmo-btn text-rose-200 text-xs cursor-pointer" title="Fica com o seu livro e não pergunta mais sobre estas mudanças">🚫 Ignorar estas mudanças</button>
-    </div>`;
-}
-
-// Lado a lado: só os textos que mudaram
-function renderBookUpdateCompare(c) {
-  const keys = ['title', 'summary', 'subtitle', 'badge', 'stats', 'lore', 'skillChoiceNote'];
-  const rows = keys.filter(k => bwStableString(c.userItem?.[k]) !== bwStableString(c.defItem?.[k])).map(k => `
-    <div class="bw-bu-cmp">
-      <div><b>${esc(BOOK_FIELD_LABELS[k] || k)} — seu livro</b><pre>${esc(String(c.userItem?.[k] || '—'))}</pre></div>
-      <div><b>${esc(BOOK_FIELD_LABELS[k] || k)} — padrão</b><pre>${esc(String(c.defItem?.[k] || '—'))}</pre></div>
-    </div>`);
-  const other = c.fields.filter(f => !keys.map(k => BOOK_FIELD_LABELS[k]).includes(f));
-  return `${rows.join('')}${other.length ? `<p class="text-[11px] text-slate-400">Também muda: ${esc(other.join(', '))} (não mostrado aqui).</p>` : ''}`;
-}
+// Desenho: js/screens/paineis.js
+function renderBookUpdateBody() { return String(BW.telas.paineis.livro()); }
 
 function bookUpdateSelectAll(on) {
   if (!bookUpdateState) return;

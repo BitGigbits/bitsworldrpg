@@ -5,7 +5,7 @@
 // cursor no mesmo lugar. Trocar de tela/passo continua começando do topo.
 // =========================================================================
 // Caixas com rolagem própria (além da página): guardadas por seletor + posição na página
-const KEEP_VIEW_SCROLL_SELECTORS = ['#wizard-body', '#generator-body', '#sheets-manager-body', '.bw-lu-body', '.bw-sim-arsenal', '.bw-sim-sticky', '.overflow-y-auto', '.bw-keep-scroll'];
+const KEEP_VIEW_SCROLL_SELECTORS = ['#wizard-body', '#generator-body', '#sheets-manager-body', '.modal__corpo', '.bw-sim-arsenal', '.bw-sim-sticky', '.overflow-y-auto', '.bw-keep-scroll'];
 
 function focusSignature(el) {
   if (!el || el === document.body || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return null;
@@ -348,25 +348,17 @@ window.addEventListener('DOMContentLoaded', async () => {
   // Tecla Escape fecha qualquer modal aberto
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      // O enquadrador fica por cima do editor: fecha só ele primeiro
-      if (document.getElementById('image-framer-modal')?.classList.contains('flex')) {
-        closeImageFramer();
-        return;
-      }
+      // A confirmação fica por cima de tudo
+      if (!document.getElementById('confirm-modal').classList.contains('hidden')) { closeConfirmModal(); return; }
+      // Janelas novas (BW.ui.janela): fecha a de cima e para
+      if (BW.ui.janela.fecharTopo()) return;
       const viewer = document.getElementById('story-image-viewer');
       if (viewer && !viewer.classList.contains('hidden')) {
         viewer.classList.add('hidden');
         return;
       }
-      // Pop-ups do v5.4 (efeito, loja, validador)
+      // Janela de efeito (ui/efeitos.js)
       if (document.getElementById('bw-fx-modal')) { closeEffectEditor(); return; }
-      if (document.getElementById('bw-val-modal')) { closeSheetValidator(); return; }
-      if (document.getElementById('bw-shop-modal')) { closeShopModal(); return; }
-      const lu = document.getElementById('levelup-modal');
-      if (lu && !lu.classList.contains('hidden')) {
-        if (!luState || !luState.rolling) closeLevelUpModal();
-        return;
-      }
       closeBwPicker();
       closeMoveItemModal();
       closeTimelineModal();

@@ -1,0 +1,39 @@
+/* =========================================================================
+   PREFERÊNCIAS DE ACESSIBILIDADE (Menu → ♿; legacy/a11y.js põe os atributos no <html>)
+   html[data-contraste]      textos auxiliares mais claros, contornos visíveis, textos pequenos maiores
+   html[data-sem-animacao]   sem animações nem transições
+   html[data-sublinhar]      links e botões de texto sublinhados
+   ========================================================================= */
+html[data-contraste] {
+  --tinta: #ffffff;
+  --tinta-2: #efe9fb;
+  --tinta-3: #d9cff2;
+  --roxo-linha: #a88ee6;
+  --roxo-700: #6b4fb0;
+  --t-xs: 14px;
+  --t-sm: 15px;
+}
+html[data-contraste] ::placeholder { color: var(--tinta-3); opacity: 1; }
+
+html[data-sem-animacao] *,
+html[data-sem-animacao] *::before,
+html[data-sem-animacao] *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-sublinhar] a,
+html[data-sublinhar] [role=button],
+html[data-sublinhar] .btn--fantasma { text-decoration: underline; text-underline-offset: 2px; }
+
+kbd {
+  padding: 1px 6px;
+  font: 600 var(--t-xs)/1.3 var(--f-hud);
+  color: var(--tinta);
+  background: var(--roxo-950);
+  border: 1px solid var(--roxo-linha);
+  border-bottom-width: 2px;
+  border-radius: var(--r-1);
+}

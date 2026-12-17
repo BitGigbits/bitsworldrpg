@@ -31,6 +31,10 @@ function applyA11yPrefs() {
   html.classList.toggle('bw-high-contrast', !!bwA11yPrefs.contrast);
   html.classList.toggle('bw-reduce-motion', !!bwA11yPrefs.motion);
   html.classList.toggle('bw-underline-links', !!bwA11yPrefs.underline);
+  // v1.0 (components/acessibilidade.css) lê atributos; as classes acima servem ao CSS antigo (Multiplayer)
+  html.toggleAttribute('data-contraste', !!bwA11yPrefs.contrast);
+  html.toggleAttribute('data-sem-animacao', !!bwA11yPrefs.motion);
+  html.toggleAttribute('data-sublinhar', !!bwA11yPrefs.underline);
 }
 
 function setA11yPref(key, value) {
@@ -45,27 +49,7 @@ function openA11yPanel() {
   openBwInfoModal('♿ Acessibilidade', renderA11yPanel());
 }
 
-function renderA11yPanel() {
-  const p = bwA11yPrefs;
-  const chk = (key, label, hint) => `
-    <label class="flex items-start gap-2 cursor-pointer py-1.5">
-      <input type="checkbox" ${p[key] ? 'checked' : ''} onchange="setA11yPref('${key}', this.checked)" />
-      <span><strong>${label}</strong><br><small class="text-slate-300">${hint}</small></span>
-    </label>`;
-  return `
-    <div id="bw-a11y-panel" class="space-y-2 text-sm">
-      <fieldset class="bw-bu-group">
-        <legend>🔠 Tamanho do texto e da tela</legend>
-        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Tamanho">
-          ${[90, 100, 115, 130, 150].map(z => `<button type="button" onclick="setA11yPref('zoom', ${z})" aria-pressed="${Number(p.zoom) === z}" class="px-2.5 py-1 rounded mmo-btn text-xs font-bold cursor-pointer ${Number(p.zoom) === z ? 'text-amber-300' : 'text-slate-200'}">${z}%</button>`).join('')}
-        </div>
-      </fieldset>
-      ${chk('contrast', '🌓 Alto contraste', 'Textos claros mais fortes, bordas visíveis e textos pequenos maiores.')}
-      ${chk('motion', '🐢 Menos animação', 'Desliga transições e animações (também segue a preferência do sistema).')}
-      ${chk('underline', '🔗 Sublinhar links e botões de texto', 'Facilita achar o que é clicável sem depender da cor.')}
-      <p class="text-[11px] text-slate-300 pt-2 border-t border-grimoire-border">Teclado: <kbd>Tab</kbd> anda pelos controles, <kbd>Enter</kbd> ou <kbd>Espaço</kbd> ativa, <kbd>Esc</kbd> fecha janelas. O primeiro <kbd>Tab</kbd> da página oferece "Pular para o conteúdo".</p>
-    </div>`;
-}
+function renderA11yPanel() { return String(BW.telas.paineis.acessibilidade()); }
 
 // ---------- nomes acessíveis ----------
 const bwVisibleText = (el) => String(el.textContent || '').replace(/\s+/g, ' ').trim();
@@ -153,12 +137,13 @@ function bwEnhanceTree(root) {
   if (!root || root.nodeType !== 1) return;
   bwEnhanceNode(root);
   root.querySelectorAll('button, [role=button], input, select, textarea, img, [onclick]').forEach(bwEnhanceNode);
-  root.querySelectorAll('.fixed.inset-0').forEach(bwMarkDialog);
-  if (root.matches && root.matches('.fixed.inset-0')) bwMarkDialog(root);
+  root.querySelectorAll('.fixed.inset-0, .modal').forEach(bwMarkDialog);
+  if (root.matches && root.matches('.fixed.inset-0, .modal')) bwMarkDialog(root);
 }
 
 // ---------- janelas ----------
-const bwIsModal = (el) => el && el.nodeType === 1 && el.classList.contains('fixed') && el.classList.contains('inset-0') && /modal|dialog/i.test(`${el.id} ${el.className}`) && !/backdrop/i.test(el.id);
+// v1.0: .modal (components/modal.css); antigas: .fixed.inset-0 com modal/dialog no id ou classe
+const bwIsModal = (el) => el && el.nodeType === 1 && !/backdrop/i.test(el.id) && (el.classList.contains('modal') || (el.classList.contains('fixed') && el.classList.contains('inset-0') && /modal|dialog/i.test(`${el.id} ${el.className}`)));
 const bwIsShown = (el) => el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none';
 
 function bwMarkDialog(el) {
@@ -175,7 +160,7 @@ function bwMarkDialog(el) {
 
 const bwModalStack = [];
 function bwTopModal() {
-  const shown = [...document.querySelectorAll('.fixed.inset-0')].filter(m => bwIsModal(m) && bwIsShown(m));
+  const shown = [...document.querySelectorAll('.fixed.inset-0, .modal')].filter(m => bwIsModal(m) && bwIsShown(m));
   return shown.length ? shown.sort((a, b) => (Number(getComputedStyle(b).zIndex) || 0) - (Number(getComputedStyle(a).zIndex) || 0))[0] : null;
 }
 const BW_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), summary';
@@ -219,11 +204,7 @@ document.addEventListener('keydown', (e) => {
     else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
-  // Esc fecha a janela genérica (as outras já fecham pelo app.js)
-  if (e.key === 'Escape') {
-    const info = document.getElementById('bw-info-modal');
-    if (info && bwIsShown(info)) closeBwInfoModal();
-  }
+  // Esc: as janelas fecham pelo app.js (BW.ui.janela.fecharTopo)
 }, true);
 
 // ---------- observador ----------
@@ -237,7 +218,16 @@ function bwA11yFlush() {
 }
 new MutationObserver((muts) => {
   for (const m of muts) {
-    if (m.type === 'childList') m.addedNodes.forEach(n => { if (n.nodeType === 1) bwA11yQueue.add(n); });
+    if (m.type === 'childList') {
+      m.addedNodes.forEach(n => { if (n.nodeType === 1) { bwA11yQueue.add(n); bwWatchModalVisibility(n); } });
+      // janela criada em tempo de execução e removida ao fechar: devolve o foco
+      m.removedNodes.forEach(n => {
+        const i = bwModalStack.findIndex(x => x.el === n);
+        if (i === -1) return;
+        const { back } = bwModalStack.splice(i, 1)[0];
+        if (back && document.contains(back) && typeof back.focus === 'function') back.focus({ preventScroll: true });
+      });
+    }
     else if (m.type === 'attributes' && m.attributeName === 'class') bwWatchModalVisibility(m.target);
   }
   if (bwA11yQueue.size && !bwA11yScheduled) { bwA11yScheduled = true; requestAnimationFrame(bwA11yFlush); }

@@ -170,63 +170,13 @@ function validatorTargetSheet() {
 
 function openSheetValidator(slotId) {
   validatorSlotId = slotId || sheetsStore.activeId;
-  let m = document.getElementById('bw-val-modal');
-  if (!m) {
-    m = document.createElement('div');
-    m.id = 'bw-val-modal';
-    m.setAttribute('data-runtime-ui', '1');
-    m.className = 'bw-shop-modal no-print';
-    m.addEventListener('mousedown', e => { if (e.target === m) closeSheetValidator(); });
-    document.body.appendChild(m);
-  }
-  renderSheetValidator();
+  BW.telas.paineis.validador();
 }
 
-function closeSheetValidator() {
-  const m = document.getElementById('bw-val-modal');
-  if (m) m.remove();
-}
+function closeSheetValidator() { BW.ui.janela.fechar('bw-val-modal'); }
 
-function renderSheetValidator() {
-  const m = document.getElementById('bw-val-modal');
-  if (!m) return;
-  const { sheet, active } = validatorTargetSheet();
-  const issues = validateSheet(sheet);
-  const cnt = validatorCounts(issues);
-  validatorFixes = [];
-  const order = { error: 0, warn: 1, info: 2 };
-  issues.sort((a, b) => order[a.sev] - order[b.sev]);
-  m.innerHTML = `
-    <div class="bw-shop-card mmo-window-emerald bw-val-card">
-      <header class="mmo-titlebar-emerald">
-        <span class="font-display font-bold text-emerald-300 uppercase text-sm">🩺 Validador de Ficha</span>
-        <select onchange="validatorSlotId = this.value; renderSheetValidator();" class="sheet-input text-xs">
-          ${sheetsStore.sheets.map(sl => `<option value="${esc(sl.id)}" ${sl.id === validatorSlotId ? 'selected' : ''}>${esc(sl.data?.info?.name || 'Sem Nome')} (Nv ${sl.data?.info?.level || 1})${sl.id === sheetsStore.activeId ? ' • ativa' : ''}</option>`).join('')}
-        </select>
-        <button type="button" onclick="closeSheetValidator()" class="bw-fx-x">✕</button>
-      </header>
-      <div class="bw-val-summary">
-        <span class="is-error">⛔ ${cnt.error} erro(s)</span>
-        <span class="is-warn">⚠️ ${cnt.warn} atenção</span>
-        <span class="is-info">💡 ${cnt.info} pendente(s)</span>
-        ${!issues.length ? '<b class="text-emerald-300">✅ Tudo certo com esta ficha!</b>' : ''}
-      </div>
-      <div class="bw-val-list">
-        ${issues.map(it => {
-          const sev = VALIDATOR_SEV[it.sev];
-          let fixBtn = '';
-          if (it.fix) { validatorFixes.push(it.fix); fixBtn = `<button type="button" onclick="runValidatorFix(${validatorFixes.length - 1})" class="bw-val-fix">🔧 ${esc(it.fix.label)}</button>`; }
-          return `<div class="bw-val-row ${sev.cls}">
-            <span class="bw-val-ic">${sev.icon}</span>
-            <div class="min-w-0 flex-1"><small>${esc(it.area)}</small><p>${esc(it.msg)}</p></div>
-            ${fixBtn}
-            ${active && it.goto ? `<button type="button" onclick="closeSheetValidator(); if (currentView !== 'SHEET') openCharacterSheetView(); setTimeout(() => scrollSheetSection('${escJs(it.goto)}'), 60);" class="bw-val-go">Ir ➜</button>` : ''}
-          </div>`;
-        }).join('')}
-      </div>
-      <footer>Erro = contra a regra • Atenção = provável problema • Pendente = algo para fazer (subir de nível, gastar pontos...). O validador não altera nada sem você clicar em 🔧.</footer>
-    </div>`;
-}
+// Desenho: js/screens/paineis.js
+function renderSheetValidator() { if (BW.ui.janela.aberta('bw-val-modal')) BW.telas.paineis.validador(); }
 
 function runValidatorFix(i) {
   const fix = validatorFixes[i];
@@ -242,7 +192,5 @@ function runValidatorFix(i) {
 
 // Selo pequeno para a barra da ficha
 function renderValidatorBadge(s) {
-  const c = validatorCounts(validateSheet(s));
-  const bad = c.error + c.warn;
-  return `<button type="button" onclick="openSheetValidator()" class="px-2.5 py-1.5 rounded mmo-btn ${c.error ? 'text-rose-300' : bad ? 'text-amber-300' : 'text-emerald-300'} font-bold text-xs cursor-pointer" title="Validar a ficha: ${c.error} erro(s), ${c.warn} atenção, ${c.info} pendente(s)">🩺 Validar${bad ? ` <span class="bw-val-pill ${c.error ? 'is-error' : 'is-warn'}">${bad}</span>` : c.info ? ` <span class="bw-val-pill is-info">${c.info}</span>` : ' ✓'}</button>`;
+  return String(BW.telas.paineis.seloValidador(s));
 }

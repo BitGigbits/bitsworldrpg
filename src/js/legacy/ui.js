@@ -210,56 +210,7 @@ function openImageFramer({ src, aspect = 2.5, focus = null, title = 'Ajustar Ár
   }
   framerState = { src: resolved, aspect, focus: normalizeImageFocus(focus), onConfirm, natW: 0, natH: 0, drag: null };
 
-  let modal = document.getElementById('image-framer-modal');
-  if (!modal) {
-    modal = document.createElement('div');
-    modal.id = 'image-framer-modal';
-    modal.setAttribute('data-runtime-ui', '1');
-    modal.className = 'fixed inset-0 z-50 hidden items-center justify-center p-3 bg-black/85 no-print';
-    document.body.appendChild(modal);
-  }
-
-  const frameMaxW = aspect >= 1.4 ? '100%' : '340px';
-  modal.innerHTML = `
-    <div class="mmo-window-gold w-full max-w-2xl overflow-hidden">
-      <div class="px-4 py-3 mmo-titlebar-gold flex items-center justify-between">
-        <span class="font-display font-bold text-sm text-amber-300">🎯 ${esc(title)}</span>
-        <button type="button" onclick="closeImageFramer()" class="w-7 h-7 rounded mmo-btn text-slate-200 text-xs cursor-pointer">✕</button>
-      </div>
-      <div class="p-4 space-y-3 bg-grimoire-900 text-xs">
-        <p class="text-slate-300">Arraste a imagem para escolher exatamente a área que aparece. Use o zoom para aproximar.</p>
-        <div class="bw-framer-wrap" style="max-width:${frameMaxW}">
-          <div id="framer-frame" class="bw-framer-frame" style="aspect-ratio:${aspect}">
-            <img id="framer-img" src="${esc(resolved)}" alt="" draggable="false" />
-            <div class="bw-framer-grid"></div>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono text-[11px] text-slate-300">
-          <label class="space-y-1">
-            <span class="block text-amber-300">🔍 Zoom <strong id="framer-zoom-val"></strong></span>
-            <input id="framer-zoom" type="range" min="1" max="4" step="0.05" class="w-full" oninput="updateImageFramer({ zoom: Number(this.value) })" />
-          </label>
-          <label class="space-y-1">
-            <span class="block text-cyan-300">↔ Horizontal <strong id="framer-x-val"></strong></span>
-            <input id="framer-x" type="range" min="0" max="100" step="0.5" class="w-full" oninput="updateImageFramer({ x: Number(this.value) })" />
-          </label>
-          <label class="space-y-1">
-            <span class="block text-cyan-300">↕ Vertical <strong id="framer-y-val"></strong></span>
-            <input id="framer-y" type="range" min="0" max="100" step="0.5" class="w-full" oninput="updateImageFramer({ y: Number(this.value) })" />
-          </label>
-        </div>
-        <div class="flex flex-wrap justify-between gap-2 pt-2 border-t border-grimoire-border">
-          <button type="button" onclick="updateImageFramer({ x: 50, y: 50, zoom: 1 })" class="px-3 py-1.5 rounded mmo-btn text-slate-200 cursor-pointer">↺ Centralizar</button>
-          <div class="flex gap-2">
-            <button type="button" onclick="closeImageFramer()" class="px-3.5 py-1.5 rounded mmo-btn text-slate-300 cursor-pointer">Cancelar</button>
-            <button type="button" onclick="confirmImageFramer()" class="px-4 py-1.5 rounded mmo-btn-gold font-bold cursor-pointer">✔ Aplicar Enquadramento</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-  modal.classList.remove('hidden');
-  modal.classList.add('flex');
+  BW.telas.janelasFicha.enquadrar({ titulo: title, src: resolved, aspecto: aspect });
 
   const img = document.getElementById('framer-img');
   const frame = document.getElementById('framer-frame');
@@ -327,11 +278,7 @@ function confirmImageFramer() {
 }
 
 function closeImageFramer() {
-  const modal = document.getElementById('image-framer-modal');
-  if (modal) {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  }
+  BW.ui.janela.fechar('image-framer-modal');
   framerState = null;
 }
 

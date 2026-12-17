@@ -194,11 +194,6 @@ function verifyBookMechanics(data) {
 
 function openBookMechanicsCheck() {
   const list = verifyBookMechanics(appData);
-  const html = `
-    <p class="text-xs text-slate-300 mb-2">Procura textos com cara de regra (ex.: "+1 HP por nível", "Imunidade a…") que não têm o efeito mecânico correspondente. Abra o item e use "⚙️ Mecânica" no editor.</p>
-    ${list.length ? `<ul class="bw-diag-list">${list.map(f => `
-      <li><strong>${esc(f.title)}</strong> <em>${esc(f.where)}</em><br>${esc(f.msg)}
-        ${isGMMode ? `<button type="button" onclick="closeBwInfoModal(); openEditorModal('${escJs(f.sectionId)}', '${escJs(f.itemId)}')" class="bw-fx-add">✏️ Abrir no editor</button>` : ''}</li>`).join('')}</ul>`
-      : '<p class="bw-wiz-ok">✅ Nenhum texto de regra sem mecânica encontrado.</p>'}`;
+  const html = String(BW.telas.paineis.mecanicas(list));
   openBwInfoModal('🔎 Verificar Mecânicas do Livro', html);
 }

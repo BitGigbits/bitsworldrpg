@@ -612,7 +612,7 @@
     if (k !== 'q' && k !== 'e') return;
     const el = document.activeElement;
     if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
-    if (document.querySelector('[id$="-modal"]:not(.hidden), .fixed.inset-0.flex:not(.hidden)')) return;
+    if (document.querySelector('.modal:not(.hidden), [id$="-modal"]:not(.hidden)')) return;
     const i = ABAS.findIndex(a => a.id === abaAtual);
     const prox = ABAS[(i + (k === 'e' ? 1 : -1) + ABAS.length) % ABAS.length];
     ev.preventDefault();

@@ -40,52 +40,13 @@ function calcPct(cur, max) {
 // =========================================================================
 // GERENCIADOR DE MÚLTIPLAS FICHAS (SLOTS)
 // =========================================================================
-function openSheetsManagerModal() {
-  renderSheetsManagerBody();
-  const modal = document.getElementById('sheets-manager-modal');
-  modal.classList.remove('hidden');
-  modal.classList.add('flex');
-}
+function openSheetsManagerModal() { BW.telas.janelasFicha.fichas(); }
 
-function closeSheetsManagerModal() {
-  const modal = document.getElementById('sheets-manager-modal');
-  if (modal) {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  }
-}
+function closeSheetsManagerModal() { BW.ui.janela.fechar('sheets-manager-modal'); }
 
 function renderSheetsManagerBody() {
   const body = document.getElementById('sheets-manager-body');
-  if (!body) return;
-  body.innerHTML = sheetsStore.sheets.map(slot => {
-    const sh = slot.data;
-    const isActive = slot.id === sheetsStore.activeId;
-    const name = sh.info?.name?.trim() || 'Personagem Sem Nome';
-    const meta = [sh.info?.race, sh.info?.mainClass, `Nv ${sh.info?.level || 1}`].filter(Boolean).join(' • ');
-    const portraitSrc = sanitizeImageSrc(sh.portrait);
-
-    return `
-      <div class="p-3 rounded border-2 ${isActive ? 'bg-emerald-950/40 border-emerald-400' : 'bg-grimoire-950 border-slate-800'} flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded bg-grimoire-900 border border-grimoire-gold/60 overflow-hidden flex items-center justify-center shrink-0">
-            ${portraitSrc ? `<img src="${esc(portraitSrc)}" alt="${esc(name)}" class="w-full h-full object-cover object-top" />` : '<span class="text-lg">🧙</span>'}
-          </div>
-          <div class="min-w-0">
-            <div class="font-display font-bold text-sm ${isActive ? 'text-emerald-300' : 'text-amber-200'} truncate">
-              ${esc(name)} ${isActive ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-900 text-[10px] font-mono text-emerald-200">ATIVA</span>' : ''}
-            </div>
-            <div class="text-[11px] font-mono text-slate-400 truncate">${esc(meta)}</div>
-          </div>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          ${!isActive ? `<button type="button" onclick="switchSheetSlot('${escJs(slot.id)}'); renderSheetsManagerBody();" class="px-2.5 py-1.5 rounded mmo-btn-gold text-xs font-bold cursor-pointer">Abrir</button>` : ''}
-          <button type="button" onclick="duplicateSheetSlot('${escJs(slot.id)}')" class="px-2.5 py-1.5 rounded mmo-btn text-cyan-200 text-xs font-semibold cursor-pointer" title="Duplicar ficha">📋 Duplicar</button>
-          ${sheetsStore.sheets.length > 1 ? `<button type="button" onclick="deleteSheetSlot('${escJs(slot.id)}')" class="px-2.5 py-1.5 rounded bg-red-950 border border-red-700 text-red-300 text-xs cursor-pointer" title="Excluir slot">🗑️</button>` : ''}
-        </div>
-      </div>
-    `;
-  }).join('');
+  if (body) body.innerHTML = String(BW.telas.janelasFicha.corpoFichas());
 }
 
 function createNewSheetSlot() {
@@ -647,35 +608,7 @@ function openSkillSwapModal() {
   if (!rows.length || sheetCannotLongRest(s)) return;
   const used = slotSwapsUsed(s);
   const left = Math.max(0, SLOT_SWAP_SPELL_LIMIT - (used.spell || 0));
-  let modal = document.getElementById('skill-swap-modal');
-  if (!modal) {
-    modal = document.createElement('div');
-    modal.id = 'skill-swap-modal';
-    modal.setAttribute('data-runtime-ui', '1');
-    modal.className = 'bw-lu-overlay';
-    document.body.appendChild(modal);
-  }
-  modal.classList.remove('hidden');
-  modal.innerHTML = `
-    <div class="bw-lu-window mmo-window-gold" style="max-width:560px">
-      <div class="px-4 py-2.5 mmo-titlebar-gold flex items-center justify-between">
-        <h3 class="font-display font-bold text-sm text-amber-300">🧠 Trocar skills pela reserva (Descanso Longo)</h3>
-        <button type="button" onclick="closeSkillSwapModal()" class="w-7 h-7 rounded mmo-btn text-slate-200 text-xs cursor-pointer">✕</button>
-      </div>
-      <div class="bw-lu-body">
-        <p class="text-[11px] text-slate-300 mb-2">Marque os slots que vão trocar. A skill atual vira a reserva daquele slot (dá para destrocar em outro Descanso Longo). Magias: <strong class="text-cyan-300">${left} de ${SLOT_SWAP_SPELL_LIMIT}</strong> trocas restantes neste nível.</p>
-        ${rows.map(({ listKey, i, slot }) => `
-          <label class="bw-swap-row">
-            <input type="checkbox" data-swap="${listKey}:${i}" data-kind="${listKey === 'spells' ? 'spell' : 'tech'}" onchange="enforceSkillSwapLimit()" />
-            <span class="bw-swap-kind">🔮 #${i + 1} • Rank ${esc(slot.rank || 'E')}</span>
-            <span class="bw-swap-names"><b>${esc(slot.name || '(vazio)')}</b> ⇄ <b class="text-amber-200">${esc(slot.reserve.name)}</b></span>
-          </label>`).join('')}
-      </div>
-      <div class="bw-lu-foot">
-        <button type="button" onclick="closeSkillSwapModal()" class="px-3 py-1.5 rounded mmo-btn text-slate-200 text-xs cursor-pointer">Não trocar nada</button>
-        <button type="button" onclick="confirmSkillSwaps()" class="px-4 py-1.5 rounded mmo-btn-gold font-bold text-xs cursor-pointer">✅ Trocar marcadas</button>
-      </div>
-    </div>`;
+  BW.telas.janelasFicha.troca(rows, left);
   enforceSkillSwapLimit();
 }
 
@@ -686,10 +619,7 @@ function enforceSkillSwapLimit() {
   boxes.forEach(b => { b.disabled = !b.checked && checked >= left; });
 }
 
-function closeSkillSwapModal() {
-  const m = document.getElementById('skill-swap-modal');
-  if (m) m.classList.add('hidden');
-}
+function closeSkillSwapModal() { BW.ui.janela.fechar('skill-swap-modal'); }
 
 function confirmSkillSwaps() {
   const s = playerSheet;
@@ -1159,11 +1089,14 @@ function openStoryImageViewer(idx) {
     viewer = document.createElement('div');
     viewer.id = 'story-image-viewer';
     viewer.setAttribute('data-runtime-ui', '1');
-    viewer.className = 'bw-lu-overlay';
+    viewer.className = 'modal visor no-print';
+    viewer.setAttribute('role', 'dialog');
+    viewer.setAttribute('aria-modal', 'true');
+    viewer.setAttribute('aria-label', 'Imagem ampliada');
     viewer.onclick = () => viewer.classList.add('hidden');
     document.body.appendChild(viewer);
   }
-  viewer.innerHTML = `<figure class="bw-story-viewer"><img src="${esc(src)}" alt="" />${it.caption ? `<figcaption>${esc(it.caption)}</figcaption>` : ''}<small>clique para fechar</small></figure>`;
+  viewer.innerHTML = `<figure class="visor__figura"><img src="${esc(src)}" alt="${esc(it.caption || '')}" />${it.caption ? `<figcaption>${esc(it.caption)}</figcaption>` : ''}<small>clique ou Esc para fechar</small></figure>`;
   viewer.classList.remove('hidden');
 }
 

@@ -1,0 +1,97 @@
+/* =========================================================================
+   JANELAS PEQUENAS E PEÇAS SOLTAS (js/screens/janelas-ficha.js, utilidades.js)
+   Fichas salvas: .jf-corpo · .jf-fichas · .jf-ficha(.is-ativa) __retrato __textos __botoes · .jf-selo
+   Troca de skills: .jf-trocas · .jf-troca __tipo __nomes __reserva
+   Enquadrar imagem: .jf-moldura __quadro __grade · .jf-faixas · .jf-rodape-fim
+   Visor da galeria: .visor · .visor__figura · Desfazer: .util-desfazer · Backup: .util-lembrete __titulo __texto __botoes
+   ========================================================================= */
+
+/* ---- Fichas salvas ---- */
+.jf-fichas { display: grid; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
+.jf-ficha {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3);
+  padding: var(--e-2) var(--e-3);
+  background: var(--roxo-950); border: 2px solid var(--roxo-700); border-radius: var(--r-2);
+}
+.jf-ficha.is-ativa { border-color: var(--ouro-500); background: color-mix(in srgb, var(--ouro-500) 10%, var(--roxo-950)); }
+.jf-ficha__retrato {
+  display: grid; place-items: center; flex: none;
+  width: 44px; height: 44px; overflow: hidden;
+  background: var(--roxo-900); border: 1px solid var(--latao); border-radius: var(--r-1);
+  font-size: var(--t-lg);
+}
+.jf-ficha__retrato img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.jf-ficha__textos { display: grid; flex: 1; min-width: 160px; }
+.jf-ficha__textos b { font: 700 var(--t-md)/1.25 var(--f-hud); color: var(--ouro-300); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jf-ficha__textos small { font: 500 var(--t-xs)/1.3 var(--f-hud); color: var(--tinta-3); }
+.jf-ficha__botoes { display: flex; flex-wrap: wrap; gap: var(--e-1); margin-left: auto; }
+.jf-selo {
+  margin-left: var(--e-1); padding: 1px 6px;
+  font: 700 10px/1.4 var(--f-hud); font-style: normal; letter-spacing: .06em;
+  color: var(--roxo-950); background: var(--ouro-400); border-radius: var(--r-1);
+  vertical-align: middle;
+}
+
+/* ---- troca de skills ---- */
+.jf-trocas { display: grid; gap: var(--e-2); margin-top: var(--e-3); }
+.jf-troca {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2);
+  padding: var(--e-2) var(--e-3);
+  background: var(--roxo-950); border: 1px solid var(--roxo-700); border-radius: var(--r-2);
+  cursor: pointer;
+}
+.jf-troca:has(input:checked) { border-color: var(--ouro-500); background: color-mix(in srgb, var(--ouro-500) 12%, var(--roxo-950)); }
+.jf-troca:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+.jf-troca input { accent-color: var(--ouro-400); width: 18px; height: 18px; }
+.jf-troca__tipo { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-3); }
+.jf-troca__nomes { flex: 1; min-width: 200px; color: var(--tinta); }
+.jf-troca__reserva { color: var(--ouro-300); }
+
+/* ---- enquadrar imagem ---- */
+.jf-moldura { width: 100%; margin: var(--e-3) auto; }
+.jf-moldura__quadro {
+  position: relative; width: 100%; overflow: hidden;
+  background: var(--roxo-950); border: 2px solid var(--ouro-500); border-radius: var(--r-2);
+  cursor: grab; touch-action: none; user-select: none;
+}
+.jf-moldura__quadro:active { cursor: grabbing; }
+.jf-moldura__quadro img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+.jf-moldura__grade {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--ouro-400) 30%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--ouro-400) 30%, transparent) 1px, transparent 1px);
+  background-size: 33.333% 33.333%;
+}
+.jf-faixas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--e-3); }
+.jf-faixas input[type=range] { width: 100%; accent-color: var(--ouro-400); }
+.jf-rodape-fim { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-left: auto; }
+
+/* ---- visor de imagem da galeria (legacy/sheet.js: #story-image-viewer) ---- */
+.visor { cursor: zoom-out; }
+.visor__figura { display: flex; flex-direction: column; align-items: center; gap: var(--e-2); max-width: 92vw; max-height: 92vh; margin: 0; }
+.visor__figura img { max-width: 92vw; max-height: 82vh; object-fit: contain; border: 2px solid var(--latao); border-radius: var(--r-2); box-shadow: var(--sombra-janela); }
+.visor__figura figcaption { font: 400 var(--t-md)/1.4 var(--f-texto); color: var(--ouro-200); text-align: center; }
+.visor__figura small { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-3); }
+
+/* ---- Desfazer / Refazer (js/screens/utilidades.js) ---- */
+.util-desfazer { display: inline-flex; gap: var(--e-1); }
+.util-desfazer em { font-style: normal; font-size: var(--t-xs); color: var(--ouro-300); }
+.util-desfazer em:empty { display: none; }
+
+/* ---- lembrete de backup (canto inferior; abaixo das janelas) ---- */
+.util-lembrete {
+  position: fixed;
+  left: calc(var(--rail-w) + var(--e-4));
+  bottom: calc(var(--hint-h) + var(--e-4));
+  z-index: calc(var(--z-modal) - 1);
+  display: grid; gap: var(--e-1);
+  width: min(360px, calc(100vw - 2 * var(--e-4)));
+  padding: var(--e-3);
+  background: var(--roxo-900); border: 2px solid var(--ouro-500); border-radius: var(--r-3);
+  box-shadow: var(--sombra-janela);
+}
+.util-lembrete__titulo { font: 700 var(--t-sm)/1.3 var(--f-hud); color: var(--ouro-300); }
+.util-lembrete__texto { margin: 0; font-size: var(--t-xs); line-height: 1.4; color: var(--tinta-2); }
+.util-lembrete__botoes { display: flex; flex-wrap: wrap; gap: var(--e-1); margin-top: var(--e-1); }
+@media (max-width: 760px) { .util-lembrete { left: var(--e-4); bottom: 94px; } } /* acima do trilho do celular */

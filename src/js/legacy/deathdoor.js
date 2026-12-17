@@ -146,29 +146,33 @@ function bwDeathRollTest(sheet, dice = null) {
 }
 
 // ------------------------------------------------------------------ caixa da ficha
+// Desenho v1.0 (estilo: screens/ficha.css, .morte-*); ações morte.* no fim deste arquivo
 function bwDeathBoxInner(s) {
+  const { html } = BW.ui;
   const v = s.vitals;
   const st = bwDeathSync(s);
-  const label = {
-    down: '<b class="text-rose-300">Inconsciente</b>',
-    fighting: '<b class="text-amber-300">⚔️ Continuando a lutar a 0 HP</b>',
-    stable: '<b class="text-emerald-300">😵 Desmaiado, estabilizado</b>',
-    dead: '<b class="text-rose-500">☠️ Morto</b>'
-  }[st] || '<span class="text-slate-500">de pé</span>';
-  const btn = (fn, txt, title, cls) => `<button type="button" onclick="${fn}" title="${title}" class="px-2 py-0.5 rounded border font-bold cursor-pointer ${cls}">${txt}</button>`;
-  const actions = [
-    st === 'down' ? btn('sheetDeathRoll()', '🎲 Teste de morte', '3d6 + VIT + Fortitude contra dificuldade 11 (11 ou mais = sucesso).', 'bg-rose-950 border-rose-600 text-rose-200 hover:bg-rose-900') : '',
-    st === 'down' && v.deathCanChoose ? btn('sheetDeathKeepFighting()', '⚔️ Continuar Lutando', 'Age normalmente a 0 HP. Outro golpe: cai com 3 falhas e uma Sequela grave. As falhas do golpe da queda são devolvidas.', 'bg-amber-950 border-amber-600 text-amber-200 hover:bg-amber-900') : '',
-    st === 'fighting' ? btn('sheetDeathCombatEnd()', '🏁 Fim do combate', 'Combate acabou com você de pé: desmaia estabilizado e uma cura o traz de volta.', 'bg-slate-900 border-slate-600 text-slate-200 hover:bg-slate-800') : ''
-  ].join('');
-  return `
-    <span class="text-slate-400 cursor-help" title="Ao cair: golpe acima de 25% do HP máx. = +2 falhas; acima de 50% = +3 falhas (Continuar Lutando: 3 falhas, não soma).&#10;Golpe = +1 falha; Cura = +1 sucesso. A cura que dá o 5º sucesso já cura o HP e o alvo pode voltar ao combate.&#10;Continuar Lutando: se o combate acabar com você de pé, desmaia estabilizado e uma cura o traz de volta.&#10;Os botões −/+ de HP e o multiplayer aplicam isso sozinhos; digitar o HP na caixa é ajuste livre.">💀 Porta da Morte (Dif. 11) ⓘ:</span>
-    <span class="text-[10px]">${label}</span>
-    ${actions ? `<span class="flex items-center gap-1.5">${actions}</span>` : ''}
-    <div class="flex items-center gap-3">
-      <span class="text-emerald-400">Sucessos: <input type="number" min="0" max="5" value="${Number(v.deathSuccess) || 0}" oninput="updateSheetField('vitals.deathSuccess', Number(this.value))" onchange="bwDeathSync(playerSheet); savePlayerSheet(); bwRenderWhenIdle(bwDeathRefreshSheetBox)" class="sheet-input w-11 text-center" />/5</span>
-      <span class="text-rose-400">Falhas: <input type="number" min="0" max="5" value="${Number(v.deathFail) || 0}" oninput="updateSheetField('vitals.deathFail', Number(this.value))" onchange="bwDeathSync(playerSheet); savePlayerSheet(); bwRenderWhenIdle(bwDeathRefreshSheetBox)" class="sheet-input w-11 text-center" />/5</span>
-    </div>`;
+  const estado = {
+    down: ['ruim', 'Inconsciente'],
+    fighting: ['aviso', '⚔️ Continuando a lutar a 0 HP'],
+    stable: ['bom', '😵 Desmaiado, estabilizado'],
+    dead: ['morto', '☠️ Morto']
+  }[st] || ['', 'de pé'];
+  const botao = (acao, texto, dica, tom) => html`<button type="button" class="btn btn--pequeno morte-botao" data-tom="${tom}" data-acao="${acao}" title="${dica}">${texto}</button>`;
+  const acoes = [
+    st === 'down' ? botao('morte.teste', '🎲 Teste de morte', '3d6 + VIT + Fortitude contra dificuldade 11 (11 ou mais = sucesso).', 'ruim') : '',
+    st === 'down' && v.deathCanChoose ? botao('morte.lutar', '⚔️ Continuar Lutando', 'Age normalmente a 0 HP. Outro golpe: cai com 3 falhas e uma Sequela grave. As falhas do golpe da queda são devolvidas.', 'aviso') : '',
+    st === 'fighting' ? botao('morte.fim', '🏁 Fim do combate', 'Combate acabou com você de pé: desmaia estabilizado e uma cura o traz de volta.', '') : ''
+  ].filter(Boolean);
+  const contador = (campo, rotulo, tom, valor) => html`<label class="morte-conta" data-tom="${tom}">${rotulo}
+    <input type="number" min="0" max="5" value="${Number(valor) || 0}" class="entrada entrada--mini entrada--num" data-acao-digitar="morte.conta" data-acao-mudar="morte.contaFim" data-arg="${campo}">/5</label>`;
+  return String(html`
+    <span class="morte-titulo" title="Ao cair: golpe acima de 25% do HP máx. = +2 falhas; acima de 50% = +3 falhas (Continuar Lutando: 3 falhas, não soma).&#10;Golpe = +1 falha; Cura = +1 sucesso. A cura que dá o 5º sucesso já cura o HP e o alvo pode voltar ao combate.&#10;Continuar Lutando: se o combate acabar com você de pé, desmaia estabilizado e uma cura o traz de volta.&#10;Os botões −/+ de HP e o multiplayer aplicam isso sozinhos; digitar o HP na caixa é ajuste livre.">💀 Porta da Morte (Dif. 11) ⓘ</span>
+    <b class="morte-estado" data-tom="${estado[0]}">${estado[1]}</b>
+    ${acoes.length ? html`<span class="morte-acoes">${acoes}</span>` : ''}
+    <span class="morte-contas">
+      ${contador('deathSuccess', 'Sucessos', 'bom', v.deathSuccess)}
+      ${contador('deathFail', 'Falhas', 'ruim', v.deathFail)}
+    </span>`);
 }
 
 function bwDeathRefreshSheetBox() {
@@ -199,3 +203,10 @@ function sheetDeathCombatEnd() {
   bwDeathRefreshSheetBox();
   showToast(msg, 'info');
 }
+
+// ------------------------------------------------------------------ ações da caixa (data-acao)
+BW.ui.acao('morte.teste', () => sheetDeathRoll());
+BW.ui.acao('morte.lutar', () => sheetDeathKeepFighting());
+BW.ui.acao('morte.fim', () => sheetDeathCombatEnd());
+BW.ui.acao('morte.conta', (campo, el) => updateSheetField(`vitals.${campo}`, Number(el.value)));
+BW.ui.acao('morte.contaFim', () => { bwDeathSync(playerSheet); savePlayerSheet(); bwRenderWhenIdle(bwDeathRefreshSheetBox); });

@@ -165,7 +165,7 @@ function renderSidebar() {
     const isActive = currentView === 'GRIMOIRE' && sec.id === currentSectionId && !searchQuery;
     const isLocked = sec.restricted && !isGMMode;
     return `
-      <div onclick="selectSection('${escJs(sec.id)}')" class="capitulo ${isActive ? 'is-ativo' : ''} ${isLocked ? 'is-trancado' : ''}" ${isActive ? 'aria-current="page"' : ''}>
+      <div role="button" tabindex="0" data-acao="capitulo.abrir" data-arg="${esc(sec.id)}" class="capitulo ${isActive ? 'is-ativo' : ''} ${isLocked ? 'is-trancado' : ''}" ${isActive ? 'aria-current="page"' : ''}>
         <span class="capitulo__nome">
           <span>${renderIconHTML(sec.icon, '📜', 20)}</span>
           <span>${esc(sec.title)}</span>
@@ -175,9 +175,9 @@ function renderSidebar() {
           <span class="capitulo__conta">${isLocked ? '•••' : sec.items.length}</span>
           ${isGMMode ? `
             <span class="capitulo__acoes">
-              <button type="button" onclick="event.stopPropagation(); toggleSectionLock('${escJs(sec.id)}')" title="${sec.restricted ? 'Destrancar capítulo (liberar para jogadores)' : 'Trancar capítulo (só Modo Mestre)'}">${sec.restricted ? '🔒' : '🔓'}</button>
-              <button type="button" onclick="event.stopPropagation(); openSectionModal('${escJs(sec.id)}')" title="Editar capítulo (nome, ícone, onde aparece, trancar)">✏️</button>
-              ${sec.id !== 'introducao' ? `<button type="button" onclick="deleteSection('${escJs(sec.id)}', event)" title="Remover capítulo">✕</button>` : ''}
+              <button type="button" data-acao="capitulo.trancar" data-arg="${esc(sec.id)}" title="${sec.restricted ? 'Destrancar capítulo (liberar para jogadores)' : 'Trancar capítulo (só Modo Mestre)'}">${sec.restricted ? '🔒' : '🔓'}</button>
+              <button type="button" data-acao="capitulo.editar" data-arg="${esc(sec.id)}" title="Editar capítulo (nome, ícone, onde aparece, trancar)">✏️</button>
+              ${sec.id !== 'introducao' ? `<button type="button" data-acao="capitulo.remover" data-arg="${esc(sec.id)}" title="Remover capítulo">✕</button>` : ''}
             </span>
           ` : ''}
         </span>
@@ -192,6 +192,12 @@ function renderSidebar() {
 
   BW.shell.sincronizar();
 }
+
+// Linhas de capítulo da gaveta (data-acao; o botão interno tem a própria ação e não abre o capítulo)
+BW.ui.acao('capitulo.abrir', id => selectSection(id));
+BW.ui.acao('capitulo.trancar', id => toggleSectionLock(id));
+BW.ui.acao('capitulo.editar', id => openSectionModal(id));
+BW.ui.acao('capitulo.remover', id => deleteSection(id));
 
 function selectSection(sectionId) {
   const target = appData.sections.find(s => s.id === sectionId);
@@ -586,8 +592,7 @@ function confirmMoveItem() {
   showToast(`📦 Registro movido para "${to?.title || targetId}"!`, 'success');
 }
 
-function deleteSection(sectionId, event) {
-  event.stopPropagation();
+function deleteSection(sectionId) {
   const target = appData.sections.find(s => s.id === sectionId);
   showConfirmModal({
     title: '🗑️ Remover Capítulo',
@@ -637,6 +642,7 @@ function exportUpdatedAppHTML(forPlayers = false) {
     // Preferências de acessibilidade são de cada pessoa (ficam no navegador), não do arquivo
     docClone.style.zoom = '';
     docClone.classList.remove('bw-high-contrast', 'bw-reduce-motion', 'bw-underline-links');
+    ['data-contraste', 'data-sem-animacao', 'data-sublinhar'].forEach(a => docClone.removeAttribute(a));
 
     // Ocultar TODOS os modais e limpar conteúdos transitórios (sem vazar DOM do Modo Mestre!)
     // Casca v1.0: gaveta fechada e trilho vazio (ele é redesenhado ao abrir o arquivo)

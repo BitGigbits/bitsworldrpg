@@ -536,3 +536,16 @@
   .ficha-painel__titulo { display: block; margin: var(--e-4) 0 0; font: 700 var(--t-lg)/1.2 var(--f-hud); }
   .ficha-status { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---- Porta da Morte (legacy/deathdoor.js: bwDeathBoxInner) ---- */
+.ficha-morte [data-tom="bom"] { --tom: var(--sucesso); }
+.ficha-morte [data-tom="ruim"] { --tom: var(--perigo); }
+.ficha-morte [data-tom="aviso"] { --tom: var(--ouro-400); }
+.ficha-morte [data-tom="morto"] { --tom: #ff2d4a; }
+.morte-titulo { color: var(--tinta-2); cursor: help; }
+.morte-estado { color: var(--tom, var(--tinta-3)); font-weight: 700; }
+.morte-acoes { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.morte-botao[data-tom] { border-color: var(--tom); color: var(--tom); }
+.morte-contas { display: flex; flex-wrap: wrap; gap: var(--e-3); }
+.morte-conta { display: inline-flex; align-items: center; gap: var(--e-1); color: var(--tom); }
+.morte-conta input { width: 56px; text-align: center; }

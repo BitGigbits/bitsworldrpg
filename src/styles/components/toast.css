@@ -1,7 +1,7 @@
 /* =========================================================================
    PADRÃO: AVISO RÁPIDO (toast)
    .avisos               pilha no canto inferior direito (acima da barra de atalhos)
-   Os avisos em si ainda são desenhados por showToast (legado) até a fase F6.
+   .aviso-rapido[data-tom]  cada aviso (desenhado por showToast em legacy/storage.js)
    ========================================================================= */
 .avisos {
   position: fixed;
@@ -18,3 +18,22 @@
 @media (max-width: 760px) {
   .avisos { left: var(--e-3); right: var(--e-3); bottom: 90px; }
 }
+
+/* .aviso-rapido[data-tom=bom|aviso|ruim|info]: um aviso (legacy/storage.js: showToast) */
+.aviso-rapido {
+  max-width: min(420px, 100%);
+  padding: var(--e-2) var(--e-3);
+  font: 600 var(--t-sm)/1.4 var(--f-hud);
+  color: var(--tinta);
+  background: var(--roxo-900);
+  border: 2px solid var(--tom, var(--ouro-500));
+  border-left-width: 6px;
+  border-radius: var(--r-2);
+  box-shadow: var(--sombra-janela);
+  animation: aviso-entra .25s ease-out;
+}
+.aviso-rapido[data-tom="bom"] { --tom: var(--sucesso); }
+.aviso-rapido[data-tom="aviso"] { --tom: var(--ouro-400); }
+.aviso-rapido[data-tom="ruim"] { --tom: var(--perigo); }
+.aviso-rapido[data-tom="info"] { --tom: var(--bonus); }
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
