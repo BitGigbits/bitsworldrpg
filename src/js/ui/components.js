@@ -8,7 +8,7 @@
 //   BW.ui.c.Atributo({ sigla, valor, base, teto })        linha "FOR [21] ▮▮▮▮"
 //   BW.ui.c.Cristal({ texto, tam, tom })                  losango com valor
 //   BW.ui.c.Cristais({ valor, min, max, acao, arg })      fileira de Controle Elemental
-//   BW.ui.c.Afinidades({ elementos, editavel })           tabela de afinidades (sempre aberta)
+//   BW.ui.c.Afinidades({ elementos, editavel, faixa })    tabela de afinidades (sempre à vista; faixa = modo compacto)
 //   BW.ui.c.Chip({ texto, tom })                          etiqueta
 //   BW.ui.c.Icone(icone, reserva)                         emoji, imagem ou HTML pronto
 // =========================================================================
@@ -93,7 +93,28 @@
   // editavel: { acaoControle, acaoAfinidade } — os cristais e a afinidade viram controles;
   //           data-arg leva a "chave" do elemento. "extra" (HTML pronto) entra no pé do cartão.
 // legenda: false esconde a legenda da escala (quando já há outra tabela acima).
-  C.Afinidades = ({ elementos = [], min = -2, max = 4, editavel = null, legenda = true } = {}) => html`<div class="afinidades">
+// faixa: { grupo, aberta, acao } — modo compacto: uma fileira de botões (ícone, selo, controle;
+//        Neutro sem controle fica apagado) e só o cartão do elemento tocado aberto embaixo.
+//        Os cartões continuam no HTML (ocultos), com os mesmos controles.
+  const sinalCtrl = n => (n > 0 ? '+' : '') + n;
+  const ctrlNum = e => (e.controle === null || e.controle === undefined ? null : Number(e.controle) || 0);
+  const botaoFaixa = (e, faixa) => {
+    const nomeAff = AFF[e.afinidade] ? e.afinidade : 'Neutro';
+    const a = AFF[nomeAff];
+    const c = ctrlNum(e);
+    const aberto = faixa.aberta === e.chave;
+    const apagado = a.chave === 'neutro' && !c;
+    return html`<button type="button" class="aff-botao${aberto ? ' is-aberto' : ''}${apagado ? ' is-apagado' : ''}" data-aff="${a.chave}"
+        data-acao="${faixa.acao}" data-arg="${faixa.grupo}|${e.chave}" aria-expanded="${aberto}" aria-controls="aff-${faixa.grupo}-${e.chave}"
+        title="${e.nome}: ${nomeAff} — ${a.efeito}${c ? ` · Controle ${sinalCtrl(c)}` : ''}">
+      <span class="aff-botao__icone">${C.Icone(e.icone)}<span class="cristal aff-botao__selo"><b>${a.sigla}</b></span></span>
+      <span class="aff-botao__nome">${e.nome}</span>
+      ${c ? html`<span class="aff-botao__ctrl" style="color:${COR_CTRL[Math.max(-2, Math.min(4, c))]}">${sinalCtrl(c)}</span>` : ''}
+    </button>`;
+  };
+  C.Afinidades = ({ elementos = [], min = -2, max = 4, editavel = null, legenda = true, faixa = null } = {}) => html`${faixa ? html`<div class="aff-faixa" role="group" aria-label="Afinidades: toque num elemento para ver e editar">
+      ${elementos.map(e => botaoFaixa(e, faixa))}
+    </div>` : ''}<div class="afinidades${faixa ? ' afinidades--faixa' : ''}">
       ${elementos.map(e => {
         const nomeAff = AFF[e.afinidade] ? e.afinidade : 'Neutro';
         const a = AFF[nomeAff];
@@ -105,7 +126,7 @@
         const ctrl = e.controle === null || e.controle === undefined
           ? html`<span class="afinidade__sem">Sem Controle (só afinidade)</span>`
           : C.Cristais({ valor: e.controle, min, max, acao: editavel ? editavel.acaoControle : '', arg: e.chave });
-        return html`<div class="afinidade" data-aff="${a.chave}">
+        return html`<div class="afinidade" data-aff="${a.chave}" ${faixa ? html`id="aff-${faixa.grupo}-${e.chave}" ${faixa.aberta === e.chave ? '' : 'hidden'}` : ''}>
           <span class="afinidade__icone">${C.Icone(e.icone)}</span>
           <span class="afinidade__nome">${e.nome}</span>
           ${nivel}

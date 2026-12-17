@@ -449,6 +449,83 @@ kbd {
 .afinidades-legenda span { display: inline-flex; align-items: center; gap: var(--e-2); }
 .afinidades-legenda .cristal { width: 12px; height: 12px; border-width: 1.5px; box-shadow: none; }
 
+/* ---- Modo faixa (Ficha): uma fileira de botões; o tocado abre o cartão embaixo ----
+   .aff-faixa            fileira com um botão por elemento
+     .aff-botao          ícone + selo da afinidade + nome + controle (≠ 0)
+       .is-apagado       Neutro sem controle: não pede atenção
+       .is-aberto        elemento com o cartão aberto
+   .afinidades--faixa    cartões; só o aberto aparece (os outros ficam [hidden]) */
+.aff-faixa {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--e-1);
+}
+.aff-botao {
+  --aff: var(--aff-neutro);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: var(--e-2) 2px var(--e-1);
+  border: 1px solid var(--roxo-linha);
+  border-bottom: 3px solid var(--aff);
+  border-radius: var(--r-1);
+  background: var(--roxo-800);
+  color: var(--tinta);
+  cursor: pointer;
+}
+.aff-botao[data-aff="fraqueza"] { --aff: var(--aff-fraqueza); }
+.aff-botao[data-aff="meia"] { --aff: var(--aff-meia); }
+.aff-botao[data-aff="res"] { --aff: var(--aff-res); }
+.aff-botao[data-aff="sup"] { --aff: var(--aff-sup); }
+.aff-botao[data-aff="nul"] { --aff: var(--aff-nul); }
+.aff-botao[data-aff="abs"] { --aff: var(--aff-abs); }
+.aff-botao:hover { border-color: var(--lavanda); }
+.aff-botao:focus-visible { outline: none; box-shadow: var(--foco); }
+.aff-botao.is-aberto { border-color: var(--ouro-400); background: var(--roxo-700); }
+.aff-botao.is-apagado { border-bottom-color: var(--roxo-linha); }
+.aff-botao.is-apagado .aff-botao__icone { opacity: .45; filter: grayscale(.6); }
+.aff-botao.is-apagado .aff-botao__nome { color: var(--tinta-3); }
+.aff-botao.is-apagado .aff-botao__selo { visibility: hidden; }
+.aff-botao__icone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--roxo-950);
+  font-size: 18px;
+}
+.aff-botao__icone > img, .aff-botao__icone > span:first-child { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; overflow: hidden; }
+.aff-botao__icone img { object-fit: cover; }
+.aff-botao .aff-botao__selo {
+  position: absolute;
+  right: -8px;
+  bottom: -6px;
+  --c1: var(--aff);
+  --c2: var(--aff);
+  --borda: var(--lavanda-50);
+  --tinta-cristal: var(--roxo-950);
+  width: 20px;
+  height: 20px;
+  border-width: 1.5px;
+}
+.aff-botao .aff-botao__selo b { font-size: 10px; }
+.aff-botao[data-aff="fraqueza"] .aff-botao__selo, .aff-botao[data-aff="sup"] .aff-botao__selo { --tinta-cristal: #fff; }
+.aff-botao__nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-xs)/1.1 var(--f-hud); }
+.aff-botao__ctrl { position: absolute; top: 3px; left: 5px; font: 700 var(--t-xs)/1 var(--f-hud); }
+
+.afinidades.afinidades--faixa { grid-template-columns: minmax(0, 560px); margin-top: var(--e-2); }
+.afinidades--faixa:not(:has(.afinidade:not([hidden]))) { display: none; }
+.afinidade[hidden] { display: none; }
+@media print {
+  .aff-faixa { display: none; }
+  .afinidades--faixa { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+  .afinidades--faixa .afinidade[hidden] { display: grid; }
+}
+
 /* === styles/components/bar.css === */
 /* =========================================================================
    PADRÃO: BARRA SEGMENTADA
@@ -2310,7 +2387,7 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
    .ficha-barra              ferramentas (ficha ativa, validar, imprimir…)
      .ficha-barra__grupo     um grupo de botões
      .ficha-barra__fichas    seletor da ficha ativa
-   .ficha-mais               menu "Mais" (details) · .ficha-mais__menu
+   .ficha-mais               menu "Mais" (details) · .ficha-mais__menu · __secao (título de grupo)
    .ficha-cabeca             retrato + identidade + EXP + defesas
      .ficha-retrato(--card)  moldura do retrato · __moldura · __acoes
      .ficha-ident            nível em cristal, nome, raça e classe
@@ -2387,6 +2464,8 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
   display: grid;
   gap: var(--e-1);
   min-width: 240px;
+  max-height: min(75vh, 620px);
+  overflow-y: auto;
   padding: var(--e-2);
   background: var(--roxo-900);
   border: 1px solid var(--roxo-linha);
@@ -2394,6 +2473,7 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
   box-shadow: var(--sombra-janela);
 }
 .ficha-mais__menu .btn { justify-content: flex-start; }
+.ficha-mais__secao { display: flex; align-items: center; gap: 6px; margin-top: var(--e-1); padding: var(--e-1) var(--e-1) 2px; border-top: 1px solid var(--roxo-linha); font: 700 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-3); text-transform: uppercase; letter-spacing: .04em; }
 
 /* ---- Cabeça ---- */
 .ficha-cabeca {
@@ -2485,11 +2565,62 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
   border-radius: var(--r-1);
 }
 .vital__topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); }
-.vital__ctrl { display: flex; align-items: center; gap: var(--e-1); }
 .vital__entrada { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 2px var(--e-1); font-family: var(--f-hud); font-size: var(--t-num); }
-.vital__passo { min-width: 44px; padding-inline: var(--e-2); }
-.vital__passo--menos { color: #ffc2c8; }
-.vital__barra-sep { color: var(--tinta-3); font-weight: 700; }
+
+/* Número clicável + barra: abrem o ajuste */
+.vital__abrir {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 2px var(--e-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
+}
+.vital__abrir .ico { color: var(--tinta-3); width: .95em; height: .95em; }
+.vital__abrir:hover, .vital__abrir[aria-expanded="true"] { border-color: var(--roxo-linha); background: var(--roxo-900); }
+.vital__abrir:hover .ico, .vital__abrir[aria-expanded="true"] .ico { color: var(--ouro-400); }
+.vital__abrir:focus-visible { outline: none; box-shadow: var(--foco); }
+.vital--extra .vital__abrir { margin-left: auto; }
+.vital__barra { cursor: pointer; border-radius: var(--r-1); }
+.vital__barra:hover { filter: brightness(1.12); }
+
+/* Ajuste (popover em linha, abaixo da barra) */
+.vital__pop {
+  display: grid;
+  gap: var(--e-2);
+  margin-top: 2px;
+  padding: var(--e-2);
+  border: 1px solid var(--roxo-linha);
+  border-radius: var(--r-1);
+  background: var(--roxo-950);
+}
+.vital__pop[hidden] { display: none; }
+.vital__modos { display: grid; grid-template-columns: minmax(64px, 1fr) repeat(3, auto); gap: var(--e-1); align-items: center; }
+.vital__qtd { min-height: 36px; padding: 2px var(--e-1); font-family: var(--f-hud); font-size: var(--t-num); text-align: center; }
+.vital__modo { min-height: 36px; }
+.vital__modo--dano { color: #ffc2c8; }
+.vital__modo--cura { color: var(--sucesso); }
+.vital__chips { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.vital__chip {
+  flex: 1 1 0;
+  min-width: 40px;
+  min-height: 32px;
+  border: 1px solid var(--roxo-linha);
+  border-radius: 999px;
+  background: var(--roxo-800);
+  color: var(--tinta);
+  font: 700 var(--t-sm)/1 var(--f-hud);
+  cursor: pointer;
+}
+.vital__chip--menos { color: #ffc2c8; }
+.vital__chip:hover { border-color: var(--ouro-400); }
+.vital__chip:focus-visible { outline: none; box-shadow: var(--foco); }
+.vital__max { display: flex; align-items: center; gap: var(--e-2); color: var(--tinta-2); font: 700 var(--t-xs)/1 var(--f-hud); text-transform: uppercase; letter-spacing: .04em; }
+.vital__max .vital__entrada { flex: 0 1 120px; }
 .vital__nome {
   flex: 1;
   min-width: 0;
@@ -2578,7 +2709,6 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 .social__nome { font: 600 var(--t-sm)/1.2 var(--f-hud); color: var(--tinta); }
 
 /* ---- Afinidades ---- */
-.ficha-afinidades .afinidades { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .ficha-afinidades__sup { margin-top: var(--e-2); }
 .ficha-fisico { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); margin: var(--e-3) 0 0; font-size: var(--t-xs); color: var(--tinta-3); }
 .ficha-superior { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); width: 100%; }
@@ -2812,7 +2942,6 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 @media (max-width: 1100px) {
   .ficha-colunas--pericias { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
   .ficha-status { grid-template-columns: minmax(0, 1fr); }
-  .ficha-afinidades .afinidades { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
 }
 @media (max-width: 760px) {
   .ficha-cabeca { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
@@ -3292,7 +3421,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
      __topo __icone __titulo  faixa de título
      __imagem                imagem do registro (mesma altura da prévia do editor)
      __texto __capitulo __sub __resumo
-     __rodape __contas __ler __mestre (✏️ 📦 🗑️ do Mestre)
+     __rodape __contas __mestre (rodapé só quando há o que mostrar) (✏️ 📦 🗑️ do Mestre)
    .livro-grupo(__titulo)    grupo de uma subcategoria
    .livro-conta              "N registros encontrados" (busca)
    .livro-aviso              página em branco / busca vazia · __icone __titulo __texto
@@ -3309,7 +3438,10 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
    ========================================================================= */
 
 /* ---- Lista ---- */
-.verbetes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--e-4); }
+/* auto-fit: grupos com 1–2 registros esticam os cartões em vez de deixar trilhas vazias;
+   o teto evita um cartão sozinho com linha de texto longa demais. */
+.verbetes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--e-4); }
+.verbetes > .verbete { max-width: 760px; }
 .verbete {
   display: flex;
   flex-direction: column;
@@ -3369,8 +3501,6 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
   border-top: 1px solid var(--roxo-linha);
 }
 .verbete__contas { display: flex; flex-wrap: wrap; gap: var(--e-1); }
-.verbete__ler { font: 700 var(--t-xs)/1 var(--f-hud); color: var(--tinta-3); }
-.verbete:hover .verbete__ler { color: var(--ouro-300); }
 .verbete__mestre { display: flex; gap: var(--e-1); }
 
 .livro-grupo { display: grid; gap: var(--e-3); margin-bottom: var(--e-5); }
@@ -9408,7 +9538,7 @@ window.BW = {
 //   BW.ui.c.Atributo({ sigla, valor, base, teto })        linha "FOR [21] ▮▮▮▮"
 //   BW.ui.c.Cristal({ texto, tam, tom })                  losango com valor
 //   BW.ui.c.Cristais({ valor, min, max, acao, arg })      fileira de Controle Elemental
-//   BW.ui.c.Afinidades({ elementos, editavel })           tabela de afinidades (sempre aberta)
+//   BW.ui.c.Afinidades({ elementos, editavel, faixa })    tabela de afinidades (sempre à vista; faixa = modo compacto)
 //   BW.ui.c.Chip({ texto, tom })                          etiqueta
 //   BW.ui.c.Icone(icone, reserva)                         emoji, imagem ou HTML pronto
 // =========================================================================
@@ -9493,7 +9623,28 @@ window.BW = {
   // editavel: { acaoControle, acaoAfinidade } — os cristais e a afinidade viram controles;
   //           data-arg leva a "chave" do elemento. "extra" (HTML pronto) entra no pé do cartão.
 // legenda: false esconde a legenda da escala (quando já há outra tabela acima).
-  C.Afinidades = ({ elementos = [], min = -2, max = 4, editavel = null, legenda = true } = {}) => html`<div class="afinidades">
+// faixa: { grupo, aberta, acao } — modo compacto: uma fileira de botões (ícone, selo, controle;
+//        Neutro sem controle fica apagado) e só o cartão do elemento tocado aberto embaixo.
+//        Os cartões continuam no HTML (ocultos), com os mesmos controles.
+  const sinalCtrl = n => (n > 0 ? '+' : '') + n;
+  const ctrlNum = e => (e.controle === null || e.controle === undefined ? null : Number(e.controle) || 0);
+  const botaoFaixa = (e, faixa) => {
+    const nomeAff = AFF[e.afinidade] ? e.afinidade : 'Neutro';
+    const a = AFF[nomeAff];
+    const c = ctrlNum(e);
+    const aberto = faixa.aberta === e.chave;
+    const apagado = a.chave === 'neutro' && !c;
+    return html`<button type="button" class="aff-botao${aberto ? ' is-aberto' : ''}${apagado ? ' is-apagado' : ''}" data-aff="${a.chave}"
+        data-acao="${faixa.acao}" data-arg="${faixa.grupo}|${e.chave}" aria-expanded="${aberto}" aria-controls="aff-${faixa.grupo}-${e.chave}"
+        title="${e.nome}: ${nomeAff} — ${a.efeito}${c ? ` · Controle ${sinalCtrl(c)}` : ''}">
+      <span class="aff-botao__icone">${C.Icone(e.icone)}<span class="cristal aff-botao__selo"><b>${a.sigla}</b></span></span>
+      <span class="aff-botao__nome">${e.nome}</span>
+      ${c ? html`<span class="aff-botao__ctrl" style="color:${COR_CTRL[Math.max(-2, Math.min(4, c))]}">${sinalCtrl(c)}</span>` : ''}
+    </button>`;
+  };
+  C.Afinidades = ({ elementos = [], min = -2, max = 4, editavel = null, legenda = true, faixa = null } = {}) => html`${faixa ? html`<div class="aff-faixa" role="group" aria-label="Afinidades: toque num elemento para ver e editar">
+      ${elementos.map(e => botaoFaixa(e, faixa))}
+    </div>` : ''}<div class="afinidades${faixa ? ' afinidades--faixa' : ''}">
       ${elementos.map(e => {
         const nomeAff = AFF[e.afinidade] ? e.afinidade : 'Neutro';
         const a = AFF[nomeAff];
@@ -9505,7 +9656,7 @@ window.BW = {
         const ctrl = e.controle === null || e.controle === undefined
           ? html`<span class="afinidade__sem">Sem Controle (só afinidade)</span>`
           : C.Cristais({ valor: e.controle, min, max, acao: editavel ? editavel.acaoControle : '', arg: e.chave });
-        return html`<div class="afinidade" data-aff="${a.chave}">
+        return html`<div class="afinidade" data-aff="${a.chave}" ${faixa ? html`id="aff-${faixa.grupo}-${e.chave}" ${faixa.aberta === e.chave ? '' : 'hidden'}` : ''}>
           <span class="afinidade__icone">${C.Icone(e.icone)}</span>
           <span class="afinidade__nome">${e.nome}</span>
           ${nivel}
@@ -10532,30 +10683,32 @@ window.BW = {
   }
 
   // ---- Barra de ferramentas ----
+  // À vista: ficha ativa, Desfazer/Refazer e Mesa. O resto fica no "Mais".
+  // Validar sai do menu (ao lado da ficha) só quando a ficha tem erro ou atenção.
   function barraFerramentas(s) {
+    const temValidador = typeof renderValidatorBadge === 'function';
+    const problemas = temValidador ? BW.telas.paineis.problemas(s) : 0;
     return html`<div class="ficha-barra no-print">
       <div class="ficha-barra__grupo">
         <select id="sheet-slot-selector" class="entrada ficha-barra__fichas" aria-label="Ficha ativa" data-acao-mudar="ficha.trocar">
           ${sheetsStore.sheets.map(slot => html`<option value="${slot.id}" ${slot.id === sheetsStore.activeId ? 'selected' : ''}>${slot.data?.info?.name || 'Sem Nome'} (Nv ${slot.data?.info?.level || 1})</option>`)}
         </select>
-        <button type="button" class="btn btn--pequeno" data-acao="ficha.fichas">${BW.ui.icone('pasta')} Fichas (${sheetsStore.sheets.length})</button>
-        ${typeof renderValidatorBadge === 'function' ? cru(renderValidatorBadge(s)) : ''}
+        ${problemas ? BW.telas.paineis.seloValidador(s) : ''}
         ${typeof renderUndoButtonsHTML === 'function' ? cru(renderUndoButtonsHTML()) : ''}
       </div>
       <div class="ficha-barra__grupo">
         <button type="button" class="btn btn--pequeno" data-acao="ficha.mesa" title="Ficha enxuta para jogar pelo celular">${BW.ui.icone('celular')} Mesa</button>
         <details class="ficha-mais">
-          <summary class="btn btn--pequeno" title="Ficha em A4 para imprimir ou salvar em PDF">${BW.ui.icone('impressora')} Imprimir</summary>
+          <summary class="btn btn--pequeno" title="Fichas, validar, imprimir, Roll20, criar e arquivos">☰ Mais</summary>
           <div class="ficha-mais__menu">
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.fichas">${BW.ui.icone('pasta')} Fichas (${sheetsStore.sheets.length})</button>
+            ${temValidador && !problemas ? BW.telas.paineis.seloValidador(s, 'btn--bloco') : ''}
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.roll20" title="Macros prontas para o Roll20">${BW.ui.icone('dados')} Roll20</button>
+            <span class="ficha-mais__secao" title="Ficha em A4 para imprimir ou salvar em PDF">${BW.ui.icone('impressora')} Imprimir</span>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="cheia" title="Tudo como está na ficha agora">${BW.ui.icone('nota')} Ficha completa</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="maximos" title="Máximos, atributos e listas preenchidos; HP/MP/PA atuais, EXP e anotações em branco para o lápis">${BW.ui.icone('lapis')} Mesa: só valores máximos</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="branca" title="Estrutura completa e vazia, para preencher à mão">⬜ Ficha em branco</button>
-          </div>
-        </details>
-        <button type="button" class="btn btn--pequeno" data-acao="ficha.roll20" title="Macros prontas para o Roll20">${BW.ui.icone('dados')} Roll20</button>
-        <details class="ficha-mais">
-          <summary class="btn btn--pequeno">☰ Mais</summary>
-          <div class="ficha-mais__menu">
+            <span class="ficha-mais__secao">Criar e arquivos</span>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.wizard">${BW.ui.icone('personagem')} Wizard de Criação</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.gerar">${BW.ui.icone('dados')} Gerar Personagem</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.simular">${BW.ui.icone('alvo')} Simular Rolagens &amp; Dano</button>
@@ -10623,40 +10776,54 @@ window.BW = {
   }
 
   // ---- Vitais (HP, MP, PA, barras extras, Porta da Morte, efeitos) ----
-  function vital({ tipo, rotulo, cur, max, passos, chaveCur, chaveMax }) {
-    return html`<div class="vital vital--${tipo}">
+  // Toque na barra (ou no número) abre o ajuste: quantidade + Dano / Cura / Definir,
+  // atalhos rápidos e o máximo. Tudo passa por adjustSheetVital / adjustSheetExtraBar
+  // (Porta da Morte, limites e gravação continuam lá).
+  function ajusteVital({ alvo, rotulo, max, chips, acaoPasso, prefixo, maxAcao, maxArg }) {
+    return html`<div class="vital__pop no-print" id="vital-pop-${alvo}" hidden>
+      <div class="vital__modos">
+        <input class="entrada entrada--num vital__qtd bw-no-step" type="number" min="0" inputmode="numeric" placeholder="Qtd." aria-label="Quantidade de ${rotulo}" data-vital-qtd>
+        <button type="button" class="btn btn--pequeno vital__modo vital__modo--dano" data-acao="ficha.vitalAplicar" data-arg="${alvo}|dano">Dano</button>
+        <button type="button" class="btn btn--pequeno vital__modo vital__modo--cura" data-acao="ficha.vitalAplicar" data-arg="${alvo}|cura">Cura</button>
+        <button type="button" class="btn btn--pequeno vital__modo" data-acao="ficha.vitalAplicar" data-arg="${alvo}|definir">Definir</button>
+      </div>
+      <div class="vital__chips">
+        ${chips.map(p => html`<button type="button" class="vital__chip${p < 0 ? ' vital__chip--menos' : ''}" data-acao="${acaoPasso}" data-arg="${prefixo}|${p}">${p > 0 ? '+' + p : p}</button>`)}
+      </div>
+      <label class="vital__max"><span>Máximo</span>
+        <input class="entrada entrada--num vital__entrada bw-no-step" type="number" min="0" value="${max}" aria-label="${rotulo} máximo" data-acao-digitar="${maxAcao}" data-arg="${maxArg}">
+      </label>
+    </div>`;
+  }
+
+  function vital({ tipo, rotulo, cur, max, chips, chaveMax }) {
+    return html`<div class="vital vital--${tipo}" data-vital="${tipo}">
       <div class="vital__topo">
         <span class="rotulo">${rotulo}</span>
-        <span class="medidor__num" id="vital-label-${tipo}">${cur}/${max}</span>
+        <button type="button" class="vital__abrir" data-acao="ficha.vitalPop" data-arg="${tipo}" aria-expanded="false" aria-controls="vital-pop-${tipo}" title="Ajustar ${rotulo}">
+          <span class="medidor__num" id="vital-label-${tipo}">${cur}/${max}</span>${BW.ui.icone('lapis')}
+        </button>
       </div>
-      ${C.Barra({ atual: cur, max, tipo, id: `vital-bar-${tipo}` })}
-      <div class="vital__ctrl">
-        ${passos.filter(p => p < 0).map(p => html`<button type="button" class="btn btn--pequeno vital__passo vital__passo--menos no-print" data-acao="ficha.vital" data-arg="${tipo}|${p}">${p}</button>`)}
-        <input class="entrada entrada--num vital__entrada" id="input-${tipo}Cur" type="number" min="0" value="${cur}" aria-label="${rotulo} atual" data-acao-digitar="ficha.numero" data-arg="${chaveCur}">
-        <span class="vital__barra-sep">/</span>
-        <input class="entrada entrada--num vital__entrada" type="number" value="${max}" aria-label="${rotulo} máximo" data-acao-digitar="ficha.numero" data-arg="${chaveMax}">
-        ${passos.filter(p => p > 0).map(p => html`<button type="button" class="btn btn--pequeno vital__passo no-print" data-acao="ficha.vital" data-arg="${tipo}|${p}">+${p}</button>`)}
-      </div>
+      <div class="vital__barra" data-acao="ficha.vitalPop" data-arg="${tipo}">${C.Barra({ atual: cur, max, tipo, id: `vital-bar-${tipo}` })}</div>
+      ${ajusteVital({ alvo: tipo, rotulo, max, chips, acaoPasso: 'ficha.vital', prefixo: tipo, maxAcao: 'ficha.numero', maxArg: chaveMax })}
     </div>`;
   }
 
   function barraExtra(bar, i) {
-    return html`<div class="vital vital--extra" data-cor="${bar.color || 'emerald'}">
+    const nome = bar.name || 'Barra';
+    return html`<div class="vital vital--extra" data-cor="${bar.color || 'emerald'}" data-vital="x${i}">
       <div class="vital__topo">
         <input class="vital__nome" type="text" value="${bar.name || ''}" placeholder="Ex: ATP, Fúria…" aria-label="Nome da barra" data-acao-digitar="ficha.extraTexto" data-arg="${i}">
         <select class="vital__cor no-print" aria-label="Cor da barra" data-acao-mudar="ficha.extraCor" data-arg="${i}">
           ${CORES_EXTRA.map(([v, n]) => html`<option value="${v}" ${bar.color === v ? 'selected' : ''}>${n}</option>`)}
         </select>
+        <button type="button" class="vital__abrir" data-acao="ficha.vitalPop" data-arg="x${i}" aria-expanded="false" aria-controls="vital-pop-x${i}" title="Ajustar ${nome}">
+          <span class="medidor__num" id="vital-label-extra-${i}">${num(bar.cur)}/${num(bar.max)}</span>${BW.ui.icone('lapis')}
+        </button>
         <button type="button" class="btn btn--pequeno btn--fantasma no-print" data-acao="ficha.extraRemover" data-arg="${i}" aria-label="Remover barra">✕</button>
       </div>
-      ${C.Barra({ atual: bar.cur, max: bar.max, id: `vital-bar-extra-${i}` })}
-      <div class="vital__ctrl">
-        ${[-2, -1].map(p => html`<button type="button" class="btn btn--pequeno vital__passo vital__passo--menos no-print" data-acao="ficha.extra" data-arg="${i}|${p}">${p}</button>`)}
-        <input class="entrada entrada--num vital__entrada" id="input-extraCur-${i}" type="number" value="${num(bar.cur)}" aria-label="Valor atual" data-acao-digitar="ficha.extraNum" data-arg="${i}|cur">
-        <span class="vital__barra-sep">/</span>
-        <input class="entrada entrada--num vital__entrada" type="number" value="${num(bar.max)}" aria-label="Valor máximo" data-acao-digitar="ficha.extraNum" data-arg="${i}|max">
-        ${[1, 2].map(p => html`<button type="button" class="btn btn--pequeno vital__passo no-print" data-acao="ficha.extra" data-arg="${i}|${p}">+${p}</button>`)}
-      </div>
+      <div class="vital__barra" data-acao="ficha.vitalPop" data-arg="x${i}">${C.Barra({ atual: bar.cur, max: bar.max, id: `vital-bar-extra-${i}` })}</div>
+      ${ajusteVital({ alvo: 'x' + i, rotulo: nome, max: num(bar.max), chips: [-2, -1, 1, 2], acaoPasso: 'ficha.extra', prefixo: i, maxAcao: 'ficha.extraNum', maxArg: i + '|max' })}
     </div>`;
   }
 
@@ -10670,9 +10837,9 @@ window.BW = {
         </span>
       </h3>
       <div class="janela__corpo ficha-vitais__corpo">
-        ${vital({ tipo: 'hp', rotulo: 'HP', cur: v.hpCur, max: v.hpMax, passos: [-5, -1, 1, 5], chaveCur: 'vitals.hpCur', chaveMax: 'vitals.hpMax' })}
-        ${vital({ tipo: 'mp', rotulo: 'MP', cur: v.mpCur, max: v.mpMax, passos: [-5, -1, 1, 5], chaveCur: 'vitals.mpCur', chaveMax: 'vitals.mpMax' })}
-        ${vital({ tipo: 'pa', rotulo: 'PA', cur: v.paCur, max: v.paMax, passos: [-2, -1, 1, 2], chaveCur: 'vitals.paCur', chaveMax: 'vitals.paMax' })}
+        ${vital({ tipo: 'hp', rotulo: 'HP', cur: v.hpCur, max: v.hpMax, chips: [-10, -5, -1, 1, 5, 10], chaveMax: 'vitals.hpMax' })}
+        ${vital({ tipo: 'mp', rotulo: 'MP', cur: v.mpCur, max: v.mpMax, chips: [-10, -5, -1, 1, 5, 10], chaveMax: 'vitals.mpMax' })}
+        ${vital({ tipo: 'pa', rotulo: 'PA', cur: v.paCur, max: v.paMax, chips: [-2, -1, 1, 2], chaveMax: 'vitals.paMax' })}
         <div class="vital__pa">
           ${campo('PA Inicial', numero('vitals.paInit', v.paInit))}
           ${campo('PA Regen', numero('vitals.paRegen', v.paRegen))}
@@ -10716,7 +10883,8 @@ window.BW = {
     </section>`;
   }
 
-  // ---- Afinidades (sempre aberta) ----
+  // ---- Afinidades (faixa sempre à vista; o elemento tocado abre o cartão) ----
+  const affAberta = { base: null, sup: null };
   function afinidades(s) {
     const comFisico = BW.core.temAfinidadeFisica(s);
     const lista = comFisico ? [...BASE_ELEMENTS_LIST, { id: 'fisico', name: 'Físico', physical: true }] : BASE_ELEMENTS_LIST;
@@ -10754,16 +10922,17 @@ window.BW = {
       </div>`
     }));
     const editavel = { acaoControle: 'ficha.controle', acaoAfinidade: 'ficha.afinidade' };
+    const faixa = grupo => ({ grupo, aberta: affAberta[grupo], acao: 'ficha.afinidadeVer' });
     return html`<section id="sheet-sec-elements" class="janela ficha-afinidades">
       <h3 class="janela__titulo">Afinidades &amp; Controle Elemental</h3>
       <div class="janela__corpo">
-        ${C.Afinidades({ elementos: base, editavel })}
+        ${C.Afinidades({ elementos: base, editavel, faixa: faixa('base') })}
         ${comFisico ? '' : html`<p class="ficha-fisico no-print"><button type="button" class="btn btn--pequeno" data-acao="ficha.fisicoNovo">＋ Afinidade Física</button> <span>Rara: só se a raça, uma habilidade ou o Mestre der resistência ou fraqueza a dano físico.</span></p>`}
         <div class="ficha-afinidades__sup">
           <h4 class="ficha-subtitulo">Elementos Superiores &amp; Fusões
             <button type="button" class="btn btn--pequeno no-print" data-acao="ficha.supNovo">＋ Adicionar</button>
           </h4>
-          ${sup.length ? C.Afinidades({ elementos: sup, editavel, legenda: false }) : html`<p class="ficha-vazio">Nenhum elemento superior cadastrado.</p>`}
+          ${sup.length ? C.Afinidades({ elementos: sup, editavel, legenda: false, faixa: faixa('sup') }) : html`<p class="ficha-vazio">Nenhum elemento superior cadastrado.</p>`}
         </div>
       </div>
     </section>`;
@@ -11026,6 +11195,48 @@ window.BW = {
   A('ficha.autoPA', () => autoCalculateSheetDerivedStats());
   A('ficha.extraNova', () => addSheetExtraBar());
   A('ficha.extra', arg => { const [i, d] = par(arg); adjustSheetExtraBar(Number(i), d); });
+
+  // Ajuste das barras (popover): um aberto por vez; fecha com Esc ou clique fora
+  const fecharAjustes = exceto => document.querySelectorAll('.vital__pop:not([hidden])').forEach(p => {
+    if (p === exceto) return;
+    p.hidden = true;
+    document.querySelectorAll(`[aria-controls="${p.id}"]`).forEach(b => b.setAttribute('aria-expanded', 'false'));
+  });
+  A('ficha.vitalPop', alvo => {
+    const pop = $(`vital-pop-${alvo}`);
+    if (!pop) return;
+    fecharAjustes(pop);
+    pop.hidden = !pop.hidden;
+    document.querySelectorAll(`[aria-controls="${pop.id}"]`).forEach(b => b.setAttribute('aria-expanded', String(!pop.hidden)));
+    if (!pop.hidden) pop.querySelector('[data-vital-qtd]').focus({ preventScroll: true });
+  });
+  const vitalAtual = alvo => alvo[0] === 'x'
+    ? Number(playerSheet.vitals.extraBars?.[Number(alvo.slice(1))]?.cur) || 0
+    : Number(playerSheet.vitals[alvo + 'Cur']) || 0;
+  const vitalSomar = (alvo, d) => alvo[0] === 'x' ? adjustSheetExtraBar(Number(alvo.slice(1)), d) : adjustSheetVital(alvo, d);
+  A('ficha.vitalAplicar', arg => {
+    const [alvo, modo] = String(arg).split('|');
+    const pop = $(`vital-pop-${alvo}`);
+    const caixa = pop && pop.querySelector('[data-vital-qtd]');
+    const qtd = Math.abs(Number(caixa && caixa.value));
+    if (!caixa || caixa.value === '' || !Number.isFinite(qtd)) { if (caixa) caixa.focus(); return; }
+    const d = modo === 'dano' ? -qtd : modo === 'cura' ? qtd : qtd - vitalAtual(alvo);
+    if (d) vitalSomar(alvo, d);
+    caixa.value = '';
+    caixa.focus({ preventScroll: true });
+  });
+  document.addEventListener('click', ev => {
+    if (!ev.target.closest('.vital__pop, [data-acao="ficha.vitalPop"]')) fecharAjustes(null);
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Escape') return;
+    const aberto = document.querySelector('.vital__pop:not([hidden])');
+    if (!aberto) return;
+    ev.stopPropagation();
+    fecharAjustes(null);
+    const b = document.querySelector(`.vital__abrir[aria-controls="${aberto.id}"]`);
+    if (b) b.focus({ preventScroll: true });
+  }, true);
   A('ficha.extraTexto', (i, el) => updateSheetExtraBar(Number(i), 'name', el.value));
   A('ficha.extraNum', (arg, el) => { const [i, prop] = arg.split('|'); updateSheetExtraBar(Number(i), prop, Number(el.value)); });
   A('ficha.extraCor', (i, el) => { updateSheetExtraBar(Number(i), 'color', el.value); renderCharacterSheetView(); });
@@ -11041,6 +11252,20 @@ window.BW = {
   A('ficha.rolarSocial', k => {
     const nome = (SOCIAIS.find(x => x[0] === k) || [k, k])[1];
     quickRollSocial(nome, Number(playerSheet.social[k] ?? 0));
+  });
+
+  // Faixa de afinidades: toca → abre o cartão do elemento; toca de novo → fecha (sem redesenhar)
+  A('ficha.afinidadeVer', arg => {
+    const i = String(arg).indexOf('|');
+    const grupo = arg.slice(0, i), chave = arg.slice(i + 1);
+    affAberta[grupo] = affAberta[grupo] === chave ? null : chave;
+    document.querySelectorAll(`.aff-botao[data-arg^="${grupo}|"]`).forEach(b => {
+      const sim = b.dataset.arg === `${grupo}|${affAberta[grupo]}`;
+      b.classList.toggle('is-aberto', sim);
+      b.setAttribute('aria-expanded', String(sim));
+      const cartao = $(b.getAttribute('aria-controls'));
+      if (cartao) cartao.hidden = !sim;
+    });
   });
 
   // Afinidades e Controle Elemental (elementos básicos e superiores "sup:i")
@@ -12473,11 +12698,10 @@ h2 span { color: var(--ouro); }
           <span class="verbete__resumo">${item.summary || ''}</span>
         </span>
       </button>
-      <div class="verbete__rodape">
+      ${nHab || nSub || isGMMode ? html`<div class="verbete__rodape">
         <span class="verbete__contas">
           ${nHab ? html`<span class="chip">✦ ${nHab} habilidade${nHab > 1 ? 's' : ''}</span>` : ''}
           ${nSub ? html`<span class="chip chip--ouro">${BW.ui.icone('raca')} ${nSub} sub-raça${nSub > 1 ? 's' : ''}</span>` : ''}
-          ${!nHab && !nSub ? html`<span class="verbete__ler">Ler →</span>` : ''}
         </span>
         ${isGMMode ? html`<span class="verbete__mestre no-print">
           <button type="button" class="btn btn--pequeno btn--icone" data-acao="livro.editar" data-arg="${arg}" title="Editar" aria-label="Editar ${item.title}">${BW.ui.icone('lapis')}</button>
@@ -12485,7 +12709,7 @@ h2 span { color: var(--ouro); }
           <button type="button" class="btn btn--pequeno btn--icone" data-acao="livro.mover" data-arg="${arg}" title="Mover para outro capítulo" aria-label="Mover ${item.title}">${BW.ui.icone('caixa')}</button>
           <button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="livro.apagar" data-arg="${arg}" title="Apagar" aria-label="Apagar ${item.title}">${BW.ui.icone('lixo')}</button>
         </span>` : ''}
-      </div>
+      </div>` : ''}
     </article>`;
   }
 
@@ -15955,7 +16179,8 @@ h2 span { color: var(--ouro); }
 // PAINÉIS DO MENU (padrão .modal por BW.ui.janela)
 //   BW.telas.paineis.info(titulo, corpo)   janela genérica #bw-info-modal (corpo em #bw-info-body)
 //   BW.telas.paineis.validador()           Validador de Ficha (#bw-val-modal)
-//   BW.telas.paineis.seloValidador(s)      botão 🩺 Validar com o selo (barra da Ficha)
+//   BW.telas.paineis.seloValidador(s, cls) botão 🩺 Validar com o selo (barra da Ficha)
+//   BW.telas.paineis.problemas(s)          erros + atenções da ficha (Validar sai do menu quando > 0)
 //   BW.telas.paineis.diagnostico()         corpo do Diagnóstico
 //   BW.telas.paineis.acessibilidade()      corpo das preferências de acessibilidade
 //   BW.telas.paineis.livro()               corpo da Atualização do Livro
@@ -15977,11 +16202,12 @@ h2 span { color: var(--ouro); }
   P.trocarCorpo = trocarCorpo;
 
   // ------------------------------------------------------------------ Validador
-  P.seloValidador = s => {
+  P.problemas = s => { const c = validatorCounts(validateSheet(s)); return c.error + c.warn; };
+  P.seloValidador = (s, cls = '') => {
     const c = validatorCounts(validateSheet(s));
     const ruins = c.error + c.warn;
     const tom = c.error ? 'ruim' : ruins ? 'aviso' : 'bom';
-    return html`<button type="button" class="btn btn--pequeno val-botao" data-tom="${tom}" data-acao="val.abrir" title="Validar a ficha: ${c.error} erro(s), ${c.warn} atenção, ${c.info} pendente(s)">${BW.ui.icone('validar')} Validar${ruins ? html` <span class="val-selo" data-tom="${c.error ? 'ruim' : 'aviso'}">${ruins}</span>` : c.info ? html` <span class="val-selo" data-tom="info">${c.info}</span>` : ' ✓'}</button>`;
+    return html`<button type="button" class="btn btn--pequeno val-botao${cls ? ' ' + cls : ''}" data-tom="${tom}" data-acao="val.abrir" title="Validar a ficha: ${c.error} erro(s), ${c.warn} atenção, ${c.info} pendente(s)">${BW.ui.icone('validar')} Validar${ruins ? html` <span class="val-selo" data-tom="${c.error ? 'ruim' : 'aviso'}">${ruins}</span>` : c.info ? html` <span class="val-selo" data-tom="info">${c.info}</span>` : ' ✓'}</button>`;
   };
 
   P.validador = () => {
@@ -21063,6 +21289,8 @@ function refreshVitalBarsDOM() {
   (s.vitals.extraBars || []).forEach((bar, idx) => {
     const ebBar = document.getElementById(`vital-bar-extra-${idx}`);
     if (ebBar) ebBar.style.width = `${calcPct(bar.cur, bar.max)}%`;
+    const ebLbl = document.getElementById(`vital-label-extra-${idx}`);
+    if (ebLbl) ebLbl.textContent = `${Number(bar.cur) || 0}/${Number(bar.max) || 0}`;
   });
 }
 

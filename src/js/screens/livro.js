@@ -54,11 +54,10 @@
           <span class="verbete__resumo">${item.summary || ''}</span>
         </span>
       </button>
-      <div class="verbete__rodape">
+      ${nHab || nSub || isGMMode ? html`<div class="verbete__rodape">
         <span class="verbete__contas">
           ${nHab ? html`<span class="chip">✦ ${nHab} habilidade${nHab > 1 ? 's' : ''}</span>` : ''}
           ${nSub ? html`<span class="chip chip--ouro">${BW.ui.icone('raca')} ${nSub} sub-raça${nSub > 1 ? 's' : ''}</span>` : ''}
-          ${!nHab && !nSub ? html`<span class="verbete__ler">Ler →</span>` : ''}
         </span>
         ${isGMMode ? html`<span class="verbete__mestre no-print">
           <button type="button" class="btn btn--pequeno btn--icone" data-acao="livro.editar" data-arg="${arg}" title="Editar" aria-label="Editar ${item.title}">${BW.ui.icone('lapis')}</button>
@@ -66,7 +65,7 @@
           <button type="button" class="btn btn--pequeno btn--icone" data-acao="livro.mover" data-arg="${arg}" title="Mover para outro capítulo" aria-label="Mover ${item.title}">${BW.ui.icone('caixa')}</button>
           <button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="livro.apagar" data-arg="${arg}" title="Apagar" aria-label="Apagar ${item.title}">${BW.ui.icone('lixo')}</button>
         </span>` : ''}
-      </div>
+      </div>` : ''}
     </article>`;
   }
 

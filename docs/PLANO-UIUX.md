@@ -14,12 +14,12 @@ Status possíveis: `a fazer`, `em andamento`, `feito`, `feito (com pendência)`.
 
 | # | Item | Status |
 |---|---|---|
-| 1.1 | Ícones únicos no lugar dos emojis da interface | em andamento |
-| 1.2 | Dourado só para o que importa; painéis sem moldura dentro de moldura | em andamento |
-| 1.3 | Barras de HP/MP/PA: tocar abre Dano / Cura / Definir | em andamento |
-| 1.4 | Livro ocupando a largura toda; cartão sem rodapé vazio | em andamento |
-| 1.5 | Afinidades em faixa compacta; Neutro apagado; detalhe ao tocar | em andamento |
-| 1.6 | Barra da Ficha enxuta: seletor + Desfazer; o resto no "Mais" | em andamento |
+| 1.1 | Ícones únicos no lugar dos emojis da interface | feito (com pendência) |
+| 1.2 | Dourado só para o que importa; painéis sem moldura dentro de moldura | feito |
+| 1.3 | Barras de HP/MP/PA: tocar abre Dano / Cura / Definir | feito |
+| 1.4 | Livro ocupando a largura toda; cartão sem rodapé vazio | feito |
+| 1.5 | Afinidades em faixa compacta; Neutro apagado; detalhe ao tocar | feito |
+| 1.6 | Barra da Ficha enxuta: seletor + Desfazer; o resto no "Mais" | feito |
 | 1.7 | Cabeçalho de uma linha; atalhos de teclado numa janela com "?" | a fazer |
 | 1.8 | Abas da Ficha no topo, presas ao rolar | a fazer |
 | 1.9 | Rolagem diz SUCESSO / FALHA / CRÍTICO e não cobre os vitais | a fazer |

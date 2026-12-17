@@ -116,3 +116,80 @@
 }
 .afinidades-legenda span { display: inline-flex; align-items: center; gap: var(--e-2); }
 .afinidades-legenda .cristal { width: 12px; height: 12px; border-width: 1.5px; box-shadow: none; }
+
+/* ---- Modo faixa (Ficha): uma fileira de botões; o tocado abre o cartão embaixo ----
+   .aff-faixa            fileira com um botão por elemento
+     .aff-botao          ícone + selo da afinidade + nome + controle (≠ 0)
+       .is-apagado       Neutro sem controle: não pede atenção
+       .is-aberto        elemento com o cartão aberto
+   .afinidades--faixa    cartões; só o aberto aparece (os outros ficam [hidden]) */
+.aff-faixa {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--e-1);
+}
+.aff-botao {
+  --aff: var(--aff-neutro);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: var(--e-2) 2px var(--e-1);
+  border: 1px solid var(--roxo-linha);
+  border-bottom: 3px solid var(--aff);
+  border-radius: var(--r-1);
+  background: var(--roxo-800);
+  color: var(--tinta);
+  cursor: pointer;
+}
+.aff-botao[data-aff="fraqueza"] { --aff: var(--aff-fraqueza); }
+.aff-botao[data-aff="meia"] { --aff: var(--aff-meia); }
+.aff-botao[data-aff="res"] { --aff: var(--aff-res); }
+.aff-botao[data-aff="sup"] { --aff: var(--aff-sup); }
+.aff-botao[data-aff="nul"] { --aff: var(--aff-nul); }
+.aff-botao[data-aff="abs"] { --aff: var(--aff-abs); }
+.aff-botao:hover { border-color: var(--lavanda); }
+.aff-botao:focus-visible { outline: none; box-shadow: var(--foco); }
+.aff-botao.is-aberto { border-color: var(--ouro-400); background: var(--roxo-700); }
+.aff-botao.is-apagado { border-bottom-color: var(--roxo-linha); }
+.aff-botao.is-apagado .aff-botao__icone { opacity: .45; filter: grayscale(.6); }
+.aff-botao.is-apagado .aff-botao__nome { color: var(--tinta-3); }
+.aff-botao.is-apagado .aff-botao__selo { visibility: hidden; }
+.aff-botao__icone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--roxo-950);
+  font-size: 18px;
+}
+.aff-botao__icone > img, .aff-botao__icone > span:first-child { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; overflow: hidden; }
+.aff-botao__icone img { object-fit: cover; }
+.aff-botao .aff-botao__selo {
+  position: absolute;
+  right: -8px;
+  bottom: -6px;
+  --c1: var(--aff);
+  --c2: var(--aff);
+  --borda: var(--lavanda-50);
+  --tinta-cristal: var(--roxo-950);
+  width: 20px;
+  height: 20px;
+  border-width: 1.5px;
+}
+.aff-botao .aff-botao__selo b { font-size: 10px; }
+.aff-botao[data-aff="fraqueza"] .aff-botao__selo, .aff-botao[data-aff="sup"] .aff-botao__selo { --tinta-cristal: #fff; }
+.aff-botao__nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 var(--t-xs)/1.1 var(--f-hud); }
+.aff-botao__ctrl { position: absolute; top: 3px; left: 5px; font: 700 var(--t-xs)/1 var(--f-hud); }
+
+.afinidades.afinidades--faixa { grid-template-columns: minmax(0, 560px); margin-top: var(--e-2); }
+.afinidades--faixa:not(:has(.afinidade:not([hidden]))) { display: none; }
+.afinidade[hidden] { display: none; }
+@media print {
+  .aff-faixa { display: none; }
+  .afinidades--faixa { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+  .afinidades--faixa .afinidade[hidden] { display: grid; }
+}

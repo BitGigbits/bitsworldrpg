@@ -450,6 +450,8 @@ function refreshVitalBarsDOM() {
   (s.vitals.extraBars || []).forEach((bar, idx) => {
     const ebBar = document.getElementById(`vital-bar-extra-${idx}`);
     if (ebBar) ebBar.style.width = `${calcPct(bar.cur, bar.max)}%`;
+    const ebLbl = document.getElementById(`vital-label-extra-${idx}`);
+    if (ebLbl) ebLbl.textContent = `${Number(bar.cur) || 0}/${Number(bar.max) || 0}`;
   });
 }
 

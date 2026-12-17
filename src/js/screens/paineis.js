@@ -2,7 +2,8 @@
 // PAINÉIS DO MENU (padrão .modal por BW.ui.janela)
 //   BW.telas.paineis.info(titulo, corpo)   janela genérica #bw-info-modal (corpo em #bw-info-body)
 //   BW.telas.paineis.validador()           Validador de Ficha (#bw-val-modal)
-//   BW.telas.paineis.seloValidador(s)      botão 🩺 Validar com o selo (barra da Ficha)
+//   BW.telas.paineis.seloValidador(s, cls) botão 🩺 Validar com o selo (barra da Ficha)
+//   BW.telas.paineis.problemas(s)          erros + atenções da ficha (Validar sai do menu quando > 0)
 //   BW.telas.paineis.diagnostico()         corpo do Diagnóstico
 //   BW.telas.paineis.acessibilidade()      corpo das preferências de acessibilidade
 //   BW.telas.paineis.livro()               corpo da Atualização do Livro
@@ -24,11 +25,12 @@
   P.trocarCorpo = trocarCorpo;
 
   // ------------------------------------------------------------------ Validador
-  P.seloValidador = s => {
+  P.problemas = s => { const c = validatorCounts(validateSheet(s)); return c.error + c.warn; };
+  P.seloValidador = (s, cls = '') => {
     const c = validatorCounts(validateSheet(s));
     const ruins = c.error + c.warn;
     const tom = c.error ? 'ruim' : ruins ? 'aviso' : 'bom';
-    return html`<button type="button" class="btn btn--pequeno val-botao" data-tom="${tom}" data-acao="val.abrir" title="Validar a ficha: ${c.error} erro(s), ${c.warn} atenção, ${c.info} pendente(s)">${BW.ui.icone('validar')} Validar${ruins ? html` <span class="val-selo" data-tom="${c.error ? 'ruim' : 'aviso'}">${ruins}</span>` : c.info ? html` <span class="val-selo" data-tom="info">${c.info}</span>` : ' ✓'}</button>`;
+    return html`<button type="button" class="btn btn--pequeno val-botao${cls ? ' ' + cls : ''}" data-tom="${tom}" data-acao="val.abrir" title="Validar a ficha: ${c.error} erro(s), ${c.warn} atenção, ${c.info} pendente(s)">${BW.ui.icone('validar')} Validar${ruins ? html` <span class="val-selo" data-tom="${c.error ? 'ruim' : 'aviso'}">${ruins}</span>` : c.info ? html` <span class="val-selo" data-tom="info">${c.info}</span>` : ' ✓'}</button>`;
   };
 
   P.validador = () => {

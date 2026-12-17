@@ -69,9 +69,9 @@ const imp = await ev(`(() => {
 check('Mesa (só máximos): máximos e atributos preenchidos', imp.maxFixos, imp);
 check('Mesa (só máximos): HP atual, EXP e anotações em branco (linha para lápis)', imp.maxAtuais, imp);
 check('Ficha em branco sem nenhum valor; os dois modos de mesa no estilo econômico', imp.branca && imp.economico && imp.cheia, imp);
-await ev(`document.querySelector('.ficha-barra details summary[title*="A4"]').click()`); await sleep(100);
+await ev(`document.querySelector('.ficha-barra .ficha-mais > summary').click()`); await sleep(100);
 const menu = await ev(`[...document.querySelectorAll('[data-acao="ficha.imprimir"]')].map(b => b.dataset.arg).join()`);
-check('menu 🖨️ Imprimir com os 3 modos', menu === 'cheia,maximos,branca', menu);
+check('menu Mais com os 3 modos de Imprimir', menu === 'cheia,maximos,branca', menu);
 await ev(`document.querySelector('[data-acao="ficha.imprimir"][data-arg="maximos"]').click()`); await sleep(400);
 const frame = await ev(`(() => { const f = document.getElementById('bw-print-frame'); return f ? f.contentDocument.body.textContent.includes('FICHA PARA A MESA') : false; })()`);
 check('"Mesa: só valores máximos" manda o modo certo para a impressão', frame);

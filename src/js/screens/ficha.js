@@ -58,30 +58,32 @@
   }
 
   // ---- Barra de ferramentas ----
+  // À vista: ficha ativa, Desfazer/Refazer e Mesa. O resto fica no "Mais".
+  // Validar sai do menu (ao lado da ficha) só quando a ficha tem erro ou atenção.
   function barraFerramentas(s) {
+    const temValidador = typeof renderValidatorBadge === 'function';
+    const problemas = temValidador ? BW.telas.paineis.problemas(s) : 0;
     return html`<div class="ficha-barra no-print">
       <div class="ficha-barra__grupo">
         <select id="sheet-slot-selector" class="entrada ficha-barra__fichas" aria-label="Ficha ativa" data-acao-mudar="ficha.trocar">
           ${sheetsStore.sheets.map(slot => html`<option value="${slot.id}" ${slot.id === sheetsStore.activeId ? 'selected' : ''}>${slot.data?.info?.name || 'Sem Nome'} (Nv ${slot.data?.info?.level || 1})</option>`)}
         </select>
-        <button type="button" class="btn btn--pequeno" data-acao="ficha.fichas">${BW.ui.icone('pasta')} Fichas (${sheetsStore.sheets.length})</button>
-        ${typeof renderValidatorBadge === 'function' ? cru(renderValidatorBadge(s)) : ''}
+        ${problemas ? BW.telas.paineis.seloValidador(s) : ''}
         ${typeof renderUndoButtonsHTML === 'function' ? cru(renderUndoButtonsHTML()) : ''}
       </div>
       <div class="ficha-barra__grupo">
         <button type="button" class="btn btn--pequeno" data-acao="ficha.mesa" title="Ficha enxuta para jogar pelo celular">${BW.ui.icone('celular')} Mesa</button>
         <details class="ficha-mais">
-          <summary class="btn btn--pequeno" title="Ficha em A4 para imprimir ou salvar em PDF">${BW.ui.icone('impressora')} Imprimir</summary>
+          <summary class="btn btn--pequeno" title="Fichas, validar, imprimir, Roll20, criar e arquivos">☰ Mais</summary>
           <div class="ficha-mais__menu">
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.fichas">${BW.ui.icone('pasta')} Fichas (${sheetsStore.sheets.length})</button>
+            ${temValidador && !problemas ? BW.telas.paineis.seloValidador(s, 'btn--bloco') : ''}
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.roll20" title="Macros prontas para o Roll20">${BW.ui.icone('dados')} Roll20</button>
+            <span class="ficha-mais__secao" title="Ficha em A4 para imprimir ou salvar em PDF">${BW.ui.icone('impressora')} Imprimir</span>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="cheia" title="Tudo como está na ficha agora">${BW.ui.icone('nota')} Ficha completa</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="maximos" title="Máximos, atributos e listas preenchidos; HP/MP/PA atuais, EXP e anotações em branco para o lápis">${BW.ui.icone('lapis')} Mesa: só valores máximos</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="branca" title="Estrutura completa e vazia, para preencher à mão">⬜ Ficha em branco</button>
-          </div>
-        </details>
-        <button type="button" class="btn btn--pequeno" data-acao="ficha.roll20" title="Macros prontas para o Roll20">${BW.ui.icone('dados')} Roll20</button>
-        <details class="ficha-mais">
-          <summary class="btn btn--pequeno">☰ Mais</summary>
-          <div class="ficha-mais__menu">
+            <span class="ficha-mais__secao">Criar e arquivos</span>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.wizard">${BW.ui.icone('personagem')} Wizard de Criação</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.gerar">${BW.ui.icone('dados')} Gerar Personagem</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.simular">${BW.ui.icone('alvo')} Simular Rolagens &amp; Dano</button>
@@ -149,40 +151,54 @@
   }
 
   // ---- Vitais (HP, MP, PA, barras extras, Porta da Morte, efeitos) ----
-  function vital({ tipo, rotulo, cur, max, passos, chaveCur, chaveMax }) {
-    return html`<div class="vital vital--${tipo}">
+  // Toque na barra (ou no número) abre o ajuste: quantidade + Dano / Cura / Definir,
+  // atalhos rápidos e o máximo. Tudo passa por adjustSheetVital / adjustSheetExtraBar
+  // (Porta da Morte, limites e gravação continuam lá).
+  function ajusteVital({ alvo, rotulo, max, chips, acaoPasso, prefixo, maxAcao, maxArg }) {
+    return html`<div class="vital__pop no-print" id="vital-pop-${alvo}" hidden>
+      <div class="vital__modos">
+        <input class="entrada entrada--num vital__qtd bw-no-step" type="number" min="0" inputmode="numeric" placeholder="Qtd." aria-label="Quantidade de ${rotulo}" data-vital-qtd>
+        <button type="button" class="btn btn--pequeno vital__modo vital__modo--dano" data-acao="ficha.vitalAplicar" data-arg="${alvo}|dano">Dano</button>
+        <button type="button" class="btn btn--pequeno vital__modo vital__modo--cura" data-acao="ficha.vitalAplicar" data-arg="${alvo}|cura">Cura</button>
+        <button type="button" class="btn btn--pequeno vital__modo" data-acao="ficha.vitalAplicar" data-arg="${alvo}|definir">Definir</button>
+      </div>
+      <div class="vital__chips">
+        ${chips.map(p => html`<button type="button" class="vital__chip${p < 0 ? ' vital__chip--menos' : ''}" data-acao="${acaoPasso}" data-arg="${prefixo}|${p}">${p > 0 ? '+' + p : p}</button>`)}
+      </div>
+      <label class="vital__max"><span>Máximo</span>
+        <input class="entrada entrada--num vital__entrada bw-no-step" type="number" min="0" value="${max}" aria-label="${rotulo} máximo" data-acao-digitar="${maxAcao}" data-arg="${maxArg}">
+      </label>
+    </div>`;
+  }
+
+  function vital({ tipo, rotulo, cur, max, chips, chaveMax }) {
+    return html`<div class="vital vital--${tipo}" data-vital="${tipo}">
       <div class="vital__topo">
         <span class="rotulo">${rotulo}</span>
-        <span class="medidor__num" id="vital-label-${tipo}">${cur}/${max}</span>
+        <button type="button" class="vital__abrir" data-acao="ficha.vitalPop" data-arg="${tipo}" aria-expanded="false" aria-controls="vital-pop-${tipo}" title="Ajustar ${rotulo}">
+          <span class="medidor__num" id="vital-label-${tipo}">${cur}/${max}</span>${BW.ui.icone('lapis')}
+        </button>
       </div>
-      ${C.Barra({ atual: cur, max, tipo, id: `vital-bar-${tipo}` })}
-      <div class="vital__ctrl">
-        ${passos.filter(p => p < 0).map(p => html`<button type="button" class="btn btn--pequeno vital__passo vital__passo--menos no-print" data-acao="ficha.vital" data-arg="${tipo}|${p}">${p}</button>`)}
-        <input class="entrada entrada--num vital__entrada" id="input-${tipo}Cur" type="number" min="0" value="${cur}" aria-label="${rotulo} atual" data-acao-digitar="ficha.numero" data-arg="${chaveCur}">
-        <span class="vital__barra-sep">/</span>
-        <input class="entrada entrada--num vital__entrada" type="number" value="${max}" aria-label="${rotulo} máximo" data-acao-digitar="ficha.numero" data-arg="${chaveMax}">
-        ${passos.filter(p => p > 0).map(p => html`<button type="button" class="btn btn--pequeno vital__passo no-print" data-acao="ficha.vital" data-arg="${tipo}|${p}">+${p}</button>`)}
-      </div>
+      <div class="vital__barra" data-acao="ficha.vitalPop" data-arg="${tipo}">${C.Barra({ atual: cur, max, tipo, id: `vital-bar-${tipo}` })}</div>
+      ${ajusteVital({ alvo: tipo, rotulo, max, chips, acaoPasso: 'ficha.vital', prefixo: tipo, maxAcao: 'ficha.numero', maxArg: chaveMax })}
     </div>`;
   }
 
   function barraExtra(bar, i) {
-    return html`<div class="vital vital--extra" data-cor="${bar.color || 'emerald'}">
+    const nome = bar.name || 'Barra';
+    return html`<div class="vital vital--extra" data-cor="${bar.color || 'emerald'}" data-vital="x${i}">
       <div class="vital__topo">
         <input class="vital__nome" type="text" value="${bar.name || ''}" placeholder="Ex: ATP, Fúria…" aria-label="Nome da barra" data-acao-digitar="ficha.extraTexto" data-arg="${i}">
         <select class="vital__cor no-print" aria-label="Cor da barra" data-acao-mudar="ficha.extraCor" data-arg="${i}">
           ${CORES_EXTRA.map(([v, n]) => html`<option value="${v}" ${bar.color === v ? 'selected' : ''}>${n}</option>`)}
         </select>
+        <button type="button" class="vital__abrir" data-acao="ficha.vitalPop" data-arg="x${i}" aria-expanded="false" aria-controls="vital-pop-x${i}" title="Ajustar ${nome}">
+          <span class="medidor__num" id="vital-label-extra-${i}">${num(bar.cur)}/${num(bar.max)}</span>${BW.ui.icone('lapis')}
+        </button>
         <button type="button" class="btn btn--pequeno btn--fantasma no-print" data-acao="ficha.extraRemover" data-arg="${i}" aria-label="Remover barra">✕</button>
       </div>
-      ${C.Barra({ atual: bar.cur, max: bar.max, id: `vital-bar-extra-${i}` })}
-      <div class="vital__ctrl">
-        ${[-2, -1].map(p => html`<button type="button" class="btn btn--pequeno vital__passo vital__passo--menos no-print" data-acao="ficha.extra" data-arg="${i}|${p}">${p}</button>`)}
-        <input class="entrada entrada--num vital__entrada" id="input-extraCur-${i}" type="number" value="${num(bar.cur)}" aria-label="Valor atual" data-acao-digitar="ficha.extraNum" data-arg="${i}|cur">
-        <span class="vital__barra-sep">/</span>
-        <input class="entrada entrada--num vital__entrada" type="number" value="${num(bar.max)}" aria-label="Valor máximo" data-acao-digitar="ficha.extraNum" data-arg="${i}|max">
-        ${[1, 2].map(p => html`<button type="button" class="btn btn--pequeno vital__passo no-print" data-acao="ficha.extra" data-arg="${i}|${p}">+${p}</button>`)}
-      </div>
+      <div class="vital__barra" data-acao="ficha.vitalPop" data-arg="x${i}">${C.Barra({ atual: bar.cur, max: bar.max, id: `vital-bar-extra-${i}` })}</div>
+      ${ajusteVital({ alvo: 'x' + i, rotulo: nome, max: num(bar.max), chips: [-2, -1, 1, 2], acaoPasso: 'ficha.extra', prefixo: i, maxAcao: 'ficha.extraNum', maxArg: i + '|max' })}
     </div>`;
   }
 
@@ -196,9 +212,9 @@
         </span>
       </h3>
       <div class="janela__corpo ficha-vitais__corpo">
-        ${vital({ tipo: 'hp', rotulo: 'HP', cur: v.hpCur, max: v.hpMax, passos: [-5, -1, 1, 5], chaveCur: 'vitals.hpCur', chaveMax: 'vitals.hpMax' })}
-        ${vital({ tipo: 'mp', rotulo: 'MP', cur: v.mpCur, max: v.mpMax, passos: [-5, -1, 1, 5], chaveCur: 'vitals.mpCur', chaveMax: 'vitals.mpMax' })}
-        ${vital({ tipo: 'pa', rotulo: 'PA', cur: v.paCur, max: v.paMax, passos: [-2, -1, 1, 2], chaveCur: 'vitals.paCur', chaveMax: 'vitals.paMax' })}
+        ${vital({ tipo: 'hp', rotulo: 'HP', cur: v.hpCur, max: v.hpMax, chips: [-10, -5, -1, 1, 5, 10], chaveMax: 'vitals.hpMax' })}
+        ${vital({ tipo: 'mp', rotulo: 'MP', cur: v.mpCur, max: v.mpMax, chips: [-10, -5, -1, 1, 5, 10], chaveMax: 'vitals.mpMax' })}
+        ${vital({ tipo: 'pa', rotulo: 'PA', cur: v.paCur, max: v.paMax, chips: [-2, -1, 1, 2], chaveMax: 'vitals.paMax' })}
         <div class="vital__pa">
           ${campo('PA Inicial', numero('vitals.paInit', v.paInit))}
           ${campo('PA Regen', numero('vitals.paRegen', v.paRegen))}
@@ -242,7 +258,8 @@
     </section>`;
   }
 
-  // ---- Afinidades (sempre aberta) ----
+  // ---- Afinidades (faixa sempre à vista; o elemento tocado abre o cartão) ----
+  const affAberta = { base: null, sup: null };
   function afinidades(s) {
     const comFisico = BW.core.temAfinidadeFisica(s);
     const lista = comFisico ? [...BASE_ELEMENTS_LIST, { id: 'fisico', name: 'Físico', physical: true }] : BASE_ELEMENTS_LIST;
@@ -280,16 +297,17 @@
       </div>`
     }));
     const editavel = { acaoControle: 'ficha.controle', acaoAfinidade: 'ficha.afinidade' };
+    const faixa = grupo => ({ grupo, aberta: affAberta[grupo], acao: 'ficha.afinidadeVer' });
     return html`<section id="sheet-sec-elements" class="janela ficha-afinidades">
       <h3 class="janela__titulo">Afinidades &amp; Controle Elemental</h3>
       <div class="janela__corpo">
-        ${C.Afinidades({ elementos: base, editavel })}
+        ${C.Afinidades({ elementos: base, editavel, faixa: faixa('base') })}
         ${comFisico ? '' : html`<p class="ficha-fisico no-print"><button type="button" class="btn btn--pequeno" data-acao="ficha.fisicoNovo">＋ Afinidade Física</button> <span>Rara: só se a raça, uma habilidade ou o Mestre der resistência ou fraqueza a dano físico.</span></p>`}
         <div class="ficha-afinidades__sup">
           <h4 class="ficha-subtitulo">Elementos Superiores &amp; Fusões
             <button type="button" class="btn btn--pequeno no-print" data-acao="ficha.supNovo">＋ Adicionar</button>
           </h4>
-          ${sup.length ? C.Afinidades({ elementos: sup, editavel, legenda: false }) : html`<p class="ficha-vazio">Nenhum elemento superior cadastrado.</p>`}
+          ${sup.length ? C.Afinidades({ elementos: sup, editavel, legenda: false, faixa: faixa('sup') }) : html`<p class="ficha-vazio">Nenhum elemento superior cadastrado.</p>`}
         </div>
       </div>
     </section>`;
@@ -552,6 +570,48 @@
   A('ficha.autoPA', () => autoCalculateSheetDerivedStats());
   A('ficha.extraNova', () => addSheetExtraBar());
   A('ficha.extra', arg => { const [i, d] = par(arg); adjustSheetExtraBar(Number(i), d); });
+
+  // Ajuste das barras (popover): um aberto por vez; fecha com Esc ou clique fora
+  const fecharAjustes = exceto => document.querySelectorAll('.vital__pop:not([hidden])').forEach(p => {
+    if (p === exceto) return;
+    p.hidden = true;
+    document.querySelectorAll(`[aria-controls="${p.id}"]`).forEach(b => b.setAttribute('aria-expanded', 'false'));
+  });
+  A('ficha.vitalPop', alvo => {
+    const pop = $(`vital-pop-${alvo}`);
+    if (!pop) return;
+    fecharAjustes(pop);
+    pop.hidden = !pop.hidden;
+    document.querySelectorAll(`[aria-controls="${pop.id}"]`).forEach(b => b.setAttribute('aria-expanded', String(!pop.hidden)));
+    if (!pop.hidden) pop.querySelector('[data-vital-qtd]').focus({ preventScroll: true });
+  });
+  const vitalAtual = alvo => alvo[0] === 'x'
+    ? Number(playerSheet.vitals.extraBars?.[Number(alvo.slice(1))]?.cur) || 0
+    : Number(playerSheet.vitals[alvo + 'Cur']) || 0;
+  const vitalSomar = (alvo, d) => alvo[0] === 'x' ? adjustSheetExtraBar(Number(alvo.slice(1)), d) : adjustSheetVital(alvo, d);
+  A('ficha.vitalAplicar', arg => {
+    const [alvo, modo] = String(arg).split('|');
+    const pop = $(`vital-pop-${alvo}`);
+    const caixa = pop && pop.querySelector('[data-vital-qtd]');
+    const qtd = Math.abs(Number(caixa && caixa.value));
+    if (!caixa || caixa.value === '' || !Number.isFinite(qtd)) { if (caixa) caixa.focus(); return; }
+    const d = modo === 'dano' ? -qtd : modo === 'cura' ? qtd : qtd - vitalAtual(alvo);
+    if (d) vitalSomar(alvo, d);
+    caixa.value = '';
+    caixa.focus({ preventScroll: true });
+  });
+  document.addEventListener('click', ev => {
+    if (!ev.target.closest('.vital__pop, [data-acao="ficha.vitalPop"]')) fecharAjustes(null);
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Escape') return;
+    const aberto = document.querySelector('.vital__pop:not([hidden])');
+    if (!aberto) return;
+    ev.stopPropagation();
+    fecharAjustes(null);
+    const b = document.querySelector(`.vital__abrir[aria-controls="${aberto.id}"]`);
+    if (b) b.focus({ preventScroll: true });
+  }, true);
   A('ficha.extraTexto', (i, el) => updateSheetExtraBar(Number(i), 'name', el.value));
   A('ficha.extraNum', (arg, el) => { const [i, prop] = arg.split('|'); updateSheetExtraBar(Number(i), prop, Number(el.value)); });
   A('ficha.extraCor', (i, el) => { updateSheetExtraBar(Number(i), 'color', el.value); renderCharacterSheetView(); });
@@ -567,6 +627,20 @@
   A('ficha.rolarSocial', k => {
     const nome = (SOCIAIS.find(x => x[0] === k) || [k, k])[1];
     quickRollSocial(nome, Number(playerSheet.social[k] ?? 0));
+  });
+
+  // Faixa de afinidades: toca → abre o cartão do elemento; toca de novo → fecha (sem redesenhar)
+  A('ficha.afinidadeVer', arg => {
+    const i = String(arg).indexOf('|');
+    const grupo = arg.slice(0, i), chave = arg.slice(i + 1);
+    affAberta[grupo] = affAberta[grupo] === chave ? null : chave;
+    document.querySelectorAll(`.aff-botao[data-arg^="${grupo}|"]`).forEach(b => {
+      const sim = b.dataset.arg === `${grupo}|${affAberta[grupo]}`;
+      b.classList.toggle('is-aberto', sim);
+      b.setAttribute('aria-expanded', String(sim));
+      const cartao = $(b.getAttribute('aria-controls'));
+      if (cartao) cartao.hidden = !sim;
+    });
   });
 
   // Afinidades e Controle Elemental (elementos básicos e superiores "sup:i")

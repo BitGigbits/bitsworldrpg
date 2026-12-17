@@ -38,6 +38,52 @@ const hp = await ev(`(() => {
 })()`);
 check('HP −5 grava, atualiza rótulo e barra sem redesenhar', hp.cur === hp.max - 5 && hp.rotulo === `${hp.cur}/${hp.max}` && hp.largura !== '100%' && hp.mesmaTela, hp);
 
+// Ajuste da barra (popover): Dano / Cura / Definir, atalho, Porta da Morte e fechar fora
+const pop = await ev(`(async () => {
+  const w = () => new Promise(r => setTimeout(r, 60));
+  const v = playerSheet.vitals; v.hpMax = 40; v.hpCur = 40; bwDeathReset(v); savePlayerSheet(); renderCharacterSheetView(); await w();
+  const o = {};
+  document.querySelector('.vital--hp .vital__abrir').click(); await w();
+  o.aberto = !document.getElementById('vital-pop-hp').hidden;
+  const q = document.querySelector('#vital-pop-hp [data-vital-qtd]');
+  q.value = '12'; document.querySelector('[data-arg="hp|dano"]').click(); o.dano = v.hpCur;
+  q.value = '5'; document.querySelector('[data-arg="hp|cura"]').click(); o.cura = v.hpCur;
+  q.value = '7'; document.querySelector('[data-arg="hp|definir"]').click(); o.def = v.hpCur;
+  q.value = '99'; document.querySelector('[data-arg="hp|dano"]').click(); o.morte = v.deathState; o.zero = v.hpCur;
+  o.rotulo = document.getElementById('vital-label-hp').textContent;
+  document.querySelector('.vital--mp .vital__barra').click(); await w();
+  o.trocou = document.getElementById('vital-pop-hp').hidden && !document.getElementById('vital-pop-mp').hidden;
+  document.body.click(); await w(); o.fora = document.getElementById('vital-pop-mp').hidden;
+  return o;
+})()`);
+check('ajuste da barra: Dano/Cura/Definir, Porta da Morte e um aberto por vez',
+  pop.aberto && pop.dano === 28 && pop.cura === 33 && pop.def === 7 && pop.zero === 0 && pop.morte === 'down' && pop.rotulo === '0/40' && pop.trocou && pop.fora, pop);
+
+// Faixa de afinidades: 10 botões, Neutro sem controle apagado; tocar abre e fecha o cartão
+const fx = await ev(`(async () => {
+  renderCharacterSheetView(); await new Promise(r => setTimeout(r, 60));
+  const bs = [...document.querySelectorAll('#sheet-sec-elements .aff-faixa')[0].querySelectorAll('.aff-botao')];
+  const o = { botoes: bs.length, visiveis: [...document.querySelectorAll('#sheet-sec-elements .afinidade')].filter(c => !c.hidden).length };
+  o.apagadosOk = bs.every(b => b.classList.contains('is-apagado') === (b.dataset.aff === 'neutro' && !b.querySelector('.aff-botao__ctrl')));
+  bs[2].click(); const card = document.getElementById(bs[2].getAttribute('aria-controls'));
+  o.abriu = !card.hidden && bs[2].getAttribute('aria-expanded') === 'true';
+  bs[3].click(); o.troca = card.hidden && !document.getElementById(bs[3].getAttribute('aria-controls')).hidden;
+  bs[3].click(); o.fechou = document.getElementById(bs[3].getAttribute('aria-controls')).hidden;
+  return o;
+})()`);
+check('faixa de afinidades: 10 botões, Neutro apagado, toque abre/troca/fecha o cartão', fx.botoes === 10 && fx.visiveis === 0 && fx.apagadosOk && fx.abriu && fx.troca && fx.fechou, fx);
+
+// Barra da Ficha: seletor, Desfazer/Refazer e Mesa à vista; Fichas, Imprimir e Roll20 no Mais
+const barra = await ev(`(() => {
+  const b = document.querySelector('.ficha-barra'); const fora = sel => !!b.querySelector(sel) && !b.querySelector('.ficha-mais__menu ' + sel) || false;
+  const menu = b.querySelector('.ficha-mais__menu');
+  return { seletor: !!b.querySelector('#sheet-slot-selector'), mesa: fora('[data-acao="ficha.mesa"]'),
+    noMais: ['ficha.fichas', 'ficha.roll20', 'ficha.imprimir'].every(a => menu.querySelector('[data-acao="' + a + '"]')),
+    validarFora: !!b.querySelector('.ficha-barra__grupo > [data-acao="val.abrir"]'), problemas: BW.telas.paineis.problemas(playerSheet),
+    validarTotal: b.querySelectorAll('[data-acao="val.abrir"]').length };
+})()`);
+check('barra da Ficha enxuta; Validar fora do menu só com problema', barra.seletor && barra.mesa && barra.noMais && barra.validarTotal === 1 && barra.validarFora === barra.problemas > 0, barra);
+
 // Atributo digitado: MOD do livro e cor pelo sinal
 const atr = await ev(`(() => {
   const inp = document.querySelector('[data-acao-digitar="ficha.atributo"][data-arg="FOR"]');

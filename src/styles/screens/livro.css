@@ -6,7 +6,7 @@
      __topo __icone __titulo  faixa de título
      __imagem                imagem do registro (mesma altura da prévia do editor)
      __texto __capitulo __sub __resumo
-     __rodape __contas __ler __mestre (✏️ 📦 🗑️ do Mestre)
+     __rodape __contas __mestre (rodapé só quando há o que mostrar) (✏️ 📦 🗑️ do Mestre)
    .livro-grupo(__titulo)    grupo de uma subcategoria
    .livro-conta              "N registros encontrados" (busca)
    .livro-aviso              página em branco / busca vazia · __icone __titulo __texto
@@ -23,7 +23,10 @@
    ========================================================================= */
 
 /* ---- Lista ---- */
-.verbetes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--e-4); }
+/* auto-fit: grupos com 1–2 registros esticam os cartões em vez de deixar trilhas vazias;
+   o teto evita um cartão sozinho com linha de texto longa demais. */
+.verbetes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--e-4); }
+.verbetes > .verbete { max-width: 760px; }
 .verbete {
   display: flex;
   flex-direction: column;
@@ -83,8 +86,6 @@
   border-top: 1px solid var(--roxo-linha);
 }
 .verbete__contas { display: flex; flex-wrap: wrap; gap: var(--e-1); }
-.verbete__ler { font: 700 var(--t-xs)/1 var(--f-hud); color: var(--tinta-3); }
-.verbete:hover .verbete__ler { color: var(--ouro-300); }
 .verbete__mestre { display: flex; gap: var(--e-1); }
 
 .livro-grupo { display: grid; gap: var(--e-3); margin-bottom: var(--e-5); }

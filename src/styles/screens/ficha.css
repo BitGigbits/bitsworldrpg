@@ -4,7 +4,7 @@
    .ficha-barra              ferramentas (ficha ativa, validar, imprimir…)
      .ficha-barra__grupo     um grupo de botões
      .ficha-barra__fichas    seletor da ficha ativa
-   .ficha-mais               menu "Mais" (details) · .ficha-mais__menu
+   .ficha-mais               menu "Mais" (details) · .ficha-mais__menu · __secao (título de grupo)
    .ficha-cabeca             retrato + identidade + EXP + defesas
      .ficha-retrato(--card)  moldura do retrato · __moldura · __acoes
      .ficha-ident            nível em cristal, nome, raça e classe
@@ -81,6 +81,8 @@
   display: grid;
   gap: var(--e-1);
   min-width: 240px;
+  max-height: min(75vh, 620px);
+  overflow-y: auto;
   padding: var(--e-2);
   background: var(--roxo-900);
   border: 1px solid var(--roxo-linha);
@@ -88,6 +90,7 @@
   box-shadow: var(--sombra-janela);
 }
 .ficha-mais__menu .btn { justify-content: flex-start; }
+.ficha-mais__secao { display: flex; align-items: center; gap: 6px; margin-top: var(--e-1); padding: var(--e-1) var(--e-1) 2px; border-top: 1px solid var(--roxo-linha); font: 700 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-3); text-transform: uppercase; letter-spacing: .04em; }
 
 /* ---- Cabeça ---- */
 .ficha-cabeca {
@@ -179,11 +182,62 @@
   border-radius: var(--r-1);
 }
 .vital__topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); }
-.vital__ctrl { display: flex; align-items: center; gap: var(--e-1); }
 .vital__entrada { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 2px var(--e-1); font-family: var(--f-hud); font-size: var(--t-num); }
-.vital__passo { min-width: 44px; padding-inline: var(--e-2); }
-.vital__passo--menos { color: #ffc2c8; }
-.vital__barra-sep { color: var(--tinta-3); font-weight: 700; }
+
+/* Número clicável + barra: abrem o ajuste */
+.vital__abrir {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 2px var(--e-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
+}
+.vital__abrir .ico { color: var(--tinta-3); width: .95em; height: .95em; }
+.vital__abrir:hover, .vital__abrir[aria-expanded="true"] { border-color: var(--roxo-linha); background: var(--roxo-900); }
+.vital__abrir:hover .ico, .vital__abrir[aria-expanded="true"] .ico { color: var(--ouro-400); }
+.vital__abrir:focus-visible { outline: none; box-shadow: var(--foco); }
+.vital--extra .vital__abrir { margin-left: auto; }
+.vital__barra { cursor: pointer; border-radius: var(--r-1); }
+.vital__barra:hover { filter: brightness(1.12); }
+
+/* Ajuste (popover em linha, abaixo da barra) */
+.vital__pop {
+  display: grid;
+  gap: var(--e-2);
+  margin-top: 2px;
+  padding: var(--e-2);
+  border: 1px solid var(--roxo-linha);
+  border-radius: var(--r-1);
+  background: var(--roxo-950);
+}
+.vital__pop[hidden] { display: none; }
+.vital__modos { display: grid; grid-template-columns: minmax(64px, 1fr) repeat(3, auto); gap: var(--e-1); align-items: center; }
+.vital__qtd { min-height: 36px; padding: 2px var(--e-1); font-family: var(--f-hud); font-size: var(--t-num); text-align: center; }
+.vital__modo { min-height: 36px; }
+.vital__modo--dano { color: #ffc2c8; }
+.vital__modo--cura { color: var(--sucesso); }
+.vital__chips { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.vital__chip {
+  flex: 1 1 0;
+  min-width: 40px;
+  min-height: 32px;
+  border: 1px solid var(--roxo-linha);
+  border-radius: 999px;
+  background: var(--roxo-800);
+  color: var(--tinta);
+  font: 700 var(--t-sm)/1 var(--f-hud);
+  cursor: pointer;
+}
+.vital__chip--menos { color: #ffc2c8; }
+.vital__chip:hover { border-color: var(--ouro-400); }
+.vital__chip:focus-visible { outline: none; box-shadow: var(--foco); }
+.vital__max { display: flex; align-items: center; gap: var(--e-2); color: var(--tinta-2); font: 700 var(--t-xs)/1 var(--f-hud); text-transform: uppercase; letter-spacing: .04em; }
+.vital__max .vital__entrada { flex: 0 1 120px; }
 .vital__nome {
   flex: 1;
   min-width: 0;
@@ -272,7 +326,6 @@
 .social__nome { font: 600 var(--t-sm)/1.2 var(--f-hud); color: var(--tinta); }
 
 /* ---- Afinidades ---- */
-.ficha-afinidades .afinidades { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .ficha-afinidades__sup { margin-top: var(--e-2); }
 .ficha-fisico { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); margin: var(--e-3) 0 0; font-size: var(--t-xs); color: var(--tinta-3); }
 .ficha-superior { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); width: 100%; }
@@ -506,7 +559,6 @@
 @media (max-width: 1100px) {
   .ficha-colunas--pericias { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
   .ficha-status { grid-template-columns: minmax(0, 1fr); }
-  .ficha-afinidades .afinidades { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
 }
 @media (max-width: 760px) {
   .ficha-cabeca { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
