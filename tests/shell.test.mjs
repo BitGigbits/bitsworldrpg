@@ -36,8 +36,8 @@ check('Simulador acende Jogar', await ev(`currentView === 'SIMULATOR' && documen
 await ev(`(BW.telas.ficha.definirModo('editar'), BW.shell.ir('ficha'), 1)`); await sleep(200);
 
 await ev(`document.querySelector('.medalhao[data-rota="codex"]').click()`); await sleep(300);
-const comp = await ev(`({ aberta: BW.shell.gavetaAberta(), view: currentView, itens: [...document.querySelectorAll('#sections-nav .capitulo')].map(e => e.textContent.trim().split(/\\s+/)[0]) })`);
-check('Códex só abre a gaveta (a Ficha continua no fundo) e lista Livro, Compêndio e Grimório', comp.aberta && comp.view === 'SHEET' && comp.itens.length === await ev(`appData.sections.length`) && await ev(`document.querySelectorAll('#sections-nav .gaveta__bloco-titulo').length`) === 3, comp);
+const comp = await ev(`({ aberta: BW.shell.gavetaAberta(), view: currentView, visivel: document.querySelector('#sections-nav .capitulo')?.getClientRects().length > 0, itens: [...document.querySelectorAll('#sections-nav .capitulo')].map(e => e.textContent.trim().split(/\\s+/)[0]) })`);
+check('Códex só abre a gaveta (a Ficha continua no fundo) e mostra Livro, Compêndio e Grimório', comp.aberta && comp.visivel && comp.view === 'SHEET' && comp.itens.length === await ev(`appData.sections.length`) && await ev(`document.querySelectorAll('#sections-nav .gaveta__bloco-titulo').length`) === 3, comp);
 await ev(`document.querySelector('#sections-nav .capitulo[data-arg="classes"]').click()`); await sleep(300);
 check('escolher o tópico na gaveta abre o capítulo e fecha a gaveta', await ev(`currentView === 'GRIMOIRE' && currentSectionId === 'classes' && !BW.shell.gavetaAberta()`));
 await ev(`document.querySelector('.medalhao[data-rota="codex"]').click()`); await sleep(300);
