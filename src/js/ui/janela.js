@@ -39,7 +39,7 @@
     const caixa = ['modal__caixa', tamanho ? `modal__caixa--${tamanho}` : '', tom ? `modal__caixa--${tom}` : '', classe].filter(Boolean).join(' ');
     m.innerHTML = String(html`<div class="${caixa}">
       <div class="modal__topo">
-        ${icone ? html`<span class="modal__icone" aria-hidden="true">${icone}</span>` : ''}
+        ${icone ? html`<span class="modal__icone" aria-hidden="true">${BW.ui.rotulo(icone)}</span>` : ''}
         <div class="modal__textos">
           <h3 id="${id}-titulo" class="modal__titulo">${titulo}</h3>
           ${sub ? html`<p class="modal__sub">${sub}</p>` : ''}

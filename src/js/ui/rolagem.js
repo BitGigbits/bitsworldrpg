@@ -51,8 +51,8 @@
     const c = e.costs || {};
     const temCusto = !teste && (c.finalPA || c.finalMP || c.finalATP);
     return html`
-      ${e.isCritSuccess ? html`<p class="rolagem__selo" data-tom="ouro">✨ Acerto crítico!</p>` : ''}
-      ${e.isCritFail ? html`<p class="rolagem__selo" data-tom="perigo">💀 Falha crítica!</p>` : ''}
+      ${e.isCritSuccess ? html`<p class="rolagem__selo" data-tom="ouro">${BW.ui.icone('brilho')} Acerto crítico!</p>` : ''}
+      ${e.isCritFail ? html`<p class="rolagem__selo" data-tom="perigo">${BW.ui.icone('caveira')} Falha crítica!</p>` : ''}
       ${e.altInfo ? html`<p class="rolagem__nota">${e.altInfo}</p>` : ''}
       <div class="rolagem__totais">
         <div class="rolagem__total"><span>Teste</span><strong>${e.totalTest}</strong></div>
@@ -64,8 +64,8 @@
         ${teste || !e.dmgBreakdown ? '' : html`<p>${e.dmgBreakdown}</p>`}
       </details>
       <div class="rolagem__acoes">
-        ${temCusto ? html`<button type="button" class="btn btn--pequeno" data-acao="rolagem.custo" title="Desconta da ficha o custo desta ação">⚡ Aplicar custo (${[c.finalPA ? `−${c.finalPA} PA` : '', c.finalMP ? `−${c.finalMP} MP` : '', c.finalATP ? `−${c.finalATP} ATP` : ''].filter(Boolean).join(' ')})</button>` : ''}
-        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="rolagem.simulador">🎲 Abrir no Simulador</button>
+        ${temCusto ? html`<button type="button" class="btn btn--pequeno" data-acao="rolagem.custo" title="Desconta da ficha o custo desta ação">${BW.ui.icone('raio')} Aplicar custo (${[c.finalPA ? `−${c.finalPA} PA` : '', c.finalMP ? `−${c.finalMP} MP` : '', c.finalATP ? `−${c.finalATP} ATP` : ''].filter(Boolean).join(' ')})</button>` : ''}
+        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="rolagem.simulador">${BW.ui.icone('dados')} Abrir no Simulador</button>
       </div>`;
   }
 

@@ -22,7 +22,7 @@
   const tomChance = p => (p === null ? '' : p >= 70 ? 'bom' : p >= 40 ? 'alerta' : 'ruim');
 
   const janela = (titulo, corpo, { acoes = '', tom = '', classe = '', id = '' } = {}) => html`<section class="janela treino-janela ${classe}" ${tom ? html`data-tom="${tom}"` : ''} ${id ? html`id="${id}"` : ''}>
-    <h3 class="janela__titulo"><span>${titulo}</span>${acoes ? html`<span class="janela__acoes">${acoes}</span>` : ''}</h3>
+    <h3 class="janela__titulo"><span>${BW.ui.rotulo(titulo)}</span>${acoes ? html`<span class="janela__acoes">${acoes}</span>` : ''}</h3>
     <div class="janela__corpo">${corpo}</div>
   </section>`;
   const campo = (rotulo, controle, classe = '') => html`<label class="campo ${classe}"><span class="campo__rotulo">${rotulo}</span>${controle}</label>`;
@@ -47,15 +47,15 @@
       ${medidor('Energia', 'energy', en, ie, tomEnergia(en))}
       ${medidor('Humor', 'mood', hu, ih, tomHumor(hu))}
       <div class="treino-estado" data-tom="${lesionado ? 'ruim' : falhas ? 'alerta' : 'normal'}">
-        <span class="treino-estado__textos"><small>Risco de lesão</small><b>${lesionado ? '🏥 Lesionado!' : `${falhas} / 3 falhas`}</b></span>
-        ${falhas > 0 || lesionado ? html`<button type="button" class="btn btn--pequeno" data-acao="treino.curar">🩹 Limpar</button>` : ''}
+        <span class="treino-estado__textos"><small>Risco de lesão</small><b>${lesionado ? BW.ui.rotulo('🏥 Lesionado!') : `${falhas} / 3 falhas`}</b></span>
+        ${falhas > 0 || lesionado ? html`<button type="button" class="btn btn--pequeno" data-acao="treino.curar">${BW.ui.icone('curativo')} Limpar</button>` : ''}
       </div>
       <div class="treino-estado" title="Zera ao dormir (Descanso Longo)">
-        <span class="treino-estado__textos"><small>Hoje</small><b>☕ Pausas ${Math.min(TRAIN_PAUSE_RECOVERIES_PER_DAY, Number(s.vitals.pauseRecoveriesToday) || 0)}/${TRAIN_PAUSE_RECOVERIES_PER_DAY} · ❌ Falhas ${Number(s.vitals.trainingFailsToday) || 0}</b></span>
+        <span class="treino-estado__textos"><small>Hoje</small><b>${BW.ui.icone('descanso')} Pausas ${Math.min(TRAIN_PAUSE_RECOVERIES_PER_DAY, Number(s.vitals.pauseRecoveriesToday) || 0)}/${TRAIN_PAUSE_RECOVERIES_PER_DAY} · ❌ Falhas ${Number(s.vitals.trainingFailsToday) || 0}</b></span>
       </div>
       <div class="treino-status__acoes">
-        <button type="button" class="btn btn--pequeno" data-acao="treino.dormir" title="Dormir (Descanso Longo) volta Energia e Humor para 3 e limpa a lesão">🏕️ Dormir (Energia/Humor = 3)</button>
-        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="treino.ficha">📜 Ficha</button>
+        <button type="button" class="btn btn--pequeno" data-acao="treino.dormir" title="Dormir (Descanso Longo) volta Energia e Humor para 3 e limpa a lesão">${BW.ui.icone('descanso')} Dormir (Energia/Humor = 3)</button>
+        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="treino.ficha">${BW.ui.icone('pergaminho')} Ficha</button>
       </div>
     </section>`;
   }
@@ -73,7 +73,7 @@
     const sel = (kind, rotulo, opcoes, cat) => html`<select class="entrada entrada--mini" data-cat="${cat}" aria-label="${rotulo}" data-acao-mudar="treino.puxar" data-arg="${kind}">
       <option value="">${rotulo}</option>${opcoes}</select>`;
     return html`<div class="treino-puxar">
-      <span class="treino-puxar__titulo">⚡ Puxar da ficha para treinar</span>
+      <span class="treino-puxar__titulo">${BW.ui.icone('raio')} Puxar da ficha para treinar</span>
       <div class="treino-puxar__grade">
         ${sel('attribute', '+ Atributo (3d6)', TREINAVEIS.map(k => opcao(k, `${k} (atual: ${s.attributes[k] ?? 5})`)), 'atributo')}
         ${sel('competency', '+ Competência (1d4+MOD)', (s.competencies || []).map((c, i) => opcao(i, `${c.name} (+${c.level})`)), 'competencia')}
@@ -121,7 +121,7 @@
       </select></label>`);
     const r = it.rules;
     return html`<div class="treino-campos">${f}</div>
-      <p class="treino-regra ${r.maxed ? 'is-maximo' : ''}">📏 ${r.blocked ? r.why : r.maxed ? 'Nível máximo atingido' : r.why} · Teste <strong>${r.test.name} (${r.test.dif})</strong> · Subir: <strong>${it.maxExp} EXP</strong>${it.maxExpManual ? ' (manual)' : ''} · ${it.intellectual ? '🧠 Intelectual' : '💪 Físico'}</p>`;
+      <p class="treino-regra ${r.maxed ? 'is-maximo' : ''}">${BW.ui.icone('regua')} ${r.blocked ? r.why : r.maxed ? 'Nível máximo atingido' : r.why} · Teste <strong>${r.test.name} (${r.test.dif})</strong> · Subir: <strong>${it.maxExp} EXP</strong>${it.maxExpManual ? ' (manual)' : ''} · ${it.intellectual ? BW.ui.rotulo('🧠 Intelectual') : '💪 Físico'}</p>`;
   }
 
   function item(it, alvo) {
@@ -131,7 +131,7 @@
     return html`<article class="treino-item ${sel ? 'is-selecionado' : ''}" data-cat="${cat.id}">
       <div class="treino-item__topo">
         <span class="treino-tag" data-cat="${cat.id}">${cat.icon} ${cat.label}</span>
-        <span class="treino-tag">🎲 ${cat.diceLabel}</span>
+        <span class="treino-tag">${BW.ui.icone('dados')} ${cat.diceLabel}</span>
         <span class="treino-item__botoes">
           <button type="button" class="btn btn--pequeno ${sel ? 'btn--primario' : ''}" aria-pressed="${sel ? 'true' : 'false'}" data-acao="treino.selecionar" data-arg="${it.key}">${sel ? '✓ Treinando' : 'Selecionar'}</button>
           ${it.source === 'training' ? html`<button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="treino.remover" data-arg="${it.index}" aria-label="Remover ${it.name}">✕</button>` : ''}
@@ -176,21 +176,21 @@
     const hu = Number(s.vitals.mood ?? 3);
     const controles = st.status === 'PAUSED_FAIL'
       ? html`<div class="treino-alerta" data-tom="alerta" role="alert">
-          <strong>⚠️ Treino interrompido por falha (lesão ${falhas}/3 · Energia ${en} · Humor ${hu})</strong>
+          <strong>${BW.ui.icone('alerta')} Treino interrompido por falha (lesão ${falhas}/3 · Energia ${en} · Humor ${hu})</strong>
           <p>Continuar na próxima hora com os novos modificadores?</p>
           <div class="treino-linha">
             <button type="button" class="btn btn--primario" data-acao="treino.continuar">▶️ Sim, continuar treinando</button>
-            <button type="button" class="btn btn--perigo" data-acao="treino.reiniciar">🛑 Parar treino</button>
+            <button type="button" class="btn btn--perigo" data-acao="treino.reiniciar">${BW.ui.icone('proibido')} Parar treino</button>
           </div>
         </div>`
       : st.status === 'STOPPED_INJURY'
         ? html`<div class="treino-alerta" data-tom="ruim" role="alert">
-            <strong>🏥 Lesão! O treino foi encerrado (3 falhas acumuladas).</strong>
-            <div class="treino-linha"><button type="button" class="btn" data-acao="treino.curar">🩹 Limpar lesão (após descanso ou cura)</button></div>
+            <strong>${BW.ui.icone('curativo')} Lesão! O treino foi encerrado (3 falhas acumuladas).</strong>
+            <div class="treino-linha"><button type="button" class="btn" data-acao="treino.curar">${BW.ui.icone('curativo')} Limpar lesão (após descanso ou cura)</button></div>
           </div>`
         : html`<div class="treino-linha treino-executar">
-            <button type="button" class="btn btn--primario treino-executar__principal" data-acao="treino.executar">🏋️ Executar treinamento (${plano.length}h)</button>
-            <button type="button" class="btn" data-acao="treino.hora">⏭️ +1 hora</button>
+            <button type="button" class="btn btn--primario treino-executar__principal" data-acao="treino.executar">${BW.ui.icone('treino')} Executar treinamento (${plano.length}h)</button>
+            <button type="button" class="btn" data-acao="treino.hora">${BW.ui.icone('proximo')} +1 hora</button>
             <button type="button" class="btn btn--fantasma" data-acao="treino.reiniciar">↺ Reiniciar plano</button>
           </div>`;
     return janela('⚙️ Configurar sessão de treino', html`
@@ -206,7 +206,7 @@
       <fieldset class="treino-apoio">
         <legend class="campo__rotulo">Apoio ao treino</legend>
         <div class="treino-apoio__item ${st.mentorKind ? 'is-ativo' : ''}">
-          <span class="treino-apoio__nome">🧙 Mentor</span>
+          <span class="treino-apoio__nome">${BW.ui.icone('personagem')} Mentor</span>
           <span class="treino-linha">
             <select class="entrada entrada--mini" aria-label="Mentor" data-acao-mudar="treino.sessao" data-arg="mentorKind|texto">
               ${Object.entries(ment).map(([k, m]) => opcao(k, m.label, (st.mentorKind || '') === k))}
@@ -257,7 +257,7 @@
             const feito = e.idx < st.currentStepIndex;
             const atual = e.idx === st.currentStepIndex;
             return html`<tr class="${atual ? 'is-atual' : feito ? 'is-feito' : ''}">
-              <td><button type="button" class="treino-hora" data-tipo="${e.type}" data-acao="treino.pausa" data-arg="${e.idx}" title="Alternar Treinar / Pausa">${feito ? '✓ ' : ''}H${e.hourNum}: ${e.type === 'pause' ? '☕ Pausa' : '🏋️ Treino'}</button></td>
+              <td><button type="button" class="treino-hora" data-tipo="${e.type}" data-acao="treino.pausa" data-arg="${e.idx}" title="Alternar Treinar / Pausa">${feito ? '✓ ' : ''}H${e.hourNum}: ${e.type === 'pause' ? BW.ui.rotulo('☕ Pausa') : BW.ui.rotulo('🏋️ Treino')}</button></td>
               <td data-tom="${tomEnergia(e.enAfter)}">${e.enBefore}→${e.enAfter}</td>
               <td data-tom="${tomHumor(e.mdAfter)}">${e.mdBefore}→${e.mdAfter}</td>
               <td>${e.difEff !== null ? e.difEff : '—'}</td>
@@ -314,11 +314,11 @@
         <div class="treino-linha treino-linha--fim">
           ${proprio ? html`<button type="button" class="btn btn--perigo" data-acao="treino.guiaPadrao">↺ Voltar ao texto padrão</button>` : ''}
           <button type="button" class="btn" data-acao="treino.guiaCancelar">Cancelar</button>
-          <button type="button" class="btn btn--primario" data-acao="treino.guiaSalvar">💾 Salvar guia</button>
+          <button type="button" class="btn btn--primario" data-acao="treino.guiaSalvar">${BW.ui.icone('salvar')} Salvar guia</button>
         </div>`
       : html`<div class="treino-guia">${textoGuia(getTrainingGuideText())}</div>`, {
       id: 'training-guide', tom: 'ouro',
-      acoes: isGMMode && !trainingGuideEditing ? html`<button type="button" class="btn btn--pequeno" data-acao="treino.guiaEditar">✏️ Editar (Mestre)</button>` : ''
+      acoes: isGMMode && !trainingGuideEditing ? html`<button type="button" class="btn btn--pequeno" data-acao="treino.guiaEditar">${BW.ui.icone('lapis')} Editar (Mestre)</button>` : ''
     });
   }
 

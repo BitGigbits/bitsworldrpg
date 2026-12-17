@@ -28,14 +28,14 @@
     ['Labia', 'Lábia'], ['Enganacao', 'Enganação'], ['Intimidacao', 'Intimidação'], ['Aparencia', 'Aparência'], ['Psique', 'Psique']
   ];
   const ABAS = [
-    { id: 'combate', nome: 'Combate', icone: '⚔️' },
-    { id: 'identidade', nome: 'Identidade', icone: '⚜️' },
-    { id: 'pericias', nome: 'Perícias', icone: '🎯' },
-    { id: 'habilidades', nome: 'Habilidades', icone: '✨' },
-    { id: 'slots', nome: 'Slots', icone: '🗡️' },
-    { id: 'inventario', nome: 'Inventário', icone: '🎒' },
-    { id: 'progressao', nome: 'Progressão', icone: '📈' },
-    { id: 'historia', nome: 'História', icone: '📜' }
+    { id: 'combate', nome: 'Combate', icone: 'espadas' },
+    { id: 'identidade', nome: 'Identidade', icone: 'emblema' },
+    { id: 'pericias', nome: 'Perícias', icone: 'alvo' },
+    { id: 'habilidades', nome: 'Habilidades', icone: 'brilho' },
+    { id: 'slots', nome: 'Slots', icone: 'espada' },
+    { id: 'inventario', nome: 'Inventário', icone: 'mochila' },
+    { id: 'progressao', nome: 'Progressão', icone: 'grafico' },
+    { id: 'historia', nome: 'História', icone: 'pergaminho' }
   ];
   const CORES_EXTRA = [['emerald', '🟢 Verde'], ['amber', '🟡 Âmbar'], ['purple', '🟣 Roxo'], ['cyan', '🔵 Ciano'], ['rose', '🔴 Rosa']];
 
@@ -64,29 +64,29 @@
         <select id="sheet-slot-selector" class="entrada ficha-barra__fichas" aria-label="Ficha ativa" data-acao-mudar="ficha.trocar">
           ${sheetsStore.sheets.map(slot => html`<option value="${slot.id}" ${slot.id === sheetsStore.activeId ? 'selected' : ''}>${slot.data?.info?.name || 'Sem Nome'} (Nv ${slot.data?.info?.level || 1})</option>`)}
         </select>
-        <button type="button" class="btn btn--pequeno" data-acao="ficha.fichas">🗂️ Fichas (${sheetsStore.sheets.length})</button>
+        <button type="button" class="btn btn--pequeno" data-acao="ficha.fichas">${BW.ui.icone('pasta')} Fichas (${sheetsStore.sheets.length})</button>
         ${typeof renderValidatorBadge === 'function' ? cru(renderValidatorBadge(s)) : ''}
         ${typeof renderUndoButtonsHTML === 'function' ? cru(renderUndoButtonsHTML()) : ''}
       </div>
       <div class="ficha-barra__grupo">
-        <button type="button" class="btn btn--pequeno" data-acao="ficha.mesa" title="Ficha enxuta para jogar pelo celular">📱 Mesa</button>
+        <button type="button" class="btn btn--pequeno" data-acao="ficha.mesa" title="Ficha enxuta para jogar pelo celular">${BW.ui.icone('celular')} Mesa</button>
         <details class="ficha-mais">
-          <summary class="btn btn--pequeno" title="Ficha em A4 para imprimir ou salvar em PDF">🖨️ Imprimir</summary>
+          <summary class="btn btn--pequeno" title="Ficha em A4 para imprimir ou salvar em PDF">${BW.ui.icone('impressora')} Imprimir</summary>
           <div class="ficha-mais__menu">
-            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="cheia" title="Tudo como está na ficha agora">📄 Ficha completa</button>
-            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="maximos" title="Máximos, atributos e listas preenchidos; HP/MP/PA atuais, EXP e anotações em branco para o lápis">✏️ Mesa: só valores máximos</button>
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="cheia" title="Tudo como está na ficha agora">${BW.ui.icone('nota')} Ficha completa</button>
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="maximos" title="Máximos, atributos e listas preenchidos; HP/MP/PA atuais, EXP e anotações em branco para o lápis">${BW.ui.icone('lapis')} Mesa: só valores máximos</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="branca" title="Estrutura completa e vazia, para preencher à mão">⬜ Ficha em branco</button>
           </div>
         </details>
-        <button type="button" class="btn btn--pequeno" data-acao="ficha.roll20" title="Macros prontas para o Roll20">🎲 Roll20</button>
+        <button type="button" class="btn btn--pequeno" data-acao="ficha.roll20" title="Macros prontas para o Roll20">${BW.ui.icone('dados')} Roll20</button>
         <details class="ficha-mais">
           <summary class="btn btn--pequeno">☰ Mais</summary>
           <div class="ficha-mais__menu">
-            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.wizard">🧙 Wizard de Criação</button>
-            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.gerar">🎲 Gerar Personagem</button>
-            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.simular">🎯 Simular Rolagens &amp; Dano</button>
-            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.exportar">📤 Exportar (.json)</button>
-            <label class="btn btn--pequeno btn--bloco">📥 Importar (.json)<input type="file" accept=".json" hidden data-acao-mudar="ficha.importar"></label>
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.wizard">${BW.ui.icone('personagem')} Wizard de Criação</button>
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.gerar">${BW.ui.icone('dados')} Gerar Personagem</button>
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.simular">${BW.ui.icone('alvo')} Simular Rolagens &amp; Dano</button>
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.exportar">${BW.ui.icone('exportar')} Exportar (.json)</button>
+            <label class="btn btn--pequeno btn--bloco">${BW.ui.icone('importar')} Importar (.json)<input type="file" accept=".json" hidden data-acao-mudar="ficha.importar"></label>
             <button type="button" class="btn btn--pequeno btn--bloco btn--perigo" data-acao="ficha.limpar">↺ Limpar ficha</button>
           </div>
         </details>
@@ -113,10 +113,10 @@
     return html`<section class="ficha-cabeca janela">
       <div class="ficha-retrato ${card ? 'ficha-retrato--card' : ''}">
         <div class="ficha-retrato__moldura">
-          ${retrato ? html`<img src="${retrato}" alt="Retrato de ${s.info.name || 'personagem'}">` : html`<span aria-hidden="true">🧙</span>`}
+          ${retrato ? html`<img src="${retrato}" alt="Retrato de ${s.info.name || 'personagem'}">` : html`<span aria-hidden="true">${BW.ui.icone('personagem')}</span>`}
         </div>
         <div class="ficha-retrato__acoes no-print">
-          <label class="btn btn--pequeno" title="Enviar imagem do retrato">📷 Foto<input type="file" accept="image/*" hidden data-acao-mudar="ficha.retrato"></label>
+          <label class="btn btn--pequeno" title="Enviar imagem do retrato">${BW.ui.icone('camera')} Foto<input type="file" accept="image/*" hidden data-acao-mudar="ficha.retrato"></label>
           <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.formatoRetrato" data-arg="${card ? 'square' : 'card'}" title="Alternar entre quadrado (1:1) e card (5:7)">${card ? '🃏 Card' : '🔲 1:1'}</button>
         </div>
       </div>
@@ -134,7 +134,7 @@
           <span class="rotulo">EXP</span>
           <div class="medidor">${C.Barra({ atual: exp, max: EXP_PER_LEVEL, tipo: 'exp' })}<span class="medidor__num">${exp}/${EXP_PER_LEVEL}</span></div>
           ${lvl < MAX_CHAR_LEVEL
-            ? html`<button type="button" class="btn btn--pequeno ${pronto ? 'btn--primario' : ''} no-print" data-acao="ficha.subirNivel">⬆️ Subir de Nível</button>`
+            ? html`<button type="button" class="btn btn--pequeno ${pronto ? 'btn--primario' : ''} no-print" data-acao="ficha.subirNivel">${BW.ui.icone('subir')} Subir de Nível</button>`
             : html`<span class="chip chip--ouro">Nível máximo</span>`}
         </div>
         <div class="ficha-defesas">
@@ -192,7 +192,7 @@
       <h3 class="janela__titulo">Vitais
         <span class="janela__acoes no-print">
           <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.extraNova">＋ Barra extra</button>
-          <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.autoPA" title="Recalcula PA Máx, PA Inicial e PA Regen pelos atributos atuais">⚡ Auto-PA</button>
+          <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.autoPA" title="Recalcula PA Máx, PA Inicial e PA Regen pelos atributos atuais">${BW.ui.icone('raio')} Auto-PA</button>
         </span>
       </h3>
       <div class="janela__corpo ficha-vitais__corpo">
@@ -215,7 +215,7 @@
   // ---- Atributos (8 primários + 5 sociais) ----
   function atributos(s) {
     return html`<section id="sheet-sec-attrs" class="janela ficha-atrs">
-      <h3 class="janela__titulo">Atributos <span class="janela__dica no-print">🎲 rola 3d6 + MOD</span></h3>
+      <h3 class="janela__titulo">Atributos <span class="janela__dica no-print">${BW.ui.icone('dados')} rola 3d6 + MOD</span></h3>
       <div class="janela__corpo">
         <div class="painel">
           ${ATRIBUTOS.map(([k, nome]) => {
@@ -226,7 +226,7 @@
               <input class="atr__valor" type="number" value="${val}" aria-label="${nome}" data-acao-digitar="ficha.atributo" data-arg="${k}">
               <span class="atr__mod" id="attr-mod-${k}" data-sinal="${sinalMod(mod)}" title="Modificador">${formatMod(mod)}</span>
               ${C.Barra({ atual: num(val), max: TETO_ATRIBUTO, id: `ficha-atr-barra-${k}` })}
-              <button type="button" class="btn btn--icone btn--pequeno btn--fantasma no-print" data-acao="ficha.rolarAtributo" data-arg="${k}" title="Rolar 3d6 + ${k} (${formatMod(mod)})">🎲</button>
+              <button type="button" class="btn btn--icone btn--pequeno btn--fantasma no-print" data-acao="ficha.rolarAtributo" data-arg="${k}" title="Rolar 3d6 + ${k} (${formatMod(mod)})">${BW.ui.icone('dados')}</button>
             </div>`;
           })}
         </div>
@@ -235,7 +235,7 @@
           ${SOCIAIS.map(([k, nome]) => html`<div class="social">
             <span class="social__nome">${nome}</span>
             <input class="atr__valor" type="number" value="${num(s.social[k])}" aria-label="${nome}" data-acao-digitar="ficha.numero" data-arg="social.${k}">
-            <button type="button" class="btn btn--icone btn--pequeno btn--fantasma no-print" data-acao="ficha.rolarSocial" data-arg="${k}" title="Rolar 3d6 + ${nome}">🎲</button>
+            <button type="button" class="btn btn--icone btn--pequeno btn--fantasma no-print" data-acao="ficha.rolarSocial" data-arg="${k}" title="Rolar 3d6 + ${nome}">${BW.ui.icone('dados')}</button>
           </div>`)}
         </div>
       </div>
@@ -258,7 +258,7 @@
         extra: el.physical
           ? html`<button type="button" class="btn btn--pequeno btn--fantasma no-print" data-acao="ficha.fisicoRemover" title="Tira a afinidade física da ficha (volta a Neutro)">✕ Remover</button>`
           : isGMMode ? html`<span class="no-print afinidade__mestre">
-            <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.iconeElemento" data-arg="${el.id}" title="Ícone customizado (Mestre)">🖼️ Ícone</button>
+            <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.iconeElemento" data-arg="${el.id}" title="Ícone customizado (Mestre)">${BW.ui.icone('imagem')} Ícone</button>
             ${iconeProprio ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.iconeElementoLimpar" data-arg="${el.id}" title="Voltar ao emoji">✕</button>` : ''}
           </span>` : ''
       };
@@ -270,7 +270,7 @@
       afinidade: e.affinity || 'Neutro',
       controle: num(e.control),
       extra: html`<div class="ficha-superior no-print">
-        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.supIcone" data-arg="${i}" title="Enviar uma imagem como ícone">🖼️</button>
+        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.supIcone" data-arg="${i}" title="Enviar uma imagem como ícone">${BW.ui.icone('imagem')}</button>
         ${isImageIcon(e.icon)
           ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.supIconeLimpar" data-arg="${i}" title="Voltar ao emoji">✕</button>`
           : html`<input class="entrada ficha-superior__emoji" type="text" value="${e.icon || '💠'}" aria-label="Emoji do elemento" data-acao-mudar="ficha.supEmoji" data-arg="${i}">`}
@@ -326,7 +326,7 @@
           <button type="button" class="btn" data-acao="ficha.descanso" data-arg="0.25" title="1–2h: recupera 25% de HP/MP">Curto 25%</button>
           <button type="button" class="btn" data-acao="ficha.descanso" data-arg="0.5" title="3–5h: recupera 50% de HP/MP">Curto 50%</button>
           <button type="button" class="btn" data-acao="ficha.descanso" data-arg="0.75" title="6h: recupera 75% de HP/MP">Curto 75%</button>
-          <button type="button" class="btn btn--primario" data-acao="ficha.descansoLongo" title="7h+: recupera 100% de HP/MP, PA Inicial e limpa a Porta da Morte">🏕️ Longo 100%</button>
+          <button type="button" class="btn btn--primario" data-acao="ficha.descansoLongo" title="7h+: recupera 100% de HP/MP, PA Inicial e limpa a Porta da Morte">${BW.ui.icone('descanso')} Longo 100%</button>
         </div>
       </section>
     </div>
@@ -381,9 +381,9 @@
       <div class="janela__corpo ficha-identidade">
         <div class="ficha-token">
           <span class="campo__rotulo">Token</span>
-          <div class="ficha-token__moldura">${token ? html`<img src="${token}" alt="Token">` : html`<span aria-hidden="true">🪙</span>`}</div>
+          <div class="ficha-token__moldura">${token ? html`<img src="${token}" alt="Token">` : html`<span aria-hidden="true">${BW.ui.icone('moedas')}</span>`}</div>
           <div class="ficha-token__acoes no-print">
-            <label class="btn btn--pequeno" title="PNG com fundo transparente fica melhor">🪙 Enviar<input type="file" accept="image/*" hidden data-acao-mudar="ficha.token"></label>
+            <label class="btn btn--pequeno" title="PNG com fundo transparente fica melhor">${BW.ui.icone('moedas')} Enviar<input type="file" accept="image/*" hidden data-acao-mudar="ficha.token"></label>
             ${s.token ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.tokenLimpar" aria-label="Remover token">✕</button>` : ''}
           </div>
         </div>
@@ -439,11 +439,11 @@
   function abas(s) {
     return html`<nav class="abas ficha-abas no-print" role="tablist" aria-label="Seções da ficha">
         <span class="tecla" title="Aba anterior">Q</span>
-        ${ABAS.map(a => html`<button type="button" class="aba ${a.id === abaAtual ? 'is-ativa' : ''}" role="tab" id="ficha-aba-${a.id}" aria-selected="${String(a.id === abaAtual)}" aria-controls="ficha-painel-${a.id}" data-acao="ficha.aba" data-arg="${a.id}">${a.icone} ${a.nome}</button>`)}
+        ${ABAS.map(a => html`<button type="button" class="aba ${a.id === abaAtual ? 'is-ativa' : ''}" role="tab" id="ficha-aba-${a.id}" aria-selected="${String(a.id === abaAtual)}" aria-controls="ficha-painel-${a.id}" data-acao="ficha.aba" data-arg="${a.id}">${BW.ui.icone(a.icone)} ${a.nome}</button>`)}
         <span class="tecla" title="Próxima aba">E</span>
       </nav>
       ${ABAS.map(a => html`<div class="ficha-painel" id="ficha-painel-${a.id}" role="tabpanel" aria-labelledby="ficha-aba-${a.id}" data-aba-painel="${a.id}" ${a.id === abaAtual ? '' : 'hidden'}>
-        <h2 class="ficha-painel__titulo">${a.icone} ${a.nome}</h2>
+        <h2 class="ficha-painel__titulo">${BW.ui.icone(a.icone)} ${a.nome}</h2>
         ${CONTEUDO_ABA[a.id](s)}
       </div>`)}`;
   }

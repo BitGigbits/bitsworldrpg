@@ -93,14 +93,14 @@
       <div class="tl-cartao__topo">
         <span class="tl-cartao__icone">${icone(e.icon, 30)}</span>
         <span class="tl-cartao__textos"><b>${e.name}</b><small>${formatTimelineDate(e)}</small></span>
-        ${e.hidden ? html`<span title="Secreta: só o Mestre vê" aria-label="Secreta">🔒</span>` : ''}
+        ${e.hidden ? html`<span title="Secreta: só o Mestre vê" aria-label="Secreta">${BW.ui.icone('cadeado')}</span>` : ''}
       </div>
       ${e.summary ? html`<p class="tl-cartao__resumo">${e.summary}</p>` : ''}
       <div class="tl-cartao__pe">
         <span>${n > 0 ? `🔗 ${n} ${n === 1 ? 'conexão' : 'conexões'}` : 'Sem conexões'}</span>
         ${isGMMode ? html`<span class="tl-cartao__botoes">
-          <button type="button" class="btn btn--pequeno btn--icone btn--fantasma" data-acao="tempo.ligar" data-arg="${e.id}" title="Ligar a outra campanha" aria-label="Ligar ${e.name} a outra campanha">🔗</button>
-          <button type="button" class="btn btn--pequeno btn--icone btn--fantasma" data-acao="tempo.editar" data-arg="${e.id}" title="Editar" aria-label="Editar ${e.name}">✏️</button>
+          <button type="button" class="btn btn--pequeno btn--icone btn--fantasma" data-acao="tempo.ligar" data-arg="${e.id}" title="Ligar a outra campanha" aria-label="Ligar ${e.name} a outra campanha">${BW.ui.icone('link')}</button>
+          <button type="button" class="btn btn--pequeno btn--icone btn--fantasma" data-acao="tempo.editar" data-arg="${e.id}" title="Editar" aria-label="Editar ${e.name}">${BW.ui.icone('lapis')}</button>
         </span>` : ''}
       </div>
     </div>`;
@@ -110,7 +110,7 @@
     if (!timelineLinkMode) return '';
     const de = entradas.find(e => e.id === timelineLinkMode.from);
     return html`<div class="tl-faixa" role="status">
-      <p>🔗 Ligando <strong>${de?.name || '?'}</strong>: clique em outra campanha para criar (ou remover) a conexão.</p>
+      <p>${BW.ui.icone('link')} Ligando <strong>${de?.name || '?'}</strong>: clique em outra campanha para criar (ou remover) a conexão.</p>
       <div class="tl-faixa__botoes">
         ${Object.entries(TIMELINE_LINK_TYPES).map(([k, x]) => html`<button type="button" class="btn btn--pequeno ${timelineLinkMode.type === k ? 'btn--primario' : ''}" aria-pressed="${timelineLinkMode.type === k ? 'true' : 'false'}" data-acao="tempo.tipoLigacao" data-arg="${k}">${x.icon} ${x.label}</button>`)}
         <button type="button" class="btn btn--pequeno btn--perigo" data-acao="tempo.cancelarLigar">Cancelar</button>
@@ -130,7 +130,7 @@
     $('header-actions-bar').classList.add('hidden');
 
     if (tl.restricted && !isGMMode) {
-      $('content-area').innerHTML = String(html`<div class="tl"><div class="tl-aviso"><span aria-hidden="true">🔒</span><strong>Linha do Tempo trancada pelo Mestre</strong><p>Desbloqueie o Modo Mestre para ver.</p></div></div>`);
+      $('content-area').innerHTML = String(html`<div class="tl"><div class="tl-aviso"><span aria-hidden="true">${BW.ui.icone('cadeado')}</span><strong>Linha do Tempo trancada pelo Mestre</strong><p>Desbloqueie o Modo Mestre para ver.</p></div></div>`);
       return;
     }
 
@@ -148,15 +148,15 @@
     $('content-area').innerHTML = String(html`<div class="tl">
       <div class="tl-barra">
         <div class="tl-barra__info">
-          <strong>⏳ ${entradas.length} ${entradas.length === 1 ? 'campanha' : 'campanhas'}</strong>
+          <strong>${BW.ui.icone('tempo')} ${entradas.length} ${entradas.length === 1 ? 'campanha' : 'campanhas'}</strong>
           ${LEGENDA}
-          ${tl.restricted ? html`<span class="tl-barra__trancada">🔒 Trancada para jogadores</span>` : ''}
+          ${tl.restricted ? html`<span class="tl-barra__trancada">${BW.ui.icone('cadeado')} Trancada para jogadores</span>` : ''}
           ${isGMMode && entradas.length > 1 && !timelineLinkMode ? html`<span class="tl-barra__dica">✋ Arraste as campanhas para mudar a ordem</span>` : ''}
         </div>
         ${isGMMode ? html`<div class="tl-barra__botoes">
-          ${entradas.length > 1 ? html`<button type="button" class="btn btn--pequeno" data-acao="tempo.organizar" title="Dentro de cada ano, põe as campanhas na ordem que deixa as conexões curtas e sem cruzar">✨ Auto-organizar</button>` : ''}
+          ${entradas.length > 1 ? html`<button type="button" class="btn btn--pequeno" data-acao="tempo.organizar" title="Dentro de cada ano, põe as campanhas na ordem que deixa as conexões curtas e sem cruzar">${BW.ui.icone('brilho')} Auto-organizar</button>` : ''}
           ${manual ? html`<button type="button" class="btn btn--pequeno" data-acao="tempo.porData" title="Desfaz a ordem arrastada e volta a ordenar por data">↺ Ordem por data</button>` : ''}
-          <button type="button" class="btn btn--pequeno" data-acao="tempo.trancar" title="Trancar ou destrancar a Linha do Tempo para jogadores">${tl.restricted ? '🔓 Destrancar' : '🔒 Trancar'}</button>
+          <button type="button" class="btn btn--pequeno" data-acao="tempo.trancar" title="Trancar ou destrancar a Linha do Tempo para jogadores">${tl.restricted ? BW.ui.rotulo('🔓 Destrancar') : BW.ui.rotulo('🔒 Trancar')}</button>
           <button type="button" class="btn btn--pequeno btn--primario" data-acao="tempo.nova">＋ Nova campanha</button>
         </div>` : html`<span class="tl-barra__dica">Desbloqueie o Modo Mestre para editar.</span>`}
       </div>
@@ -169,7 +169,7 @@
             <div class="tl-ano"><span class="tl-ano__ponto"></span><span class="tl-ano__rotulo">Ano ${l.ano}</span></div>
             <div class="tl-cartoes">${l.itens.map(e => cartao(e, conexoes))}</div>
           </div>`)}
-        </div>` : html`<div class="tl-aviso"><span aria-hidden="true">⏳</span><strong>Nenhuma campanha na Linha do Tempo</strong>
+        </div>` : html`<div class="tl-aviso"><span aria-hidden="true">${BW.ui.icone('tempo')}</span><strong>Nenhuma campanha na Linha do Tempo</strong>
           <p>${isGMMode ? 'Clique em "＋ Nova campanha" para começar.' : 'O Mestre ainda não registrou campanhas.'}</p></div>`}
       </div>
     </div>`);
@@ -188,11 +188,11 @@
     const porId = Object.fromEntries(entradas.map(x => [x.id, x]));
     return html`
       <section class="tl-leitura__resumo">
-        <h4 class="tl-leitura__titulo">📜 Resumo da campanha</h4>
+        <h4 class="tl-leitura__titulo">${BW.ui.icone('pergaminho')} Resumo da campanha</h4>
         ${e.summary ? html`<p>${e.summary}</p>` : html`<p class="tl-leitura__vazio">Sem resumo registrado.</p>`}
       </section>
       <section class="tl-leitura__conexoes">
-        <h4 class="tl-leitura__titulo">🔗 Conexões (${conexoes.length})</h4>
+        <h4 class="tl-leitura__titulo">${BW.ui.icone('link')} Conexões (${conexoes.length})</h4>
         ${conexoes.length ? html`<ul class="tl-leitura__lista">${conexoes.map(c => {
           const outroId = c.from === id ? c.to : c.from;
           const o = porId[outroId];

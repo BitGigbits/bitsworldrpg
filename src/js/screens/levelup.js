@@ -37,7 +37,7 @@
         <span class="lu-nivel">${luState.from}</span><span class="lu-seta" aria-hidden="true">➜</span><span class="lu-nivel is-proximo">${teto ? '★' : luState.to}</span>
       </div>
       <p class="lu-quem">${s.info.name || 'Sem nome'} · ${s.info.mainClass || 'sem classe'}</p>
-      ${teto ? html`<p class="lu-nota" data-tom="aviso">🌟 Nível ${MAX_CHAR_LEVEL} atingido. A partir daqui o personagem precisa de uma <strong>Ascensão</strong> (combine com o Mestre).</p>` : html`
+      ${teto ? html`<p class="lu-nota" data-tom="aviso">${BW.ui.icone('grimorio')} Nível ${MAX_CHAR_LEVEL} atingido. A partir daqui o personagem precisa de uma <strong>Ascensão</strong> (combine com o Mestre).</p>` : html`
         <div class="lu-requisito" data-tom="${chega ? 'bom' : 'ruim'}">
           <span>${chega ? '✅' : '❌'} EXP: <strong>${exp} / ${EXP_PER_LEVEL}</strong></span>
           ${chega ? html`<small>Sobra para o próximo nível: ${exp - EXP_PER_LEVEL}</small>` : marca('force', 'Liberado pelo Mestre')}
@@ -49,9 +49,9 @@
         <div class="lu-nota">
           <strong>O que vem neste nível:</strong>
           <ul>
-            <li>🎲 Dado de HP + mod. VIT e Dado de MP + mod. MEN (você vai rolar)</li>
-            ${ganhos.length ? ganhos.map(g => html`<li>🎯 +${g.amount} ${pointKindLabel(g.kind)} — ${g.source}${g.note ? ` (${g.note})` : ''}</li>`) : html`<li class="lu-apagado">Nenhum ponto de habilidade da classe neste nível</li>`}
-            <li>⚜️ ${luSubAvailable() ? html`<strong class="lu-roxo">Você poderá escolher uma nova subclasse!</strong>` : `Valor de Subclasse ${s.progression.subclassValue} → ${s.progression.subclassValue + 1} (precisa de ${s.progression.subclassNeed})`}</li>
+            <li>${BW.ui.icone('dados')} Dado de HP + mod. VIT e Dado de MP + mod. MEN (você vai rolar)</li>
+            ${ganhos.length ? ganhos.map(g => html`<li>${BW.ui.icone('alvo')} +${g.amount} ${pointKindLabel(g.kind)} — ${g.source}${g.note ? ` (${g.note})` : ''}</li>`) : html`<li class="lu-apagado">Nenhum ponto de habilidade da classe neste nível</li>`}
+            <li>${BW.ui.icone('emblema')} ${luSubAvailable() ? html`<strong class="lu-roxo">Você poderá escolher uma nova subclasse!</strong>` : `Valor de Subclasse ${s.progression.subclassValue} → ${s.progression.subclassValue + 1} (precisa de ${s.progression.subclassNeed})`}</li>
           </ul>
         </div>`}`;
   }
@@ -75,9 +75,9 @@
     return html`<button type="button" class="lu-cartao ${escolhida ? 'is-escolhido' : ''} ${eleg.ok ? '' : 'is-travado'}" data-acao="lu.sub" data-arg="${sc.id}" aria-pressed="${ap(escolhida)}">
       <span class="lu-cartao__nome">${icone(sc.icon, '⚜️', 22)}<strong>${sc.title}</strong>${tem && eleg.ok ? html`<em>(de novo)</em>` : ''}</span>
       <small>${getClassTypeLabel(sc)} · Score ${getClassScore(sc)}${mitica ? html` · <b class="lu-roxo">Mítica (−1 no Valor)</b>` : ''}</small>
-      ${vazia ? html`<small data-tom="aviso">⚠️ Regras ainda não escritas no grimório</small>` : html`<small>${(sc.summary || '').slice(0, 110)}</small>`}
-      ${eleg.ok ? '' : html`<small data-tom="ruim">🔒 ${eleg.reasons.join(' · ')}</small>`}
-      ${eleg.pending.length ? html`<small data-tom="info">⏳ ${eleg.pending.join(' · ')}: conferido depois da rolagem</small>` : ''}
+      ${vazia ? html`<small data-tom="aviso">${BW.ui.icone('alerta')} Regras ainda não escritas no grimório</small>` : html`<small>${(sc.summary || '').slice(0, 110)}</small>`}
+      ${eleg.ok ? '' : html`<small data-tom="ruim">${BW.ui.icone('cadeado')} ${eleg.reasons.join(' · ')}</small>`}
+      ${eleg.pending.length ? html`<small data-tom="info">${BW.ui.icone('tempo')} ${eleg.pending.join(' · ')}: conferido depois da rolagem</small>` : ''}
     </button>`;
   }
 
@@ -92,10 +92,10 @@
       const eleg = luEligibility(pend.obj);
       const linhaPre = statLines(pend.obj).find(l => /pr[ée]-?requisitos?/i.test(l));
       detalhe = html`<div class="lu-nota">
-        ${linhaPre ? html`<p>📋 ${linhaPre.replace(/^•\s*/, '')}</p>` : ''}
+        ${linhaPre ? html`<p>${BW.ui.icone('lista')} ${linhaPre.replace(/^•\s*/, '')}</p>` : ''}
         ${regras.prereqChecks.length ? html`<ul>${regras.prereqChecks.map(c => c.after
-          ? html`<li>⏳ ${c.label} — conferido no fim das rolagens (HP agora: ${s.vitals.hpMax})</li>`
-          : html`<li>${c.test(s) ? '✅' : '❌'} ${c.label}</li>`)}${regras.manualPrereq ? html`<li>☑️ ${regras.manualPrereq}</li>` : ''}</ul>` : ''}
+          ? html`<li>${BW.ui.icone('tempo')} ${c.label} — conferido no fim das rolagens (HP agora: ${s.vitals.hpMax})</li>`
+          : html`<li>${c.test(s) ? '✅' : '❌'} ${c.label}</li>`)}${regras.manualPrereq ? html`<li>${BW.ui.icone('ok')} ${regras.manualPrereq}</li>` : ''}</ul>` : ''}
         ${eleg.ok ? '' : marca('ignorePrereq', 'Mestre libera mesmo assim')}
       </div>`;
     }
@@ -103,7 +103,7 @@
       <p class="lu-texto">Seu Valor de Subclasse alcança <strong class="lu-roxo">${s.progression.subclassValue + 1}/${s.progression.subclassNeed}</strong>. Escolher é opcional: se não pegar agora, o valor continua subindo.</p>
       <div class="lu-cartoes">
         <button type="button" class="lu-cartao ${luState.skipSub ? 'is-escolhido' : ''}" data-acao="lu.semSub" aria-pressed="${ap(!!luState.skipSub)}">
-          <span class="lu-cartao__nome">⏭️ <strong>Seguir sem subclasse agora</strong></span><small>Guarda o Valor para depois</small>
+          <span class="lu-cartao__nome">${BW.ui.icone('proximo')} <strong>Seguir sem subclasse agora</strong></span><small>Guarda o Valor para depois</small>
         </button>
       </div>
       ${grupos.filter(g => g.itens.length).map(g => html`<h4 class="lu-grupo">${g.rotulo}</h4><div class="lu-cartoes">${g.itens.map(sc => cartaoSub(s, sc))}</div>`)}
@@ -156,8 +156,8 @@
 
     const slots = escolhaSlot || slotsBonus.length ? secao('📦 Slot bônus', escolhaSlot
       ? html`<div class="lu-pilulas">
-          <button type="button" class="lu-pilula ${luState.slotChoice === 'tech' ? 'is-escolhido' : ''}" data-acao="lu.slot" data-arg="tech" aria-pressed="${ap(luState.slotChoice === 'tech')}">🗡️ Técnica Rank ${rankSlot}</button>
-          <button type="button" class="lu-pilula ${luState.slotChoice === 'spell' ? 'is-escolhido' : ''}" data-acao="lu.slot" data-arg="spell" aria-pressed="${ap(luState.slotChoice === 'spell')}">🔮 Magia Rank ${rankSlot}</button>
+          <button type="button" class="lu-pilula ${luState.slotChoice === 'tech' ? 'is-escolhido' : ''}" data-acao="lu.slot" data-arg="tech" aria-pressed="${ap(luState.slotChoice === 'tech')}">${BW.ui.icone('espada')} Técnica Rank ${rankSlot}</button>
+          <button type="button" class="lu-pilula ${luState.slotChoice === 'spell' ? 'is-escolhido' : ''}" data-acao="lu.slot" data-arg="spell" aria-pressed="${ap(luState.slotChoice === 'spell')}">${BW.ui.icone('orbe')} Magia Rank ${rankSlot}</button>
         </div>`
       : html`<p class="lu-texto">${slotsBonus.map(b => `+1 slot de ${b.kind === 'tech' ? 'Técnica' : 'Magia'} Rank ${b.rank}`).join(', ')} ${regras.slots.some(sl => sl.kind === 'lineage') ? `(sua linhagem é ${getClassTypeLabel(getLastAcquiredClassObj(s))})` : ''}</p>`) : '';
 
@@ -178,7 +178,7 @@
         ${delta('⚡ PA Regen', paA.paRegen, paD.paRegen)}
         ${retroCel('❤️ HP retroativo', retro.hp, `Diferença do mod. de VIT × ${retro.levels} níveis já passados`)}
         ${retroCel('💧 MP retroativo', retro.mp, `Diferença do mod. de MEN × ${retro.levels} níveis já passados`)}
-        ${regras.mpBonus ? html`<div class="lu-delta" title="Somado depois das rolagens"><span>💧 ${regras.mpBonus.label}</span><strong data-tom="mp">+${roundHalf(regras.mpBonus.calc(proj))}</strong></div>` : ''}
+        ${regras.mpBonus ? html`<div class="lu-delta" title="Somado depois das rolagens"><span>${BW.ui.icone('gota')} ${regras.mpBonus.label}</span><strong data-tom="mp">+${roundHalf(regras.mpBonus.calc(proj))}</strong></div>` : ''}
       </div>
       <p class="lu-texto lu-apagado">Mudou o modificador de VIT/MEN? A diferença vale para os ${retro.levels} nível(is) já passados (HP/MP podem ficar com .5).</p>`) : '';
 
@@ -212,7 +212,7 @@
   function resultado(r, tipo) {
     if (!r) return '';
     return html`<div class="lu-resultado">
-      <span>🎲 ${r.faces.map(f => f.value).join(' + ')} = ${r.sum}</span>
+      <span>${BW.ui.icone('dados')} ${r.faces.map(f => f.value).join(' + ')} = ${r.sum}</span>
       <span>${r.mod >= 0 ? '+' : '−'} ${Math.abs(r.mod)} (mod. ${r.attrKey})</span>
       <strong data-tom="${tipo}">= +${r.total} ${tipo.toUpperCase()} Máx</strong>
     </div>`;
@@ -242,7 +242,7 @@
       <h5 class="lu-dados__titulo">${titulo}</h5>
       <div id="lu-tray-${tipo}" class="lu-bandeja">${rolado ? bandejaRolada(rolado) : bandejaVazia(partes, d4extra)}</div>
       <div id="lu-result-${tipo}">${resultado(rolado, tipo)}</div>
-      ${rolado ? '' : html`<button type="button" class="btn btn--primario" data-acao="lu.rolar" data-arg="${tipo}" data-lu-trava ${esperando ? 'disabled' : ''}>🎲 Rolar ${tipo.toUpperCase()}</button>`}
+      ${rolado ? '' : html`<button type="button" class="btn btn--primario" data-acao="lu.rolar" data-arg="${tipo}" data-lu-trava ${esperando ? 'disabled' : ''}>${BW.ui.icone('dados')} Rolar ${tipo.toUpperCase()}</button>`}
     </div>`;
 
     let final = '';
@@ -267,16 +267,16 @@
         ${caixa('mp', `💧 Mana — ${diceLabel(atual.mp)} + mod. MEN (${formatMod(calcBitsWorldModifier(attrs.MEN))})`, mp, atual.mp, false)}
       </div>
       ${divinoPede ? html`<div class="lu-dados" data-tom="hp">
-        <h5 class="lu-dados__titulo">✨ Divine Resistance — +1d4 de HP por nível já passado (${luState.to}d4)</h5>
+        <h5 class="lu-dados__titulo">${BW.ui.icone('brilho')} Divine Resistance — +1d4 de HP por nível já passado (${luState.to}d4)</h5>
         <div class="lu-bandeja is-pequena">${divine ? bandejaRolada(divine, 'p') : Array.from({ length: luState.to }, () => dado(4, null, { estado: 'vazio', tamanho: 'p' }))}</div>
-        ${divine ? html`<div class="lu-resultado"><strong data-tom="hp">= +${divine.total} HP Máx</strong></div>` : html`<button type="button" class="btn btn--primario" data-acao="lu.rolarDivino" data-lu-trava>🎲 Rolar ${luState.to}d4</button>`}
+        ${divine ? html`<div class="lu-resultado"><strong data-tom="hp">= +${divine.total} HP Máx</strong></div>` : html`<button type="button" class="btn btn--primario" data-acao="lu.rolarDivino" data-lu-trava>${BW.ui.icone('dados')} Rolar ${luState.to}d4</button>`}
       </div>` : ''}
-      ${!hp && !mp && !esperando ? html`<p class="lu-centro"><button type="button" class="btn" data-acao="lu.rolarDois" data-lu-trava>🎲🎲 Rolar os dois</button></p>` : ''}
+      ${!hp && !mp && !esperando ? html`<p class="lu-centro"><button type="button" class="btn" data-acao="lu.rolarDois" data-lu-trava>${BW.ui.icone('dados')}🎲 Rolar os dois</button></p>` : ''}
       ${final}
       ${falhas.length ? html`<div class="lu-nota" data-tom="aviso">
-        ⚠️ <strong>${pend.obj.title}</strong> pede, no momento da aquisição: ${falhas.join('; ')}.
+        ${BW.ui.icone('alerta')} <strong>${pend.obj.title}</strong> pede, no momento da aquisição: ${falhas.join('; ')}.
         <div class="lu-pilulas">
-          <button type="button" class="btn btn--pequeno" data-acao="lu.largarSub">⏭️ Seguir sem a subclasse</button>
+          <button type="button" class="btn btn--pequeno" data-acao="lu.largarSub">${BW.ui.icone('proximo')} Seguir sem a subclasse</button>
           ${marca('ignorePrereq', 'Mestre libera mesmo assim', true)}
         </div>
       </div>` : ''}`;
@@ -362,7 +362,7 @@
       rodape: html`
         <button type="button" class="btn" data-acao="lu.voltar" data-lu-trava ${rolou ? cru('disabled title="Os dados já foram rolados"') : ''}>${luState.stepIdx === 0 ? 'Cancelar' : '← Voltar'}</button>
         ${luState.from >= MAX_CHAR_LEVEL ? '' : ultimo
-          ? html`<button type="button" class="btn btn--primario" data-acao="lu.confirmar" data-lu-trava>✅ Confirmar Level Up</button>`
+          ? html`<button type="button" class="btn btn--primario" data-acao="lu.confirmar" data-lu-trava>${BW.ui.icone('ok')} Confirmar Level Up</button>`
           : html`<button type="button" class="btn btn--primario" data-acao="lu.avancar" data-lu-trava>Avançar →</button>`}`
     });
   };

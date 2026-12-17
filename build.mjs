@@ -158,7 +158,17 @@ const safeDatabaseJson = databaseJson.replace(/<\//g, '<\\/');
 // Ícone BW: o mesmo SVG serve de favicon e de marca no trilho (lido do <link rel=icon>)
 const iconSvg = fs.readFileSync(path.join(SRC_DIR, 'marca.svg'), 'utf8').trim();
 const iconTag = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(iconSvg).replace(/'/g, '%27')}" />`;
-let finalHtml = indexHtml
+// Ícones da interface no HTML fixo: <i data-ico="nome"></i> vira o SVG de js/ui/icons.js
+const icones = (() => {
+  const ctx = { BW: { ui: { cru: s => s } } };
+  vm.runInNewContext(fs.readFileSync(path.join(SRC_DIR, 'js/ui/icons.js'), 'utf8'), ctx);
+  return ctx.BW.ui.icone;
+})();
+const htmlComIcones = indexHtml.replace(/<i data-ico="([a-z]+)"><\/i>/g, (_, nome) => {
+  if (!icones.nomes().includes(nome)) { console.error(`ERRO: ícone "${nome}" não existe em js/ui/icons.js`); process.exit(1); }
+  return icones.svg(nome);
+});
+let finalHtml = htmlComIcones
   .replace('<!-- BUILD_ICON_PLACEHOLDER -->', () => iconTag)
   .replace('<!-- BUILD_STYLES_PLACEHOLDER -->', () => styleTag)
   .replace('<!-- BUILD_DATABASE_PLACEHOLDER -->', () => safeDatabaseJson)

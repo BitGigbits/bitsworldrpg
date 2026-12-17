@@ -128,7 +128,7 @@
   const blocoEfeitos = (c, escopo, rotulo) => {
     const n = Object.keys(efeitosLer(c)).length;
     return html`<details class="editor__efeitos" ${n ? 'open' : ''}>
-      <summary>⚙️ ${rotulo}${n ? ` (${n} efeito${n > 1 ? 's' : ''})` : ''}</summary>
+      <summary>${BW.ui.icone('engrenagem')} ${rotulo}${n ? ` (${n} efeito${n > 1 ? 's' : ''})` : ''}</summary>
       ${E.efeitos(c, escopo)}
     </details>`;
   };
@@ -143,7 +143,7 @@
 
   const rascunho = () => html`<label class="marca editor__rascunho">
     <input type="checkbox" ${currentEditingMechData && currentEditingMechData.draft ? 'checked' : ''} data-acao-mudar="editor.rascunho">
-    <span>🚧 <strong>Em escrita (rascunho)</strong>: aparece no livro para referência, mas não pode ser escolhida na criação, no Gerador nem no Level Up.</span>
+    <span>${BW.ui.icone('alerta')} <strong>Em escrita (rascunho)</strong>: aparece no livro para referência, mas não pode ser escolhida na criação, no Gerador nem no Level Up.</span>
   </label>`;
 
   E.mecanica = capId => {
@@ -153,7 +153,7 @@
     if (capId === 'classes') {
       if (!currentEditingMechData) currentEditingMechData = { hpBase: 10, mpBase: 10, defBase: 10, esqBase: 10, extraMasteries: 0, attrs: { FOR: 0, VIT: 0, AGI: 0, DES: 0, INT: 0, MEN: 0, CON: 0, SOR: 0 } };
       const md = currentEditingMechData;
-      corpo = html`<h4 class="janela__titulo">⚙️ Dados mecânicos da classe <span class="janela__dica">Wizard e ficha leem daqui</span></h4>
+      corpo = html`<h4 class="janela__titulo">${BW.ui.icone('engrenagem')} Dados mecânicos da classe <span class="janela__dica">Wizard e ficha leem daqui</span></h4>
         <div class="janela__corpo editor__pilha">
           <div class="editor__grade editor__grade--5">
             ${campoMec('HP base (+VIT)', 'hpBase', md.hpBase ?? 10)}
@@ -169,7 +169,7 @@
           ${rascunho()}
         </div>`;
     } else if (capId === 'subclasses') {
-      corpo = html`<h4 class="janela__titulo">⚙️ Situação da subclasse</h4><div class="janela__corpo">${rascunho()}</div>`;
+      corpo = html`<h4 class="janela__titulo">${BW.ui.icone('engrenagem')} Situação da subclasse</h4><div class="janela__corpo">${rascunho()}</div>`;
     } else if (capId === 'racas') {
       if (!currentEditingMechData) currentEditingMechData = { speed: '2m', basePP: 8, isUndead: false, hasATP: false, birthResistCount: 1, birthWeaknessCount: 1, affinities: {} };
       const md = currentEditingMechData;
@@ -177,7 +177,7 @@
       if (typeof md.birthResistCount !== 'number') md.birthResistCount = 1;
       if (typeof md.birthWeaknessCount !== 'number') md.birthWeaknessCount = 1;
       const elementos = [...BASE_ELEMENTS_LIST, { id: 'fisico', name: 'Físico', icon: '🗡️', physical: true }];
-      corpo = html`<h4 class="janela__titulo">🧬 Dados mecânicos da raça <span class="janela__dica">Wizard, Gerador e Level Up leem daqui</span></h4>
+      corpo = html`<h4 class="janela__titulo">${BW.ui.icone('raca')} Dados mecânicos da raça <span class="janela__dica">Wizard, Gerador e Level Up leem daqui</span></h4>
         <div class="janela__corpo editor__pilha">
           <div class="editor__grade editor__grade--6">
             ${campoMec('Deslocamento', 'speed', md.speed || '2m', 'texto')}
@@ -187,7 +187,7 @@
             <label class="marca"><input type="checkbox" ${md.hasATP ? 'checked' : ''} data-acao-mudar="editor.mecMarca" data-arg="hasATP"> Barra ATP</label>
             <label class="marca"><input type="checkbox" ${md.isUndead ? 'checked' : ''} data-acao-mudar="editor.mecMarca" data-arg="isUndead"> Morto-vivo (base)</label>
           </div>
-          <h5 class="editor__subtitulo">🔥 Afinidades elementais fixas da raça <span class="janela__dica">opcional, somadas à nascença</span></h5>
+          <h5 class="editor__subtitulo">${BW.ui.icone('fogo')} Afinidades elementais fixas da raça <span class="janela__dica">opcional, somadas à nascença</span></h5>
           <div class="editor__afinidades">
             ${elementos.map(el => {
               const atual = md.affinities?.[el.id] || { step: 0, control: 0 };
@@ -202,7 +202,7 @@
               </div>`;
             })}
           </div>
-          <h5 class="editor__subtitulo">⚙️ Mecânica da raça <span class="janela__dica">aplicada pelo Wizard, Gerador e Level Up</span></h5>
+          <h5 class="editor__subtitulo">${BW.ui.icone('engrenagem')} Mecânica da raça <span class="janela__dica">aplicada pelo Wizard, Gerador e Level Up</span></h5>
           ${E.efeitos('m', 'race')}
         </div>`;
     }
@@ -230,8 +230,8 @@
     const escopo = E.escopoHabilidades();
     return html`<article class="editor-hab" data-tom="${tom}">
       <div class="editor-hab__icone">
-        <div class="editor-hab__moldura">${icone ? html`<img src="${icone}" alt="">` : html`<span aria-hidden="true">⚔️</span>`}</div>
-        <label class="btn btn--pequeno">🖼️ Ícone<input type="file" accept="image/*" class="hidden" data-acao-mudar="editor.habIcone" data-arg="${c}"></label>
+        <div class="editor-hab__moldura">${icone ? html`<img src="${icone}" alt="">` : html`<span aria-hidden="true">${BW.ui.icone('espadas')}</span>`}</div>
+        <label class="btn btn--pequeno">${BW.ui.icone('imagem')} Ícone<input type="file" accept="image/*" class="hidden" data-acao-mudar="editor.habIcone" data-arg="${c}"></label>
         ${icone ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="editor.habIconeLimpar" data-arg="${c}">Limpar</button>` : ''}
       </div>
       <div class="editor-hab__corpo">
@@ -242,7 +242,7 @@
             <select class="entrada entrada--mini entrada--rank" data-acao-mudar="editor.hab" data-arg="${c}|rank">${RANKS.map(r => html`<option value="${r}" ${(sk.rank || 'E').toUpperCase() === r ? 'selected' : ''}>${r}</option>`)}</select></label>
           <label class="campo editor-hab__tipo"><span class="campo__rotulo">Tipo / tag</span>
             <input type="text" class="entrada entrada--mini" value="${sk.type || ''}" placeholder="Ex: Habilidade Inata" data-acao-digitar="editor.hab" data-arg="${c}|type"></label>
-          <button type="button" class="btn btn--icone btn--perigo editor-hab__tirar" data-acao="editor.habTirar" data-arg="${c}" title="Remover habilidade" aria-label="Remover habilidade ${sk.name || ''}">🗑️</button>
+          <button type="button" class="btn btn--icone btn--perigo editor-hab__tirar" data-acao="editor.habTirar" data-arg="${c}" title="Remover habilidade" aria-label="Remover habilidade ${sk.name || ''}">${BW.ui.icone('lixo')}</button>
         </div>
         <input type="text" class="entrada entrada--mini" value="${sk.icon || ''}" placeholder="Ou cole o endereço (URL) do ícone da habilidade..." data-acao-digitar="editor.hab" data-arg="${c}|icon" aria-label="Endereço do ícone">
         <textarea class="entrada entrada--texto bw-no-autosize" rows="2" placeholder="Descrição, custo de PA/MP, alcance e efeitos..." aria-label="Descrição da habilidade" data-acao-digitar="editor.hab" data-arg="${c}|desc">${sk.desc || ''}</textarea>
@@ -268,7 +268,7 @@
       return;
     }
     lista.innerHTML = String(currentEditingSubraces.map((sr, i) => html`<section class="janela editor-sub">
-      <h4 class="janela__titulo">⚜️ Sub-raça / variante #${i + 1}
+      <h4 class="janela__titulo">${BW.ui.icone('emblema')} Sub-raça / variante #${i + 1}
         <button type="button" class="btn btn--pequeno btn--perigo editor-sub__tirar" data-acao="editor.srTirar" data-arg="${i}">Remover sub-raça</button></h4>
       <div class="janela__corpo editor__pilha">
         <div class="editor__grade editor__grade--2">
@@ -280,10 +280,10 @@
         <label class="campo"><span class="campo__rotulo">Lore / características da sub-raça</span>
           <textarea class="entrada entrada--texto bw-no-autosize" rows="2" data-acao-digitar="editor.sr" data-arg="${i}|desc">${sr.desc || ''}</textarea></label>
         ${blocoEfeitos(`r:${i}`, 'race', 'Mecânica da sub-raça')}
-        <label class="campo"><span class="campo__rotulo">📌 Regra de escolha da sub-raça (opcional)</span>
+        <label class="campo"><span class="campo__rotulo">${BW.ui.icone('alfinete')} Regra de escolha da sub-raça (opcional)</span>
           <input type="text" class="entrada" value="${sr.skillChoiceNote || ''}" data-acao-digitar="editor.sr" data-arg="${i}|skillChoiceNote"></label>
         <div class="editor__cabeca">
-          <h5 class="editor__subtitulo">✨ Habilidades da sub-raça <span class="janela__conta">${(sr.skills || []).length}</span></h5>
+          <h5 class="editor__subtitulo">${BW.ui.icone('brilho')} Habilidades da sub-raça <span class="janela__conta">${(sr.skills || []).length}</span></h5>
           <button type="button" class="btn btn--pequeno" data-acao="editor.srHabNova" data-arg="${i}">＋ Habilidade na sub-raça</button>
         </div>
         ${(sr.skills || []).length
@@ -354,7 +354,7 @@
 
   const BLOCO = {
     ficha: () => html`<section class="janela editor__ficha-janela">
-      <h4 class="janela__titulo">📋 ${rotulo('ficha')} <span class="janela__dica">cada campo é uma linha do texto de regras (o Wizard e o Level Up leem daqui)</span></h4>
+      <h4 class="janela__titulo">${BW.ui.icone('lista')} ${rotulo('ficha')} <span class="janela__dica">cada campo é uma linha do texto de regras (o Wizard e o Level Up leem daqui)</span></h4>
       <div class="janela__corpo editor__ficha">
         ${MO.MOLDES[est.molde].linhas.map(l => html`<label class="campo">
           <span class="campo__rotulo">${l.rotulo}${l.dica ? html` <span class="editor__dica">${l.dica}</span>` : ''}</span>
@@ -370,7 +370,7 @@
     </label>`,
 
     destaques: () => html`<section class="janela">
-      <h4 class="janela__titulo">💡 ${rotulo('destaques')} <span class="janela__dica">caixas de exemplo, nota ou atenção na leitura</span>
+      <h4 class="janela__titulo">${BW.ui.icone('ideia')} ${rotulo('destaques')} <span class="janela__dica">caixas de exemplo, nota ou atenção na leitura</span>
         <button type="button" class="btn btn--pequeno editor__acao-titulo" data-acao="editor.destaqueNovo">＋ Destaque</button></h4>
       <div class="janela__corpo editor__lista">
         ${est.destaques.length ? est.destaques.map((d, i) => html`<div class="editor-destaque" data-tipo="${d.kind}">
@@ -389,7 +389,7 @@
     tabela: () => {
       const t = est.tabela;
       return html`<section class="janela">
-        <h4 class="janela__titulo">📐 ${rotulo('tabela')} <span class="janela__dica">aparece na leitura como tabela de consulta</span>
+        <h4 class="janela__titulo">${BW.ui.icone('regua')} ${rotulo('tabela')} <span class="janela__dica">aparece na leitura como tabela de consulta</span>
           ${t ? html`<button type="button" class="btn btn--pequeno btn--perigo editor__acao-titulo" data-acao="editor.tabelaTirar">Remover tabela</button>`
               : html`<button type="button" class="btn btn--pequeno editor__acao-titulo" data-acao="editor.tabelaNova">＋ Criar tabela</button>`}</h4>
         <div class="janela__corpo editor__pilha">
@@ -415,23 +415,23 @@
     mecanica: () => html`<section id="structured-mechanical-editor" class="janela editor__mecanica hidden"></section>`,
 
     atributos: () => html`<section class="janela">
-      <h4 class="janela__titulo">📊 ${rotulo('atributos')} <span class="janela__dica">a ficha e o Wizard puxam sozinhos</span>
+      <h4 class="janela__titulo">${BW.ui.icone('grafico')} ${rotulo('atributos')} <span class="janela__dica">a ficha e o Wizard puxam sozinhos</span>
         <button type="button" class="btn btn--pequeno editor__acao-titulo" data-acao="editor.tabelaBase">＋ Preencher 10 linhas</button></h4>
       <div id="race-attr-editor-grid" class="janela__corpo editor__grade editor__grade--5"></div>
     </section>`,
 
     habilidades: () => html`<section class="janela">
-      <h4 class="janela__titulo">✨ ${rotulo('habilidades')} <span class="janela__dica">aparecem nas listas da ficha</span>
+      <h4 class="janela__titulo">${BW.ui.icone('brilho')} ${rotulo('habilidades')} <span class="janela__dica">aparecem nas listas da ficha</span>
         <button type="button" class="btn btn--pequeno btn--primario editor__acao-titulo" data-acao="editor.habNova">＋ Adicionar habilidade</button></h4>
       <div class="janela__corpo editor__pilha">
-        <label class="campo"><span class="campo__rotulo">📌 Regra de escolha no nível 1</span>
+        <label class="campo"><span class="campo__rotulo">${BW.ui.icone('alfinete')} Regra de escolha no nível 1</span>
           <input type="text" id="field-skill-choice-note" class="entrada" value="${est.escolha}" placeholder="Ex: Escolha 1 Habilidade Racial no Nível 1..." data-acao-digitar="editor.escolha"></label>
         <div id="main-skills-editor-list" class="editor__lista"></div>
       </div>
     </section>`,
 
     subracas: () => html`<section class="janela editor-sub">
-      <h4 class="janela__titulo">🧬 ${rotulo('subracas')}
+      <h4 class="janela__titulo">${BW.ui.icone('raca')} ${rotulo('subracas')}
         <button type="button" class="btn btn--pequeno editor__acao-titulo" data-acao="editor.srNova">＋ Adicionar sub-raça / variante</button></h4>
       <div class="janela__corpo editor__pilha">
         <label class="campo editor__curto"><span class="campo__rotulo">Escolher sub-raça na criação</span>

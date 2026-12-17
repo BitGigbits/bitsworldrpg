@@ -45,7 +45,7 @@
       ${campo('use.removeEffects', '🚫 Remove efeitos', 'Envenenado')}
       ${campo('desc', 'Descrição', '', true)}
       <div class="loja-editor__larga loja-editor__botoes">
-        <button type="button" class="btn btn--pequeno btn--perigo" data-acao="loja.tirar" data-arg="${it.id}">🗑️ Tirar da loja</button>
+        <button type="button" class="btn btn--pequeno btn--perigo" data-acao="loja.tirar" data-arg="${it.id}">${BW.ui.icone('lixo')} Tirar da loja</button>
         <button type="button" class="btn btn--pequeno btn--primario" data-acao="loja.editar" data-arg="">✓ Pronto</button>
       </div>
     </div>`;
@@ -72,8 +72,8 @@
       <div class="loja-item__compra">
         <span class="loja-item__preco ${semPreco ? 'is-sem' : ''}">${semPreco ? 'sem preço' : `💰 ${preco}`}</span>
         <input type="number" min="1" value="${qtd}" class="entrada entrada--mini entrada--num loja-item__qtd" aria-label="Quantidade de ${it.name || 'item'}" data-acao-digitar="loja.qtd" data-acao-mudar="loja.qtdFim" data-arg="${it.id}">
-        <button type="button" class="btn btn--pequeno ${pode ? 'btn--primario' : ''}" data-acao="loja.comprar" data-arg="${it.id}" ${pode || isGMMode ? '' : 'disabled'} title="${pode ? `Comprar por ${custo}` : semPreco ? 'Sem preço: o Mestre pode dar' : 'Moedas insuficientes'}">${pode ? '🛒 Comprar' : isGMMode ? '🎁 Dar' : '🛒'}</button>
-        ${isGMMode ? html`<button type="button" class="btn btn--pequeno btn--icone" data-acao="loja.editar" data-arg="${editando ? '' : it.id}" aria-label="Editar ${it.name || 'item'}" aria-pressed="${editando ? 'true' : 'false'}">✏️</button>` : ''}
+        <button type="button" class="btn btn--pequeno ${pode ? 'btn--primario' : ''}" data-acao="loja.comprar" data-arg="${it.id}" ${pode || isGMMode ? '' : 'disabled'} title="${pode ? `Comprar por ${custo}` : semPreco ? 'Sem preço: o Mestre pode dar' : 'Moedas insuficientes'}">${pode ? BW.ui.rotulo('🛒 Comprar') : isGMMode ? '🎁 Dar' : '🛒'}</button>
+        ${isGMMode ? html`<button type="button" class="btn btn--pequeno btn--icone" data-acao="loja.editar" data-arg="${editando ? '' : it.id}" aria-label="Editar ${it.name || 'item'}" aria-pressed="${editando ? 'true' : 'false'}">${BW.ui.icone('lapis')}</button>` : ''}
       </div>
       ${editando ? editor(it) : ''}
     </li>`;

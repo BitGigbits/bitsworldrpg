@@ -261,7 +261,7 @@ h2 span { color: var(--ouro); }
           <table><tr><th>Ataque</th><th>Dano</th></tr>
           ${linhasTabela(lista(s.basicAttacks, LINHAS_BRANCAS.ataques), x => html`<td><b>${x.name}</b></td><td class="c">${x.roll ? `${x.roll.dmgDice || ''} ${(x.roll.dmgAttrs || []).join('+')}` : ''}</td>`, 2)}</table>
         </div>
-        <div class="bloco"><h2>Inventário <span>💰 ${semAtuais ? '' : (inv.coins || '—')}</span></h2>
+        <div class="bloco"><h2>Inventário <span>${BW.ui.icone('moedas')} ${semAtuais ? '' : (inv.coins || '—')}</span></h2>
           <table><tr><th>Item</th><th>Qtd</th><th>Durab.</th><th>Onde</th></tr>
           ${linhasTabela(itensInv, it => html`<td>${it.name}${it.notes ? html`<div class="d">${it.notes}</div>` : ''}</td><td class="c">${atual(it.qty)}</td><td class="c">${atual(it.durability || '')}</td><td class="c">${it.onde}</td>`, 4)}</table>
         </div>

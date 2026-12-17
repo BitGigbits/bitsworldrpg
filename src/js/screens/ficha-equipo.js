@@ -43,7 +43,7 @@
     </label>`;
     return html`<div class="objeto__mec no-print">
         <span class="chip" title="Tipo do item">${tipo.icon} ${tipo.label}</span>
-        ${it.price !== undefined && it.price !== '' ? html`<span class="chip chip--ouro" title="Preço">💰 ${it.price}</span>` : ''}
+        ${it.price !== undefined && it.price !== '' ? html`<span class="chip chip--ouro" title="Preço">${BW.ui.icone('moedas')} ${it.price}</span>` : ''}
         ${efeitos.length ? html`<span class="objeto__efeitos">${efeitos.join(' • ')}</span>` : ''}
         <span class="objeto__vao"></span>
         ${dur ? html`<span class="objeto__dur" data-quebrado="${String(dur.cur === 0)}" title="Durabilidade">
@@ -51,8 +51,8 @@
           🔨 ${formatDurability(dur)}
           <button type="button" class="mover__botao" data-acao="ficha.mecDur" data-arg="${arg}|1" aria-label="+1 durabilidade" title="+1 durabilidade (reparo)">＋</button>
         </span>` : ''}
-        ${itemHasUse(it) ? html`<button type="button" class="btn btn--pequeno btn--primario" data-acao="ficha.mecUsar" data-arg="${arg}" title="Usar: rola e aplica na ficha${u.consume === false ? '' : ' (gasta 1)'}">🧪 Usar</button>` : ''}
-        <button type="button" class="btn btn--pequeno btn--icone ${aberto ? 'btn--primario' : 'btn--fantasma'}" data-acao="ficha.mec" data-arg="${arg}" aria-expanded="${String(aberto)}" title="Mecânica do item: tipo, preço e efeito ao usar">⚙️</button>
+        ${itemHasUse(it) ? html`<button type="button" class="btn btn--pequeno btn--primario" data-acao="ficha.mecUsar" data-arg="${arg}" title="Usar: rola e aplica na ficha${u.consume === false ? '' : ' (gasta 1)'}">${BW.ui.icone('frasco')} Usar</button>` : ''}
+        <button type="button" class="btn btn--pequeno btn--icone ${aberto ? 'btn--primario' : 'btn--fantasma'}" data-acao="ficha.mec" data-arg="${arg}" aria-expanded="${String(aberto)}" title="Mecânica do item: tipo, preço e efeito ao usar">${BW.ui.icone('engrenagem')}</button>
       </div>
       ${aberto ? html`<div class="objeto__editor no-print">
         <label class="campo"><span class="campo__rotulo">Tipo</span>
@@ -80,7 +80,7 @@
     return html`<div class="objeto" data-cor="${cor}" data-equipado="${String(equipado)}">
       <div class="objeto__linha">
         ${equipavel ? html`<button type="button" class="btn btn--pequeno objeto__equipar ${equipado ? 'btn--primario' : ''} no-print" data-acao="ficha.invEquipar" data-arg="weightedItems|${idx}" aria-pressed="${String(equipado)}"
-          title="${equipado ? 'Equipada: aparece em Ataques Básicos e no Simulador. Clique para guardar.' : 'Equipar (arma, catalisador, escudo...): vira um Ataque Básico no Simulador'}">⚔️ ${equipado ? 'Equipada' : 'Equipar'}</button>` : ''}
+          title="${equipado ? 'Equipada: aparece em Ataques Básicos e no Simulador. Clique para guardar.' : 'Equipar (arma, catalisador, escudo...): vira um Ataque Básico no Simulador'}">${BW.ui.icone('espadas')} ${equipado ? 'Equipada' : 'Equipar'}</button>` : ''}
         <input class="entrada entrada--mini registro__nome" type="text" value="${it.name || ''}" title="${it.name || ''}" placeholder="${dicaNome}" aria-label="Nome do item"
           data-acao-digitar="ficha.invItem" data-arg="${arg('name')}" ${equipavel && equipado ? html`data-acao-mudar="ficha.redesenhar"` : ''}>
         <label class="objeto__mini" title="Quantidade"><span class="campo__rotulo">Qtd</span>
@@ -116,7 +116,7 @@
         <input class="entrada entrada--mini registro__nome" type="text" value="${bag.name || ''}" placeholder="Ex: Bolsa Extra, Carroça, Casa..." aria-label="Nome da mochila ou local" data-acao-digitar="ficha.mochila" data-arg="${b}|name">
         <span class="carga__selo" id="extra-bag-weight-${b}" data-estado="neutro" title="Peso dentro">${E.pesoMochila(bag)}</span>
         <button type="button" class="btn btn--pequeno no-print" data-acao="ficha.invNovo" data-arg="${ref}">＋ Item</button>
-        <button type="button" class="btn btn--pequeno btn--perigo btn--icone no-print" data-acao="ficha.mochilaRemover" data-arg="${b}" aria-label="Remover mochila ou local" title="Remover mochila / local">🗑️</button>
+        <button type="button" class="btn btn--pequeno btn--perigo btn--icone no-print" data-acao="ficha.mochilaRemover" data-arg="${b}" aria-label="Remover mochila ou local" title="Remover mochila / local">${BW.ui.icone('lixo')}</button>
       </div>
       <div class="estoque__opcoes">
         <label class="objeto__marca"><input type="checkbox" ${bag.countsCarry ? 'checked' : ''} data-acao-mudar="ficha.mochilaCarrega" data-arg="${b}"> Carregada no corpo (somar na carga)</label>
@@ -134,28 +134,28 @@
     const carry = calcCarryCapacityKg(s);
     const bags = inv.extraBags || [];
     const acoes = html`<button type="button" class="btn btn--pequeno" data-acao="ficha.mochilaNova" title="Adicionar outra bolsa, baú, veículo ou casa">＋ Nova Mochila / Local</button>
-      ${typeof openShopModal === 'function' ? html`<button type="button" class="btn btn--pequeno btn--primario" data-acao="ficha.loja" title="Comprar itens com as moedas da ficha">🏪 Loja</button>` : ''}`;
+      ${typeof openShopModal === 'function' ? html`<button type="button" class="btn btn--pequeno btn--primario" data-acao="ficha.loja" title="Comprar itens com as moedas da ficha">${BW.ui.icone('loja')} Loja</button>` : ''}`;
     return html`<section id="sheet-sec-inventory" class="janela">
-        <h3 class="janela__titulo"><span>🎒 Inventário &amp; Mochilas</span><span class="janela__acoes no-print">${acoes}</span></h3>
+        <h3 class="janela__titulo"><span>${BW.ui.icone('mochila')} Inventário &amp; Mochilas</span><span class="janela__acoes no-print">${acoes}</span></h3>
         <div class="janela__corpo ficha-lista">
           ${typeof renderEffectsDatalist === 'function' ? cru(renderEffectsDatalist()) : ''}
           <div class="carga">
             ${seloCarga(carry)}
             <label class="objeto__mini"><span class="campo__rotulo">Moedas</span>
               <input class="entrada entrada--mini carga__moedas" type="text" value="${inv.coins || ''}" placeholder="Ex: 150 B$" aria-label="Moedas" data-acao-digitar="ficha.invMeta" data-arg="coins"></label>
-            <label class="objeto__mini" title="Anotação livre do peso da mochila"><span class="campo__rotulo">⚖️ Mochila</span>
+            <label class="objeto__mini" title="Anotação livre do peso da mochila"><span class="campo__rotulo">${BW.ui.icone('balanca')} Mochila</span>
               <input class="entrada entrada--mini objeto__curto" type="text" value="${inv.bagWeight || ''}" placeholder="Ex: 12 / 25 kg" aria-label="Peso da mochila" data-acao-digitar="ficha.invMeta" data-arg="bagWeight"></label>
           </div>
           <div class="ficha-colunas ficha-colunas--2">
             ${grupoItens({ titulo: '🪶 Inventário Livre (itens leves / bolsos)', dica: 'Poções, pergaminhos, chaves, amuletos e consumíveis', ref: 'free', itens: inv.freeItems, vazio: 'Nenhum item livre cadastrado.', botao: '＋ Item Livre', pesa: false, cor: 'ciano', dicaNome: 'Nome do item leve', dicaNota: 'Efeito, cargas ou observação...' })}
             ${grupoItens({ titulo: '⚔️ Equipamentos & Mochila Principal', dica: 'Armas, armaduras, escudos, catalisadores e suprimentos', ref: 'weighted', itens: inv.weightedItems, vazio: 'Nenhuma arma, armadura ou equipamento cadastrado.', botao: '＋ Equipamento', pesa: true, equipavel: true, cor: 'ouro', dicaNome: 'Arma, Armadura, Catalisador...', dicaNota: 'Dano, DEF, bônus ou propriedades...' })}
           </div>
-          ${bags.length ? html`<h4 class="ficha-subtitulo">🧳 Mochilas Extras, Veículos, Casas &amp; Depósitos <span class="janela__conta">${bags.length}</span></h4>
+          ${bags.length ? html`<h4 class="ficha-subtitulo">${BW.ui.icone('mochila')} Mochilas Extras, Veículos, Casas &amp; Depósitos <span class="janela__conta">${bags.length}</span></h4>
             <div class="ficha-colunas ficha-colunas--mochilas">${bags.map(mochila)}</div>` : ''}
         </div>
       </section>
       <section class="janela">
-        <h3 class="janela__titulo">📓 Anotações de Campanha, Idiomas &amp; Sequelas</h3>
+        <h3 class="janela__titulo">${BW.ui.icone('livro')} Anotações de Campanha, Idiomas &amp; Sequelas</h3>
         <div class="janela__corpo">${P().caixaTexto(s.notes, 'ficha.texto', 'notes', 'Idiomas conhecidos, aliados, pactos, contratos e anotações de sessão...')}</div>
       </section>`;
   };
@@ -201,24 +201,24 @@
           </select></label>
         <label class="objeto__mini"><span class="campo__rotulo">Elemento</span>
           <select class="entrada entrada--mini" aria-label="Elemento" data-acao-mudar="ficha.atqCampo" data-arg="${uid}|element">${cru(simElementOptions(pr.element))}</select></label>
-        <span class="ataque__soma" title="3d6 ${formatMod(acerto)} para acertar • dano ${pr.dmgDice || '0'} ${formatMod(dano)}">🎯 ${formatMod(acerto)} · 💥 ${pr.dmgDice || '0'}${dano ? formatMod(dano) : ''}</span>
+        <span class="ataque__soma" title="3d6 ${formatMod(acerto)} para acertar • dano ${pr.dmgDice || '0'} ${formatMod(dano)}">${BW.ui.icone('alvo')} ${formatMod(acerto)} · 💥 ${pr.dmgDice || '0'}${dano ? formatMod(dano) : ''}</span>
         <span class="ataque__acoes no-print">
-          <button type="button" class="btn btn--pequeno btn--icone" data-acao="ficha.atqRolar" data-arg="${uid}" title="Rolar este ataque aqui" aria-label="Rolar ataque">🎲</button>
+          <button type="button" class="btn btn--pequeno btn--icone" data-acao="ficha.atqRolar" data-arg="${uid}" title="Rolar este ataque aqui" aria-label="Rolar ataque">${BW.ui.icone('dados')}</button>
           ${doCorpo
             ? html`${P().mover('basicAttacks', src.idx, s.basicAttacks.length)}
               <button type="button" class="btn btn--pequeno btn--perigo btn--icone" data-acao="ficha.atqRemover" data-arg="${src.idx}" aria-label="Remover ataque" title="Remover">✕</button>`
-            : html`<button type="button" class="btn btn--pequeno btn--icone" data-acao="ficha.invEquipar" data-arg="${src.listKey.replace('inv:', '')}|${src.idx}" aria-label="Desequipar" title="Desequipar (volta para a mochila)">🎒</button>`}
+            : html`<button type="button" class="btn btn--pequeno btn--icone" data-acao="ficha.invEquipar" data-arg="${src.listKey.replace('inv:', '')}|${src.idx}" aria-label="Desequipar" title="Desequipar (volta para a mochila)">${BW.ui.icone('mochila')}</button>`}
         </span>
       </div>`;
     };
     return html`<section id="sheet-sec-basic-attacks" class="janela">
-      <h3 class="janela__titulo"><span>⚔️ Ataques Básicos</span>
+      <h3 class="janela__titulo"><span>${BW.ui.icone('espadas')} Ataques Básicos</span>
         <span class="janela__acoes no-print"><span class="janela__dica">Corpo + armas equipadas • vão direto para o Simulador</span>
           <button type="button" class="btn btn--pequeno" data-acao="ficha.atqNovo">＋ Ataque Corporal</button></span></h3>
       <div class="janela__corpo ficha-lista">
-        <h4 class="ficha-subtitulo">👊 Corpo (punhos, chutes, mordidas, garras...)</h4>
+        <h4 class="ficha-subtitulo">${BW.ui.icone('espada')} Corpo (punhos, chutes, mordidas, garras...)</h4>
         ${corpo.length ? corpo.map((x, i) => linha(x, i, corpo.length)) : html`<p class="ficha-vazio">Nenhum ataque corporal. Use "＋ Ataque Corporal".</p>`}
-        <h4 class="ficha-subtitulo">🗡️ Armas equipadas (inventário)</h4>
+        <h4 class="ficha-subtitulo">${BW.ui.icone('espada')} Armas equipadas (inventário)</h4>
         ${armas.length ? armas.map(x => linha(x, 0, 0)) : html`<p class="ficha-vazio">Nenhuma arma equipada. No Inventário, toque em ⚔️ Equipar ao lado de uma arma, catalisador ou escudo.</p>`}
       </div>
     </section>`;
@@ -249,10 +249,10 @@
     });
 
     const statusSub = subPronta
-      ? html`<p class="prog-status" data-ok="true">⚜️ Pode adquirir subclasse no próximo Level Up</p>`
+      ? html`<p class="prog-status" data-ok="true">${BW.ui.icone('emblema')} Pode adquirir subclasse no próximo Level Up</p>`
       : proxPronta
-        ? html`<p class="prog-status" data-ok="true">⚜️ Subclasse liberada ao subir para o Nv ${lvl + 1}</p>`
-        : html`<p class="prog-status">⏳ Faltam ${falta} nível(is) para nova subclasse</p>`;
+        ? html`<p class="prog-status" data-ok="true">${BW.ui.icone('emblema')} Subclasse liberada ao subir para o Nv ${lvl + 1}</p>`
+        : html`<p class="prog-status">${BW.ui.icone('tempo')} Faltam ${falta} nível(is) para nova subclasse</p>`;
 
     const historico = (p.log || []).slice().reverse().slice(0, 8).map(e => html`<li>
       <strong>Nv ${e.to}</strong> — ❤️ +${e.hp?.total ?? 0} HP (${e.hp?.label || ''}) • 💧 +${e.mp?.total ?? 0} MP (${e.mp?.label || ''})
@@ -262,7 +262,7 @@
     </li>`);
 
     return html`<section id="sheet-sec-progress" class="janela">
-      <h3 class="janela__titulo">📈 Progressão</h3>
+      <h3 class="janela__titulo">${BW.ui.icone('grafico')} Progressão</h3>
       <div class="janela__corpo ficha-lista">
         <div class="prog-topo">
           <div class="prog-nivel" title="Nível atual">
@@ -271,7 +271,7 @@
             <small>de ${MAX_CHAR_LEVEL}</small>
           </div>
           <div class="prog-exp">
-            <div class="prog-exp__topo"><span class="rotulo">✨ Experiência</span><span class="ficha-legenda">Todo nível exige <strong>${EXP_PER_LEVEL} EXP</strong></span></div>
+            <div class="prog-exp__topo"><span class="rotulo">${BW.ui.icone('brilho')} Experiência</span><span class="ficha-legenda">Todo nível exige <strong>${EXP_PER_LEVEL} EXP</strong></span></div>
             <div class="medidor">${C.Barra({ atual: exp, max: EXP_PER_LEVEL, tipo: 'exp', id: 'prog-exp-barra' })}<span class="medidor__num" id="prog-exp-num">${exp}/${EXP_PER_LEVEL}</span></div>
             <div class="prog-exp__ctrl no-print">
               <input class="entrada entrada--mini entrada--num bw-no-step" type="number" value="${exp}" aria-label="EXP atual" title="EXP atual" data-acao-mudar="ficha.exp">
@@ -282,9 +282,9 @@
           </div>
           <div class="prog-acao no-print">
             ${lvl >= MAX_CHAR_LEVEL
-              ? html`<p class="prog-status" data-ok="true">🌟 Nível Máximo<br><small>Próximo passo: Ascensão de Personagem</small></p>`
+              ? html`<p class="prog-status" data-ok="true">${BW.ui.icone('grimorio')} Nível Máximo<br><small>Próximo passo: Ascensão de Personagem</small></p>`
               : html`<button type="button" class="btn ${pronto ? 'btn--primario' : ''} prog-acao__subir" id="prog-subir" data-acao="ficha.subirNivel" data-pronto="${String(pronto)}">
-                  ⬆️ Subir para o Nível ${lvl + 1}
+                  ${BW.ui.icone('subir')} Subir para o Nível ${lvl + 1}
                   <small id="prog-subir-falta">${pronto ? 'EXP suficiente!' : `faltam ${Math.max(0, EXP_PER_LEVEL - exp)} EXP`}</small>
                 </button>`}
             ${p.undo ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.desfazerNivel" title="Volta a ficha para como estava antes do último Level Up">↩ Desfazer último Level Up</button>` : ''}
@@ -293,7 +293,7 @@
 
         <div class="ficha-colunas ficha-colunas--3">
           <div class="registro" data-cor="lavanda">
-            <h4 class="ficha-subtitulo">⚜️ Valor de Subclasse</h4>
+            <h4 class="ficha-subtitulo">${BW.ui.icone('emblema')} Valor de Subclasse</h4>
             <div class="registro__linha">
               <input class="entrada entrada--mini entrada--num registro__curto" type="number" value="${valor}" aria-label="Valor de Subclasse" title="Sobe +1 a cada nível. Volta a 0 ao adquirir uma subclasse (ou -1 se ela for Mítica)." data-acao-digitar="ficha.progNumero" data-arg="subclassValue">
               <span>de</span>
@@ -305,7 +305,7 @@
           </div>
 
           <div class="registro" data-cor="ouro">
-            <h4 class="ficha-subtitulo">🎯 Pontos de Habilidade a gastar</h4>
+            <h4 class="ficha-subtitulo">${BW.ui.icone('alvo')} Pontos de Habilidade a gastar</h4>
             ${['tech', 'spell', 'free'].map(k => html`<div class="registro__linha">
               <span class="registro__nome">${pointKindLabel(k, true)}</span>
               <span class="pontos__ctrl">
@@ -318,17 +318,17 @@
           </div>
 
           <div class="registro" data-cor="ciano">
-            <h4 class="ficha-subtitulo">📚 Classes Adquiridas</h4>
+            <h4 class="ficha-subtitulo">${BW.ui.icone('livro')} Classes Adquiridas</h4>
             <p class="ficha-ident__chips">${classes.length ? classes : html`<span class="ficha-vazio">Escolha a classe principal na Identidade.</span>`}</p>
             <div class="registro__linha">
-              <span class="registro__nome" title="Toda EXP ganha pelo personagem vira Pontos de Maestria livres. Aloque na seção Maestrias.">⚒️ Pontos de Maestria livres</span>
+              <span class="registro__nome" title="Toda EXP ganha pelo personagem vira Pontos de Maestria livres. Aloque na seção Maestrias.">${BW.ui.icone('martelo')} Pontos de Maestria livres</span>
               <button type="button" class="btn btn--pequeno btn--primario" data-acao="ficha.irMaestrias" title="Ir para Maestrias">${num(p.masteryPoints)} ➜</button>
             </div>
           </div>
         </div>
 
         ${historico.length ? html`<details class="prog-log">
-          <summary>📜 Histórico de Level Up (${p.log.length})</summary>
+          <summary>${BW.ui.icone('pergaminho')} Histórico de Level Up (${p.log.length})</summary>
           <ul>${historico}</ul>
         </details>` : ''}
       </div>
@@ -340,7 +340,7 @@
     const lista = Array.isArray(s.storyImages) ? s.storyImages : [];
     return html`<div class="galeria">
       <div class="galeria__topo">
-        <h4 class="ficha-subtitulo">🖼️ Imagens &amp; GIFs da História <span class="janela__conta">${lista.length}</span></h4>
+        <h4 class="ficha-subtitulo">${BW.ui.icone('imagem')} Imagens &amp; GIFs da História <span class="janela__conta">${lista.length}</span></h4>
         <label class="btn btn--pequeno no-print">＋ Adicionar Imagem / GIF<input type="file" accept="image/*" multiple hidden data-acao-mudar="ficha.galeriaEnviar"></label>
       </div>
       ${lista.length === 0

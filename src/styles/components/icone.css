@@ -1,0 +1,18 @@
+/* =========================================================================
+   ÍCONES DA INTERFACE (js/ui/icons.js)
+   .ico   SVG de traço: acompanha o tamanho e a cor do texto ao redor
+   ========================================================================= */
+.ico {
+  display: inline-block;
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* ícone sozinho num botão de ícone fica um pouco maior */
+.btn--icone > .ico:only-child { width: 1.25em; height: 1.25em; }

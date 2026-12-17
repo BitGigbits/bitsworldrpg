@@ -21,8 +21,8 @@ await ev(`document.querySelector('[data-acao="menu.avisoNovo"]').click()`); awai
 await ev(`(() => { const i = document.querySelector('[data-acao-digitar="menu.aviso"][data-arg$="|title"]'); i.value = 'Sessão sábado'; i.dispatchEvent(new Event('input', { bubbles: true })); const s = document.querySelector('[data-acao-mudar="menu.avisoCor"]'); s.value = 'ruby'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`); await sleep(100);
 await ev(`document.querySelector('[data-acao="menu.avisoEditar"]').click()`); await sleep(100);
 await ev(`document.querySelector('[data-acao="menu.avisoFixar"]').click()`); await sleep(100);
-const aviso = await ev(`({ salvo: JSON.stringify(JSON.parse(localStorage.getItem(STORAGE_KEY)).notices.map(n => [n.title, n.color, n.pinned])), tela: document.querySelector('.aviso.is-fixado[data-cor="ruby"] .aviso__topo strong')?.textContent })`);
-check('aviso: título, cor e fixar gravam no livro', aviso.salvo === '[["Sessão sábado","ruby",true]]' && aviso.tela === '📌 Sessão sábado', aviso);
+const aviso = await ev(`({ salvo: JSON.stringify(JSON.parse(localStorage.getItem(STORAGE_KEY)).notices.map(n => [n.title, n.color, n.pinned])), tela: document.querySelector('.aviso.is-fixado[data-cor="ruby"] .aviso__topo strong')?.textContent.trim(), alfinete: !!document.querySelector('.aviso.is-fixado .aviso__topo strong .ico') })`);
+check('aviso: título, cor e fixar gravam no livro', aviso.salvo === '[["Sessão sábado","ruby",true]]' && aviso.tela === 'Sessão sábado' && aviso.alfinete, aviso);
 await ev(`document.querySelector('[data-acao="menu.avisoApagar"]').click()`); await sleep(100);
 await ev(`document.getElementById('confirm-modal-ok-btn').click()`); await sleep(150);
 check('apagar aviso pede confirmação e apaga', await ev(`appData.notices.length === 0 && !!document.querySelector('.menu-quadro .menu-vazio')`));

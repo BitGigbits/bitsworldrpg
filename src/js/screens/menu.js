@@ -40,7 +40,7 @@
   };
 
   const janela = (titulo, corpo, { acoes = '', classe = '', tom = '' } = {}) => html`<section class="janela menu-janela ${classe}" ${tom ? html`data-tom="${tom}"` : ''}>
-    <h3 class="janela__titulo"><span>${titulo}</span>${acoes ? html`<span class="janela__acoes">${acoes}</span>` : ''}</h3>
+    <h3 class="janela__titulo"><span>${BW.ui.rotulo(titulo)}</span>${acoes ? html`<span class="janela__acoes">${acoes}</span>` : ''}</h3>
     <div class="janela__corpo">${corpo}</div>
   </section>`;
 
@@ -57,7 +57,7 @@
           <span class="menu-achado__textos"><b>${r.item.title}</b><small>${r.sec.title}${r.item.category ? ` · ${r.item.category}` : ''}${r.extra ? ` · ${r.extra}` : ''}</small></span>
         </button></li>`
       : html`<li><button type="button" class="menu-achado" data-acao="menu.atalho" data-arg="ficha">
-          <span class="menu-achado__icone">📜</span>
+          <span class="menu-achado__icone">${BW.ui.icone('pergaminho')}</span>
           <span class="menu-achado__textos"><b>${r.name}</b><small>Na ficha · ${r.label}</small></span>
         </button></li>`)}</ul>`;
   };
@@ -88,12 +88,12 @@
         </div>
         <textarea class="entrada entrada--texto" rows="4" placeholder="Texto do aviso (data da sessão, regra nova, recado…)" aria-label="Texto do aviso" data-acao-digitar="menu.aviso" data-arg="${n.id}|text">${n.text}</textarea>`
       : html`
-        <header class="aviso__topo"><strong>${n.pinned ? '📌 ' : ''}${n.title || 'Aviso'}</strong><small>${n.date || ''}</small></header>
+        <header class="aviso__topo"><strong>${n.pinned ? BW.ui.rotulo('📌 ') : ''}${n.title || 'Aviso'}</strong><small>${n.date || ''}</small></header>
         ${n.text ? html`<p class="aviso__texto">${n.text}</p>` : ''}`}
       ${isGMMode ? html`<div class="aviso__acoes no-print">
-        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="menu.avisoEditar" data-arg="${n.id}">${editando ? '✓ Pronto' : '✏️ Editar'}</button>
-        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="menu.avisoFixar" data-arg="${n.id}" aria-pressed="${n.pinned ? 'true' : 'false'}">${n.pinned ? 'Desafixar' : '📌 Fixar'}</button>
-        <button type="button" class="btn btn--pequeno btn--perigo" data-acao="menu.avisoApagar" data-arg="${n.id}" aria-label="Apagar aviso">🗑️</button>
+        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="menu.avisoEditar" data-arg="${n.id}">${editando ? '✓ Pronto' : BW.ui.rotulo('✏️ Editar')}</button>
+        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="menu.avisoFixar" data-arg="${n.id}" aria-pressed="${n.pinned ? 'true' : 'false'}">${n.pinned ? 'Desafixar' : BW.ui.rotulo('📌 Fixar')}</button>
+        <button type="button" class="btn btn--pequeno btn--perigo" data-acao="menu.avisoApagar" data-arg="${n.id}" aria-label="Apagar aviso">${BW.ui.icone('lixo')}</button>
       </div>` : ''}
     </article>`;
   }
@@ -105,8 +105,8 @@
       : html`<p class="menu-vazio">Nenhum aviso por enquanto.${isGMMode ? ' Clique em "＋ Novo aviso".' : ''}</p>`, {
       classe: 'menu-quadro',
       acoes: isGMMode
-        ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="backup.avisos" title="Baixa só os avisos, sem o livro inteiro">💾 Backup</button>
-          <label class="btn btn--pequeno btn--fantasma" title="Junta os avisos de um backup ao quadro">📥 Importar<input type="file" accept=".json" hidden data-acao-mudar="backup.importarAvisos"></label>
+        ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="backup.avisos" title="Baixa só os avisos, sem o livro inteiro">${BW.ui.icone('salvar')} Backup</button>
+          <label class="btn btn--pequeno btn--fantasma" title="Junta os avisos de um backup ao quadro">${BW.ui.icone('importar')} Importar<input type="file" accept=".json" hidden data-acao-mudar="backup.importarAvisos"></label>
           <button type="button" class="btn btn--pequeno" data-acao="menu.avisoNovo">＋ Novo aviso</button>`
         : html`<span class="janela__dica">o Mestre escreve aqui</span>`
     });
@@ -131,8 +131,8 @@
         </div>
       </div>
       <div class="menu-linha">
-        <button type="button" class="btn btn--pequeno" data-acao="menu.descanso">🏕️ Descanso Longo</button>
-        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="menu.atalho" data-arg="fichas">🗂️ Trocar ficha</button>
+        <button type="button" class="btn btn--pequeno" data-acao="menu.descanso">${BW.ui.icone('descanso')} Descanso Longo</button>
+        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="menu.atalho" data-arg="fichas">${BW.ui.icone('pasta')} Trocar ficha</button>
       </div>`, { tom: 'ouro', acoes: html`<span class="menu-nivel">Nível ${lvl}</span>` });
   }
 
@@ -140,7 +140,7 @@
     const erros = typeof bwDiagUnseenErrors === 'function' ? bwDiagUnseenErrors() : 0;
     return janela('🧭 Atalhos', html`<div class="menu-atalhos">${ATALHOS().map(([k, ic, rot]) => html`
       <button type="button" class="menu-atalho" data-acao="menu.atalho" data-arg="${k}">
-        <span class="menu-atalho__icone" aria-hidden="true">${ic}</span><span>${rot}</span>
+        <span class="menu-atalho__icone" aria-hidden="true">${BW.ui.rotulo(ic)}</span><span>${rot}</span>
         ${k === 'diag' ? html`<b class="menu-selo ${erros ? '' : 'hidden'}" data-diag-badge aria-label="erros novos">${erros || ''}</b>` : ''}
       </button>`)}</div>`);
   }
@@ -151,8 +151,8 @@
     return janela('💾 Backup completo', html`
       <p class="menu-texto">Todas as fichas, o livro (com as suas edições) e o simulador num arquivo só.</p>
       <div class="menu-linha">
-        <button type="button" class="btn btn--pequeno btn--primario" data-acao="menu.backup">💾 Baixar backup</button>
-        <label class="btn btn--pequeno">♻️ Restaurar<input type="file" accept=".json" hidden data-acao-mudar="menu.restaurar"></label>
+        <button type="button" class="btn btn--pequeno btn--primario" data-acao="menu.backup">${BW.ui.icone('salvar')} Baixar backup</button>
+        <label class="btn btn--pequeno">${BW.ui.icone('restaurar')} Restaurar<input type="file" accept=".json" hidden data-acao-mudar="menu.restaurar"></label>
         <select class="entrada entrada--mini menu-lembrete" aria-label="Lembrete de backup" data-acao-mudar="menu.lembrete">
           ${[[0, '🔕 Sem lembrete'], [3, '🔔 A cada 3 dias'], [7, '🔔 A cada 7 dias'], [14, '🔔 A cada 14 dias'], [30, '🔔 A cada 30 dias']].map(([d, l]) => html`<option value="${d}" ${st.intervalDays === d ? 'selected' : ''}>${l}</option>`)}
         </select>
@@ -171,7 +171,7 @@
       const trancado = sec.restricted && !isGMMode;
       return html`<button type="button" class="menu-capitulo ${trancado ? 'is-trancado' : ''}" data-acao="menu.capitulo" data-arg="${sec.id}">
         <span class="menu-capitulo__icone">${cru(renderIconHTML(sec.icon, '📜', 24))}</span>
-        <b>${sec.title}</b><small>${trancado ? '🔒 trancado' : `${sec.items.length} ${sec.items.length === 1 ? 'item' : 'itens'}`}</small>
+        <b>${sec.title}</b><small>${trancado ? BW.ui.rotulo('🔒 trancado') : `${sec.items.length} ${sec.items.length === 1 ? 'item' : 'itens'}`}</small>
       </button>`;
     })}</div>`);
   }

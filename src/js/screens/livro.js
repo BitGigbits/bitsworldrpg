@@ -57,14 +57,14 @@
       <div class="verbete__rodape">
         <span class="verbete__contas">
           ${nHab ? html`<span class="chip">✦ ${nHab} habilidade${nHab > 1 ? 's' : ''}</span>` : ''}
-          ${nSub ? html`<span class="chip chip--ouro">🧬 ${nSub} sub-raça${nSub > 1 ? 's' : ''}</span>` : ''}
+          ${nSub ? html`<span class="chip chip--ouro">${BW.ui.icone('raca')} ${nSub} sub-raça${nSub > 1 ? 's' : ''}</span>` : ''}
           ${!nHab && !nSub ? html`<span class="verbete__ler">Ler →</span>` : ''}
         </span>
         ${isGMMode ? html`<span class="verbete__mestre no-print">
-          <button type="button" class="btn btn--pequeno btn--icone" data-acao="livro.editar" data-arg="${arg}" title="Editar" aria-label="Editar ${item.title}">✏️</button>
-          <button type="button" class="btn btn--pequeno btn--icone" data-acao="backup.registro" data-arg="${arg}" title="Baixar backup só deste registro" aria-label="Baixar backup de ${item.title}">💾</button>
-          <button type="button" class="btn btn--pequeno btn--icone" data-acao="livro.mover" data-arg="${arg}" title="Mover para outro capítulo" aria-label="Mover ${item.title}">📦</button>
-          <button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="livro.apagar" data-arg="${arg}" title="Apagar" aria-label="Apagar ${item.title}">🗑️</button>
+          <button type="button" class="btn btn--pequeno btn--icone" data-acao="livro.editar" data-arg="${arg}" title="Editar" aria-label="Editar ${item.title}">${BW.ui.icone('lapis')}</button>
+          <button type="button" class="btn btn--pequeno btn--icone" data-acao="backup.registro" data-arg="${arg}" title="Baixar backup só deste registro" aria-label="Baixar backup de ${item.title}">${BW.ui.icone('salvar')}</button>
+          <button type="button" class="btn btn--pequeno btn--icone" data-acao="livro.mover" data-arg="${arg}" title="Mover para outro capítulo" aria-label="Mover ${item.title}">${BW.ui.icone('caixa')}</button>
+          <button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="livro.apagar" data-arg="${arg}" title="Apagar" aria-label="Apagar ${item.title}">${BW.ui.icone('lixo')}</button>
         </span>` : ''}
       </div>
     </article>`;
@@ -166,7 +166,7 @@
   function tabelaAtributos(linhas, titulo) {
     if (!linhas || !linhas.length) return '';
     return html`<section class="janela">
-      <h4 class="janela__titulo">📊 ${titulo} <span class="janela__dica">Bônus base</span></h4>
+      <h4 class="janela__titulo">${BW.ui.icone('grafico')} ${titulo} <span class="janela__dica">Bônus base</span></h4>
       <table class="tabela-livro">
         <thead><tr><th scope="col">Atributo</th><th scope="col" class="tabela-livro__num">Modificação</th></tr></thead>
         <tbody>${linhas.map(r => html`<tr><td>${r.attr}</td><td class="tabela-livro__num" data-sinal="${sinalDe(r.bonus)}">${r.bonus}</td></tr>`)}</tbody>
@@ -177,7 +177,7 @@
   function tabelaPropria(t) {
     if (!t || !t.rows) return '';
     return html`<section class="janela">
-      <h4 class="janela__titulo">📐 ${t.title || 'Tabela Oficial'} <span class="janela__dica">Consulta rápida</span></h4>
+      <h4 class="janela__titulo">${BW.ui.icone('regua')} ${t.title || 'Tabela Oficial'} <span class="janela__dica">Consulta rápida</span></h4>
       <div class="tabela-livro__rolagem">
         <table class="tabela-livro tabela-livro--centro">
           <thead><tr>${(t.headers || []).map(h => html`<th scope="col">${h}</th>`)}</tr></thead>
@@ -190,9 +190,9 @@
   function poderes(lista, nota, titulo, tom) {
     if (!lista || !lista.length) return '';
     return html`<section class="janela poderes" data-tom="${tom}">
-      <h4 class="janela__titulo">✨ ${titulo} <span class="janela__conta">${lista.length}</span></h4>
+      <h4 class="janela__titulo">${BW.ui.icone('brilho')} ${titulo} <span class="janela__conta">${lista.length}</span></h4>
       <div class="janela__corpo">
-        ${nota ? html`<p class="poderes__nota"><span aria-hidden="true">📌</span> <strong>Regra de escolha (Nível 1):</strong> ${nota}</p>` : ''}
+        ${nota ? html`<p class="poderes__nota"><span aria-hidden="true">${BW.ui.icone('alfinete')}</span> <strong>Regra de escolha (Nível 1):</strong> ${nota}</p>` : ''}
         ${lista.map(sk => {
           const icone = sanitizeImageSrc(sk.icon);
           return html`<article class="poder">
@@ -237,7 +237,7 @@
     const outras = tecnicas.length ? MO.outras(linhas).trim() : '';
     const rotuloRegras = def.rotulos.regras || 'Características & Regras';
     const ficha = tecnicas.length ? html`<section class="janela">
-      <h4 class="janela__titulo">📋 Ficha técnica</h4>
+      <h4 class="janela__titulo">${BW.ui.icone('lista')} Ficha técnica</h4>
       <dl class="janela__corpo ficha-tecnica">${tecnicas.map(l => {
         const corpo = l.texto.slice(l.marca.length);
         const i = corpo.indexOf(':');
@@ -247,18 +247,18 @@
     return html`
       ${img ? html`<figure class="leitura__imagem"><img src="${img}" alt="${item.title}"></figure>` : ''}
       ${item.lore ? html`<section class="leitura__lore">
-        <h4 class="leitura__rotulo"><span aria-hidden="true">📜</span> Crônicas &amp; Descrição</h4>
+        <h4 class="leitura__rotulo"><span aria-hidden="true">${BW.ui.icone('pergaminho')}</span> Crônicas &amp; Descrição</h4>
         <p>${paragrafos(item.lore)}</p>
       </section>` : ''}
       ${tabelaPropria(item.customTable)}
       ${ficha ? html`<div class="leitura__regras ${atributos ? 'leitura__regras--com-tabela' : ''}">${ficha}${atributos}</div>
         ${outras ? html`<section class="janela">
-          <h4 class="janela__titulo">⚙️ ${rotuloRegras}</h4>
+          <h4 class="janela__titulo">${BW.ui.icone('engrenagem')} ${rotuloRegras}</h4>
           <div class="janela__corpo leitura__stats">${linhasDeRegra(outras)}</div>
         </section>` : ''}`
       : item.stats || atributos ? html`<div class="leitura__regras ${atributos ? 'leitura__regras--com-tabela' : ''}">
         ${item.stats ? html`<section class="janela">
-          <h4 class="janela__titulo">⚙️ Características &amp; Regras</h4>
+          <h4 class="janela__titulo">${BW.ui.icone('engrenagem')} Características &amp; Regras</h4>
           <div class="janela__corpo leitura__stats ${moldeId === 'geral' ? 'leitura__stats--texto' : ''}">${linhasDeRegra(item.stats)}</div>
         </section>` : ''}
         ${atributos}
@@ -266,9 +266,9 @@
       ${destaques(item.callouts)}
       ${poderes(item.skills, item.skillChoiceNote, temSub ? 'Habilidades base (comuns)' : 'Habilidades', 'ouro')}
       ${temSub ? html`<section class="leitura__subracas">
-        <h4 class="livro-grupo__titulo"><span aria-hidden="true">🧬</span> Sub-raças &amp; Linhagens <span class="janela__conta">${item.subraces.length}</span></h4>
+        <h4 class="livro-grupo__titulo"><span aria-hidden="true">${BW.ui.icone('raca')}</span> Sub-raças &amp; Linhagens <span class="janela__conta">${item.subraces.length}</span></h4>
         ${item.subraces.map(sr => html`<section class="janela subraca">
-          <h4 class="janela__titulo">⚜️ ${sr.name} ${sr.badge ? html`<span class="chip">${sr.badge}</span>` : ''}</h4>
+          <h4 class="janela__titulo">${BW.ui.icone('emblema')} ${sr.name} ${sr.badge ? html`<span class="chip">${sr.badge}</span>` : ''}</h4>
           <div class="janela__corpo">
             ${sr.desc ? html`<p class="subraca__texto">${paragrafos(sr.desc)}</p>` : ''}
             ${tabelaAtributos(sr.attributesTable, `Atributos — ${sr.name}`)}

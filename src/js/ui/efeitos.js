@@ -32,10 +32,10 @@
     const n = ensureSheetEffects(ficha).length;
     return html`<section class="efeitos" id="sheet-effects-box" aria-label="Efeitos e condições">
       <div class="efeitos__topo">
-        <span class="efeitos__titulo">✨ Efeitos &amp; Condições${n ? html` <span class="janela__conta">${n}</span>` : ''}</span>
+        <span class="efeitos__titulo">${BW.ui.icone('brilho')} Efeitos &amp; Condições${n ? html` <span class="janela__conta">${n}</span>` : ''}</span>
         <span class="efeitos__acoes no-print">
-          <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="efeitos.passar" title="Passar 1 rodada: diminui a duração de todos os efeitos">⏭️ −1 rodada</button>
-          <button type="button" class="btn btn--pequeno btn--fantasma btn--icone" data-acao="efeitos.capitulo" title="Ver todos os efeitos no grimório" aria-label="Ver efeitos no grimório">📖</button>
+          <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="efeitos.passar" title="Passar 1 rodada: diminui a duração de todos os efeitos">${BW.ui.icone('proximo')} −1 rodada</button>
+          <button type="button" class="btn btn--pequeno btn--fantasma btn--icone" data-acao="efeitos.capitulo" title="Ver todos os efeitos no grimório" aria-label="Ver efeitos no grimório">${BW.ui.icone('livro')}</button>
         </span>
       </div>
       <div class="efeitos__lista">${E.chips(ficha)}</div>
@@ -83,7 +83,7 @@
         <div class="modal__corpo">
           <p class="efeito-janela__texto">${def.text || 'Sem descrição.'}</p>
           <div class="efeito-janela__linha">
-            <span class="campo__rotulo">⏳ Duração</span>
+            <span class="campo__rotulo">${BW.ui.icone('tempo')} Duração</span>
             <button type="button" class="btn btn--pequeno btn--icone" data-acao="efeitos.rodadas" data-arg="-1" aria-label="Menos 1 rodada">−</button>
             <b class="efeito-janela__valor">${semFim ? '∞ até remover' : `${a.rounds} rodada(s)`}</b>
             <button type="button" class="btn btn--pequeno btn--icone" data-acao="efeitos.rodadas" data-arg="1" aria-label="Mais 1 rodada">＋</button>
@@ -94,18 +94,18 @@
             <input type="range" class="efeito-janela__faixa" min="${it.min}" max="${it.max}" step="1" value="${Number(a.intensity ?? it.def)}" data-acao-digitar="efeitos.intensidade">
             <b class="efeito-janela__valor" id="fx-int-val">${formatMod(Number(a.intensity ?? it.def))}</b>
           </label>` : ''}
-          <label class="campo"><span class="campo__rotulo">📝 Nota</span>
+          <label class="campo"><span class="campo__rotulo">${BW.ui.icone('nota')} Nota</span>
             <input type="text" class="entrada" value="${a.note || ''}" placeholder="Ex.: dif. 14, −2 FOR, 1d4 por rodada…" data-acao-digitar="efeitos.campo" data-arg="note"></label>
-          <label class="campo"><span class="campo__rotulo">🎯 Fonte</span>
+          <label class="campo"><span class="campo__rotulo">${BW.ui.icone('alvo')} Fonte</span>
             <input type="text" class="entrada" value="${a.source || ''}" placeholder="Quem ou qual habilidade causou" data-acao-digitar="efeitos.campo" data-arg="source"></label>
           ${def.mech?.confusion ? html`<div class="efeito-janela__linha">
-            <button type="button" class="btn btn--pequeno" data-acao="efeitos.confusao">🎲 Rolar 1d4 da Confusão</button>
+            <button type="button" class="btn btn--pequeno" data-acao="efeitos.confusao">${BW.ui.icone('dados')} Rolar 1d4 da Confusão</button>
             <span id="fx-confusion-out" class="efeito-janela__saida" aria-live="polite"></span>
           </div>` : ''}
         </div>
         <div class="modal__rodape">
-          ${def.itemId ? html`<button type="button" class="btn btn--fantasma" data-acao="efeitos.grimorio" data-arg="${def.sectionId}|${def.itemId}">📖 Grimório</button>` : ''}
-          <button type="button" class="btn btn--perigo" data-acao="efeitos.remover">🗑️ Remover efeito</button>
+          ${def.itemId ? html`<button type="button" class="btn btn--fantasma" data-acao="efeitos.grimorio" data-arg="${def.sectionId}|${def.itemId}">${BW.ui.icone('livro')} Grimório</button>` : ''}
+          <button type="button" class="btn btn--perigo" data-acao="efeitos.remover">${BW.ui.icone('lixo')} Remover efeito</button>
         </div>
       </div>`);
   };

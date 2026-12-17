@@ -34,8 +34,8 @@
     const fechada = chave && recolhidas().has(chave);
     return html`<section class="janela ${extra} ${fechada ? 'is-recolhida' : ''}" ${chave ? html`data-recolhe="${chave}"` : ''}>
     <h3 class="janela__titulo">${chave
-      ? html`<button type="button" class="janela__recolher" data-acao="ficha.recolher" data-arg="${chave}" aria-expanded="${fechada ? 'false' : 'true'}" aria-controls="ficha-janela-${chave}" title="${fechada ? 'Abrir' : 'Recolher'}"><span class="janela__seta" aria-hidden="true">▾</span><span>${titulo}${contador}</span></button>`
-      : html`<span>${titulo}${contador}</span>`}${acoes ? html`<span class="janela__acoes no-print">${acoes}</span>` : ''}</h3>
+      ? html`<button type="button" class="janela__recolher" data-acao="ficha.recolher" data-arg="${chave}" aria-expanded="${fechada ? 'false' : 'true'}" aria-controls="ficha-janela-${chave}" title="${fechada ? 'Abrir' : 'Recolher'}"><span class="janela__seta" aria-hidden="true">▾</span><span>${BW.ui.rotulo(titulo)}${contador}</span></button>`
+      : html`<span>${BW.ui.rotulo(titulo)}${contador}</span>`}${acoes ? html`<span class="janela__acoes no-print">${acoes}</span>` : ''}</h3>
     <div class="janela__corpo ficha-lista" ${chave ? html`id="ficha-janela-${chave}"` : ''} ${fechada ? 'hidden' : ''}>${corpo}</div>
   </section>`;
   };
@@ -71,9 +71,9 @@
     const src = sanitizeImageSrc(icone);
     const link = /^https?:\/\//i.test(String(icone || '')) ? icone : '';
     return html`<div class="icone-slot__acoes no-print">
-        <label class="btn btn--pequeno btn--fantasma" title="Enviar imagem">🖼️<input type="file" accept="image/*" hidden data-acao-mudar="ficha.iconeArquivo" data-arg="${lista}|${i}"></label>
+        <label class="btn btn--pequeno btn--fantasma" title="Enviar imagem">${BW.ui.icone('imagem')}<input type="file" accept="image/*" hidden data-acao-mudar="ficha.iconeArquivo" data-arg="${lista}|${i}"></label>
         <details class="icone-slot__link">
-          <summary class="btn btn--pequeno btn--fantasma" title="Usar link de imagem">🔗</summary>
+          <summary class="btn btn--pequeno btn--fantasma" title="Usar link de imagem">${BW.ui.icone('link')}</summary>
           <div class="icone-slot__pop">
             <input class="entrada entrada--mini" type="url" value="${link}" placeholder="https://… (link da imagem)" aria-label="Link da imagem" data-acao-mudar="ficha.iconeLink" data-arg="${lista}|${i}">
             <small>Cole o link de uma imagem (ex.: i.imgur.com/….png). Ícone por link também aparece na exportação do Roll20.</small>
@@ -106,7 +106,7 @@
           ${ATRS.map(a => html`<option value="${a}" ${c.attr === a ? 'selected' : ''}>${a}</option>`)}
         </select>
         <input class="entrada entrada--mini entrada--num comp__nivel bw-step" id="comp-lvl-${i}" type="number" min="${elemental ? -4 : 0}" max="4" value="${c.level}" data-sinal="${sinal(c.level)}" aria-label="Nível" data-acao-digitar="ficha.compNivel" ${elemental ? html`data-acao-mudar="ficha.redesenhar"` : ''} data-arg="${i}">
-        <button type="button" class="btn btn--pequeno btn--fantasma btn--icone no-print" data-acao="ficha.rolarComp" data-arg="${i}" title="Rolar teste desta competência">🎲</button>
+        <button type="button" class="btn btn--pequeno btn--fantasma btn--icone no-print" data-acao="ficha.rolarComp" data-arg="${i}" title="Rolar teste desta competência">${BW.ui.icone('dados')}</button>
         ${mover('competencies', i, s.competencies.length)}
         ${remover('competencies', i)}
       </div>`;
@@ -145,11 +145,11 @@
         ${livres > 0 ? html`<div class="registro__linha registro__linha--fim no-print">
           <span class="campo__rotulo">Alocar pontos</span>
           <input class="entrada entrada--mini entrada--num registro__curto" id="mastery-alloc-${i}" type="number" min="1" max="${livres}" value="${Math.min(livres, Math.max(1, num(max) - num(m.exp)))}" aria-label="Pontos a alocar">
-          <button type="button" class="btn btn--pequeno btn--primario" data-acao="ficha.alocarMaestria" data-arg="${i}">⬇ Alocar</button>
+          <button type="button" class="btn btn--pequeno btn--primario" data-acao="ficha.alocarMaestria" data-arg="${i}">${BW.ui.icone('descer')} Alocar</button>
         </div>` : ''}
         <div class="registro__aviso ${pronta ? '' : 'hidden'}" id="mastery-ready-${i}">
-          <span>✨ Pronta para subir de nível!</span>
-          ${isWeaponMastery(m) ? html`<button type="button" class="btn btn--pequeno btn--primario no-print" data-acao="ficha.subirMaestria" data-arg="${i}" title="Desconta a EXP do nível, sobe +1 nível e ajusta o Máx. para o próximo nível">⬆️ Subir nível</button>` : ''}
+          <span>${BW.ui.icone('brilho')} Pronta para subir de nível!</span>
+          ${isWeaponMastery(m) ? html`<button type="button" class="btn btn--pequeno btn--primario no-print" data-acao="ficha.subirMaestria" data-arg="${i}" title="Desconta a EXP do nível, sobe +1 nível e ajusta o Máx. para o próximo nível">${BW.ui.icone('subir')} Subir nível</button>` : ''}
         </div>
       </div>`;
     });
@@ -258,7 +258,7 @@
     meus.forEach(sl => { (partes[sl.from] = partes[sl.from] || []).push(sl.rank); });
     const detalhe = Object.entries(partes).map(([de, ranks]) => `${de}: ${ranks.join(', ')}`).join(' • ');
     return html`<div class="orcamento" data-estado="${sobra > 0 ? 'livre' : sobra < 0 ? 'acima' : 'ok'}">
-      <span>📦 Previstos <b>${meus.length}</b>${livresQualquer ? ` (+${livresQualquer} livre p/ Técnica ou Magia)` : ''} · Preenchidos <b>${preenchidos}</b> ·
+      <span>${BW.ui.icone('caixa')} Previstos <b>${meus.length}</b>${livresQualquer ? ` (+${livresQualquer} livre p/ Técnica ou Magia)` : ''} · Preenchidos <b>${preenchidos}</b> ·
         <strong class="orcamento__sobra">${sobra >= 0 ? `${sobra} disponível(is)` : `${-sobra} acima do previsto`}</strong></span>
       <span class="orcamento__ctrl no-print">
         <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.slotManual" data-arg="${tipo}|1" title="Slot bônus manual (ex.: Path, item, Mestre)">＋</button>
@@ -280,8 +280,8 @@
     const magia = lista === 'spells';
     const arg = p => `${lista}|${i}|${p}`;
     return html`<details class="reserva" ${tem ? 'open' : ''}>
-      <summary>🧠 Skill reserva do slot <span class="reserva__dica">(troca no Descanso Longo · Rank ${slot.rank || 'E'})</span>${tem ? html` <strong>${r.name}</strong>` : ''}</summary>
-      ${sheetCannotLongRest() ? html`<p class="reserva__aviso">⚠️ A raça deste personagem não faz Descanso Longo: não pode usar a troca de skills.</p>` : ''}
+      <summary>${BW.ui.icone('ideia')} Skill reserva do slot <span class="reserva__dica">(troca no Descanso Longo · Rank ${slot.rank || 'E'})</span>${tem ? html` <strong>${r.name}</strong>` : ''}</summary>
+      ${sheetCannotLongRest() ? html`<p class="reserva__aviso">${BW.ui.icone('alerta')} A raça deste personagem não faz Descanso Longo: não pode usar a troca de skills.</p>` : ''}
       <div class="registro__linha">
         <input class="entrada entrada--mini registro__nome" type="text" value="${r.name || ''}" placeholder="Nome da skill guardada (mesmo Rank ${slot.rank || 'E'})" aria-label="Nome da skill reserva" data-acao-mudar="ficha.reservaNome" data-arg="${arg('name')}">
         ${tem ? html`<button type="button" class="btn btn--pequeno btn--perigo btn--icone no-print" data-acao="ficha.reservaLimpar" data-arg="${lista}|${i}" title="Apagar a reserva" aria-label="Apagar a reserva">✕</button>` : ''}
@@ -303,7 +303,7 @@
           <span class="registro__num">#${i + 1}</span>
           ${campoItem(lista, i, 'name', sl.name, magia ? 'Nome da magia criada' : 'Nome da técnica criada', 'registro__nome')}
           ${seletorRank(lista, i, sl.rank, 'Rank ')}
-          <button type="button" class="btn btn--pequeno btn--fantasma btn--icone no-print" data-acao="ficha.rolarSkill" data-arg="${tipoSim}|${i}" title="Rolar esta habilidade aqui (acerto, dano e custo)" aria-label="Rolar habilidade">🎲</button>
+          <button type="button" class="btn btn--pequeno btn--fantasma btn--icone no-print" data-acao="ficha.rolarSkill" data-arg="${tipoSim}|${i}" title="Rolar esta habilidade aqui (acerto, dano e custo)" aria-label="Rolar habilidade">${BW.ui.icone('dados')}</button>
           ${remover(lista, i, magia ? 'Remover magia' : 'Remover técnica')}
         </div>
         <div class="registro__sub">

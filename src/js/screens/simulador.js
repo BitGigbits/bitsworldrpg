@@ -23,7 +23,7 @@
 
   // ------------------------------------------------------------------ peças
   const janela = (titulo, corpo, { dica = '', acoes = '', tom = '', classe = '' } = {}) => html`<section class="janela sim-janela ${classe}" ${tom ? html`data-tom="${tom}"` : ''}>
-    <h3 class="janela__titulo"><span>${titulo}${dica ? html` <span class="janela__dica">${dica}</span>` : ''}</span>${acoes ? html`<span class="janela__acoes">${acoes}</span>` : ''}</h3>
+    <h3 class="janela__titulo"><span>${BW.ui.rotulo(titulo)}${dica ? html` <span class="janela__dica">${dica}</span>` : ''}</span>${acoes ? html`<span class="janela__acoes">${acoes}</span>` : ''}</h3>
     <div class="janela__corpo sim-janela__corpo">${corpo}</div>
   </section>`;
   const campo = (rotulo, controle, classe = '') => html`<label class="campo ${classe}"><span class="campo__rotulo">${rotulo}</span>${controle}</label>`;
@@ -43,17 +43,17 @@
       <div class="sim-status__linha">
         <div class="sim-status__nome"><span class="campo__rotulo">Personagem</span><strong>${s.info.name || 'Sem Nome'} <em>Nv ${s.info.level}</em></strong></div>
         <div class="sim-status__vitais">
-          <span class="chip chip--perigo">❤️ HP ${v.hpCur}/${v.hpMax}</span>
-          <span class="chip chip--mp">💧 MP ${v.mpCur}/${v.mpMax}</span>
-          <span class="chip chip--pa">⚡ PA ${v.paCur}/${v.paMax}</span>
-          ${atp ? html`<span class="chip chip--bonus">🧬 ATP ${atp.cur}/${atp.max}</span>` : ''}
-          <span class="chip chip--ouro">👑 Heroico ${v.heroPoints}</span>
-          <span class="chip">🔄 Rodada #${simState.roundNumber}</span>
+          <span class="chip chip--perigo">${BW.ui.icone('coracao')} HP ${v.hpCur}/${v.hpMax}</span>
+          <span class="chip chip--mp">${BW.ui.icone('gota')} MP ${v.mpCur}/${v.mpMax}</span>
+          <span class="chip chip--pa">${BW.ui.icone('raio')} PA ${v.paCur}/${v.paMax}</span>
+          ${atp ? html`<span class="chip chip--bonus">${BW.ui.icone('raca')} ATP ${atp.cur}/${atp.max}</span>` : ''}
+          <span class="chip chip--ouro">${BW.ui.icone('mestre')} Heroico ${v.heroPoints}</span>
+          <span class="chip">${BW.ui.icone('restaurar')} Rodada #${simState.roundNumber}</span>
         </div>
         <div class="sim-status__acoes">
-          <button type="button" class="btn btn--pequeno" data-acao="sim.rodada">⏭️ Próxima rodada (+${v.paRegen} PA)</button>
+          <button type="button" class="btn btn--pequeno" data-acao="sim.rodada">${BW.ui.icone('proximo')} Próxima rodada (+${v.paRegen} PA)</button>
           <button type="button" class="btn btn--pequeno" data-acao="sim.paInicial" title="Voltar o PA atual ao PA inicial">↺ PA inicial (${v.paInit})</button>
-          <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="sim.ficha">📜 Voltar à Ficha</button>
+          <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="sim.ficha">${BW.ui.icone('pergaminho')} Voltar à Ficha</button>
         </div>
       </div>
       ${BW.ui.efeitos.bloco(s)}
@@ -65,7 +65,7 @@
     const act = computeSimAction();
     const a = getSimAction();
     if (!act) {
-      return janela('⚔️ Ação Montada', html`<p class="sim-ajuda">Clique em <strong>🎯 Usar</strong> numa arma ou habilidade do Arsenal. Use <strong>＋🔗</strong> para juntar outras (ex.: técnica + espada + encantamento da espada).</p>`, { tom: 'ouro' });
+      return janela('⚔️ Ação Montada', html`<p class="sim-ajuda">Clique em <strong>${BW.ui.icone('alvo')} Usar</strong> numa arma ou habilidade do Arsenal. Use <strong>＋🔗</strong> para juntar outras (ex.: técnica + espada + encantamento da espada).</p>`, { tom: 'ouro' });
     }
     const modo = SIM_MODES[act.mode];
     const opcoesAf = sel => Object.keys(SIM_AFFINITY_MULT).map(k => opcao(k, `${k} (${SIM_AFFINITY_MULT[k] === -1 ? 'cura' : SIM_AFFINITY_MULT[k] + 'x'})`, sel === k));
@@ -77,7 +77,7 @@
         </span>${i < act.parts.length - 1 ? html`<span class="sim-combo__mais" aria-hidden="true">+</span>` : ''}`)}</div>
       <div class="sim-grade sim-grade--2">
         <div class="sim-caixa" data-tom="azul">
-          <strong>🎯 Acerto: 3d6 ${formatMod(act.hitMod)}</strong>
+          <strong>${BW.ui.icone('alvo')} Acerto: 3d6 ${formatMod(act.hitMod)}</strong>
           <span>${act.hitTerms.length ? act.hitTerms.map(t => `${formatMod(t.v)} ${t.label}`).join(' • ') : 'sem modificadores'}</span>
         </div>
         <div class="sim-caixa" data-tom="dano">
@@ -94,8 +94,8 @@
           <select class="entrada entrada--mini" data-acao-mudar="sim.afinidade" data-arg="${el}" aria-label="Afinidade do alvo em ${el}">${opcoesAf(a.aff[el] || 'Neutro')}</select></label>`)}
       </div>` : ''}
       <div class="sim-linha sim-linha--fim">
-        <span class="sim-custo">⚡ Custo base: ${act.pa} PA • ${act.mpc} MP <small>(repetição, reação e vantagens na calculadora abaixo)</small></span>
-        <button type="button" class="btn btn--primario" data-acao="sim.rolarAcao">🎲 Rolar ação</button>
+        <span class="sim-custo">${BW.ui.icone('raio')} Custo base: ${act.pa} PA • ${act.mpc} MP <small>(repetição, reação e vantagens na calculadora abaixo)</small></span>
+        <button type="button" class="btn btn--primario" data-acao="sim.rolarAcao">${BW.ui.icone('dados')} Rolar ação</button>
       </div>`, { tom: 'ouro', acoes: html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="sim.limpar">Limpar</button>` });
   }
 
@@ -117,7 +117,7 @@
         ${campo('Tipo de uso', sel('mode', Object.entries(SIM_MODES).map(([k, m]) => html`<option value="${k}" ${pr.mode === k ? 'selected' : ''} title="${m.hint}">${m.icon} ${m.label}</option>`), 'Tipo de uso'))}
       </div>
       <fieldset class="sim-editor__grupo">
-        <legend>🎯 Acerto (3d6 + …)</legend>
+        <legend>${BW.ui.icone('alvo')} Acerto (3d6 + …)</legend>
         ${chips('hitAttrs')}
         <div class="sim-grade sim-grade--acerto">
           ${campo('Competência', sel('hitComp', html`${opcao('', 'Nenhuma', !pr.hitComp)}${(s.competencies || []).map(c => opcao(c.name, `${c.name} (${formatMod(Number(c.level) || 0)})`, pr.hitComp === c.name))}`, 'Competência'))}
@@ -126,7 +126,7 @@
         </div>
       </fieldset>
       <fieldset class="sim-editor__grupo" data-tom="dano">
-        <legend>💥 Dano / Cura</legend>
+        <legend>${BW.ui.icone('explosao')} Dano / Cura</legend>
         <div class="sim-grade sim-grade--dano">
           ${campo('Dados', html`<input type="text" class="entrada sim-dados" value="${pr.dmgDice}" placeholder="2d6+1" data-acao-mudar="sim.fonte" data-arg="${u}|dmgDice|">`)}
           ${campo('Bônus', num('dmgBonus', pr.dmgBonus, 'Bônus no dano'))}
@@ -134,7 +134,7 @@
         </div>
         ${chips('dmgAttrs')}
         <div class="sim-linha sim-ctrl ${fisico ? 'is-desligado' : ''}" title="${fisico ? 'Elemento físico não tem Controle Elemental' : `Controle Elemental de ${pr.element}: ${formatMod(ctrl)}`}">
-          <span class="campo__rotulo">🔮 Controle Elemental ${fisico ? '(físico: sem controle)' : `(${pr.element.split(' ')[0]} ${formatMod(ctrl)})`}</span>
+          <span class="campo__rotulo">${BW.ui.icone('orbe')} Controle Elemental ${fisico ? '(físico: sem controle)' : `(${pr.element.split(' ')[0]} ${formatMod(ctrl)})`}</span>
           ${ok('ctrlHit', 'Soma no acerto', fisico)}
           ${ok('ctrlDmg', 'Soma no dano / efeito / cura / escudo', fisico)}
         </div>
@@ -149,7 +149,7 @@
         ${ok('chargeWhenLinked', 'Cobrar o custo quando entrar como complemento')}
       </div>
       ${outros.length ? html`<fieldset class="sim-editor__grupo" data-tom="ligacao">
-        <legend>🔗 Sempre usar junto com</legend>
+        <legend>${BW.ui.icone('link')} Sempre usar junto com</legend>
         <div class="sim-chips">${outros.map(o => html`<button type="button" class="sim-chip sim-chip--largo ${pr.links.includes(o.uid) ? 'is-ativo' : ''}" data-acao="sim.ligar" data-arg="${u}|${o.uid}" aria-pressed="${pr.links.includes(o.uid) ? 'true' : 'false'}">${o.obj.name}</button>`)}</div>
         <small class="sim-ajuda">Ao clicar em "Usar", estes entram juntos na ação (ex.: a espada e o encantamento dela).</small>
       </fieldset>` : ''}
@@ -186,10 +186,10 @@
                   <div class="sim-fonte__resumo">${SIM_MODES[pr.mode].icon} ${cru(simProfileSummary(src, pr))}</div>
                 </div>
                 <div class="sim-fonte__botoes">
-                  <button type="button" class="btn btn--pequeno btn--primario" data-acao="sim.usar" data-arg="${src.uid}" title="Usar como ação principal">🎯 Usar</button>
+                  <button type="button" class="btn btn--pequeno btn--primario" data-acao="sim.usar" data-arg="${src.uid}" title="Usar como ação principal">${BW.ui.icone('alvo')} Usar</button>
                   <button type="button" class="btn btn--pequeno btn--icone ${junto ? 'is-ativo' : ''}" data-acao="sim.juntar" data-arg="${src.uid}" title="Juntar à ação atual" aria-label="Juntar ${src.obj.name} à ação" aria-pressed="${junto ? 'true' : 'false'}">＋🔗</button>
-                  <button type="button" class="btn btn--pequeno btn--icone ${aberto ? 'is-ativo' : ''}" data-acao="sim.editar" data-arg="${src.uid}" title="Editar por dentro" aria-label="Editar ${src.obj.name}" aria-expanded="${aberto ? 'true' : 'false'}">✏️</button>
-                  ${texto ? html`<button type="button" class="btn btn--pequeno btn--icone ${descAberta ? 'is-ativo' : ''}" data-acao="sim.descricao" data-arg="${src.uid}" title="Ver descrição" aria-label="Ver descrição de ${src.obj.name}" aria-expanded="${descAberta ? 'true' : 'false'}">📖</button>` : ''}
+                  <button type="button" class="btn btn--pequeno btn--icone ${aberto ? 'is-ativo' : ''}" data-acao="sim.editar" data-arg="${src.uid}" title="Editar por dentro" aria-label="Editar ${src.obj.name}" aria-expanded="${aberto ? 'true' : 'false'}">${BW.ui.icone('lapis')}</button>
+                  ${texto ? html`<button type="button" class="btn btn--pequeno btn--icone ${descAberta ? 'is-ativo' : ''}" data-acao="sim.descricao" data-arg="${src.uid}" title="Ver descrição" aria-label="Ver descrição de ${src.obj.name}" aria-expanded="${descAberta ? 'true' : 'false'}">${BW.ui.icone('livro')}</button>` : ''}
                 </div>
               </div>
               ${descAberta && !aberto ? html`<p class="sim-fonte__desc">${texto}</p>` : ''}
@@ -258,15 +258,15 @@
       </div>
       ${costs.notes.length ? html`<p class="sim-regras">Regras aplicadas: ${costs.notes.join(' | ')}</p>` : ''}
       <div class="sim-linha">
-        <button type="button" class="btn btn--primario sim-rolar" data-acao="sim.rolarLivre">🎲 Rolar 3d6 + calcular dano</button>
-        <button type="button" class="btn" data-acao="sim.custo">⚡ Descontar ${costs.finalPA} PA, ${costs.finalMP} MP${costs.finalATP ? `, ${costs.finalATP} ATP` : ''}${simState.useHeroPoint ? ', 1 Heroico' : ''} da Ficha</button>
+        <button type="button" class="btn btn--primario sim-rolar" data-acao="sim.rolarLivre">${BW.ui.icone('dados')} Rolar 3d6 + calcular dano</button>
+        <button type="button" class="btn" data-acao="sim.custo">${BW.ui.icone('raio')} Descontar ${costs.finalPA} PA, ${costs.finalMP} MP${costs.finalATP ? `, ${costs.finalATP} ATP` : ''}${simState.useHeroPoint ? ', 1 Heroico' : ''} da Ficha</button>
       </div>`, { dica: html`Total: ${costs.finalPA} PA • ${costs.finalMP} MP${costs.finalATP ? ` • ${costs.finalATP} ATP` : ''}` });
   }
 
   // ------------------------------------------------------------------ resultado e histórico
   function resultado(ultimo, anim) {
     if (!ultimo) {
-      return html`<div class="sim-vazio"><span aria-hidden="true">🎲</span><strong>Pronto para rolar</strong>
+      return html`<div class="sim-vazio"><span aria-hidden="true">${BW.ui.icone('dados')}</span><strong>Pronto para rolar</strong>
         <p>Clique em "Rolar 3d6 + calcular dano", ou no 🎲 de qualquer atributo, perícia ou magia da sua Ficha.</p></div>`;
     }
     const l = ultimo;
@@ -280,8 +280,8 @@
       ${(l.dmgFaces || []).length ? html`<span class="campo__rotulo sim-resultado__dano">Dados de dano</span>
         <div class="bandeja" id="sim-dice-dmg">${cru(l.dmgFaces.map(f => BW.ui.dados.html(f.s, f.v, { estado, tom: 'dano', tamanho: 'p', negativo: f.neg })).join(''))}</div>` : ''}
       <div id="sim-result-details" class="sim-resultado__detalhes ${anim ? 'is-escondido' : ''}">
-        ${l.isCritSuccess ? html`<p class="rolagem__selo" data-tom="ouro">✨ Acerto crítico! (dano 1.5x)</p>` : ''}
-        ${l.isCritFail ? html`<p class="rolagem__selo" data-tom="perigo">💀 Falha crítica!</p>` : ''}
+        ${l.isCritSuccess ? html`<p class="rolagem__selo" data-tom="ouro">${BW.ui.icone('brilho')} Acerto crítico! (dano 1.5x)</p>` : ''}
+        ${l.isCritFail ? html`<p class="rolagem__selo" data-tom="perigo">${BW.ui.icone('caveira')} Falha crítica!</p>` : ''}
         ${l.altInfo ? html`<p class="rolagem__nota">${l.altInfo}</p>` : ''}
         <div class="rolagem__totais">
           <div class="rolagem__total"><span>Resultado do teste</span><strong>${l.totalTest}</strong></div>
@@ -323,17 +323,17 @@
         <div class="sim-coluna">
           ${acaoMontada()}
           ${arsenal()}
-          <p class="sim-divisor">🎲 Rolagem livre &amp; modificadores da rodada</p>
+          <p class="sim-divisor">${BW.ui.icone('dados')} Rolagem livre &amp; modificadores da rodada</p>
           ${rolagemLivre(s)}
           ${calculadoraDano(s)}
           ${custos(costs)}
         </div>
         <div class="sim-coluna sim-coluna--fixa">
           <div class="sim-atalhos" role="toolbar" aria-label="Rolar">
-            ${temAcao ? html`<button type="button" class="btn btn--primario" data-acao="sim.rolarAcao">🎲 Rolar Ação Montada</button>` : html`<span class="sim-ajuda">🎯 Escolha uma ação no Arsenal (botão "Usar")</span>`}
-            <button type="button" class="btn btn--pequeno" data-acao="sim.rolarLivre">🎲 Rolagem livre</button>
-            <button type="button" class="btn btn--pequeno" data-acao="sim.custo" title="Descontar da ficha os custos calculados">⚡ −${costs.finalPA} PA • −${costs.finalMP} MP</button>
-            <button type="button" class="btn btn--pequeno" data-acao="sim.rodada">⏭️ Rodada</button>
+            ${temAcao ? html`<button type="button" class="btn btn--primario" data-acao="sim.rolarAcao">${BW.ui.icone('dados')} Rolar Ação Montada</button>` : html`<span class="sim-ajuda">${BW.ui.icone('alvo')} Escolha uma ação no Arsenal (botão "Usar")</span>`}
+            <button type="button" class="btn btn--pequeno" data-acao="sim.rolarLivre">${BW.ui.icone('dados')} Rolagem livre</button>
+            <button type="button" class="btn btn--pequeno" data-acao="sim.custo" title="Descontar da ficha os custos calculados">${BW.ui.icone('raio')} −${costs.finalPA} PA • −${costs.finalMP} MP</button>
+            <button type="button" class="btn btn--pequeno" data-acao="sim.rodada">${BW.ui.icone('proximo')} Rodada</button>
           </div>
           ${janela('🏆 Resultado da rolagem', resultado(ultimo, anim), { tom: 'ouro', classe: 'sim-janela--resultado' })}
           ${historico()}

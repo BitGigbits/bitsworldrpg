@@ -42,17 +42,17 @@
             <div class="mestre-estado__nome">Modo Mestre</div>
             <p id="gm-status-text" class="mestre-estado__texto">Trancado (Modo Jogador)</p>
           </div>
-          <button id="gm-auth-btn" type="button" data-acao="gaveta.mestre" class="btn btn--pequeno">🔑 Desbloquear</button>
+          <button id="gm-auth-btn" type="button" data-acao="gaveta.mestre" class="btn btn--pequeno"><i data-ico="chave"></i> Desbloquear</button>
         </div>
         <div id="gm-extra-actions" class="gaveta__bloco hidden">
           <span class="gaveta__bloco-titulo">Livro</span>
           <button id="add-section-btn" type="button" data-acao="gaveta.novoCapitulo" class="btn btn--bloco">✦ Novo capítulo</button>
-          <button id="set-default-book-btn" type="button" data-acao="gaveta.padrao" class="btn btn--bloco" title="Salva suas edições atuais como o novo padrão do livro neste navegador">📌 Tornar novo padrão do livro</button>
+          <button id="set-default-book-btn" type="button" data-acao="gaveta.padrao" class="btn btn--bloco" title="Salva suas edições atuais como o novo padrão do livro neste navegador"><i data-ico="alfinete"></i> Tornar novo padrão do livro</button>
           <span class="gaveta__bloco-titulo">Exportar</span>
-          <button id="export-html-btn" type="button" data-acao="gaveta.exportarHtml" data-arg="todos" class="btn btn--primario btn--bloco" title="Salva uma cópia completa deste aplicativo já com todas as edições e imagens embutidas">💾 Salvar app atualizado (.html)</button>
+          <button id="export-html-btn" type="button" data-acao="gaveta.exportarHtml" data-arg="todos" class="btn btn--primario btn--bloco" title="Salva uma cópia completa deste aplicativo já com todas as edições e imagens embutidas"><i data-ico="salvar"></i> Salvar app atualizado (.html)</button>
           <div class="gaveta__grade">
-            <button id="export-players-html-btn" type="button" data-acao="gaveta.exportarHtml" data-arg="jogadores" class="btn btn--pequeno" title="Gera um .html para os jogadores, sem capítulos trancados e campanhas secretas">👥 HTML jogadores</button>
-            <button id="export-players-json-btn" type="button" data-acao="gaveta.exportarJson" data-arg="jogadores" class="btn btn--pequeno" title="Gera um .json para os jogadores, sem capítulos trancados e campanhas secretas">👥 JSON jogadores</button>
+            <button id="export-players-html-btn" type="button" data-acao="gaveta.exportarHtml" data-arg="jogadores" class="btn btn--pequeno" title="Gera um .html para os jogadores, sem capítulos trancados e campanhas secretas"><i data-ico="sala"></i> HTML jogadores</button>
+            <button id="export-players-json-btn" type="button" data-acao="gaveta.exportarJson" data-arg="jogadores" class="btn btn--pequeno" title="Gera um .json para os jogadores, sem capítulos trancados e campanhas secretas"><i data-ico="sala"></i> JSON jogadores</button>
           </div>
         </div>
       </div>
@@ -61,14 +61,14 @@
       <div class="gaveta__bloco" data-gaveta="dados">
         <span class="gaveta__bloco-titulo">Backup do livro</span>
         <div class="gaveta__grade">
-          <button type="button" data-acao="gaveta.exportarJson" data-arg="todos" class="btn btn--pequeno">📤 Backup JSON</button>
-          <label class="btn btn--pequeno">📥 Carregar JSON
+          <button type="button" data-acao="gaveta.exportarJson" data-arg="todos" class="btn btn--pequeno"><i data-ico="exportar"></i> Backup JSON</button>
+          <label class="btn btn--pequeno"><i data-ico="importar"></i> Carregar JSON
             <input type="file" id="import-json-input" accept=".json" class="hidden" data-acao-mudar="gaveta.importar" />
           </label>
         </div>
         <button id="reset-db-btn" type="button" data-acao="gaveta.restaurar" class="btn btn--perigo btn--pequeno btn--bloco hidden">↺ Restaurar padrão do livro</button>
         <span class="gaveta__bloco-titulo">Manutenção</span>
-        <button type="button" class="btn btn--bloco" data-acao="casca.estilo">🎨 Guia de estilo</button>
+        <button type="button" class="btn btn--bloco" data-acao="casca.estilo"><i data-ico="paleta"></i> Guia de estilo</button>
       </div>
     </div>
   </aside>
@@ -80,7 +80,7 @@
       <header class="topo no-print">
         <div class="topo__linha">
           <div class="topo__ident">
-            <div class="topo__icone" id="current-section-icon">📖</div>
+            <div class="topo__icone" id="current-section-icon"><i data-ico="livro"></i></div>
             <div>
               <h1 id="current-section-title" class="topo__titulo">Introdução &amp; Atributos</h1>
               <p id="current-section-subtitle" class="topo__sub">Carregando o livro…</p>
@@ -93,7 +93,7 @@
               <input type="search" id="global-search" class="entrada" placeholder="Buscar no livro…  ( / )" aria-label="Buscar no livro" />
               <button id="clear-search-btn" type="button" class="busca__limpar hidden" aria-label="Limpar busca">✕</button>
             </div>
-            <label id="import-item-btn" class="btn btn--icone hidden" title="Importar registro: traz para este capítulo um registro salvo com o 💾 do cartão"><span aria-hidden="true">📥</span><input type="file" accept=".json" hidden aria-label="Importar registro para este capítulo" data-acao-mudar="backup.importarRegistro"></label>
+            <label id="import-item-btn" class="btn btn--icone hidden" title="Importar registro: traz para este capítulo um registro salvo com o 💾 do cartão"><span aria-hidden="true"><i data-ico="importar"></i></span><input type="file" accept=".json" hidden aria-label="Importar registro para este capítulo" data-acao-mudar="backup.importarRegistro"></label>
             <button id="add-item-btn" type="button" data-acao="livro.novoRegistro" class="btn btn--primario hidden">＋ Novo registro</button>
           </div>
         </div>
@@ -122,7 +122,7 @@
   <div id="gm-password-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="gm-pw-modal-title">
     <div class="modal__caixa modal__caixa--estreita">
       <div class="modal__topo">
-        <div class="modal__textos"><h3 id="gm-pw-modal-title" class="modal__titulo">🔑 Selo Arcano do Mestre</h3></div>
+        <div class="modal__textos"><h3 id="gm-pw-modal-title" class="modal__titulo"><i data-ico="chave"></i> Selo Arcano do Mestre</h3></div>
         <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="modal.senhaFechar" aria-label="Fechar">✕</button>
       </div>
       <form id="gm-password-form" class="modal__corpo">
@@ -140,7 +140,7 @@
   <div id="detail-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal__caixa modal__caixa--larga">
       <div class="modal__topo">
-        <div id="modal-icon" class="modal__icone">📜</div>
+        <div id="modal-icon" class="modal__icone"><i data-ico="pergaminho"></i></div>
         <div class="modal__textos">
           <div class="modal__linha">
             <h3 id="modal-title" class="modal__titulo"></h3>
@@ -149,8 +149,8 @@
           <p id="modal-subtitle" class="modal__sub"></p>
         </div>
         <div class="modal__acoes">
-          <button id="modal-edit-btn" type="button" class="btn btn--pequeno">✏️ Editar</button>
-          <button id="modal-delete-btn" type="button" class="btn btn--pequeno btn--perigo btn--icone" aria-label="Apagar registro" title="Apagar registro">🗑️</button>
+          <button id="modal-edit-btn" type="button" class="btn btn--pequeno"><i data-ico="lapis"></i> Editar</button>
+          <button id="modal-delete-btn" type="button" class="btn btn--pequeno btn--perigo btn--icone" aria-label="Apagar registro" title="Apagar registro"><i data-ico="lixo"></i></button>
           <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="modal.leituraFechar" aria-label="Fechar">✕</button>
         </div>
       </div>
@@ -175,17 +175,17 @@
             <input type="text" id="field-title" required class="entrada" /></label>
           <div class="campo"><span class="campo__rotulo">Ícone (emoji ou imagem)</span>
             <div class="campo-icone">
-              <div id="field-icon-preview" class="campo-icone__previa">📜</div>
+              <div id="field-icon-preview" class="campo-icone__previa"><i data-ico="pergaminho"></i></div>
               <input type="text" id="field-icon" class="entrada campo-icone__texto" value="📜" aria-label="Ícone do registro" title="Digite um emoji ou envie uma imagem" data-acao-digitar="icone.previa" data-arg="field-icon|field-icon-preview|📜" />
-              <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enviar" data-arg="field-icon|field-icon-preview|📜" title="Enviar imagem como ícone" aria-label="Enviar imagem como ícone">🖼️</button>
-              <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enquadrar" data-arg="field-icon|field-icon-preview|📜" title="Reenquadrar ícone" aria-label="Reenquadrar ícone">🎯</button>
+              <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enviar" data-arg="field-icon|field-icon-preview|📜" title="Enviar imagem como ícone" aria-label="Enviar imagem como ícone"><i data-ico="imagem"></i></button>
+              <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enquadrar" data-arg="field-icon|field-icon-preview|📜" title="Reenquadrar ícone" aria-label="Reenquadrar ícone"><i data-ico="alvo"></i></button>
               <button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="icone.limpar" data-arg="field-icon|field-icon-preview|📜" title="Voltar para emoji" aria-label="Voltar para emoji">✕</button>
             </div>
           </div>
         </div>
 
         <div class="editor__grade editor__grade--2 editor__capitulo">
-          <label class="campo editor__mover"><span class="campo__rotulo">📦 Capítulo deste registro <span class="editor__dica">mude para mover ao salvar</span></span>
+          <label class="campo editor__mover"><span class="campo__rotulo"><i data-ico="caixa"></i> Capítulo deste registro <span class="editor__dica">mude para mover ao salvar</span></span>
             <select id="field-target-section" class="entrada"></select></label>
           <label class="campo editor__mover"><span class="campo__rotulo">🧩 Molde <span class="editor__dica">quais campos o registro tem</span></span>
             <select id="field-template" class="entrada" data-acao-mudar="editor.molde"></select></label>
@@ -202,10 +202,10 @@
 
         <!-- Imagem do registro (salva no IndexedDB) -->
         <section class="janela">
-          <h4 class="janela__titulo">🖼️ Imagem do registro <span class="janela__dica">guardada no navegador (IndexedDB)</span></h4>
+          <h4 class="janela__titulo"><i data-ico="imagem"></i> Imagem do registro <span class="janela__dica">guardada no navegador (IndexedDB)</span></h4>
           <div class="janela__corpo editor__pilha">
             <div class="editor__grade editor__grade--2">
-              <label class="btn btn--bloco">📁 Escolher arquivo de imagem
+              <label class="btn btn--bloco"><i data-ico="pasta"></i> Escolher arquivo de imagem
                 <input type="file" id="field-image-file" accept="image/*" class="hidden" data-acao-mudar="editor.imagemArquivo" /></label>
               <input type="text" id="field-image-url" class="entrada" placeholder="Ou cole o endereço (URL) da imagem..." aria-label="Endereço da imagem" data-acao-digitar="editor.imagemUrl" />
             </div>
@@ -218,7 +218,7 @@
               </div>
               <div class="campo"><span class="campo__rotulo">Como aparece no cartão</span>
                 <div class="verbete__imagem editor__cartao"><img id="editor-image-card-preview" src="" alt="" /></div>
-                <button type="button" class="btn btn--primario btn--pequeno" data-acao="editor.enquadrar">🎯 Escolher área exibida</button>
+                <button type="button" class="btn btn--primario btn--pequeno" data-acao="editor.enquadrar"><i data-ico="alvo"></i> Escolher área exibida</button>
               </div>
             </div>
           </div>
@@ -234,7 +234,7 @@
 
         <div class="modal__rodape modal__rodape--solto editor__rodape">
           <button type="button" class="btn" data-acao="editor.fechar">Cancelar</button>
-          <button type="submit" class="btn btn--primario">💾 Salvar no Grimório</button>
+          <button type="submit" class="btn btn--primario"><i data-ico="salvar"></i> Salvar no Grimório</button>
         </div>
       </form>
     </div>
@@ -253,10 +253,10 @@
           <input type="text" id="sec-name" required class="entrada" placeholder="Ex: Deuses &amp; Panteão..." /></label>
         <div class="campo"><span class="campo__rotulo">Ícone (emoji ou imagem)</span>
           <div class="campo-icone">
-            <div id="sec-icon-preview" class="campo-icone__previa">✨</div>
+            <div id="sec-icon-preview" class="campo-icone__previa"><i data-ico="brilho"></i></div>
             <input type="text" id="sec-icon" class="entrada campo-icone__texto" value="✨" aria-label="Ícone do capítulo" data-acao-digitar="icone.previa" data-arg="sec-icon|sec-icon-preview|✨" />
-            <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enviar" data-arg="sec-icon|sec-icon-preview|✨" title="Enviar imagem como ícone" aria-label="Enviar imagem como ícone">🖼️</button>
-            <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enquadrar" data-arg="sec-icon|sec-icon-preview|✨" title="Reenquadrar ícone" aria-label="Reenquadrar ícone">🎯</button>
+            <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enviar" data-arg="sec-icon|sec-icon-preview|✨" title="Enviar imagem como ícone" aria-label="Enviar imagem como ícone"><i data-ico="imagem"></i></button>
+            <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enquadrar" data-arg="sec-icon|sec-icon-preview|✨" title="Reenquadrar ícone" aria-label="Reenquadrar ícone"><i data-ico="alvo"></i></button>
             <button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="icone.limpar" data-arg="sec-icon|sec-icon-preview|✨" title="Voltar para emoji" aria-label="Voltar para emoji">✕</button>
           </div>
         </div>
@@ -289,7 +289,7 @@
   <div id="wizard-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="wizard-titulo">
     <div class="modal__caixa modal__caixa--larga criacao">
       <div class="modal__topo">
-        <span class="modal__icone" aria-hidden="true">🧙</span>
+        <span class="modal__icone" aria-hidden="true"><i data-ico="personagem"></i></span>
         <div class="modal__textos">
           <h3 id="wizard-titulo" class="modal__titulo">Wizard de Criação de Ficha</h3>
           <p id="wizard-step-subtitle" class="modal__sub">Passo 1 de 6</p>
@@ -310,7 +310,7 @@
   <div id="generator-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="gerador-titulo">
     <div class="modal__caixa modal__caixa--larga criacao criacao--gerador">
       <div class="modal__topo">
-        <span class="modal__icone" aria-hidden="true">🎲</span>
+        <span class="modal__icone" aria-hidden="true"><i data-ico="dados"></i></span>
         <div class="modal__textos">
           <h3 id="gerador-titulo" class="modal__titulo">Gerador Inteligente de Personagem / NPC</h3>
           <p class="modal__sub">Gera a ficha completa respeitando regras raciais, classes, sinergias de build ou modo caótico</p>
@@ -322,7 +322,7 @@
         <button type="button" class="btn" data-acao="gen.fechar">Cancelar</button>
         <span class="criacao__acoes">
           <button type="button" class="btn" data-acao="gen.sortear" title="Sortear nome, gênero, raça, classe e arquétipo">🔀 Sortear</button>
-          <button type="button" class="btn btn--primario" data-acao="gen.gerar">✨ Gerar &amp; preencher ficha</button>
+          <button type="button" class="btn btn--primario" data-acao="gen.gerar"><i data-ico="brilho"></i> Gerar &amp; preencher ficha</button>
         </span>
       </div>
     </div>
@@ -332,7 +332,7 @@
   <div id="confirm-modal" class="modal hidden no-print" role="alertdialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-message">
     <div class="modal__caixa modal__caixa--estreita modal__caixa--perigo">
       <div class="modal__topo">
-        <div class="modal__textos"><h3 id="confirm-modal-title" class="modal__titulo">⚠️ Confirmar Ação</h3></div>
+        <div class="modal__textos"><h3 id="confirm-modal-title" class="modal__titulo"><i data-ico="alerta"></i> Confirmar Ação</h3></div>
         <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="modal.confirmarFechar" aria-label="Fechar">✕</button>
       </div>
       <div class="modal__corpo"><p id="confirm-modal-message" class="modal__texto"></p></div>
@@ -349,7 +349,7 @@
   <div id="move-item-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="move-item-titulo">
     <div class="modal__caixa modal__caixa--estreita">
       <div class="modal__topo">
-        <div class="modal__textos"><h3 id="move-item-titulo" class="modal__titulo">📦 Mover Registro</h3></div>
+        <div class="modal__textos"><h3 id="move-item-titulo" class="modal__titulo"><i data-ico="caixa"></i> Mover Registro</h3></div>
         <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="modal.moverFechar" aria-label="Fechar">✕</button>
       </div>
       <div class="modal__corpo">
@@ -361,7 +361,7 @@
       </div>
       <div class="modal__rodape">
         <button type="button" class="btn" data-acao="modal.moverFechar">Cancelar</button>
-        <button type="button" class="btn btn--primario" data-acao="modal.moverConfirmar">📦 Mover</button>
+        <button type="button" class="btn btn--primario" data-acao="modal.moverConfirmar"><i data-ico="caixa"></i> Mover</button>
       </div>
     </div>
   </div>
@@ -370,7 +370,7 @@
   <div id="timeline-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="timeline-modal-title">
     <div class="modal__caixa">
       <div class="modal__topo">
-        <div class="modal__textos"><h3 id="timeline-modal-title" class="modal__titulo">⏳ Nova Campanha</h3></div>
+        <div class="modal__textos"><h3 id="timeline-modal-title" class="modal__titulo"><i data-ico="tempo"></i> Nova Campanha</h3></div>
         <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="tempo.fecharEditor" aria-label="Fechar">✕</button>
       </div>
       <form id="timeline-form" class="modal__corpo">
@@ -388,9 +388,9 @@
         <div class="tl-form-par">
           <div class="campo"><span class="campo__rotulo">Ícone (emoji ou imagem)</span>
             <div class="campo-icone">
-              <div id="tl-icon-preview" class="campo-icone__previa">📜</div>
+              <div id="tl-icon-preview" class="campo-icone__previa"><i data-ico="pergaminho"></i></div>
               <input type="text" id="tl-icon" class="entrada campo-icone__texto" value="📜" aria-label="Ícone da campanha" data-acao-digitar="icone.previa" data-arg="tl-icon|tl-icon-preview|📜" />
-              <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enviar" data-arg="tl-icon|tl-icon-preview|📜" title="Enviar imagem como ícone" aria-label="Enviar imagem como ícone">🖼️</button>
+              <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enviar" data-arg="tl-icon|tl-icon-preview|📜" title="Enviar imagem como ícone" aria-label="Enviar imagem como ícone"><i data-ico="imagem"></i></button>
               <button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="icone.limpar" data-arg="tl-icon|tl-icon-preview|📜" title="Voltar para emoji" aria-label="Voltar para emoji">✕</button>
             </div>
           </div>
@@ -407,15 +407,15 @@
         <label class="campo"><span class="campo__rotulo">Resumo da campanha</span>
           <textarea id="tl-summary" rows="4" class="entrada entrada--texto"></textarea></label>
         <fieldset class="tl-form-conexoes">
-          <legend class="campo__rotulo">🔗 Conexões com outras campanhas</legend>
+          <legend class="campo__rotulo"><i data-ico="link"></i> Conexões com outras campanhas</legend>
           <div id="tl-links-editor" class="tl-form-lista"></div>
         </fieldset>
         <label class="marca"><input type="checkbox" id="tl-hidden" /> 🔒 Secreta: só o Modo Mestre vê (não vai na versão dos jogadores)</label>
         <div class="modal__rodape modal__rodape--solto tl-form-rodape">
-          <button type="button" id="tl-delete-btn" class="btn btn--perigo" data-acao="tempo.excluir">🗑️ Excluir</button>
+          <button type="button" id="tl-delete-btn" class="btn btn--perigo" data-acao="tempo.excluir"><i data-ico="lixo"></i> Excluir</button>
           <span class="tl-form-rodape__fim">
             <button type="button" class="btn" data-acao="tempo.fecharEditor">Cancelar</button>
-            <button type="submit" class="btn btn--primario">💾 Salvar campanha</button>
+            <button type="submit" class="btn btn--primario"><i data-ico="salvar"></i> Salvar campanha</button>
           </span>
         </div>
       </form>

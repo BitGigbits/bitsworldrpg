@@ -252,13 +252,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: var(--e-2);
   margin: var(--e-4) 0 var(--e-2);
   font: 700 var(--t-md)/1.2 var(--f-hud);
   color: var(--ouro-400);
   text-shadow: var(--contorno-texto);
 }
+.ficha-subtitulo > :last-child:not(:first-child):not(.ico) { margin-left: auto; }
 .sociais { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--e-2); }
 .social {
   display: grid;

@@ -22,7 +22,7 @@
 .janela__titulo {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: var(--e-2);
   padding: var(--e-2) var(--e-4);
   background: linear-gradient(var(--roxo-700), var(--roxo-800));
@@ -31,6 +31,8 @@
   color: var(--ouro-400);
   text-shadow: var(--contorno-texto);
 }
+/* o último elemento (dica, contador de ações, botões) vai para a direita; ícone e texto ficam juntos */
+.janela__titulo > :last-child:not(:first-child):not(.ico) { margin-left: auto; }
 .janela__corpo { padding: var(--e-4); }
 .janela__acoes { display: flex; flex-wrap: wrap; gap: var(--e-1); }
 .janela__conta { display: inline-grid; place-items: center; min-width: 26px; height: 22px; margin-left: 6px; padding: 0 6px; border-radius: var(--r-pill); background: var(--roxo-950); color: var(--tinta-2); font-size: var(--t-xs); text-shadow: none; vertical-align: middle; }

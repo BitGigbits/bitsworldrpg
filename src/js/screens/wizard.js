@@ -40,10 +40,10 @@
   // ------------------------------------------------------------------ avisos do passo
   function avisos(passo) {
     const lista = passo === 6 ? getWizardAllIssues(5) : getWizardStepIssues(passo).map(msg => ({ step: passo, msg }));
-    if (!lista.length) return html`<div class="criacao__ok">✅ Tudo de acordo com as regras${passo === 6 ? ' — pode finalizar!' : ' neste passo.'}</div>`;
+    if (!lista.length) return html`<div class="criacao__ok">${BW.ui.icone('ok')} Tudo de acordo com as regras${passo === 6 ? ' — pode finalizar!' : ' neste passo.'}</div>`;
     const gm = mestre();
     return html`<div class="criacao__avisos" role="alert">
-      <strong>⚠️ Ainda fora das regras do sistema:</strong>
+      <strong>${BW.ui.icone('alerta')} Ainda fora das regras do sistema:</strong>
       <ul>${lista.map(i => html`<li>${passo === 6 ? html`<em>Passo ${i.step}:</em> ` : ''}${i.msg}</li>`)}</ul>
       <label class="marca ${gm ? '' : 'is-desligada'}" title="${gm ? '' : 'Desbloqueie o Modo Mestre para liberar'}">
         <input type="checkbox" ${wizardData.gmOverride ? 'checked' : ''} ${gm ? '' : 'disabled'} data-acao-mudar="wiz.marca" data-arg="gmOverride">
@@ -61,7 +61,7 @@
     const atrRaca = ATRIBUTOS.filter(k => raceBonuses[k] !== 0).map(k => `${k} ${sinal(raceBonuses[k])}`).join(', ') || 'Nenhum atributo extra';
     return html`
       ${wizardDraftOffer ? html`<div class="criacao__rascunho">
-        <span>📝 Há um rascunho salvo${wizardDraftOffer.data.name ? html` de <strong>${wizardDraftOffer.data.name}</strong>` : ''} (parou no passo ${Number(wizardDraftOffer.step) || 1}).</span>
+        <span>${BW.ui.icone('nota')} Há um rascunho salvo${wizardDraftOffer.data.name ? html` de <strong>${wizardDraftOffer.data.name}</strong>` : ''} (parou no passo ${Number(wizardDraftOffer.step) || 1}).</span>
         <span class="criacao__acoes">
           <button type="button" class="btn btn--pequeno btn--primario" data-acao="wiz.rascunhoSim">Continuar rascunho</button>
           <button type="button" class="btn btn--pequeno" data-acao="wiz.rascunhoNao">Descartar</button>
@@ -116,7 +116,7 @@
     const gm = mestre();
     const final = computeCreationSocial(wizardData, races);
     const rolar = !dados || gm
-      ? html`<button type="button" class="btn btn--pequeno btn--primario" data-acao="wiz.sociaisRolar">🎲 ${dados ? 'Rolar de novo (Mestre)' : 'Rolar 5d4'}</button>`
+      ? html`<button type="button" class="btn btn--pequeno btn--primario" data-acao="wiz.sociaisRolar">${BW.ui.icone('dados')} ${dados ? 'Rolar de novo (Mestre)' : 'Rolar 5d4'}</button>`
       : html`<span class="janela__dica">${wizardData.socialRerolled ? 'Rerrolagem usada' : 'Pode rerrolar 1 dado (🔁)'}</span>`;
     return bloco('🎭 Atributos sociais', html`
       ${dados ? html`<div class="criacao__grade criacao__grade--5">
@@ -125,7 +125,7 @@
           return html`<div class="criacao__social ${alto ? 'is-alto' : ''}">
             <span class="criacao__social-nome">${CHAR_SOCIAL_LABELS[k]}</span>
             <span class="criacao__social-dado">d4 = <strong>${dados[k]}</strong> ${alto ? '+1' : '−2'}
-              ${!wizardData.socialRerolled ? html`<button type="button" class="btn btn--pequeno btn--icone btn--fantasma" data-acao="wiz.socialRerrolar" data-arg="${k}" title="Rerrolar este dado (1x)" aria-label="Rerrolar ${CHAR_SOCIAL_LABELS[k]}">🔁</button>` : ''}</span>
+              ${!wizardData.socialRerolled ? html`<button type="button" class="btn btn--pequeno btn--icone btn--fantasma" data-acao="wiz.socialRerrolar" data-arg="${k}" title="Rerrolar este dado (1x)" aria-label="Rerrolar ${CHAR_SOCIAL_LABELS[k]}">${BW.ui.icone('restaurar')}</button>` : ''}</span>
             <label class="marca"><input type="checkbox" ${alto ? 'checked' : ''} data-acao-mudar="wiz.socialAlto" data-arg="${k}"> 1d4+1</label>
             <span class="criacao__social-final" data-sinal="${final[k] >= 0 ? 'pos' : 'neg'}">${formatMod(final[k])}</span>
           </div>`;
@@ -134,7 +134,7 @@
       ${nota(`Marcados com +1: ${altos.length}/3`, altos.length === 3 ? 'ok' : 'aviso')}`
       : nota('Clique em "Rolar 5d4". Depois você escolhe quais 3 ficam com 1d4+1 e pode rerrolar 1 dado.')}
       ${sp.count ? html`<div class="criacao__caixa" data-tom="ouro">
-        <p class="criacao__auto">✨ ${sp.count} ponto(s) social(is) da raça${sp.blocked.length ? ` (${sp.blocked.map(k => `${CHAR_SOCIAL_LABELS[k]} fica fixa em ${formatMod(sp.fixed[k])}`).join(', ')})` : ''}: escolha onde vai cada um (pode repetir)</p>
+        <p class="criacao__auto">${BW.ui.icone('brilho')} ${sp.count} ponto(s) social(is) da raça${sp.blocked.length ? ` (${sp.blocked.map(k => `${CHAR_SOCIAL_LABELS[k]} fica fixa em ${formatMod(sp.fixed[k])}`).join(', ')})` : ''}: escolha onde vai cada um (pode repetir)</p>
         <div class="criacao__linha">${Array.from({ length: sp.count }, (_, i) => html`<select class="entrada criacao__curto" data-acao-mudar="wiz.socialBonus" data-arg="${i}" aria-label="Ponto social ${i + 1}">
           ${opcao('', '-- +1 em --', !(wizardData.socialBonusPicks || [])[i])}
           ${CHAR_SOCIAL_KEYS.filter(k => !sp.blocked.includes(k)).map(k => opcao(k, CHAR_SOCIAL_LABELS[k], (wizardData.socialBonusPicks || [])[i] === k))}
@@ -170,9 +170,9 @@
         })}
       </div>
       ${balanco ? html`<div class="criacao__regra" data-tom="perigo">
-        <div><strong>💀 Morto-Vivo: +2 em 1 atributo aleatório e −2 em outro.</strong>
+        <div><strong>${BW.ui.icone('caveira')} Morto-Vivo: +2 em 1 atributo aleatório e −2 em outro.</strong>
           ${sw ? html` Resultado: <strong>+2 ${sw.up}</strong> e <strong>−2 ${sw.down}</strong>.` : ' Role para descobrir quais atributos mudam.'}</div>
-        ${!sw || mestre() ? html`<button type="button" class="btn btn--pequeno" data-acao="wiz.mortoRolar">🎲 ${sw ? 'Rolar de novo (Mestre)' : 'Rolar ±2'}</button>` : ''}
+        ${!sw || mestre() ? html`<button type="button" class="btn btn--pequeno" data-acao="wiz.mortoRolar">${BW.ui.icone('dados')} ${sw ? 'Rolar de novo (Mestre)' : 'Rolar ±2'}</button>` : ''}
       </div>` : ''}
       ${sociais(catalog)}`;
   }
@@ -191,20 +191,20 @@
       : wizardData[chave].map((id, i) => campo(n > 1 ? `${rotulo} de nascença #${i + 1}` : `${rotulo} de nascença`, escolha(`${chave}.${i}`, elementoOpcoes(id))));
     return bloco(`🔥 Resistências & fraquezas de nascença (${total}d10)`, html`
       <p>Para a raça <strong>${raceObj?.title || 'selecionada'}</strong>: role <strong class="criacao__bom">${cont.resist} Resistência(s) (+1 Controle)</strong> e <strong class="criacao__mau">${cont.weakness} Fraqueza(s) (−1 Controle)</strong> na tabela dos 10 elementos básicos.</p>
-      <p class="criacao__auto">🧬 Afinidades fixas da raça: ${textoFixas.length ? textoFixas.join(' • ') : 'nenhuma'}</p>
+      <p class="criacao__auto">${BW.ui.icone('raca')} Afinidades fixas da raça: ${textoFixas.length ? textoFixas.join(' • ') : 'nenhuma'}</p>
       <div class="criacao__grade criacao__grade--2">
-        <div class="criacao__caixa" data-tom="bom"><span class="campo__rotulo">🛡️ Resistências (+1 Controle cada) — ${cont.resist}x</span>${lista('birthResists', cont.resist, 'bom', 'Resistência')}</div>
-        <div class="criacao__caixa" data-tom="perigo"><span class="campo__rotulo">⚠️ Fraquezas (−1 Controle cada) — ${cont.weakness}x</span>${lista('birthWeaknesses', cont.weakness, 'perigo', 'Fraqueza')}</div>
+        <div class="criacao__caixa" data-tom="bom"><span class="campo__rotulo">${BW.ui.icone('ficha')} Resistências (+1 Controle cada) — ${cont.resist}x</span>${lista('birthResists', cont.resist, 'bom', 'Resistência')}</div>
+        <div class="criacao__caixa" data-tom="perigo"><span class="campo__rotulo">${BW.ui.icone('alerta')} Fraquezas (−1 Controle cada) — ${cont.weakness}x</span>${lista('birthWeaknesses', cont.weakness, 'perigo', 'Fraqueza')}</div>
       </div>
       <div class="criacao__pilha">
-        <span class="campo__rotulo">✨ Resultado na ficha (raça + nascença)</span>
+        <span class="campo__rotulo">${BW.ui.icone('brilho')} Resultado na ficha (raça + nascença)</span>
         <div class="criacao__linha">${els.filter(ativo(previa)).map(el => {
           const info = previa[el.id];
           return html`<span class="chip ${info.step < 0 ? 'chip--perigo' : info.step >= 3 ? 'chip--mitica' : 'chip--bonus'}">${el.physical ? el.icon : cru(renderElementIconHTML(el, 13))} ${el.name}: ${stepToAffinityLabel(info.step)}${info.control ? ` (${sinal(info.control)})` : ''}</span>`;
         })}${els.some(ativo(previa)) ? '' : nota('Todos os elementos em Neutro (anularam-se entre si).')}</div>
       </div>
       ${nota('Resistência e Fraqueza no mesmo elemento se anulam; resistências repetidas acumulam até Resistência Superior (Rs) / Nulificação / Absorção.', 'ouro')}`,
-    { tom: 'azul', acoes: total > 0 ? html`<button type="button" class="btn btn--pequeno btn--primario" data-acao="wiz.nascencaRolar">🎲 Rolar ${total}d10</button>` : '' });
+    { tom: 'azul', acoes: total > 0 ? html`<button type="button" class="btn btn--pequeno btn--primario" data-acao="wiz.nascencaRolar">${BW.ui.icone('dados')} Rolar ${total}d10</button>` : '' });
   }
 
   // ------------------------------------------------------------------ passo 4
@@ -348,7 +348,7 @@
       <div class="criacao__grade criacao__grade--8">${CHAR_ATTR_KEYS.map(k => html`<div class="criacao__dado criacao__dado--atr"><span>${k}</span><strong>${p.attributes[k]}</strong><em>${formatMod(calcBitsWorldModifier(p.attributes[k]))}</em></div>`)}</div>
       ${nota('📌 Depois, complete na ficha: Peso e Locais. Para o Roll20, retrato e ícones precisam ser links de imagem (ex.: imgur).', 'ouro')}
       <label class="marca"><input type="checkbox" ${wizardData.createInNewSlot ? 'checked' : ''} data-acao-mudar="wiz.marca" data-arg="createInNewSlot">
-        <span>🗂️ Salvar em um <strong>novo slot de ficha</strong> (desmarcado = substitui a ficha ativa atual)</span></label>`, { tom: 'verde' });
+        <span>${BW.ui.icone('pasta')} Salvar em um <strong>novo slot de ficha</strong> (desmarcado = substitui a ficha ativa atual)</span></label>`, { tom: 'verde' });
   }
 
   // ------------------------------------------------------------------ desenho

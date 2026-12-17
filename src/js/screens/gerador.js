@@ -29,7 +29,7 @@
               <label class="campo__rotulo" for="gen-nome">Nome (vazio = gerar automaticamente)</label>
               <div class="criacao__linha criacao__linha--justa">
                 <input type="text" id="gen-nome" class="entrada" value="${cfg.name}" placeholder="Ex: Kaelen Vance (ou deixe vazio)" data-acao-digitar="gen.nome">
-                <button type="button" class="btn btn--icone" data-acao="gen.sortearNome" title="Sortear nome" aria-label="Sortear nome">🎲</button>
+                <button type="button" class="btn btn--icone" data-acao="gen.sortearNome" title="Sortear nome" aria-label="Sortear nome">${BW.ui.icone('dados')}</button>
               </div>
             </div>
             ${campo('Gênero', escolha('gender', html`${opcao('RANDOM', '🎲 Aleatório', cfg.gender === 'RANDOM')}${GENERATOR_GENDERS.map(g => opcao(g, g, cfg.gender === g))}`))}
@@ -53,7 +53,7 @@
 
       <div class="criacao__grade criacao__grade--2">
         <section class="janela criacao__bloco" data-tom="roxo">
-          <h4 class="janela__titulo">🧬 Raça</h4>
+          <h4 class="janela__titulo">${BW.ui.icone('raca')} Raça</h4>
           <div class="janela__corpo criacao__corpo">
             ${escolha('raceId', html`${opcao('RANDOM', '🎲 Qualquer raça (aleatória)', cfg.raceId === 'RANDOM')}${catalog.races.map(r => opcao(r.id, `${iconText(r.icon, '🧬')} ${r.title}`, cfg.raceId === r.id))}`, { redesenha: true, rotulo: 'Raça' })}
             ${raca && isUndeadRace(raca) ? campo('💀 Raça original (base)', escolha('baseRaceId', html`${opcao('RANDOM', '🎲 Aleatória', cfg.baseRaceId === 'RANDOM')}${catalog.races.filter(r => !isUndeadRace(r)).map(r => opcao(r.id, r.title, cfg.baseRaceId === r.id))}`)) : ''}
@@ -64,17 +64,17 @@
           </div>
         </section>
         <section class="janela criacao__bloco" data-tom="azul">
-          <h4 class="janela__titulo">⚔️ Classe</h4>
+          <h4 class="janela__titulo">${BW.ui.icone('espadas')} Classe</h4>
           <div class="janela__corpo criacao__corpo">
             ${escolha('classId', html`${opcao('RANDOM', '🎲 Coerente com o arquétipo / aleatória', cfg.classId === 'RANDOM')}${catalog.classes.map(c => opcao(c.id, `${iconText(c.icon, '⚔️')} ${c.title}`, cfg.classId === c.id))}`, { redesenha: true, rotulo: 'Classe' })}
-            <label class="marca"><input type="checkbox" ${cfg.includeStarterGear ? 'checked' : ''} data-acao-mudar="gen.marca" data-arg="includeStarterGear"> <span>🎒 Gerar kit inicial de equipamentos e mochila coerente</span></label>
-            <label class="marca"><input type="checkbox" ${cfg.createInNewSlot ? 'checked' : ''} data-acao-mudar="gen.marca" data-arg="createInNewSlot"> <span>🗂️ Criar em novo slot (não sobrescreve sua ficha atual)</span></label>
+            <label class="marca"><input type="checkbox" ${cfg.includeStarterGear ? 'checked' : ''} data-acao-mudar="gen.marca" data-arg="includeStarterGear"> <span>${BW.ui.icone('mochila')} Gerar kit inicial de equipamentos e mochila coerente</span></label>
+            <label class="marca"><input type="checkbox" ${cfg.createInNewSlot ? 'checked' : ''} data-acao-mudar="gen.marca" data-arg="createInNewSlot"> <span>${BW.ui.icone('pasta')} Criar em novo slot (não sobrescreve sua ficha atual)</span></label>
           </div>
         </section>
       </div>
 
       <section class="janela criacao__bloco" data-tom="ouro">
-        <h4 class="janela__titulo">🎯 Arquétipo / estilo de build <span class="janela__dica">define distribuição de atributos, perícias e habilidades</span></h4>
+        <h4 class="janela__titulo">${BW.ui.icone('alvo')} Arquétipo / estilo de build <span class="janela__dica">define distribuição de atributos, perícias e habilidades</span></h4>
         <div class="janela__corpo criacao__corpo">
           <div class="criacao__arquetipos" role="radiogroup" aria-label="Arquétipo">
             ${GENERATOR_ARCHETYPES.map(a => html`<button type="button" class="arquetipo ${a.id === cfg.archetypeId ? 'is-ativo' : ''}" role="radio" aria-checked="${a.id === cfg.archetypeId ? 'true' : 'false'}" data-acao="gen.arquetipo" data-arg="${a.id}">${a.icon} ${a.name}</button>`)}

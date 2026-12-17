@@ -56,7 +56,7 @@
           return html`<button type="button" class="mesa-acao" data-acao="mesa.acao" data-arg="${src.uid}" title="${src.obj.desc || src.obj.notes || ''}">
             <span class="mesa-acao__icone">${src.obj.icon ? cru(renderIconHTML(src.obj.icon, '⚔️', 22)) : (SIM_MODES[pr.mode]?.icon || '🎲')}</span>
             <span class="mesa-acao__texto"><b>${src.obj.name}</b>${detalhes ? html`<small>${detalhes}</small>` : ''}</span>
-            <span class="mesa-acao__dado" aria-hidden="true">🎲</span>
+            <span class="mesa-acao__dado" aria-hidden="true">${BW.ui.icone('dados')}</span>
           </button>`;
         })}
       </div>`;
@@ -74,11 +74,11 @@
           ${sheetsStore.sheets.map(slot => html`<option value="${slot.id}" ${slot.id === sheetsStore.activeId ? 'selected' : ''}>${slot.data?.info?.name || 'Sem Nome'} (Nv ${slot.data?.info?.level || 1})</option>`)}
         </select>
         ${cru(renderUndoButtonsHTML())}
-        <button type="button" class="btn btn--pequeno" data-acao="mesa.ficha" title="Voltar à ficha completa">📜 Ficha</button>
+        <button type="button" class="btn btn--pequeno" data-acao="mesa.ficha" title="Voltar à ficha completa">${BW.ui.icone('pergaminho')} Ficha</button>
       </div>
 
       <section class="mesa-cabeca janela">
-        <div class="mesa-cabeca__token">${token ? html`<img src="${token}" alt="">` : html`<span aria-hidden="true">🧙</span>`}</div>
+        <div class="mesa-cabeca__token">${token ? html`<img src="${token}" alt="">` : html`<span aria-hidden="true">${BW.ui.icone('personagem')}</span>`}</div>
         <div class="mesa-cabeca__texto">
           <h2 class="mesa-cabeca__nome">${s.info.name || 'Sem nome'}</h2>
           <p class="mesa-cabeca__linha">Nv ${s.info.level} • ${[s.info.race, s.info.mainClass].filter(Boolean).join(' • ')}</p>
@@ -105,9 +105,9 @@
       </section>
 
       <div class="mesa-rapidos no-print">
-        <button type="button" class="btn" data-acao="mesa.rodada" title="Próxima rodada: soma o PA Regen">⏭️ Rodada (+${num(v.paRegen)} PA)</button>
-        <button type="button" class="btn" data-acao="mesa.custo" title="Descontar da ficha o custo da última ação">⚡ −${custos.finalPA} PA • −${custos.finalMP} MP</button>
-        <button type="button" class="btn btn--primario" data-acao="mesa.iniciativa">🏁 Iniciativa</button>
+        <button type="button" class="btn" data-acao="mesa.rodada" title="Próxima rodada: soma o PA Regen">${BW.ui.icone('proximo')} Rodada (+${num(v.paRegen)} PA)</button>
+        <button type="button" class="btn" data-acao="mesa.custo" title="Descontar da ficha o custo da última ação">${BW.ui.icone('raio')} −${custos.finalPA} PA • −${custos.finalMP} MP</button>
+        <button type="button" class="btn btn--primario" data-acao="mesa.iniciativa">${BW.ui.icone('bandeira')} Iniciativa</button>
       </div>
 
       ${ultimaRolagem()}
@@ -118,7 +118,7 @@
       </section>
 
       <section class="janela">
-        <h3 class="janela__titulo">🎯 Testes rápidos</h3>
+        <h3 class="janela__titulo">${BW.ui.icone('alvo')} Testes rápidos</h3>
         <div class="janela__corpo ficha-lista">
           <div class="mesa-atributos">
             ${ATRIBUTOS.map(k => html`<button type="button" class="mesa-atributo" data-acao="mesa.atributo" data-arg="${k}" aria-label="Teste de ${k}"><b>${k}</b><small>${formatMod(calcBitsWorldModifier(s.attributes[k] ?? 5))}</small></button>`)}
@@ -128,7 +128,7 @@
               <option value="-1">Competência...</option>
               ${(s.competencies || []).map((c, i) => html`<option value="${i}" ${tableCompIdx === i ? 'selected' : ''}>${c.name} (${num(c.level) >= 0 ? '+' : ''}${c.level} • ${c.attr})</option>`)}
             </select>
-            <button type="button" class="btn btn--primario btn--icone" data-acao="mesa.comp" aria-label="Rolar competência" title="Rolar competência">🎲</button>
+            <button type="button" class="btn btn--primario btn--icone" data-acao="mesa.comp" aria-label="Rolar competência" title="Rolar competência">${BW.ui.icone('dados')}</button>
           </div>
         </div>
       </section>

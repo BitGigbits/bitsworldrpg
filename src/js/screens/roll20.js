@@ -23,7 +23,7 @@
       <div class="r20-parte__topo"><span>${cru(rotulo)}</span>
         <span class="r20-acoes">
           <button type="button" class="btn btn--pequeno" data-acao="r20.copiarBio" data-arg="${chave}|1">&lt;/&gt; Código HTML</button>
-          <button type="button" class="btn btn--pequeno btn--primario" data-acao="r20.copiarBio" data-arg="${chave}|">📋 Copiar</button>
+          <button type="button" class="btn btn--pequeno btn--primario" data-acao="r20.copiarBio" data-arg="${chave}|">${BW.ui.icone('lista')} Copiar</button>
         </span></div>
       <iframe id="${id}" class="r20-quadro" title="Prévia: ${rotulo.replace(/<[^>]+>/g, '')}" sandbox="allow-same-origin" srcdoc="${r20FrameDoc(r20BioCache[chave])}"></iframe>
     </div>`;
@@ -47,10 +47,10 @@
       </div>
       <p id="bw-r20-bio-warn" class="r20-aviso" ${avisos.length ? '' : 'hidden'}>${cru(avisos.map(a => String(html`${a}`)).join('<br>'))}</p>
       <details class="r20-como">
-        <summary>❓ Como colocar no Roll20</summary>
+        <summary>${BW.ui.icone('ajuda')} Como colocar no Roll20</summary>
         <ol>
           <li>No Roll20, abra a ficha → aba <b>Bio &amp; Info</b> → <b>Edit</b>.</li>
-          <li>Clique em <b>📋 Copiar</b> na parte 1 e cole (Ctrl+V) no campo <b>Bio &amp; Info</b>. Faça o mesmo com a parte 2 no lugar onde você guarda inventário e skills.</li>
+          <li>Clique em <b>${BW.ui.icone('lista')} Copiar</b> na parte 1 e cole (Ctrl+V) no campo <b>Bio &amp; Info</b>. Faça o mesmo com a parte 2 no lugar onde você guarda inventário e skills.</li>
           <li>Se o Roll20 colar sem formatação, use <b>&lt;/&gt; Código HTML</b> (para editores que aceitam HTML).</li>
           <li>Os números da aba <b>Attributes &amp; Abilities</b> estão na aba <b>🔢 Atributos</b> desta janela (lá é preciso digitar).</li>
         </ol>
@@ -118,7 +118,7 @@
         </div>
       </div>
       <details class="r20-como">
-        <summary>❓ Como colocar no Roll20 (1 minuto)</summary>
+        <summary>${BW.ui.icone('ajuda')} Como colocar no Roll20 (1 minuto)</summary>
         <ol>
           <li>No Roll20, abra a ficha do personagem (o nome precisa ser <b>${r20CharName()}</b>) → aba <b>Attributes &amp; Abilities</b>.</li>
           <li>Em <b>Abilities</b>, clique <b>+ Add</b>, dê o nome indicado em cada caixa (ex.: <code>BW-Menu</code>) e cole a macro com o botão 📋.</li>
@@ -130,8 +130,8 @@
       <div class="r20-barra">
         <div class="abas r20-filtros" role="group" aria-label="Filtrar macros">${filtros.map(([k, l]) => html`<button type="button" class="aba ${F === k ? 'is-ativa' : ''}" aria-pressed="${F === k ? 'true' : 'false'}" data-acao="r20.opt" data-arg="filter|${k}">${l}</button>`)}</div>
         <span class="r20-acoes">
-          <button type="button" class="btn btn--pequeno" data-acao="r20.copiarTudo">📋 Copiar tudo</button>
-          <button type="button" class="btn btn--pequeno btn--primario" data-acao="r20.baixar">💾 Baixar .txt</button>
+          <button type="button" class="btn btn--pequeno" data-acao="r20.copiarTudo">${BW.ui.icone('lista')} Copiar tudo</button>
+          <button type="button" class="btn btn--pequeno btn--primario" data-acao="r20.baixar">${BW.ui.icone('salvar')} Baixar .txt</button>
         </span>
       </div>
       <div class="r20-macros">
@@ -140,7 +140,7 @@
           <div class="r20-codigo">
             <div class="r20-parte__topo">
               <span>Ability: <b>${m.ability}</b>${m.kind === 'menu' ? html` <em>← marque "Token Action"</em>` : ''}</span>
-              <button type="button" class="btn btn--pequeno btn--primario" data-acao="r20.copiarUma" data-arg="${i}">📋 Copiar</button>
+              <button type="button" class="btn btn--pequeno btn--primario" data-acao="r20.copiarUma" data-arg="${i}">${BW.ui.icone('lista')} Copiar</button>
             </div>
             <textarea readonly rows="4" class="entrada r20-codigo__texto" aria-label="Macro ${m.ability}" data-acao="r20.selecionar">${m.code}</textarea>
           </div>
@@ -159,7 +159,7 @@
     const conteudo = V === 'bio' ? bio() : V === 'attrs' ? atributos() : macros();
     m.innerHTML = String(html`<div class="modal__caixa modal__caixa--larga r20">
       <div class="modal__topo">
-        <span class="modal__icone" aria-hidden="true">🎲</span>
+        <span class="modal__icone" aria-hidden="true">${BW.ui.icone('dados')}</span>
         <div class="modal__textos">
           <h3 id="r20-titulo" class="modal__titulo">Exportar para o Roll20</h3>
           <p class="modal__sub">${playerSheet.info.name || 'Sem nome'}${V === 'macros' ? ` · ${r20Cache.length} macros` : ''}</p>

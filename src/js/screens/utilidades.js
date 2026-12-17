@@ -14,7 +14,7 @@
   </span>`;
 
   U.lembrete = st => html`
-    <b class="util-lembrete__titulo">💾 ${st.days === null ? 'Você ainda não fez um backup completo' : `Faz ${st.days} dia(s) sem backup`}</b>
+    <b class="util-lembrete__titulo">${BW.ui.icone('salvar')} ${st.days === null ? 'Você ainda não fez um backup completo' : `Faz ${st.days} dia(s) sem backup`}</b>
     <p class="util-lembrete__texto">Suas fichas ficam só neste navegador. Um backup protege contra limpeza de dados ou troca de computador.</p>
     <div class="util-lembrete__botoes">
       <button type="button" class="btn btn--pequeno btn--primario" data-acao="util.backup">Baixar backup agora</button>

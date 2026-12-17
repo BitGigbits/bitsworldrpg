@@ -25,8 +25,8 @@
       <span class="jf-ficha__textos"><b>${nome}${ativa ? html` <em class="jf-selo">ATIVA</em>` : ''}</b><small>${meta}</small></span>
       <span class="jf-ficha__botoes">
         ${ativa ? '' : html`<button type="button" class="btn btn--pequeno btn--primario" data-acao="jf.abrir" data-arg="${slot.id}">Abrir</button>`}
-        <button type="button" class="btn btn--pequeno" data-acao="jf.duplicar" data-arg="${slot.id}" title="Duplicar ficha">📋 Duplicar</button>
-        ${sheetsStore.sheets.length > 1 ? html`<button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="jf.excluir" data-arg="${slot.id}" aria-label="Excluir ${nome}" title="Excluir ficha">🗑️</button>` : ''}
+        <button type="button" class="btn btn--pequeno" data-acao="jf.duplicar" data-arg="${slot.id}" title="Duplicar ficha">${BW.ui.icone('lista')} Duplicar</button>
+        ${sheetsStore.sheets.length > 1 ? html`<button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="jf.excluir" data-arg="${slot.id}" aria-label="Excluir ${nome}" title="Excluir ficha">${BW.ui.icone('lixo')}</button>` : ''}
       </span>
     </li>`;
   })}</ul>`;
@@ -49,11 +49,11 @@
     corpo: html`<p class="modal__texto">Marque os slots que vão trocar. A skill atual vira a reserva daquele slot (dá para destrocar em outro Descanso Longo). Magias: <strong>${restam} de ${SLOT_SWAP_SPELL_LIMIT}</strong> trocas restantes neste nível.</p>
       <div class="jf-trocas">${linhas.map(({ listKey, i, slot }) => html`<label class="jf-troca">
         <input type="checkbox" data-swap="${listKey}:${i}" data-kind="${listKey === 'spells' ? 'spell' : 'tech'}" data-acao-mudar="jf.trocaMarcar">
-        <span class="jf-troca__tipo">🔮 #${i + 1} · Rank ${slot.rank || 'E'}</span>
+        <span class="jf-troca__tipo">${BW.ui.icone('orbe')} #${i + 1} · Rank ${slot.rank || 'E'}</span>
         <span class="jf-troca__nomes"><b>${slot.name || '(vazio)'}</b> ⇄ <b class="jf-troca__reserva">${slot.reserve.name}</b></span>
       </label>`)}</div>`,
     rodape: html`<button type="button" class="btn" data-acao="janela.fechar" data-arg="skill-swap-modal">Não trocar nada</button>
-      <button type="button" class="btn btn--primario" data-acao="jf.trocar">✅ Trocar marcadas</button>`
+      <button type="button" class="btn btn--primario" data-acao="jf.trocar">${BW.ui.icone('ok')} Trocar marcadas</button>`
   });
 
   // ------------------------------------------------------------------ enquadrar imagem
