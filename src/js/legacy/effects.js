@@ -320,14 +320,6 @@ function wakeEffectsOnHit(sheet) {
   return woke;
 }
 
-// Resumo público (multiplayer): só ícone, nome e duração
-function publicEffectsOf(sheet) {
-  return resolveActiveEffects(sheet).map(({ a, def }) => ({
-    icon: isImageIcon(def.icon) ? (resolveMediaSrc(def.icon) || '✨') : def.icon,
-    name: effectLabel(a, def), rounds: a.rounds ?? null, group: def.group || 'fisico'
-  }));
-}
-
 // =========================================================================
 // UI NA FICHA E NO SIMULADOR: desenho em js/ui/efeitos.js; aqui, o estado e as ações
 // =========================================================================
@@ -382,7 +374,7 @@ function openEffectsChapter() {
 
 // ---------- editor de um efeito ativo (popup pequeno) ----------
 let fxEditorUid = '';
-let fxEditorSheetGetter = null; // multiplayer: edita efeito de um NPC
+let fxEditorSheetGetter = null; // opcional: editar efeito de outra ficha que não a aberta
 let fxEditorSave = null;
 
 function openEffectEditor(uid, getSheet, onSave) {
@@ -459,7 +451,6 @@ function rollConfusionTable() {
   const out = document.getElementById('fx-confusion-out');
   const txt = `${r} — ${CONFUSION_TABLE[r - 1]}`;
   if (out) out.textContent = txt;
-  if (typeof mpAnnounce === 'function') mpAnnounce(`😵‍💫 Confusão (1d4): ${txt}`);
   return r;
 }
 
@@ -481,7 +472,7 @@ function buildEffectGrimoireItems() {
       '• Duração: a maioria dura algumas rodadas (a habilidade diz quantas) ou até alguém remover. Ao fim de cada turno do alvo, a duração diminui 1.',
       '• Reações: Molhado remove Queimaduras; Aquecido remove Esfriado; Esfriado remove Aquecido; Molhado facilita Paralisia e Congelamento e aumenta o dano de Trovão.',
       '• Resistir: o alvo testa contra a dificuldade da habilidade. Angustiado deixa essa dificuldade 50% maior.',
-      '• Na ficha: o quadro "✨ Efeitos & Condições" (em Status Vitais) aplica, mostra e remove os efeitos. Exausto e Motivado entram sozinhos nas rolagens; Nauseado dá desvantagem em testes de INT; Eufórico soma +1d4 no acerto; Congelado e Adormecido aumentam o dano recebido no Modo Multiplayer.',
+      '• Na ficha: o quadro "✨ Efeitos & Condições" (em Status Vitais) aplica, mostra e remove os efeitos. Exausto e Motivado entram sozinhos nas rolagens; Nauseado dá desvantagem em testes de INT; Eufórico soma +1d4 no acerto; Congelado e Adormecido aumentam o dano recebido (o Mestre aplica na mesa).',
       '• O Mestre pode editar o texto e o ícone de qualquer efeito aqui no grimório; criar um item novo numa categoria "Efeitos • ..." cria um efeito novo para as fichas.'
     ].join('\n'),
     skills: []

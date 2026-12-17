@@ -4,7 +4,7 @@
 // no canto da tela, sem cobrir a ficha nem travar cliques fora dele.
 //
 //   BW.ui.rolagem.mostrar(entrada)   entrada = item de simState.history
-//                                    (mesmo formato do Simulador e do Multiplayer)
+//                                    (mesmo formato do Simulador)
 //   BW.ui.rolagem.fechar()
 //
 // O painel some sozinho alguns segundos depois do resultado (fica aberto

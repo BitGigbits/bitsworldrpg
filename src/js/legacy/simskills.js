@@ -53,7 +53,6 @@ function getSimSources(sheet = playerSheet) {
 // Os perfis podem ser editados no simulador ou no painel de Ataques Básicos da ficha
 function simRerender() {
   if (typeof currentView !== 'undefined' && currentView === 'SHEET') renderCharacterSheetView();
-  else if (typeof currentView !== 'undefined' && currentView === 'MULTIPLAYER' && typeof renderMultiplayerView === 'function') renderMultiplayerView();
   else if (typeof currentView !== 'undefined' && currentView === 'TABLE' && typeof renderTableModeView === 'function') renderTableModeView();
   else renderDiceSimulatorView();
 }
@@ -533,12 +532,7 @@ function executeSimAction() {
     altInfo: [altInfo, fx.forceDisadv ? 'Desvantagem por efeito ativo' : ''].filter(Boolean).join(' • '),
     finalDamage,
     dmgParts,
-    // Para o Multiplayer recalcular com as afinidades verdadeiras do alvo
-    dmgMult: act.mode !== 'teste' ? +(simCollectDamageMults(isCritSuccess, act.mode, act.buffMults).reduce((t, m) => t * m.mult, 1)).toFixed(4) : 1,
-    dmgBases: dmgParts.map(p => ({ element: p.element, icon: p.icon, base: p.base })),
     skillName: names[0],
-    // Cura em quem está na Porta da Morte: quantos sucessos vale (texto da habilidade; padrão 1)
-    deathSucc: act.mode === 'cura' ? Math.max(...act.parts.map(p => bwDeathHealSuccesses(`${p.obj.desc || ''} ${p.obj.notes || ''}`))) : null,
     skillRank: act.rank,
     isSkill,
     dmgBreakdown: dmgParts.map(p => `${p.icon} ${p.element}: ${p.terms.join(' • ')} = ${+p.base.toFixed(2)}${dmgParts.multsText ? ` ${dmgParts.multsText}` : ''}${p.affinity !== 'Neutro' ? ` × ${p.affinity}` : ''} → ${p.final}`).join(' | '),
@@ -549,7 +543,6 @@ function executeSimAction() {
   if (atqPod) consumeAtaquePoderoso();
   saveSimState();
   simAnimatePending = true;
-  if (typeof mpOnLocalRoll === 'function') mpOnLocalRoll(simState.history[0]);
   simAfterChange();
 }
 
@@ -587,10 +580,6 @@ function simProfileSummary(src, pr) {
   if (pr.dmgMultPct) bits.push(`×${+(1 + pr.dmgMultPct / 100).toFixed(3)} dano total`);
   if (pr.costPA || pr.costMP) bits.push(`⚡ ${pr.costPA} PA${pr.costMP ? ` • ${pr.costMP} MP` : ''}`);
   if (pr.links.length) bits.push(`🔗 ${pr.links.length}`);
-  return bits.map(b => esc(b)).join('  ·  ') || '<span class="italic">sem perfil — clique em ✏️</span>';
+  return bits.map(b => esc(b)).join('  ·  ') || '<em>sem perfil — clique em ✏️</em>';
 }
 
-// Editor "por dentro" de uma arma/habilidade: screens/simulador.js (o Multiplayer usa este nome)
-function renderSimSourceEditor(src, pr, sources) {
-  return String(BW.telas.simulador.editorFonte(src, pr, sources));
-}

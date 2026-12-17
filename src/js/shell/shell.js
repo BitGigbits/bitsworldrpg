@@ -2,7 +2,7 @@
 // CASCA (v1.0): trilho de medalhões, gaveta, topo, barra de atalhos e rotas.
 //
 // Rotas (endereço depois do #, dá para salvar nos favoritos):
-//   #menu #ficha #livro #compendio #grimorio #simulador #sala #mesa #tempo #treino #estilo
+//   #menu #ficha #livro #compendio #grimorio #simulador #mesa #tempo #treino #estilo
 //   #cap-<id do capítulo>      abre um capítulo do livro
 //
 // As telas antigas (js/legacy) ainda desenham o conteúdo; a casca só chama as
@@ -35,7 +35,6 @@
     { id: 'livro', nome: 'Livro', icone: 'livro', capitulos: true },
     { id: 'compendio', nome: 'Compêndio', icone: 'compendio', capitulos: true, titulo: 'Compêndio & Grimório: raças, classes, monstros, itens, fontes e vantagens' },
     { id: 'simulador', nome: 'Simular', icone: 'dados', abrir: () => openDiceSimulatorView() },
-    { id: 'sala', nome: 'Sala', icone: 'sala', titulo: 'Multiplayer: o Mestre cria a sala, os jogadores entram com a ficha', abrir: () => openMultiplayerView() },
     { id: 'tempo', nome: 'Linha do Tempo', icone: 'tempo', titulo: 'Linha do Tempo das campanhas', abrir: () => openTimelineView() },
     { id: 'treino', nome: 'Treino', icone: 'treino', titulo: 'Treinamento, energia e humor', abrir: () => openTrainingView() }
   ];
@@ -44,7 +43,7 @@
     { id: 'gaveta-dados', nome: 'Dados', icone: 'salvar', titulo: 'Backup, carregar JSON e guia de estilo' }
   ];
   const ROTAS_SEM_MEDALHAO = { mesa: { medalhao: 'ficha', abrir: () => openTableModeView() } };
-  const VIEW_PARA_ROTA = { MENU: 'menu', SHEET: 'ficha', SIMULATOR: 'simulador', MULTIPLAYER: 'sala', TABLE: 'mesa', TIMELINE: 'tempo', TRAINING: 'treino', ESTILO: 'estilo' };
+  const VIEW_PARA_ROTA = { MENU: 'menu', SHEET: 'ficha', SIMULATOR: 'simulador', TABLE: 'mesa', TIMELINE: 'tempo', TRAINING: 'treino', ESTILO: 'estilo' };
 
   function desenharTrilho() {
     const med = (it, i) => html`<button type="button" class="medalhao" data-acao="casca.medalhao" data-arg="${it.id}" data-rota="${it.id}"

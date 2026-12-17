@@ -3,7 +3,7 @@
 //   html`<b>${nome}</b>`            → o nome vira texto (< > & " ' escapados)
 //   html`<ul>${itens.map(i => html`<li>${i}</li>`)}</ul>`   → listas juntam sozinhas
 //   BW.ui.cru(textoConfiavel)       → entra sem escape (só para HTML que o app gerou)
-// Por que: ficha importada ou recebida no multiplayer é dado de fora. Com html``
+// Por que: ficha importada é dado de fora. Com html``
 // um nome como  <img onerror=…>  aparece como texto e não vira código.
 // =========================================================================
 (() => {

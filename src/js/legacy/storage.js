@@ -691,7 +691,7 @@ function loadSheetsStore() {
   persistSheetsStore();
 }
 
-// Várias abas abertas (ex.: Mestre e jogador no mesmo PC no Multiplayer local):
+// Várias abas abertas (ex.: duas janelas do site no mesmo PC):
 // antes de gravar, traz as fichas que a OUTRA aba criou ou alterou, para uma não apagar a outra.
 const sheetsDeletedIds = new Set();
 let sheetsChangedInOtherTab = false;
@@ -719,8 +719,6 @@ function mergeSheetsFromOtherTabs() {
 }
 
 function persistSheetsStore(replaceAll = false) {
-  // Multiplayer: o Mestre está agindo com a ficha de um NPC da sala (não é um slot salvo)
-  if (typeof mpSheetOverride !== 'undefined' && mpSheetOverride) { mpSheetOverride.save(playerSheet); return; }
   try {
     const active = sheetsStore.sheets.find(s => s.id === sheetsStore.activeId);
     if (active) {
@@ -733,7 +731,6 @@ function persistSheetsStore(replaceAll = false) {
     bwDiagLog('fichas', 'Não consegui salvar as fichas no navegador (armazenamento cheio?)', e); showToast('⚠️ Armazenamento local cheio ao salvar ficha.', 'warning');
   }
   if (typeof undoTrackSheet === 'function') undoTrackSheet();
-  if (typeof mpOnSheetSaved === 'function') mpOnSheetSaved();
 }
 
 function savePlayerSheet() {

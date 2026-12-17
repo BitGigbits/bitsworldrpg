@@ -24,13 +24,13 @@ src/
     components/         um arquivo por padrão visual (cabeçalho explica as classes)
     shell.css           onde cada parte da casca fica
     screens/            ajustes de cada tela nova
-    legacy/mp.css       CSS antigo que só o Multiplayer usa, em @layer legacy (sai na F7)
   js/
     core/               regras puras (BW.core): fórmulas da ficha, sem DOM
     ui/                 BW, html``, ações (data-acao), ícones e componentes
     shell/              trilho, gaveta, rotas (#ficha, #livro…) e teclado
     screens/            telas novas
     legacy/             código antigo, migrado tela a tela
+arquivo/multiplayer/   Multiplayer antigo guardado (fora do build; ver docs/MULTIPLAYER-PLANO.md)
 tests/                  testes (navegador sem janela) e a foto das regras
 ```
 
@@ -99,5 +99,6 @@ As chaves do `localStorage` não mudaram (`bits_world_rpg_custom_v44`, `bits_wor
 | F3 | Livro, Compêndio, Grimório (cartões, busca, leitura), janelas do Mestre (senha, capítulo, confirmar, mover), editor do Mestre, seletor com busca como componente; moldes Geral / Raça / Classe no editor e na leitura | feita |
 | F4 | Wizard (6 passos, trilha de passos clicável, rascunho) e Gerador no visual novo, sem handlers inline | feita |
 | F5 | Simulador e Roll20 (inclui o bloco "Efeitos & Condições", que a Ficha e o Simulador dividem); dados com formato próprio, rolagem da Ficha em aviso flutuante | feita |
-| F6 | Linha do tempo, Treino, Menu, Level Up e as janelas pequenas; CSS antigo trocado por `reset.css` + `legacy/mp.css` (só o Multiplayer) | feita |
-| F7 | Multiplayer (Sala) refeito do zero, por último. O jeito atual não agradou: a tela e o fluxo serão reorganizados do começo. No fim, apagar `legacy/mp.css`, a ponte de cores/fontes e o gerador de utilitários do `build.mjs` | próxima |
+| F6 | Linha do tempo, Treino, Menu, Level Up e as janelas pequenas; CSS antigo trocado por `reset.css` | feita |
+| F7 | Multiplayer fora do site: código guardado em `arquivo/multiplayer/` (fora do build) e plano em [MULTIPLAYER-PLANO.md](MULTIPLAYER-PLANO.md). Saíram também a camada `legacy` do CSS, a ponte de cores/fontes e o gerador de utilitários do `build.mjs` | feita |
+| depois | Multiplayer refeito do zero, quando o usuário pedir (ver o plano: "combate travado" e "visual confuso") | guardado |

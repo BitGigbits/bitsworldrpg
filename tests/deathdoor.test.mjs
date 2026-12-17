@@ -57,18 +57,12 @@ const ui = await ev(`(async () => {
   a.btnFim = !!document.querySelector('#sheet-death-door [data-acao="morte.fim"]');
   sheetDeathCombatEnd(); a.st2 = playerSheet.vitals.deathState;
   adjustSheetVital('hp', 5); a.hp2 = playerSheet.vitals.hpCur; a.st3 = playerSheet.vitals.deathState;
-  // multiplayer: golpe e cura aplicados na ficha
-  const npc = ensureSheetStructure(createDefaultPlayerSheet()); npc.vitals.hpMax = 20; npc.vitals.hpCur = 12;
-  a.mpHit = mpApplyHitToSheet(npc, { dmg: 12, attackerName: 'X' }).text; a.mpF = npc.vitals.deathFail;
-  a.mpHeal = mpApplyHealToSheet(npc, 6, 'cura'); a.mpHp = npc.vitals.hpCur; a.mpOk = npc.vitals.deathSuccess;
   return a;
 })()`);
 check('ficha: −5 HP com 4 de 40 → 0 HP e caído', ui.hp === 0 && ui.st === 'down', ui);
 check('ficha: caixa mostra "Inconsciente" e o botão Continuar Lutando', /Inconsciente/.test(ui.txt) && ui.btn, ui.txt);
 check('ficha: Continuar Lutando mostra o botão Fim do combate', ui.btnFim, ui);
 check('ficha: Fim do combate → estabilizado; +5 HP traz de volta', ui.st2 === 'stable' && ui.hp2 === 5 && ui.st3 === '', ui);
-check('multiplayer: golpe de 60% derruba com 3 falhas', ui.mpF === 3 && /3 falhas/.test(ui.mpHit), ui.mpHit);
-check('multiplayer: cura em caído vira +1 sucesso', ui.mpHp === 0 && ui.mpOk === 1, ui);
 
 // Curas especiais (texto da habilidade) e teste de morte
 const sp = await ev(`(() => {
@@ -81,8 +75,6 @@ const sp = await ev(`(() => {
   ].map(bwDeathHealSuccesses);
   let s = mk(); s.vitals.hpCur = 9; out.msg3 = bwDeathAfterHpChange(s, 0, 9, { successes: 3 }); out.cura3 = [s.vitals.hpCur, s.vitals.deathSuccess];
   s.vitals.hpCur = 9; bwDeathAfterHpChange(s, 0, 9, { successes: 3 }); out.cura3b = [s.vitals.hpCur, s.vitals.deathSuccess, s.vitals.deathState];
-  s = mk(); out.semHp = mpApplyHealToSheet(s, 0, 'cura', 1); out.semHpOk = s.vitals.deathSuccess;
-  s = mk(); mpApplyHealToSheet(s, 6, 'cura', 3); out.mp3 = s.vitals.deathSuccess;
   // teste de morte (dados fixos); VIT 5 e Fortitude 1 na ficha padrão
   s = mk(); s.attributes.VIT = 5;
   const mod = calcBitsWorldModifier(5); const fort = 1;
@@ -98,8 +90,6 @@ const sp = await ev(`(() => {
 check('lê do texto: "3 sucessos imediatos" = 3, "1 sucesso" = 1, sem menção = 1', JSON.stringify(sp.parse) === '[3,1,1]', sp.parse);
 check('cura que vale 3 sucessos: +3, HP fica 0', JSON.stringify(sp.cura3) === '[0,3]', sp);
 check('segunda cura de 3 passa de 5: estabiliza já com o HP dela', JSON.stringify(sp.cura3b) === '[9,0,""]', sp.cura3b);
-check('multiplayer: cura sem HP (ex.: Remover Dor) ainda dá o sucesso', sp.semHpOk === 1, sp);
-check('multiplayer: a cura leva os sucessos da habilidade', sp.mp3 === 3, sp.mp3);
 check('teste de morte: total 11 exato = sucesso', sp.passa && sp.passa.ok && sp.passa.total === 11 && sp.passaOk === 1, sp.passa);
 check('teste de morte: falha soma 1 falha', sp.falha && !sp.falha.ok && sp.falhaF === 1, sp.falha);
 check('teste de morte: crítico (18) vale só 1 sucesso', sp.criticoOk === 2, sp.criticoOk);

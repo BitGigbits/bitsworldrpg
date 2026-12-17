@@ -35,7 +35,6 @@ await ev(`document.querySelector('.sim-editor [data-acao="sim.atrib"][data-arg="
 await ev(mudar(`.sim-editor input[data-arg="${uid}|dmgDice|"]`, '2D6 + 1')); await sleep(200);
 const perfil = await ev(`(() => { const p = getRollProfile(findSimSource('${uid}')); return { sor: p.hitAttrs.includes('SOR'), dados: p.dmgDice, aberto: !!document.querySelector('.sim-editor'), chip: document.querySelector('.sim-editor [data-arg="${uid}|hitAttrs|SOR"]').getAttribute('aria-pressed') }; })()`);
 check('editor: atributo do acerto e dados de dano gravam no perfil', perfil.sor === !antesAtr && perfil.dados === '2d6+1' && perfil.aberto && perfil.chip === String(!antesAtr), perfil);
-check('Multiplayer recebe o mesmo editor pelo nome antigo', await ev(`renderSimSourceEditor(findSimSource('${uid}'), getRollProfile(findSimSource('${uid}')), getSimSources()).includes('sim-editor')`));
 await ev(`document.querySelector('.sim-editor [data-acao="sim.perfilPadrao"]').click()`); await sleep(200);
 await ev(`document.querySelector('.sim-editor [data-acao="sim.editar"]').click()`); await sleep(200);
 check('"Pronto" fecha o editor', await ev(`!document.querySelector('.sim-editor')`));

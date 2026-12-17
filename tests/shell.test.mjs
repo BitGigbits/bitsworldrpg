@@ -6,7 +6,7 @@ const { ev, check, sleep } = app;
 
 check('versão 1.0 na interface', await ev(`BW.VERSAO === '1.0' && document.getElementById('atalhos-versao').textContent === 'v1.0' && document.title.includes('v1.0')`));
 check('html`` escapa texto de fora', await ev(`BW.ui.html\`<b>\${'<img src=x onerror=alert(1)>'}</b>\`.toString() === '<b>&lt;img src=x onerror=alert(1)&gt;</b>'`));
-check('trilho com 10 medalhões (sem Mesa; Compêndio + Grimório juntos)', await ev(`document.querySelectorAll('.medalhao').length`) === 10 && await ev(`!document.querySelector('.medalhao[data-rota="mesa"]') && document.querySelector('.medalhao[data-rota="tempo"]').textContent.includes('Linha do Tempo')`));
+check('trilho com 9 medalhões (sem Mesa nem Sala; Compêndio + Grimório juntos)', await ev(`document.querySelectorAll('.medalhao').length`) === 9 && await ev(`!document.querySelector('.medalhao[data-rota="mesa"], .medalhao[data-rota="sala"]') && document.querySelector('.medalhao[data-rota="tempo"]').textContent.includes('Linha do Tempo')`));
 
 await ev(`BW.shell.ir('ficha')`); await sleep(300);
 check('#ficha abre a ficha e acende o medalhão', await ev(`currentView === 'SHEET' && location.hash === '#ficha' && document.querySelector('.medalhao.is-ativo')?.dataset.rota === 'ficha'`));

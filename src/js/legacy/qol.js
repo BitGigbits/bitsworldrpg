@@ -86,8 +86,7 @@ document.addEventListener('keydown', (e) => {
   const el = document.activeElement;
   // Caixas de texto têm o próprio desfazer do navegador
   if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
-  if (!['SHEET', 'SIMULATOR', 'TABLE', 'TRAINING', 'MENU', 'MULTIPLAYER'].includes(currentView)) return;
-  if (typeof mpSheetOverride !== 'undefined' && mpSheetOverride) return; // Mestre controlando NPC: sem desfazer
+  if (!['SHEET', 'SIMULATOR', 'TABLE', 'TRAINING', 'MENU'].includes(currentView)) return;
   if (document.querySelector('.modal:not(.hidden)')) return; // alguma janela aberta
   e.preventDefault();
   if (k === 'y' || (k === 'z' && e.shiftKey)) redoSheet();
@@ -302,7 +301,6 @@ function tableRollComp() {
 function tableRollInitiative() {
   const r = rollInitiativeFor(playerSheet);
   showToast(`🏁 Iniciativa: ${r.total} (${r.text})`, 'success');
-  if (typeof mpOnInitiative === 'function') mpOnInitiative(r);
   return r;
 }
 
@@ -322,7 +320,6 @@ function rollInitiativeFor(sheet) {
 function tableAdjust(kind, delta) {
   adjustSheetVital(kind, delta);
   if (currentView === 'TABLE') renderTableModeView();
-  else if (currentView === 'MULTIPLAYER' && typeof renderMultiplayerView === 'function') renderMultiplayerView();
 }
 
 // A tela do Modo Mesa é desenhada por screens/mesa.js; este nome continua valendo.

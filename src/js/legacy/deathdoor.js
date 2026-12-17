@@ -1,6 +1,6 @@
 // =========================================================================
 // PORTA DA MORTE AUTOMÁTICA (livro, regra 11.5)
-// Chamado depois de cada mudança de HP por dano ou cura (ficha, multiplayer).
+// Chamado depois de cada mudança de HP por dano ou cura (ficha e Modo Mesa).
 // Digitar o HP direto na caixa continua sendo ajuste livre do Mestre.
 //
 // vitals.deathState:
@@ -166,7 +166,7 @@ function bwDeathBoxInner(s) {
   const contador = (campo, rotulo, tom, valor) => html`<label class="morte-conta" data-tom="${tom}">${rotulo}
     <input type="number" min="0" max="5" value="${Number(valor) || 0}" class="entrada entrada--mini entrada--num" data-acao-digitar="morte.conta" data-acao-mudar="morte.contaFim" data-arg="${campo}">/5</label>`;
   return String(html`
-    <span class="morte-titulo" title="Ao cair: golpe acima de 25% do HP máx. = +2 falhas; acima de 50% = +3 falhas (Continuar Lutando: 3 falhas, não soma).&#10;Golpe = +1 falha; Cura = +1 sucesso. A cura que dá o 5º sucesso já cura o HP e o alvo pode voltar ao combate.&#10;Continuar Lutando: se o combate acabar com você de pé, desmaia estabilizado e uma cura o traz de volta.&#10;Os botões −/+ de HP e o multiplayer aplicam isso sozinhos; digitar o HP na caixa é ajuste livre.">💀 Porta da Morte (Dif. 11) ⓘ</span>
+    <span class="morte-titulo" title="Ao cair: golpe acima de 25% do HP máx. = +2 falhas; acima de 50% = +3 falhas (Continuar Lutando: 3 falhas, não soma).&#10;Golpe = +1 falha; Cura = +1 sucesso. A cura que dá o 5º sucesso já cura o HP e o alvo pode voltar ao combate.&#10;Continuar Lutando: se o combate acabar com você de pé, desmaia estabilizado e uma cura o traz de volta.&#10;Os botões −/+ de HP aplicam isso sozinhos; digitar o HP na caixa é ajuste livre.">💀 Porta da Morte (Dif. 11) ⓘ</span>
     <b class="morte-estado" data-tom="${estado[0]}">${estado[1]}</b>
     ${acoes.length ? html`<span class="morte-acoes">${acoes}</span>` : ''}
     <span class="morte-contas">
@@ -186,7 +186,6 @@ function sheetDeathRoll() {
   savePlayerSheet();
   bwDeathRefreshSheetBox();
   showToast(r.msg, r.ok ? 'success' : 'warning');
-  if (typeof mpAnnounce === 'function') mpAnnounce(`${playerSheet.info?.name || 'Personagem'} — ${r.msg}`);
 }
 
 function sheetDeathKeepFighting() {

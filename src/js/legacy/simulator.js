@@ -61,7 +61,6 @@ function quickRollSocial(label, val) {
   if (simState.history.length > 15) simState.history.pop();
   saveSimState();
   simAnimatePending = true;
-  if (typeof mpOnLocalRoll === 'function') mpOnLocalRoll(simState.history[0]);
   simAfterChange();
 }
 
@@ -162,11 +161,10 @@ function rollDiceFormula(formulaStr) {
   return { total, rolls, faces };
 }
 
-// Redesenha a tela onde a rolagem foi feita (Simulador, Ficha, Modo Mesa, Multiplayer...)
+// Redesenha a tela onde a rolagem foi feita (Simulador, Ficha, Modo Mesa...)
 function simAfterChange() {
   if (currentView === 'SIMULATOR') renderDiceSimulatorView();
   else if (currentView === 'TABLE' && typeof renderTableModeView === 'function') renderTableModeView();
-  else if (currentView === 'MULTIPLAYER' && typeof renderMultiplayerView === 'function') renderMultiplayerView();
   else if (currentView === 'SHEET') {
     renderCharacterSheetView();
     // rolagem feita na Ficha: dados e resultado no painel, sem sair da Ficha
@@ -287,7 +285,6 @@ function execute3d6Simulation(customLabel = '') {
 
   saveSimState();
   simAnimatePending = true;
-  if (typeof mpOnLocalRoll === 'function') mpOnLocalRoll(simState.history[0]);
   simAfterChange();
 }
 

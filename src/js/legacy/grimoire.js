@@ -143,7 +143,6 @@ function refreshCurrentView() {
   else if (currentView === 'TIMELINE') renderTimelineView();
   else if (currentView === 'MENU') renderMenuView();
   else if (currentView === 'TABLE') renderTableModeView();
-  else if (currentView === 'MULTIPLAYER') renderMultiplayerView();
   else if (currentView === 'ESTILO') BW.telas.estilo.render();
   else renderMainContent();
 }
@@ -269,7 +268,6 @@ function renderMainContent() {
   if (currentView === 'TIMELINE') { renderTimelineView(); return; }
   if (currentView === 'MENU') { renderMenuView(); return; }
   if (currentView === 'TABLE') { renderTableModeView(); return; }
-  if (currentView === 'MULTIPLAYER') { renderMultiplayerView(); return; }
 
   BW.telas.livro.render(); // capítulo aberto ou resultado da busca (screens/livro.js)
 }
@@ -641,7 +639,6 @@ function exportUpdatedAppHTML(forPlayers = false) {
     docClone.querySelectorAll('[data-runtime-ui], #bw-info-modal').forEach(el => el.remove());
     // Preferências de acessibilidade são de cada pessoa (ficam no navegador), não do arquivo
     docClone.style.zoom = '';
-    docClone.classList.remove('bw-high-contrast', 'bw-reduce-motion', 'bw-underline-links');
     ['data-contraste', 'data-sem-animacao', 'data-sublinhar'].forEach(a => docClone.removeAttribute(a));
 
     // Ocultar TODOS os modais e limpar conteúdos transitórios (sem vazar DOM do Modo Mestre!)

@@ -28,10 +28,7 @@ function applyA11yPrefs() {
   const html = document.documentElement;
   const z = Math.min(160, Math.max(90, Number(bwA11yPrefs.zoom) || 100));
   html.style.zoom = z === 100 ? '' : String(z / 100);
-  html.classList.toggle('bw-high-contrast', !!bwA11yPrefs.contrast);
-  html.classList.toggle('bw-reduce-motion', !!bwA11yPrefs.motion);
-  html.classList.toggle('bw-underline-links', !!bwA11yPrefs.underline);
-  // v1.0 (components/acessibilidade.css) lê atributos; as classes acima servem ao CSS antigo (Multiplayer)
+  // components/acessibilidade.css lê estes atributos
   html.toggleAttribute('data-contraste', !!bwA11yPrefs.contrast);
   html.toggleAttribute('data-sem-animacao', !!bwA11yPrefs.motion);
   html.toggleAttribute('data-sublinhar', !!bwA11yPrefs.underline);

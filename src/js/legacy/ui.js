@@ -28,7 +28,7 @@ function bwRenderWhenIdle(fn) {
 }
 
 // Imagem do canvas no formato mais leve: WebP (com transparência) quando o navegador gera e fica menor;
-// senão PNG (alpha) ou JPEG. Usado no que é salvo no app (retrato, token, história, livro, miniaturas do multiplayer).
+// senão PNG (alpha) ou JPEG. Usado no que é salvo no app (retrato, token, história, livro).
 function bwCompactDataUrl(canvas, { alpha = true, quality = 0.86 } = {}) {
   let webp = '';
   try { webp = canvas.toDataURL('image/webp', quality); } catch (e) { webp = ''; }

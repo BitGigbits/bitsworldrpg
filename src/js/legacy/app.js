@@ -143,13 +143,12 @@ keepViewOnRerender('renderTrainingView', 'page', () => `TRAIN:${currentView}`);
 keepViewOnRerender('renderTimelineView', 'page', () => `TL:${currentView}`);
 keepViewOnRerender('renderMenuView', 'page', () => `MENU:${currentView}`);
 keepViewOnRerender('renderTableModeView', 'page', () => `TABLE:${currentView}:${sheetsStore?.activeId || ''}`);
-keepViewOnRerender('renderMultiplayerView', 'page', () => `MP:${currentView}:${typeof MP !== 'undefined' ? `${MP.role}:${MP.actingCid}` : ''}`);
 keepViewOnRerender('renderWizardStep', 'wiz', () => `WIZ:${typeof wizardStep !== 'undefined' ? wizardStep : ''}`);
 keepViewOnRerender('renderGeneratorModal', 'gen', () => 'GEN');
 keepViewOnRerender('renderLevelUpModal', 'lu', () => `LU:${typeof luState !== 'undefined' && luState ? luState.stepIdx : ''}`);
 keepViewOnRerender('renderSheetsManagerBody', 'sm', () => 'SM');
 forgetViewOnNavigate('openLevelUpModal', 'lu');
-['openCharacterSheetView', 'openDiceSimulatorView', 'openTrainingView', 'openTimelineView', 'openMenuView', 'openTableModeView', 'openMultiplayerView', 'selectSection', 'renderMainContent']
+['openCharacterSheetView', 'openDiceSimulatorView', 'openTrainingView', 'openTimelineView', 'openMenuView', 'openTableModeView', 'selectSection', 'renderMainContent']
   .forEach(fn => forgetViewOnNavigate(fn));
 forgetViewOnNavigate('openWizardModal', 'wiz');
 forgetViewOnNavigate('openGeneratorModal', 'gen');

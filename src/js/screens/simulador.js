@@ -2,7 +2,6 @@
 // TELA: SIMULADOR DE ROLAGENS, DANO & CUSTOS (3d6)
 //   BW.telas.simulador.render()                 desenha a tela (renderDiceSimulatorView repassa)
 //   BW.telas.simulador.editorFonte(src, pr, lista)  editor "por dentro" de uma arma/habilidade
-//                                               (também usado no Multiplayer)
 //
 // Regras e estado: legacy/simulator.js (simState, execute3d6Simulation,
 // computeDynamicCosts…) e legacy/simskills.js (Arsenal, perfis de rolagem,

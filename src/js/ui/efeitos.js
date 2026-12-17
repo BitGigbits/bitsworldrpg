@@ -8,7 +8,7 @@
 // Regras, catálogo e estado: legacy/effects.js (resolveActiveEffects,
 // addEffectToSheet, tickSheetEffects, fxEditor*…). Os nomes antigos
 // renderEffectChipsHTML, renderSheetEffectsHTML e renderEffectEditor repassam
-// para cá (Modo Mesa e Multiplayer continuam chamando por eles).
+// para cá (o Modo Mesa continua chamando por eles).
 // =========================================================================
 (() => {
   const { html, cru } = BW.ui;

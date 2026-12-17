@@ -2,8 +2,7 @@
 // VALIDADOR DE FICHAS (v5.4)
 // Confere a ficha e aponta o que está fora da regra (erro), o que merece
 // atenção (aviso) e o que está pendente (info). Alguns itens têm "Corrigir".
-// Funciona em qualquer ficha salva; o Mestre também pede a validação das
-// fichas dos jogadores no Modo Multiplayer.
+// Funciona em qualquer ficha salva.
 // =========================================================================
 const VALIDATOR_SEV = {
   error: { label: 'Erro', icon: '⛔' },

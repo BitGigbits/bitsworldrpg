@@ -146,7 +146,6 @@ function useInventoryItem(ref, idx) {
   savePlayerSheet();
   const msg = `🧪 ${it.name || 'Item'}: ${res.join(' • ') || 'usado'}${gone ? ' (acabou)' : ''}`;
   showToast(msg, 'success');
-  if (typeof mpAnnounce === 'function') mpAnnounce(msg);
   if (currentView === 'SHEET') renderCharacterSheetView();
   else if (typeof simAfterChange === 'function') simAfterChange();
 }
@@ -269,5 +268,4 @@ function buyShopItem(id) {
   renderShopModal();
   const msg = `🛒 ${playerSheet.info.name || 'Personagem'} ${price === null ? 'recebeu' : 'comprou'} ${qty}× ${it.name}${price !== null && !Number.isNaN(price) ? ` por ${price * qty} ${getShopData().currency}` : ''}`;
   showToast(msg, 'success');
-  if (typeof mpAnnounce === 'function') mpAnnounce(msg);
 }

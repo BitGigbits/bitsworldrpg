@@ -28,7 +28,6 @@
       ['wizard', '🧙', 'Wizard de Criação', () => openWizardModal()],
       ['gerador', '🎰', 'Gerador de NPC', () => openGeneratorModal()],
       ['fichas', '🗂️', 'Fichas Salvas', () => openSheetsManagerModal()],
-      ['sala', '🌐', 'Multiplayer', () => openMultiplayerView()],
       ['mesa', '📱', 'Modo Mesa', () => openTableModeView()],
       ['validar', '🩺', 'Validar Ficha', () => openSheetValidator()],
       ['loja', '🏪', 'Loja', () => openShopModal()],
