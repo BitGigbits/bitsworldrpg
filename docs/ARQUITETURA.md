@@ -63,6 +63,7 @@ tests/                  testes (navegador sem janela) e a foto das regras
   - Um bloco fora do molde aparece se o registro tiver dado nele (nada some) ou se o Mestre o acrescentar. A mecânica aparece pelo capítulo (Classes, Subclasses, Raças), porque é de lá que as regras leem.
 - **Janelas:** use o padrão `.modal` (`components/modal.css`). Ela aparece tirando `.hidden`; não ponha a classe `flex` nela.
 - **Lista com busca** (escolher efeito, item, vantagem…): `BW.ui.seletor.html(id, opcoes, aoEscolher, { dica })` em `js/ui/seletor.js`. O nome antigo `renderSearchPicker` repassa para lá.
+- **Wizard e Gerador:** o desenho está em `js/screens/wizard.js` e `js/screens/gerador.js` (CSS em `styles/screens/criacao.css`); regras, rascunho e navegação continuam em `legacy/wizard.js`, `legacy/generator.js` e `legacy/charbuild.js`. Um campo do Wizard grava pelo caminho no estado: `data-acao-mudar="wiz.valor" data-arg="caminho|num|campos,que,zeram"` (ex.: `allocations.FOR|num`, `selectedComps.2.idx|num`, `raceId||subraceIdx,selectedRaceChoiceSkillIdx`). Texto livre usa `wiz.texto`; caixas de marcar, `wiz.marca`.
 - **Mudar onde um capítulo aparece** (Livro, Compêndio ou Grimório): no Modo Mestre, edite o capítulo e use o campo "Aparece em". Sem escolha, vale o mapa em `js/shell/shell.js` (`LAYOUT_PADRAO`).
 
 ## Compatibilidade
@@ -78,7 +79,7 @@ As chaves do `localStorage` não mudaram (`bits_world_rpg_custom_v44`, `bits_wor
 | F2 | Ficha nova: barra de ferramentas, cabeça de status (retrato, nível, EXP, defesas), vitais, atributos, tabela de afinidades sempre aberta, 8 abas com Q/E, Identidade, Combate, História; ficha A4 cheia e em branco | feita |
 | F2b | Perícias, Habilidades, Slots, Inventário, Progressão, Ataques e galeria da História no visual novo; Modo Mesa novo; fórmulas da ficha em `BW.core` (foto das regras ampliada) | feita |
 | F3 | Livro, Compêndio, Grimório (cartões, busca, leitura), janelas do Mestre (senha, capítulo, confirmar, mover), editor do Mestre, seletor com busca como componente; moldes Geral / Raça / Classe no editor e na leitura | feita |
-| F4 | Wizard e Gerador | próxima |
-| F5 | Simulador e Roll20 (inclui o bloco "Efeitos & Condições", que a Ficha e o Simulador dividem) | |
+| F4 | Wizard (6 passos, trilha de passos clicável, rascunho) e Gerador no visual novo, sem handlers inline | feita |
+| F5 | Simulador e Roll20 (inclui o bloco "Efeitos & Condições", que a Ficha e o Simulador dividem) | próxima |
 | F6 | Linha do tempo, Treino, Menu; remoção do CSS e do JS antigos (menos o que o Multiplayer ainda usa) | |
 | F7 | Multiplayer (Sala) refeito do zero, por último. O jeito atual não agradou: a tela e o fluxo serão reorganizados do começo | |

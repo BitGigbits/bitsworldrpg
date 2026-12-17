@@ -44,6 +44,8 @@ const jsOrder = [
   'screens/mesa.js',    // Modo Mesa (#mesa)
   'screens/livro.js',   // Livro, Compêndio e Grimório: verbetes e janela de leitura
   'screens/editor.js',  // Editor do Mestre: mecânica, atributos, habilidades, sub-raças e efeitos
+  'screens/wizard.js',  // Wizard de criação: os 6 passos
+  'screens/gerador.js', // Gerador de personagem / NPC: opções
   // ---- código antigo, migrado tela a tela nas fases F2–F6 ----
   'legacy/a11y.js',     // acessibilidade: observa a página desde o início
   'legacy/storage.js',

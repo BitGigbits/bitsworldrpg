@@ -143,15 +143,14 @@ let generatorConfig = {
 function openGeneratorModal() {
   const modal = document.getElementById('generator-modal');
   modal.classList.remove('hidden');
-  modal.classList.add('flex');
   renderGeneratorModal();
+  document.getElementById('generator-body').scrollTop = 0;
 }
 
 function closeGeneratorModal() {
   const modal = document.getElementById('generator-modal');
   if (modal) {
     modal.classList.add('hidden');
-    modal.classList.remove('flex');
   }
 }
 
@@ -188,125 +187,9 @@ function randomizeGeneratorOptions() {
   renderGeneratorModal();
 }
 
+// As opções são desenhadas por screens/gerador.js; este nome continua valendo.
 function renderGeneratorModal() {
-  const catalog = getGrimoireCatalog();
-  const selectedRace = generatorConfig.raceId !== 'RANDOM'
-    ? catalog.races.find(r => r.id === generatorConfig.raceId)
-    : null;
-  const activeArch = GENERATOR_ARCHETYPES.find(a => a.id === generatorConfig.archetypeId) || GENERATOR_ARCHETYPES[0];
-
-  const body = document.getElementById('generator-body');
-  body.innerHTML = `
-    <div class="space-y-4">
-      <div class="p-3.5 rounded bg-grimoire-950 border border-purple-500/40 space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div class="sm:col-span-6">
-            <label class="block text-[10px] font-mono uppercase text-amber-300 mb-1">Nome (Vazio = Gerar Automaticamente)</label>
-            <div class="flex gap-1.5">
-              <input type="text" value="${esc(generatorConfig.name)}" oninput="generatorConfig.name = this.value" placeholder="Ex: Kaelen Vance (ou deixe vazio)" class="sheet-input w-full" />
-              <button type="button" onclick="generatorConfig.name = generateRandomCharacterName(generatorConfig.gender); renderGeneratorModal();" class="px-2.5 py-1 rounded mmo-btn text-amber-300 font-bold text-xs shrink-0 cursor-pointer" title="Sortear Nome">🎲</button>
-            </div>
-          </div>
-          <div class="sm:col-span-3">
-            <label class="block text-[10px] font-mono uppercase text-pink-300 mb-1">Gênero</label>
-            <select onchange="generatorConfig.gender = this.value" class="sheet-input w-full">
-              <option value="RANDOM" ${generatorConfig.gender === 'RANDOM' ? 'selected' : ''}>🎲 Aleatório</option>
-              ${GENERATOR_GENDERS.map(g => `<option value="${g}" ${generatorConfig.gender === g ? 'selected' : ''}>${g}</option>`).join('')}
-            </select>
-          </div>
-          <div class="sm:col-span-3">
-            <label class="block text-[10px] font-mono uppercase text-emerald-300 mb-1">Nível (1 a ${MAX_CHAR_LEVEL})</label>
-            <input type="number" min="1" max="${MAX_CHAR_LEVEL}" value="${generatorConfig.level}" oninput="generatorConfig.level = Math.min(MAX_CHAR_LEVEL, Math.max(1, Number(this.value) || 1)); document.getElementById('gen-level-dice').classList.toggle('opacity-40', generatorConfig.level <= 1);" class="sheet-input w-full text-center font-mono font-bold text-emerald-300" />
-          </div>
-        </div>
-        <div id="gen-level-dice" class="flex flex-wrap items-center gap-3 text-xs text-slate-300 ${generatorConfig.level <= 1 ? 'opacity-40' : ''}">
-          <span class="font-mono uppercase text-[10px] text-emerald-300">HP/MP por nível (regras do Level Up):</span>
-          <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="gen-level-dice" ${generatorConfig.levelDice !== 'rolar' ? 'checked' : ''} onchange="generatorConfig.levelDice = 'media'" /> Média dos dados</label>
-          <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="gen-level-dice" ${generatorConfig.levelDice === 'rolar' ? 'checked' : ''} onchange="generatorConfig.levelDice = 'rolar'" /> 🎲 Rolar</label>
-          <span class="text-[10px] text-slate-500">Pontos de Maestria e de Habilidade são distribuídos automaticamente.</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300 ${generatorConfig.level <= 1 ? 'opacity-40' : ''}">
-          <span class="font-mono uppercase text-[10px] text-purple-300">⚜️ Subclasses:</span>
-          <select onchange="generatorConfig.subclassMode = this.value" class="sheet-input text-xs">
-            <option value="auto" ${generatorConfig.subclassMode === 'auto' ? 'selected' : ''}>🎲 Automático (quando o Valor de Subclasse permitir)</option>
-            <option value="none" ${generatorConfig.subclassMode === 'none' ? 'selected' : ''}>Nenhuma</option>
-            ${catalog.subclasses.filter(sc => !/regra/i.test(sc.category || '') && !isDraftClass(sc) && String(sc.stats || '').trim().length > 20).map(sc => `<option value="${esc(sc.id)}" ${generatorConfig.subclassMode === sc.id ? 'selected' : ''}>${esc(iconText(sc.icon, '⚜️'))} ${esc(sc.title)} (${esc(sc.category || '')})</option>`).join('')}
-          </select>
-          <span class="text-[10px] text-slate-500">Usa as regras do Level Up: dados, atributos (HP/MP retroativo), skills, slots, competências e pré-requisitos.</span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="p-3.5 rounded bg-grimoire-950 border border-purple-500/40 space-y-2">
-          <label class="block text-xs font-display font-bold text-purple-300">🧬 Raça</label>
-          <select onchange="generatorConfig.raceId = this.value; generatorConfig.subraceIdx = 'RANDOM'; renderGeneratorModal();" class="sheet-input w-full text-purple-200 font-semibold">
-            <option value="RANDOM" ${generatorConfig.raceId === 'RANDOM' ? 'selected' : ''}>🎲 Qualquer Raça (Aleatória)</option>
-            ${catalog.races.map(r => `<option value="${esc(r.id)}" ${generatorConfig.raceId === r.id ? 'selected' : ''}>${esc(iconText(r.icon, '🧬'))} ${esc(r.title)}</option>`).join('')}
-          </select>
-
-          ${selectedRace && isUndeadRace(selectedRace) ? `
-            <div class="pt-1">
-              <label class="block text-[10px] font-mono uppercase text-rose-300 mb-1">💀 Raça Original (Base)</label>
-              <select onchange="generatorConfig.baseRaceId = this.value" class="sheet-input w-full text-rose-200 text-xs">
-                <option value="RANDOM" ${generatorConfig.baseRaceId === 'RANDOM' ? 'selected' : ''}>🎲 Aleatória</option>
-                ${catalog.races.filter(r => !isUndeadRace(r)).map(r => `<option value="${esc(r.id)}" ${generatorConfig.baseRaceId === r.id ? 'selected' : ''}>${esc(r.title)}</option>`).join('')}
-              </select>
-            </div>
-          ` : ''}
-
-          ${selectedRace && selectedRace.subraces && selectedRace.subraces.length > 0 ? `
-            <div class="pt-1">
-              <label class="block text-[10px] font-mono uppercase text-purple-300 mb-1">Sub-Raça / Linhagem</label>
-              <select onchange="generatorConfig.subraceIdx = this.value" class="sheet-input w-full text-purple-200 text-xs">
-                <option value="RANDOM" ${generatorConfig.subraceIdx === 'RANDOM' ? 'selected' : ''}>🎲 Aleatória</option>
-                ${isSubraceOptional(selectedRace) ? `<option value="NONE" ${generatorConfig.subraceIdx === 'NONE' ? 'selected' : ''}>Nenhuma (${esc(selectedRace.title)} comum)</option>` : ''}
-                ${selectedRace.subraces.map((sr, idx) => `<option value="${idx}" ${String(generatorConfig.subraceIdx) === String(idx) ? 'selected' : ''}>${esc(sr.name)}</option>`).join('')}
-              </select>
-            </div>
-          ` : ''}
-        </div>
-
-        <div class="p-3.5 rounded bg-grimoire-950 border border-cyan-500/40 space-y-2">
-          <label class="block text-xs font-display font-bold text-cyan-300">⚔️ Classe</label>
-          <select onchange="generatorConfig.classId = this.value; renderGeneratorModal();" class="sheet-input w-full text-cyan-200 font-semibold">
-            <option value="RANDOM" ${generatorConfig.classId === 'RANDOM' ? 'selected' : ''}>🎲 Coerente com o Arquétipo / Aleatória</option>
-            ${catalog.classes.map(c => `<option value="${esc(c.id)}" ${generatorConfig.classId === c.id ? 'selected' : ''}>${esc(iconText(c.icon, '⚔️'))} ${esc(c.title)}</option>`).join('')}
-          </select>
-          <label class="flex items-center gap-2 pt-2 text-xs text-slate-300 cursor-pointer">
-            <input type="checkbox" ${generatorConfig.includeStarterGear ? 'checked' : ''} onchange="generatorConfig.includeStarterGear = this.checked" />
-            <span>🎒 Gerar kit inicial de equipamentos e mochila coerente</span>
-          </label>
-          <label class="flex items-center gap-2 text-xs text-emerald-300 cursor-pointer">
-            <input type="checkbox" ${generatorConfig.createInNewSlot ? 'checked' : ''} onchange="generatorConfig.createInNewSlot = this.checked" />
-            <span>🗂️ Criar em novo slot (não sobrescreve sua ficha atual)</span>
-          </label>
-        </div>
-      </div>
-
-      <div class="p-3.5 rounded bg-grimoire-950 border border-amber-500/40 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <label class="text-xs font-display font-bold text-amber-300">🎯 Arquétipo / Estilo de Build</label>
-          <span class="text-[10px] font-mono text-slate-400">Define distribuição de atributos, perícias e habilidades</span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          ${GENERATOR_ARCHETYPES.map(arch => {
-            const isSel = arch.id === generatorConfig.archetypeId;
-            return `
-              <button type="button" onclick="generatorConfig.archetypeId = '${arch.id}'; renderGeneratorModal();"
-                class="p-2.5 rounded border text-left transition cursor-pointer ${isSel
-                  ? 'bg-purple-950/80 border-purple-400 text-white shadow-md'
-                  : 'bg-grimoire-900 border-slate-800 text-slate-300 hover:border-slate-600'}">
-                <div class="font-display font-bold text-xs ${isSel ? 'text-purple-200' : 'text-amber-200'}">${arch.icon} ${esc(arch.name)}</div>
-              </button>
-            `;
-          }).join('')}
-        </div>
-        <div class="p-2.5 rounded bg-grimoire-900 border border-purple-500/30 text-xs text-slate-300">
-          <strong class="text-purple-300">${activeArch.icon} ${esc(activeArch.name)}:</strong> ${esc(activeArch.desc)}
-        </div>
-      </div>
-    </div>
-  `;
+  BW.telas.gerador.render();
 }
 
 // ---------------- escolhas automáticas (mesmo formato do Wizard) ----------------

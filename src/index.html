@@ -281,58 +281,45 @@
     </div>
   </div>
 
-  <!-- MODAL 5: WIZARD DE CRIAÇÃO DE FICHA -->
-  <div id="wizard-modal" class="fixed inset-0 z-50 items-center justify-center p-2 sm:p-5 bg-black/85 hidden no-print">
-    <div class="mmo-window-emerald max-w-4xl w-full max-h-[94vh] flex flex-col overflow-hidden">
-      <div class="px-4 py-3 mmo-titlebar-emerald flex items-center justify-between">
-        <div>
-          <h3 class="font-display text-base sm:text-lg font-bold text-emerald-300 flex items-center gap-2">🧙 Wizard de Criação de Ficha — Bit's World RPG</h3>
-          <p id="wizard-step-subtitle" class="text-[11px] font-mono text-emerald-200/80">Passo 1 de 6</p>
+  <!-- MODAL 5: WIZARD DE CRIAÇÃO DE FICHA (passos: js/screens/wizard.js) -->
+  <div id="wizard-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="wizard-titulo">
+    <div class="modal__caixa modal__caixa--larga criacao">
+      <div class="modal__topo">
+        <span class="modal__icone" aria-hidden="true">🧙</span>
+        <div class="modal__textos">
+          <h3 id="wizard-titulo" class="modal__titulo">Wizard de Criação de Ficha</h3>
+          <p id="wizard-step-subtitle" class="modal__sub">Passo 1 de 6</p>
         </div>
-        <button onclick="closeWizardModal()" class="w-8 h-8 rounded mmo-btn text-slate-200 font-bold cursor-pointer">✕</button>
+        <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="wiz.fechar" aria-label="Fechar">✕</button>
       </div>
-
-      <!-- Barra de Progresso do Wizard -->
-      <div class="px-4 py-2 bg-grimoire-950 border-b border-emerald-500/30 grid grid-cols-6 gap-1.5 text-[10px] font-mono text-center">
-        <button type="button" onclick="goToWizardStep(1)" id="wiz-tab-1" class="py-1 px-1 rounded border border-emerald-400 bg-emerald-950 text-emerald-200 font-bold cursor-pointer">1. Raça &amp; Classe</button>
-        <button type="button" onclick="goToWizardStep(2)" id="wiz-tab-2" class="py-1 px-1 rounded border border-slate-800 bg-grimoire-900 text-slate-500 cursor-pointer">2. Atributos</button>
-        <button type="button" onclick="goToWizardStep(3)" id="wiz-tab-3" class="py-1 px-1 rounded border border-slate-800 bg-grimoire-900 text-slate-500 cursor-pointer">3. Elementos</button>
-        <button type="button" onclick="goToWizardStep(4)" id="wiz-tab-4" class="py-1 px-1 rounded border border-slate-800 bg-grimoire-900 text-slate-500 cursor-pointer">4. Perícias &amp; Vant.</button>
-        <button type="button" onclick="goToWizardStep(5)" id="wiz-tab-5" class="py-1 px-1 rounded border border-slate-800 bg-grimoire-900 text-slate-500 cursor-pointer">5. Maestrias &amp; Fontes</button>
-        <button type="button" onclick="goToWizardStep(6)" id="wiz-tab-6" class="py-1 px-1 rounded border border-slate-800 bg-grimoire-900 text-slate-500 cursor-pointer">6. Revisão</button>
-      </div>
-
-      <div id="wizard-body" class="p-4 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm bg-grimoire-900 flex-1"></div>
-
-      <div class="px-4 py-3 bg-grimoire-950 border-t border-grimoire-border flex flex-wrap items-center justify-between gap-2">
-        <button type="button" id="wiz-prev-btn" onclick="prevWizardStep()" class="px-4 py-2 rounded mmo-btn text-slate-200 text-xs font-bold cursor-pointer">← Anterior</button>
-        <div class="text-[11px] font-mono text-slate-400">Nível Máximo: 20 • Sem pontos automáticos por nível</div>
-        <button type="button" id="wiz-next-btn" onclick="nextWizardStep()" class="px-5 py-2 rounded mmo-btn-gold text-xs font-bold cursor-pointer">Próximo →</button>
+      <nav id="wizard-passos" class="passos" aria-label="Passos do Wizard"></nav>
+      <div id="wizard-body" class="modal__corpo criacao__passo"></div>
+      <div class="modal__rodape criacao__rodape">
+        <button type="button" id="wiz-prev-btn" class="btn" data-acao="wiz.anterior">← Anterior</button>
+        <span class="criacao__lembrete">Nível máximo: 20 • sem pontos automáticos por nível</span>
+        <button type="button" id="wiz-next-btn" class="btn btn--primario" data-acao="wiz.proximo">Próximo →</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 6: GERADOR SEMI-ALEATÓRIO DE PERSONAGEM & NPC -->
-  <div id="generator-modal" class="fixed inset-0 z-50 items-center justify-center p-2 sm:p-5 bg-black/85 hidden no-print">
-    <div class="mmo-window-purple max-w-3xl w-full max-h-[94vh] flex flex-col overflow-hidden border-2 border-purple-400/70 rounded-xl bg-grimoire-900 shadow-2xl">
-      <div class="px-4 py-3 bg-gradient-to-r from-purple-950 via-indigo-950 to-slate-950 border-b border-purple-400/40 flex items-center justify-between">
-        <div>
-          <h3 class="font-display text-base sm:text-lg font-bold text-purple-200 flex items-center gap-2">🎲 Gerador Inteligente de Personagem / NPC</h3>
-          <p class="text-[11px] font-mono text-purple-300/80">Gera ficha completa respeitando regras raciais, classes, sinergias de build ou modo caótico</p>
+  <!-- MODAL 6: GERADOR DE PERSONAGEM & NPC (opções: js/screens/gerador.js) -->
+  <div id="generator-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="gerador-titulo">
+    <div class="modal__caixa modal__caixa--larga criacao criacao--gerador">
+      <div class="modal__topo">
+        <span class="modal__icone" aria-hidden="true">🎲</span>
+        <div class="modal__textos">
+          <h3 id="gerador-titulo" class="modal__titulo">Gerador Inteligente de Personagem / NPC</h3>
+          <p class="modal__sub">Gera a ficha completa respeitando regras raciais, classes, sinergias de build ou modo caótico</p>
         </div>
-        <button type="button" onclick="closeGeneratorModal()" class="w-8 h-8 rounded mmo-btn text-slate-200 font-bold cursor-pointer">✕</button>
+        <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="gen.fechar" aria-label="Fechar">✕</button>
       </div>
-
-      <div id="generator-body" class="p-4 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm bg-grimoire-900 flex-1"></div>
-
-      <div class="px-4 py-3 bg-grimoire-950 border-t border-purple-500/30 flex flex-wrap items-center justify-between gap-2">
-        <button type="button" onclick="closeGeneratorModal()" class="px-3.5 py-2 rounded mmo-btn text-slate-300 text-xs font-bold cursor-pointer">Cancelar</button>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="randomizeGeneratorOptions()" class="px-3.5 py-2 rounded mmo-btn text-cyan-200 text-xs font-bold cursor-pointer">🔀 Sortear Parâmetros</button>
-          <button type="button" onclick="executeCharacterGenerator()" class="px-4 py-2 rounded bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 border border-purple-300 text-white font-display font-bold text-xs sm:text-sm shadow-lg cursor-pointer">
-            ✨ Gerar &amp; Preencher Ficha Agora!
-          </button>
-        </div>
+      <div id="generator-body" class="modal__corpo criacao__passo"></div>
+      <div class="modal__rodape criacao__rodape">
+        <button type="button" class="btn" data-acao="gen.fechar">Cancelar</button>
+        <span class="criacao__acoes">
+          <button type="button" class="btn" data-acao="gen.sortear" title="Sortear nome, gênero, raça, classe e arquétipo">🔀 Sortear</button>
+          <button type="button" class="btn btn--primario" data-acao="gen.gerar">✨ Gerar &amp; preencher ficha</button>
+        </span>
       </div>
     </div>
   </div>
