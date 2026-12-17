@@ -752,6 +752,9 @@ function importJSON(event) {
         renderSidebar();
         refreshCurrentView();
         showToast('📥 Dados importados e sincronizados com a ficha!', 'success');
+      } else if (typeof isPlayerSheetData === 'function' && isPlayerSheetData(parsed)) {
+        // Ficha de personagem carregada pelo botão do livro: importa como ficha, num slot novo
+        await importPlayerSheetData(parsed);
       } else {
         showToast('❌ Estrutura de JSON incompatível.', 'error');
       }

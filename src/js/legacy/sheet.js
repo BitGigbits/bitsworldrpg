@@ -1153,6 +1153,22 @@ function exportPlayerSheetJSON() {
   showToast('📤 Ficha exportada com sucesso!', 'success');
 }
 
+// Ficha exportada (qualquer versão): tem info e atributos, e não é backup do livro
+function isPlayerSheetData(parsed) {
+  return !!(parsed && typeof parsed === 'object' && !Array.isArray(parsed.sections) && parsed.info && parsed.attributes);
+}
+
+// Fichas antigas (2.1, 2.2...) passam por ensureSheetStructure, que completa os campos novos e roda as migrações
+async function importPlayerSheetData(parsed) {
+  const structured = ensureSheetStructure(parsed);
+  structured.sheetVersion = createDefaultPlayerSheet().sheetVersion;
+  await migrateObjectImagesToIDB(structured);
+  addNewSheetSlot(structured, true);
+  if (typeof currentView !== 'undefined' && currentView === 'SHEET') renderCharacterSheetView();
+  else openCharacterSheetView();
+  showToast(`📥 Ficha de "${playerSheet.info.name || 'Personagem'}" importada em um novo slot!`, 'success');
+}
+
 function importPlayerSheetJSON(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -1160,15 +1176,8 @@ function importPlayerSheetJSON(event) {
   reader.onload = async function(e) {
     try {
       const parsed = JSON.parse(e.target.result);
-      if (parsed && parsed.info && parsed.attributes) {
-        const structured = ensureSheetStructure(parsed);
-        await migrateObjectImagesToIDB(structured);
-        addNewSheetSlot(structured, true);
-        renderCharacterSheetView();
-        showToast(`📥 Ficha de "${playerSheet.info.name || 'Personagem'}" importada em um novo slot!`, 'success');
-      } else {
-        showToast('❌ Arquivo não é uma ficha válida de Bit\'s World RPG.', 'error');
-      }
+      if (isPlayerSheetData(parsed)) await importPlayerSheetData(parsed);
+      else showToast('❌ Arquivo não é uma ficha válida de Bit\'s World RPG.', 'error');
     } catch (err) {
       showToast('❌ Erro ao ler o arquivo JSON da ficha.', 'error');
     }
