@@ -8,7 +8,7 @@ await ev('openTrainingView()');
 await sleep(400);
 const SEL = `document.querySelector('input[type=number][data-arg="totalHours|horas"]')`;
 const hours = () => ev(`(${SEL}).value + '|' + trainingSession.totalHours`);
-const btn = (which) => ev(`(() => { const i = ${SEL}; i.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = i.parentNode.querySelectorAll('.bw-num-step-btn')[${which}]; if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+const btn = (which) => ev(`(() => { const i = ${SEL}; i.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = i.parentNode.querySelectorAll('.passo-num__botao')[${which}]; if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
 
 await ev(`(() => { trainingSession.totalHours = 4; renderTrainingView(); })()`);
 await sleep(200);
@@ -32,7 +32,7 @@ await sleep(300);
 check('rodinha do mouse em cima da caixa em foco não muda as horas', (await hours()) === '24|24', await hours());
 
 // as outras caixas do Treinamento também ganharam − / +
-const all = await ev(`[...document.querySelectorAll('#content-area input[type=number]')].map(i => !!i.closest('.bw-num-step'))`);
+const all = await ev(`[...document.querySelectorAll('#content-area input[type=number]')].map(i => !!i.closest('.passo-num'))`);
 check('todas as caixas numéricas do Treinamento têm − / +', all.length > 0 && all.every(Boolean), all);
 
 // No app todo: caixas que redesenham a tela ganham − / +; as que já têm botões próprios, não
@@ -41,21 +41,21 @@ const g = await ev(`(async () => {
   renderCharacterSheetView(); await wait();
   // O que a caixa faz: onchange/oninput (código antigo) ou data-acao-mudar:data-arg (código novo)
   const faz = i => (i.getAttribute('onchange') || '') + (i.getAttribute('oninput') || '') + ' ' + (i.dataset.acaoMudar || '') + ':' + (i.dataset.arg || '');
-  const wrapped = (re) => [...document.querySelectorAll('input[type=number]')].filter(i => re.test(faz(i))).map(i => !!i.closest('.bw-num-step'));
+  const wrapped = (re) => [...document.querySelectorAll('input[type=number]')].filter(i => re.test(faz(i))).map(i => !!i.closest('.passo-num'));
   const r = {
     nivel: wrapped(/info\\.level/), maestria: wrapped(/ficha\\.maestria:\\d+\\|level/),
     energia: wrapped(/vitals\\.energy/), humor: wrapped(/vitals\\.mood/), pool: wrapped(/ficha\\.poolMaestriaValor/),
-    duplos: [...document.querySelectorAll('.bw-num-step')].filter(w => w.parentNode.querySelectorAll(':scope > button').length > 0 && /[−+]1|^[-+]$/.test([...w.parentNode.querySelectorAll(':scope > button')].map(b => b.textContent.trim()).join(' '))).length
+    duplos: [...document.querySelectorAll('.passo-num')].filter(w => w.parentNode.querySelectorAll(':scope > button').length > 0 && /[−+]1|^[-+]$/.test([...w.parentNode.querySelectorAll(':scope > button')].map(b => b.textContent.trim()).join(' '))).length
   };
   renderDiceSimulatorView(); await wait();
-  r.simulador = [...document.querySelectorAll('#content-area input[type=number]')].filter(i => i.getAttribute('onchange') || i.hasAttribute('data-acao-mudar')).map(i => !!i.closest('.bw-num-step'));
+  r.simulador = [...document.querySelectorAll('#content-area input[type=number]')].filter(i => i.getAttribute('onchange') || i.hasAttribute('data-acao-mudar')).map(i => !!i.closest('.passo-num'));
   // clique no + do nível da maestria funciona e redesenha sem duplicar
   renderCharacterSheetView(); await wait();
   const inp = [...document.querySelectorAll('input[type=number]')].find(i => /ficha\\.maestria:0\\|level/.test(faz(i)));
   const before = playerSheet.masteries[0].level;
-  inp.parentNode.querySelectorAll('.bw-num-step-btn')[1].click(); await wait();
+  inp.parentNode.querySelectorAll('.passo-num__botao')[1].click(); await wait();
   r.maestriaSubiu = playerSheet.masteries[0].level - before;
-  r.semDuplicar = [...document.querySelectorAll('.bw-num-step .bw-num-step')].length;
+  r.semDuplicar = [...document.querySelectorAll('.passo-num .passo-num')].length;
   return r;
 })()`);
 check('ficha: nível e nível da maestria ganharam − / +', g.nivel.every(Boolean) && g.maestria.length > 0 && g.maestria.every(Boolean), g);

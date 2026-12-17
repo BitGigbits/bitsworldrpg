@@ -201,7 +201,7 @@ await sleep(200); // o − / + entra por um observador, logo depois do desenho
 ordem.passo = await ev(`(() => {
   const iCtrl = playerSheet.competencies.findIndex(c => /^controle elemental/i.test(c.name));
   const caixa = document.getElementById('comp-lvl-' + iCtrl);
-  return !!caixa.closest('.bw-num-step') && caixa.getBoundingClientRect().width >= 30;
+  return !!caixa.closest('.passo-num') && caixa.getBoundingClientRect().width >= 30;
 })()`);
 check('competências em ordem de atributo por padrão (sem nome vai para o fim)', ordem.atributo && ordem.seletor, ordem);
 check('ordem por valor e por nome', ordem.valor && ordem.nome, ordem);

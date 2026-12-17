@@ -9,6 +9,7 @@
      .entrada--historia  caixa grande da História (começa alta, com limite)
      .entrada--rank      seletor de Rank (dourado)
    .busca                campo de busca com ícone e botão de limpar
+   .passo-num            caixa numérica com − / + · .sem-setas · .icone-img (ícone de imagem)
    ========================================================================= */
 .campo { display: grid; gap: var(--e-1); }
 .campo__rotulo {
@@ -87,3 +88,26 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
 .campo-icone__texto { flex: 1; min-width: 0; text-align: center; font-size: var(--t-lg); }
 .marca { display: flex; align-items: center; gap: var(--e-2); font: 600 var(--t-sm)/1.4 var(--f-hud); color: var(--tinta-2); cursor: pointer; }
 .marca input { width: 18px; height: 18px; flex: none; accent-color: var(--ouro-400); }
+
+/* ---- Caixa numérica com − / + (legacy/ui.js: bwAddNumberSteppers) ----
+   .passo-num(--cheio) > button.passo-num__botao + input.sem-setas + button.passo-num__botao */
+.passo-num { display: inline-flex; align-items: stretch; max-width: 100%; vertical-align: middle; }
+.passo-num--cheio { display: flex; width: 100%; }
+.passo-num > input { min-width: 0; border-radius: 0 !important; }
+.passo-num--cheio > input { flex: 1 1 auto; width: auto; }
+.passo-num__botao {
+  flex: 0 0 auto; min-width: 26px; padding: 0 6px;
+  font: 700 var(--t-sm)/1 var(--f-hud); color: var(--tinta-2);
+  background: var(--roxo-800); border: 2px solid var(--roxo-linha);
+  cursor: pointer; user-select: none;
+}
+.passo-num__botao:first-child { border-radius: var(--r-1) 0 0 var(--r-1); border-right: 0; }
+.passo-num__botao:last-child { border-radius: 0 var(--r-1) var(--r-1) 0; border-left: 0; }
+.passo-num__botao:hover { color: var(--ouro-300); background: var(--roxo-700); }
+.passo-num__botao:active { background: var(--roxo-600); }
+.passo-num:not(.passo-num--cheio) > .passo-num__botao { min-width: 20px; padding: 0 3px; font-size: var(--t-xs); }
+input.sem-setas::-webkit-inner-spin-button, input.sem-setas::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
+
+/* Ícone de imagem (legacy/ui.js: renderIconHTML) */
+.icone-img { display: inline-block; flex-shrink: 0; object-fit: cover; vertical-align: middle; border-radius: var(--r-1); }

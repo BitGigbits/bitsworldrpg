@@ -348,19 +348,19 @@
             onConfirm: () => pullRaceToSheet(id)
           })
         : pullRaceToSheet(id),
-      { placeholder: '🧬 Puxar Raça do Grimório', inputCls: 'text-cyan-200' });
+      { placeholder: '🧬 Puxar Raça do Grimório' });
 
     const pickerSubraca = racaAtual && racaAtual.subraces && racaAtual.subraces.length
       ? renderSearchPicker('sheet-subrace',
           racaAtual.subraces.map((sr, idx) => ({ value: idx, label: sr.name, group: sr.badge || racaAtual.title })),
           idx => pullSubraceToSheet(racaAtual.title, idx),
-          { placeholder: '⚜️ Escolher Sub-Raça', inputCls: 'text-purple-200' })
+          { placeholder: '⚜️ Escolher Sub-Raça' })
       : '';
 
     const pickerClasse = renderSearchPicker('sheet-class',
       catalog.classes.map(c => ({ value: c.id, label: c.title, icon: c.icon || '⚔️', group: c.category || 'Classe', owned: c.title.toLowerCase() === (s.info.mainClass || '').toLowerCase() })),
       id => pullClassToSheet(id),
-      { placeholder: '⚔️ Puxar Classe do Grimório', inputCls: 'text-cyan-200' });
+      { placeholder: '⚔️ Puxar Classe do Grimório' });
 
     const pickerSubclasse = catalog.subclasses.length
       ? renderSearchPicker('sheet-subclass',
@@ -372,7 +372,7 @@
             renderCharacterSheetView();
             showToast(`⚜️ Subclasse "${title}" anotada (sem mexer no Valor de Subclasse). Para adquirir com as regras completas, use o ⬆️ Level Up.`, 'success');
           },
-          { placeholder: '⚜️ Adicionar Subclasse do Grimório', inputCls: 'text-purple-200' })
+          { placeholder: '⚜️ Adicionar Subclasse do Grimório' })
       : '';
 
     const lvl = Math.min(20, Math.max(1, num(s.info.level) || 1));

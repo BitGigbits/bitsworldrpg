@@ -95,7 +95,7 @@
     const picker = renderSearchPicker('sheet-comp',
       catalog.competencies.map((c, i) => ({ value: i, label: c.name, group: `${c.attr} • ${c.category || ''}`, hint: c.desc, owned: s.competencies.some(x => (x.name || '').toLowerCase() === c.name.toLowerCase()) })),
       i => pullCompetencyToSheet(i),
-      { placeholder: '🔍 Buscar competência ou ofício', inputCls: 'text-cyan-200 border-cyan-500/50' });
+      { placeholder: '🔍 Buscar competência ou ofício' });
     const ordem = BW.core.ordemCompetencias(s);
     if (ordem !== 'manual') BW.core.ordenarCompetencias(s.competencies, ordem);
     const linhas = s.competencies.map((c, i) => {
@@ -125,7 +125,7 @@
     const picker = renderSearchPicker('sheet-mastery',
       catalog.masteries.map((m, i) => ({ value: i, label: m.name, group: m.category || 'Arma', hint: m.desc, owned: s.masteries.some(x => (x.name || '').toLowerCase() === m.name.toLowerCase()) })),
       i => pullMasteryToSheet(i),
-      { placeholder: '🔍 Buscar maestria', inputCls: 'text-amber-200 border-amber-500/50' });
+      { placeholder: '🔍 Buscar maestria' });
     const livres = num(s.progression?.masteryPoints);
     const cartoes = s.masteries.map((m, i) => {
       const max = m.maxExp !== undefined ? m.maxExp : (MAX_MAESTRIA_PADRAO[num(m.level)] || 350);
@@ -172,7 +172,7 @@
     const picker = renderSearchPicker('sheet-adv',
       catalog.advantages.map((v, i) => ({ value: i, label: v.name, group: v.category, hint: v.desc, owned: s.advantages.some(x => (x.name || '').toLowerCase() === v.name.toLowerCase()) })),
       i => pullAdvantageToSheet(i),
-      { placeholder: '🔍 Buscar vantagem', inputCls: 'text-purple-200 border-purple-500/50' });
+      { placeholder: '🔍 Buscar vantagem' });
     const cartoes = s.advantages.length
       ? s.advantages.map((v, i) => html`<div class="registro" data-cor="lavanda">
           <div class="registro__linha">
@@ -217,7 +217,7 @@
       ${busca(renderSearchPicker('sheet-source',
         catalog.sourceSkills.map((sk, i) => ({ value: i, label: sk.name, icon: sk.icon || '✨', group: sk.category, hint: sk.desc, owned: s.sourceSkills.some(x => (x.name || '').toLowerCase() === sk.name.toLowerCase()) })),
         i => pullSourceSkillToSheet(i),
-        { placeholder: '🔍 Buscar Fonte (Rank F)', inputCls: 'text-amber-200 border-amber-500/50' }))}
+        { placeholder: '🔍 Buscar Fonte (Rank F)' }))}
       ${s.sourceSkills.length
         ? cartoes(s.sourceSkills.map((f, i) => cartaoHabilidade('sourceSkills', i, f, s.sourceSkills.length, { cor: 'ouro', reserva: '✨', dicaNome: 'Ex: Kan, Golpeador, Eshar…', dicaDesc: 'Efeito base da Fonte (Rank F)…' })))
         : vazio('Puxe suas Fontes (Kan, Golpeador, Eshar, Mayar…) na busca acima.')}`, '', 'fontes');
@@ -227,7 +227,7 @@
       ${busca(renderSearchPicker('sheet-raceskill',
         racaSkills.map(({ sk, i }) => ({ value: i, label: sk.name, icon: sk.icon || '🧬', group: `${sk.category} • Rank ${sk.rank}`, hint: sk.desc, owned: s.raceSkills.some(x => (x.name || '').toLowerCase() === (sk.rawName || sk.name).toLowerCase()) })),
         i => pullGrimoireSkillToList('raceSkills', i),
-        { placeholder: '🔍 Buscar habilidade racial', inputCls: 'text-purple-200 border-purple-500/50' }))}
+        { placeholder: '🔍 Buscar habilidade racial' }))}
       ${s.raceSkills.length
         ? cartoes(s.raceSkills.map((r, i) => cartaoHabilidade('raceSkills', i, r, s.raceSkills.length, { cor: 'lavanda', reserva: '🧬', dicaNome: 'Nome da habilidade racial', dicaDesc: 'Descrição, custos e efeitos…', comRank: true })))
         : vazio('Escolha sua Raça na Identidade ou puxe uma habilidade racial acima.')}`, '', 'raca');
@@ -237,7 +237,7 @@
       ${busca(renderSearchPicker('sheet-classskill',
         classeSkills.map(({ sk, i }) => ({ value: i, label: sk.name, icon: sk.icon || '⚔️', group: `${sk.sourceItemTitle} • Rank ${sk.rank}`, hint: sk.desc, owned: s.classSkills.some(x => (x.name || '').toLowerCase() === (sk.rawName || sk.name).toLowerCase()) })),
         i => pullGrimoireSkillToList('classSkills', i),
-        { placeholder: '🔍 Buscar habilidade de classe/subclasse', inputCls: 'text-cyan-200 border-cyan-500/50' }))}
+        { placeholder: '🔍 Buscar habilidade de classe/subclasse' }))}
       ${s.classSkills.length
         ? cartoes(s.classSkills.map((c, i) => cartaoHabilidade('classSkills', i, c, s.classSkills.length, { cor: 'ciano', reserva: '⚔️', dicaNome: 'Nome da habilidade de classe', dicaDesc: 'Descrição, custos e efeitos…', comRank: true })))
         : vazio('Puxe sua especialização de classe ou subclasse na busca acima.')}`, '', 'classe');

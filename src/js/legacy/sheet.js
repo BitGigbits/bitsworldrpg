@@ -95,49 +95,6 @@ function deleteSheetSlot(slotId) {
 }
 
 // =========================================================================
-// BUSCA RÁPIDA COM DIGITAÇÃO (AUTO-PULL DO GRIMÓRIO)
-// =========================================================================
-function handleQuickPullSearch(type, rawInput) {
-  const val = (rawInput || '').trim();
-  if (!val) return;
-  const catalog = getGrimoireCatalog();
-  const lower = val.toLowerCase();
-
-  if (type === 'competency') {
-    const idx = catalog.competencies.findIndex(c =>
-      `${c.name} (${c.attr})`.toLowerCase() === lower || c.name.toLowerCase() === lower
-    );
-    if (idx !== -1) { pullCompetencyToSheet(idx); return true; }
-  } else if (type === 'mastery') {
-    const idx = catalog.masteries.findIndex(m => m.name.toLowerCase() === lower);
-    if (idx !== -1) { pullMasteryToSheet(idx); return true; }
-  } else if (type === 'advantage') {
-    const idx = catalog.advantages.findIndex(v =>
-      `[${v.category}] ${v.name}`.toLowerCase() === lower || v.name.toLowerCase() === lower
-    );
-    if (idx !== -1) { pullAdvantageToSheet(idx); return true; }
-  } else if (type === 'sourceSkill') {
-    const idx = catalog.sourceSkills.findIndex(sk =>
-      `[${sk.category}] ${sk.name}`.toLowerCase() === lower || sk.name.toLowerCase() === lower
-    );
-    if (idx !== -1) { pullSourceSkillToSheet(idx); return true; }
-  } else if (type === 'raceSkill') {
-    const idx = catalog.allSkills.findIndex(sk =>
-      sk.sectionId === 'racas' &&
-      (`[${sk.category}] ${sk.name} (Rank ${sk.rank})`.toLowerCase() === lower || sk.name.toLowerCase() === lower)
-    );
-    if (idx !== -1) { pullGrimoireSkillToList('raceSkills', idx); return true; }
-  } else if (type === 'classSkill') {
-    const idx = catalog.allSkills.findIndex(sk =>
-      (sk.sectionId === 'classes' || sk.sectionId === 'subclasses') &&
-      (`[${sk.sourceItemTitle}] ${sk.name}`.toLowerCase() === lower || sk.name.toLowerCase() === lower)
-    );
-    if (idx !== -1) { pullGrimoireSkillToList('classSkills', idx); return true; }
-  }
-  return false;
-}
-
-// =========================================================================
 // INVENTÁRIO E CONTROLES GRANULARES (SEM PERDER FOCO)
 // =========================================================================
 function updateInventoryMeta(prop, val) {

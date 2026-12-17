@@ -6,9 +6,9 @@
 // fichas dos jogadores no Modo Multiplayer.
 // =========================================================================
 const VALIDATOR_SEV = {
-  error: { label: 'Erro', icon: '⛔', cls: 'is-error' },
-  warn: { label: 'Atenção', icon: '⚠️', cls: 'is-warn' },
-  info: { label: 'Pendente', icon: '💡', cls: 'is-info' }
+  error: { label: 'Erro', icon: '⛔' },
+  warn: { label: 'Atenção', icon: '⚠️' },
+  info: { label: 'Pendente', icon: '💡' }
 };
 let validatorSlotId = '';
 let validatorFixes = [];

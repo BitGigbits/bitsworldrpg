@@ -485,10 +485,6 @@ function applySubclassAcquisition(sheet, obj, ch, L) {
 }
 
 // ---------- estrutura de progressão na ficha ----------
-function getAcquiredClassObjs(sheet) {
-  return (sheet.progression?.classes || []).map(c => ({ entry: c, found: findProgressionClass(c.title) }));
-}
-
 function getLastAcquiredClassObj(sheet) {
   const list = sheet.progression?.classes || [];
   for (let i = list.length - 1; i >= 0; i--) {
@@ -1086,12 +1082,6 @@ function luRollBoth() {
     };
     setTimeout(wait, 120);
   } else if (!luState.rolls.mp) luRoll('mp');
-}
-
-function luSetDiceSource(title) {
-  if (luState.rolls.hp || luState.rolls.mp) return;
-  luState.diceSource = title;
-  renderLevelUpModal();
 }
 
 // Desenho da janela: js/screens/levelup.js

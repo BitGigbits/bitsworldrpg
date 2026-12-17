@@ -92,8 +92,6 @@ function bwFxAdd(fx, key) {
 
 function bwFxRemove(fx, key) { if (fx) delete fx[key]; }
 
-function bwFxSet(obj, key, value) { if (obj) obj[key] = value; }
-
 // O formulário guiado de efeitos é desenhado por screens/editor.js (BW.telas.editor.efeitos).
 
 // Lista de vantagens do livro para o campo "Vantagem" (datalist único no documento)

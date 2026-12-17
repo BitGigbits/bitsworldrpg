@@ -3,8 +3,8 @@
 //   node build.mjs   →  Bits_World_RPG_Atualizado.html  (uso local e .exe)
 //                    →  index.html                      (GitHub Pages: mesmo arquivo)
 // Ordem do CSS: fontes → tokens → base → componentes → casca → telas.
-// O CSS antigo (styles/legacy) entra numa camada @layer legacy: qualquer regra
-// nova vence a antiga sem !important. Ele sai de vez na fase F6.
+// Camadas: reset (styles/reset.css) < legacy (styles/legacy/mp.css, só o Multiplayer
+// antigo, sai na F7) < CSS v1.0 sem camada, que vence sem !important.
 // =========================================================================
 import fs from 'fs';
 import path from 'path';
@@ -15,8 +15,9 @@ const OUT_FILE = path.resolve('Bits_World_RPG_Atualizado.html');
 const PAGES_FILE = path.resolve('index.html');
 
 const indexHtml = fs.readFileSync(path.join(SRC_DIR, 'index.html'), 'utf8');
-const tailwindBase = fs.readFileSync(path.join(SRC_DIR, 'styles/legacy/tailwind-base.css'), 'utf8');
-const appCss = fs.readFileSync(path.join(SRC_DIR, 'styles/legacy/app.css'), 'utf8');
+const resetCss = fs.readFileSync(path.join(SRC_DIR, 'styles/reset.css'), 'utf8');
+// CSS antigo que só o Multiplayer usa (sai na F7)
+const mpCss = fs.readFileSync(path.join(SRC_DIR, 'styles/legacy/mp.css'), 'utf8');
 
 // CSS novo (v1.0), na ordem da cascata
 const lerPasta = dir => fs.readdirSync(path.join(SRC_DIR, dir)).filter(f => f.endsWith('.css')).sort().map(f => path.join(dir, f));
@@ -295,7 +296,7 @@ function generateUtilityRule(baseCls) {
   return null;
 }
 
-const existingCss = tailwindBase + '\n' + appCss;
+const existingCss = mpCss;
 const missingRules = [];
 const unresolved = [];
 
@@ -358,8 +359,8 @@ if (fs.existsSync(path.join(FONTS_DIR, 'fonts.css'))) {
   console.log(`Fontes embutidas: ${(fontsCss.length / 1024).toFixed(0)} KB.`);
 }
 
-// ---- Ponte do visual antigo (remover na F6) ----
-// As telas antigas passam a usar as fontes e o roxo/amarelo da v1.0 trocando, só no CSS
+// ---- Ponte do visual antigo (sai com o Multiplayer antigo, na F7) ----
+// O Multiplayer antigo passa a usar as fontes e o roxo/amarelo da v1.0 trocando, só no CSS
 // antigo, as famílias de fonte e os azuis-marinho da paleta "grimoire".
 const LEGACY_FONTS = [
   [/'Cinzel',\s*serif|Cinzel,\s*serif/g, "'Chakra Petch', sans-serif"],
@@ -383,7 +384,7 @@ const toLegacy = css => {
   Object.entries(LEGACY_COLORS).forEach(([de, para]) => { out = out.split(de).join(para); });
   return out;
 };
-const legacyCss = toLegacy(`${tailwindBase}\n${missingRules.join('\n')}\n${appCss}`);
+const legacyCss = toLegacy(`${missingRules.join('\n')}\n${mpCss}`);
 
 // ---- Conferência: classe nova com o mesmo nome de uma antiga mistura visuais ----
 {
@@ -395,7 +396,7 @@ const legacyCss = toLegacy(`${tailwindBase}\n${missingRules.join('\n')}\n${appCs
   console.log(`CSS v1.0: ${NEW_CSS.length} arquivos, ${novos.size} classes, nenhuma colide com o CSS antigo.`);
 }
 
-const combinedCss = `${fontsCss}\n@layer legacy {\n${legacyCss}\n}\n${newCss}`;
+const combinedCss = `${fontsCss}\n@layer reset, legacy;\n@layer reset {\n${resetCss}\n}\n@layer legacy {\n${legacyCss}\n}\n${newCss}`;
 const styleTag = `<style>\n${combinedCss}\n</style>`;
 const scriptsTag = jsContents.map(j => `<script>\n// === ${j.file} ===\n${j.code}\n</script>`).join('\n\n');
 

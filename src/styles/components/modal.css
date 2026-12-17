@@ -25,6 +25,9 @@
   background: rgba(8, 3, 20, .78);
   backdrop-filter: blur(2px);
 }
+/* Por cima das janelas criadas depois no DOM (ui/janela.js): confirmação e senha */
+#confirm-modal { z-index: calc(var(--z-modal) + 5); }
+#gm-password-modal { z-index: calc(var(--z-modal) + 4); }
 .modal__caixa {
   display: flex;
   flex-direction: column;

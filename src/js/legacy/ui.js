@@ -50,14 +50,14 @@ function bwAddNumberSteppers(root) {
   if (!root || !root.querySelectorAll) return;
   root.querySelectorAll('input[type=number]:not([data-bw-step])').forEach(inp => {
     inp.dataset.bwStep = '1';
-    inp.classList.add('bw-no-spin');
+    inp.classList.add('sem-setas');
     const wrap = document.createElement('span');
-    wrap.className = 'bw-num-step' + (inp.classList.contains('w-full') ? ' is-full' : '');
+    wrap.className = 'passo-num' + (inp.classList.contains('w-full') ? ' passo-num--cheio' : '');
     inp.parentNode.insertBefore(wrap, inp);
     const mk = (dir) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'bw-num-step-btn';
+      b.className = 'passo-num__botao';
       b.textContent = dir > 0 ? '+' : '−';
       b.tabIndex = -1; // pelo teclado, as setas ↑/↓ dentro da caixa continuam valendo
       b.setAttribute('aria-label', dir > 0 ? 'Aumentar' : 'Diminuir');
@@ -129,7 +129,7 @@ function renderIconHTML(icon, fallback = '📜', size = 20, extraCls = '') {
   if (isImageIcon(icon)) {
     const src = sanitizeImageSrc(icon);
     if (src) {
-      return `<img src="${esc(src)}" alt="" class="bw-icon-img ${extraCls}" style="width:${size}px;height:${size}px" />`;
+      return `<img src="${esc(src)}" alt="" class="icone-img ${extraCls}" style="width:${size}px;height:${size}px" />`;
     }
     return `<span class="${extraCls}">${esc(fallback)}</span>`;
   }
