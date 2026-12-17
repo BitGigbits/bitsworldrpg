@@ -28,7 +28,7 @@
       ['wizard', '🧙', 'Wizard de Criação', () => openWizardModal()],
       ['gerador', '🎰', 'Gerador de NPC', () => openGeneratorModal()],
       ['fichas', '🗂️', 'Fichas Salvas', () => openSheetsManagerModal()],
-      ['mesa', '📱', 'Modo Mesa', () => openTableModeView()],
+      ['mesa', '🎲', 'Jogar (Ficha)', () => openTableModeView()],
       ['validar', '🩺', 'Validar Ficha', () => openSheetValidator()],
       ['loja', '🏪', 'Loja', () => openShopModal()],
       ['levelup', '⬆️', `Level Up (Nv ${Math.min(MAX_CHAR_LEVEL, lvl + 1)})`, () => { openCharacterSheetView(); openLevelUpModal(); }],

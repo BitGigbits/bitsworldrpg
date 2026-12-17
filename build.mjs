@@ -44,7 +44,7 @@ const jsOrder = [
   'screens/ficha-blocos.js', // abas de listas da ficha (perícias, habilidades, slots)
   'screens/ficha-equipo.js', // inventário, ataques básicos, progressão e galeria
   'screens/ficha-impressa.js', // ficha A4 para imprimir / PDF
-  'screens/mesa.js',    // Modo Mesa (#mesa)
+  'screens/ficha-jogar.js', // modo Jogar da Ficha (antigo Modo Mesa, #mesa)
   'screens/livro.js',   // Livro, Compêndio e Grimório: verbetes e janela de leitura
   'screens/editor.js',  // Editor do Mestre: mecânica, atributos, habilidades, sub-raças e efeitos
   'screens/wizard.js',  // Wizard de criação: os 6 passos

@@ -3,7 +3,7 @@
 //  1) Desfazer / Refazer na ficha (Ctrl+Z / Ctrl+Y) — guarda até 40 passos
 //  2) Backup completo (todas as fichas + livro + simulador) com lembrete
 //  3) Impressão da ficha (o layout A4 fica em screens/ficha-impressa.js)
-//  4) Modo Mesa: rolagens e ajustes (a tela fica em screens/mesa.js)
+//  4) Modo Jogar (antigo Modo Mesa): rolagens e ajustes (a tela fica em screens/ficha-jogar.js)
 // =========================================================================
 
 // ------------------------------------------------------------------ 1) UNDO
@@ -266,12 +266,10 @@ function printCharacterSheetPretty(opcoes = {}) {
 // ------------------------------------------------------------------ 4) MODO MESA (celular)
 let tableCompIdx = -1;
 
+// O Modo Mesa virou o modo Jogar da Ficha (UI/UX 2.1): #mesa e os atalhos antigos abrem a Ficha nele.
 function openTableModeView() {
-  currentView = 'TABLE';
-  searchQuery = '';
-  BW.shell.fecharGaveta();
-  renderSidebar();
-  renderTableModeView();
+  BW.telas.ficha.definirModo('jogar');
+  openCharacterSheetView();
 }
 
 function tableRollSource(uid) {
@@ -322,7 +320,7 @@ function tableAdjust(kind, delta) {
   if (currentView === 'TABLE') renderTableModeView();
 }
 
-// A tela do Modo Mesa é desenhada por screens/mesa.js; este nome continua valendo.
+// Nome antigo: redesenha a Ficha (o Modo Mesa agora é o modo Jogar dela).
 function renderTableModeView() {
-  BW.telas.mesa.render();
+  renderCharacterSheetView();
 }

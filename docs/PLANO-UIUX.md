@@ -94,7 +94,7 @@ Status possíveis: `a fazer`, `em andamento`, `feito`, `feito (com pendência)`.
 
 | # | Item | Status |
 |---|---|---|
-| 2.1 | Uma ficha só, com "Jogar" e "Editar" (engole Simulador e Modo Mesa) | em andamento |
+| 2.1 | Uma ficha só, com "Jogar" e "Editar" (engole Simulador e Modo Mesa) | feito (com pendência) |
 | 2.2 | Navegação por intenção: Jogar / Personagem / Códex / Campanha | a fazer |
 | 2.3 | Códex: busca única (Ctrl+K), leitura em painel lateral, tudo com link | a fazer |
 | 2.4 | Identidade: uma moldura forte por tela, arte grande, tipografia com papéis | a fazer |
@@ -109,6 +109,9 @@ Status possíveis: `a fazer`, `em andamento`, `feito`, `feito (com pendência)`.
 
   Juntar ações vira "Usar com…" dentro da carta.
 - **Por quê:** na sessão ninguém edita ficha, só joga. Um único estado para HP, PA e efeitos, em vez de três telas que podem discordar.
+
+- **Feito (2.1):** a Ficha tem os modos Jogar e Editar; o Modo Mesa virou o Jogar (#mesa abre a Ficha nele).
+- **Pendência:** o Simulador segue como tela de ajustes avançados (afinidade do alvo, multiplicadores, Combo Link, editar o perfil da rolagem), com o link "Ajustes avançados" no Jogar. Sai no 2.2.
 
 ### 2.2 Navegação por intenção
 - **Problema:** são 9 medalhões organizados por ferramenta (Simular, Treino, Linha do Tempo…), o que não diz a quem chega para que serve cada um.

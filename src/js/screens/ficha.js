@@ -41,6 +41,12 @@
 
   let abaAtual = 'combate';
 
+  // Modo da Ficha (2.1): "jogar" (sessão: nada é campo de texto) ou "editar" (todos os campos).
+  // Fica guardado no navegador; o antigo Modo Mesa (#mesa) abre a Ficha em "jogar".
+  const CHAVE_MODO = 'bw_ficha_modo';
+  F.modo = () => { try { return localStorage.getItem(CHAVE_MODO) === 'jogar' ? 'jogar' : 'editar'; } catch { return 'editar'; } };
+  F.definirModo = modo => { try { localStorage.setItem(CHAVE_MODO, modo === 'jogar' ? 'jogar' : 'editar'); } catch { /* modo privado */ } };
+
   const sinal = n => (Number(n) > 0 ? '+' : '') + n;
   const sinalMod = m => (m > 0 ? 'pos' : m < 0 ? 'neg' : 'zero');
   const num = v => Number(v) || 0;
@@ -72,7 +78,10 @@
         ${typeof renderUndoButtonsHTML === 'function' ? cru(renderUndoButtonsHTML()) : ''}
       </div>
       <div class="ficha-barra__grupo">
-        <button type="button" class="btn btn--pequeno" data-acao="ficha.mesa" title="Ficha enxuta para jogar pelo celular">${BW.ui.icone('celular')} Mesa</button>
+        <span class="modo-ficha" role="group" aria-label="Modo da ficha">
+          <button type="button" class="modo-ficha__botao" data-acao="ficha.modo" data-arg="jogar" aria-pressed="${String(F.modo() === 'jogar')}" title="Jogar: barras, ações com Usar, testes e histórico — sem campos de texto">${BW.ui.icone('dados')} Jogar</button>
+          <button type="button" class="modo-ficha__botao" data-acao="ficha.modo" data-arg="editar" aria-pressed="${String(F.modo() === 'editar')}" title="Editar: todos os campos da ficha">${BW.ui.icone('lapis')} Editar</button>
+        </span>
         <details class="ficha-mais">
           <summary class="btn btn--pequeno" title="Fichas, validar, imprimir, Roll20, criar e arquivos">☰ Mais</summary>
           <div class="ficha-mais__menu">
@@ -184,23 +193,26 @@
     </div>`;
   }
 
-  function barraExtra(bar, i) {
+  // jogar: nome só para ler (sem campo, cor nem remover) — modo Jogar
+  function barraExtra(bar, i, { jogar = false } = {}) {
     const nome = bar.name || 'Barra';
     return html`<div class="vital vital--extra" data-cor="${bar.color || 'emerald'}" data-vital="x${i}">
       <div class="vital__topo">
-        <input class="vital__nome" type="text" value="${bar.name || ''}" placeholder="Ex: ATP, Fúria…" aria-label="Nome da barra" data-acao-digitar="ficha.extraTexto" data-arg="${i}">
+        ${jogar ? html`<span class="rotulo vital__nome-fixo">${nome}</span>` : html`<input class="vital__nome" type="text" value="${bar.name || ''}" placeholder="Ex: ATP, Fúria…" aria-label="Nome da barra" data-acao-digitar="ficha.extraTexto" data-arg="${i}">
         <select class="vital__cor no-print" aria-label="Cor da barra" data-acao-mudar="ficha.extraCor" data-arg="${i}">
           ${CORES_EXTRA.map(([v, n]) => html`<option value="${v}" ${bar.color === v ? 'selected' : ''}>${n}</option>`)}
-        </select>
+        </select>`}
         <button type="button" class="vital__abrir" data-acao="ficha.vitalPop" data-arg="x${i}" aria-expanded="false" aria-controls="vital-pop-x${i}" title="Ajustar ${nome}">
           <span class="medidor__num" id="vital-label-extra-${i}">${num(bar.cur)}/${num(bar.max)}</span>${BW.ui.icone('lapis')}
         </button>
-        <button type="button" class="btn btn--pequeno btn--fantasma no-print" data-acao="ficha.extraRemover" data-arg="${i}" aria-label="Remover barra">✕</button>
+        ${jogar ? '' : html`<button type="button" class="btn btn--pequeno btn--fantasma no-print" data-acao="ficha.extraRemover" data-arg="${i}" aria-label="Remover barra">✕</button>`}
       </div>
       <div class="vital__barra" data-acao="ficha.vitalPop" data-arg="x${i}">${C.Barra({ atual: bar.cur, max: bar.max, id: `vital-bar-extra-${i}` })}</div>
       ${ajusteVital({ alvo: 'x' + i, rotulo: nome, max: num(bar.max), chips: [-2, -1, 1, 2], acaoPasso: 'ficha.extra', prefixo: i, maxAcao: 'ficha.extraNum', maxArg: i + '|max' })}
     </div>`;
   }
+
+  F.partes = { vital: a => vital(a), barraExtra: (b, i) => barraExtra(b, i, { jogar: true }) };
 
   function vitais(s) {
     const v = s.vitals;
@@ -479,11 +491,19 @@
   F.render = () => {
     $('current-section-icon').textContent = '📜';
     $('current-section-title').textContent = 'Ficha de Personagem';
-    $('current-section-subtitle').textContent = 'Status, afinidades e tudo do personagem — Q / E trocam de aba';
+    const jogar = F.modo() === 'jogar';
+    $('current-section-subtitle').textContent = jogar
+      ? 'Modo Jogar: toque nas barras, use ações e faça testes; o histórico fica ao lado'
+      : 'Status, afinidades e tudo do personagem — Q / E trocam de aba';
     $('subcategory-tabs').classList.add('hidden');
     $('header-actions-bar').classList.add('hidden');
 
     const s = playerSheet;
+    if (jogar) {
+      $('content-area').innerHTML = String(html`<div class="ficha ficha--jogar">${barraFerramentas(s)}${BW.telas.fichaJogar.html(s)}</div>`);
+      syncStickyHeaderOffset();
+      return;
+    }
     $('content-area').innerHTML = String(html`<div class="ficha">
       ${barraFerramentas(s)}
       ${cabeca(s)}
@@ -556,6 +576,12 @@
   A('ficha.trocar', (_, el) => switchSheetSlot(el.value));
   A('ficha.fichas', () => openSheetsManagerModal());
   A('ficha.mesa', () => openTableModeView());
+  A('ficha.modo', modo => {
+    if (modo === F.modo()) return;
+    F.definirModo(modo);
+    window.scrollTo(0, 0);
+    renderCharacterSheetView();
+  });
   A('ficha.imprimir', (modo, el) => {
     el.closest('details')?.removeAttribute('open');
     printCharacterSheetPretty(modo === 'branca' ? { branca: true } : modo === 'maximos' ? { maximos: true } : {});
@@ -703,7 +729,7 @@
 
   // Q / E trocam de aba (fora de campos de texto e sem janela aberta)
   document.addEventListener('keydown', ev => {
-    if (currentView !== 'SHEET' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (currentView !== 'SHEET' || F.modo() !== 'editar' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const k = ev.key.toLowerCase();
     if (k !== 'q' && k !== 'e') return;
     const el = document.activeElement;

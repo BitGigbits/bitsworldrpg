@@ -2404,6 +2404,190 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
   .objeto__linha .registro__nome { flex-basis: 100%; }
 }
 
+/* === styles/screens/ficha-jogar.css === */
+/* =========================================================================
+   FICHA — MODO JOGAR (screens/ficha-jogar.js). Substitui o antigo Modo Mesa.
+   .modo-ficha                seletor Jogar / Editar na barra da Ficha · __botao[aria-pressed]
+   .jogo                      tela de sessão
+     .jogo-cabeca             retrato, nome, linha e chips (DEF, ESQ, PP, Desl., Herói)
+     .jogo-colunas            principal + histórico (celular: um embaixo do outro)
+     .jogo-vitais .jogo-rapidos   barras (mesmo ajuste da Ficha), Rodada / Iniciativa / Custo
+     .jogo-acoes .cartas .carta   ações como cartas: __topo __icone __nome __info __desc __acoes
+     .jogo-testes .jogo-teclas .jogo-tecla   testes num toque (atributos, sociais, competências)
+     .jogo-historico .historico   rolagens da sessão · __item[data-tom=critico|critico-falha]
+   .usar-com                  janela "Usar com…": lista de ações para juntar · __item[aria-pressed]
+   ========================================================================= */
+.modo-ficha { display: inline-flex; padding: 2px; border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); }
+.modo-ficha__botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px var(--e-3);
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--tinta-2);
+  font: 700 var(--t-sm)/1 var(--f-hud);
+  cursor: pointer;
+}
+.modo-ficha__botao:hover { color: var(--tinta); }
+.modo-ficha__botao[aria-pressed="true"] { background: linear-gradient(var(--ouro-300), var(--ouro-500)); color: var(--ouro-tinta); }
+.modo-ficha__botao:focus-visible { outline: none; box-shadow: var(--foco); }
+
+.jogo { display: grid; gap: var(--e-4); }
+.jogo-cabeca {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e-3) var(--e-4);
+  padding: var(--e-3) var(--e-4);
+}
+.jogo-cabeca__retrato {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border: 2px solid var(--latao);
+  border-radius: 50%;
+  background: var(--roxo-950);
+  color: var(--tinta-3);
+}
+.jogo-cabeca__retrato img { width: 100%; height: 100%; object-fit: cover; }
+.jogo-cabeca__retrato .ico { width: 36px; height: 36px; }
+.jogo-cabeca__nome { margin: 0; font: 700 var(--t-xl)/1.1 var(--f-hud); color: var(--ouro-400); text-shadow: var(--contorno-texto); overflow-wrap: anywhere; }
+.jogo-cabeca__linha { margin: 4px 0 0; font: 600 var(--t-sm)/1.3 var(--f-hud); color: var(--tinta-2); }
+.jogo-cabeca__chips { display: flex; flex-wrap: wrap; gap: var(--e-2); justify-content: flex-end; }
+.jogo-chip {
+  display: grid;
+  justify-items: center;
+  min-width: 64px;
+  padding: var(--e-1) var(--e-2);
+  border: 1px solid var(--roxo-linha);
+  border-radius: var(--r-1);
+  background: var(--roxo-800);
+}
+.jogo-chip small { font: 700 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-2); text-transform: uppercase; }
+.jogo-chip b { font: 700 var(--t-lg)/1.1 var(--f-hud); font-variant-numeric: tabular-nums; color: var(--tinta); }
+.jogo-chip[data-tom="heroi"] b { color: var(--heroi); }
+
+.jogo-colunas { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--e-4); align-items: start; }
+.jogo-principal { display: grid; gap: var(--e-4); min-width: 0; }
+.jogo-vitais__corpo { display: grid; gap: var(--e-3); }
+.jogo-vitais .barra { height: 22px; }
+.jogo-rapidos { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.jogo-rapidos .btn { flex: 1 1 160px; }
+
+.jogo-grupo + .jogo-grupo { margin-top: var(--e-3); }
+.cartas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: var(--e-2); margin-top: var(--e-2); }
+.carta {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--e-2);
+  padding: var(--e-2) var(--e-3);
+  border: 1px solid var(--roxo-linha);
+  border-radius: var(--r-2);
+  background: var(--roxo-800);
+}
+.carta:hover { border-color: var(--lavanda); }
+.carta__topo { display: flex; align-items: center; gap: var(--e-2); min-width: 0; }
+.carta__icone { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--roxo-950); font-size: 18px; overflow: hidden; }
+.carta__icone img { width: 100%; height: 100%; object-fit: cover; }
+.carta__texto { display: grid; gap: 2px; min-width: 0; }
+.carta__nome { font: 700 var(--t-md)/1.2 var(--f-hud); color: var(--tinta); overflow-wrap: anywhere; }
+.carta__info { font: 600 var(--t-xs)/1.3 var(--f-hud); color: var(--bonus); }
+.carta__desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  font: 400 var(--t-xs)/1.45 var(--f-texto);
+  color: var(--tinta-2);
+}
+.carta__acoes { display: flex; gap: var(--e-1); }
+.carta__acoes .btn { flex: 1; }
+
+.jogo-testes__corpo { display: grid; gap: var(--e-2); }
+.jogo-teclas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--e-1); }
+.jogo-teclas--atr { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+.jogo-teclas--comp { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.jogo-tecla {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: var(--e-1);
+  border: 1px solid var(--roxo-linha);
+  border-radius: var(--r-1);
+  background: var(--roxo-800);
+  color: var(--tinta);
+  cursor: pointer;
+}
+.jogo-tecla:hover { border-color: var(--ouro-400); }
+.jogo-tecla:focus-visible { outline: none; box-shadow: var(--foco); }
+.jogo-tecla b { font: 700 var(--t-md)/1.1 var(--f-hud); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jogo-tecla small { font: 700 var(--t-xs)/1 var(--f-hud); color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+.jogo-tecla--comp { justify-items: start; padding-inline: var(--e-2); }
+
+.jogo-historico { position: sticky; top: calc(var(--bw-header-h, 56px) + var(--e-3)); max-height: calc(100vh - var(--bw-header-h, 56px) - 2 * var(--e-4)); display: flex; flex-direction: column; }
+.jogo-historico .janela__corpo { overflow-y: auto; }
+.historico { display: grid; gap: var(--e-1); margin: 0; padding: 0; list-style: none; }
+.historico__item {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--e-2);
+  width: 100%;
+  padding: var(--e-1) var(--e-2);
+  border: 1px solid var(--roxo-linha);
+  border-radius: var(--r-1);
+  background: var(--roxo-800);
+  color: var(--tinta);
+  text-align: left;
+  cursor: pointer;
+}
+.historico__item:hover { border-color: var(--lavanda); }
+.historico__item[data-tom="critico"] { border-color: var(--ouro-400); }
+.historico__item[data-tom="critico-falha"] { border-color: var(--perigo); }
+.historico__total { font: 700 26px/1 var(--f-hud); font-variant-numeric: tabular-nums; text-align: center; }
+.historico__item[data-tom="critico"] .historico__total { color: var(--ouro-300); }
+.historico__item[data-tom="critico-falha"] .historico__total { color: #ffc2c8; }
+.historico__texto { display: grid; gap: 2px; min-width: 0; }
+.historico__texto b { font: 700 var(--t-sm)/1.2 var(--f-hud); overflow-wrap: anywhere; }
+.historico__texto small { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-2); }
+
+.usar-com { display: grid; gap: var(--e-1); margin-top: var(--e-2); }
+.usar-com__item {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--e-2);
+  padding: var(--e-2);
+  border: 1px solid var(--roxo-linha);
+  border-radius: var(--r-1);
+  background: var(--roxo-800);
+  color: var(--tinta);
+  text-align: left;
+  cursor: pointer;
+}
+.usar-com__item[aria-pressed="true"] { border-color: var(--ouro-400); background: var(--roxo-700); }
+.usar-com__item span { display: grid; gap: 2px; }
+.usar-com__item small { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--bonus); }
+.usar-com__marca { display: grid !important; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--roxo-linha); border-radius: 6px; color: var(--ouro-300); }
+
+@media (max-width: 1100px) {
+  .jogo-colunas { grid-template-columns: minmax(0, 1fr); }
+  .jogo-historico { position: static; max-height: none; }
+}
+@media (max-width: 760px) {
+  .jogo-cabeca { grid-template-columns: auto minmax(0, 1fr); }
+  .jogo-cabeca__chips { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--e-1); }
+  .jogo-chip { min-width: 0; }
+  .jogo-cabeca__retrato { width: 56px; height: 56px; }
+}
+
 /* === styles/screens/ficha.css === */
 /* =========================================================================
    TELA: FICHA DE PERSONAGEM
@@ -3743,121 +3927,6 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
 @media (max-width: 340px) {
   .menu-atalhos { grid-template-columns: 1fr; }
 }
-
-/* === styles/screens/mesa.css === */
-/* =========================================================================
-   TELA: MODO MESA (screens/mesa.js) — uma coluna, botões grandes
-   .mesa                      coluna central da tela
-   .mesa-barra                ficha ativa, desfazer e volta à ficha
-   .mesa-cabeca               token, nome, nível e defesas
-     __token __texto __nome __linha
-   .mesa-vitais               HP, MP e PA
-   .mesa-vital                um medidor · __topo __botoes __menos
-   .mesa-efeitos              efeitos ativos + busca · __lista
-   .mesa-rapidos              Rodada, custo da ação e Iniciativa
-   .mesa-ultima[data-estado=normal|critico|falha]  última rolagem
-     __num __conta
-   .mesa-acoes / .mesa-grupo  ações por grupo (armas, técnicas, magias…)
-   .mesa-acao                 botão de uma ação · __icone __texto __dado
-   .mesa-atributos            8 testes de atributo · .mesa-atributo
-   .mesa-comp                 teste de competência
-   ========================================================================= */
-.mesa { display: grid; gap: var(--e-3); max-width: 640px; margin-inline: auto; padding-bottom: var(--e-6); }
-
-.mesa-barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
-.mesa-barra > select { flex: 1 1 200px; width: auto; font-weight: 700; color: var(--ouro-300); }
-
-.mesa-cabeca { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--e-3); padding: var(--e-3); }
-.mesa-cabeca__token {
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  overflow: hidden;
-  border: 3px solid var(--latao);
-  border-radius: 50%;
-  background: var(--roxo-950);
-  font-size: 34px;
-}
-.mesa-cabeca__token img { width: 100%; height: 100%; object-fit: cover; }
-.mesa-cabeca__texto { display: grid; gap: var(--e-1); min-width: 0; }
-.mesa-cabeca__nome { margin: 0; font: 700 var(--t-xl)/1.1 var(--f-hud); color: var(--ouro-300); text-shadow: var(--contorno-texto); overflow-wrap: anywhere; }
-.mesa-cabeca__linha { margin: 0; font: 600 var(--t-sm)/1.3 var(--f-hud); color: var(--tinta-2); }
-
-.mesa-vitais .janela__corpo { display: grid; gap: var(--e-3); }
-.mesa-vital { display: grid; gap: var(--e-1); }
-.mesa-vital__topo { display: flex; align-items: baseline; justify-content: space-between; }
-.mesa-vital__botoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-1); }
-.mesa-vital__botoes .btn { min-height: var(--alvo); font-family: var(--f-hud); font-weight: 700; }
-.mesa-vital__menos { color: #ffc2c8; }
-
-.mesa-efeitos { display: grid; gap: var(--e-2); }
-.mesa-efeitos__lista { display: flex; flex-wrap: wrap; gap: var(--e-1); }
-
-.mesa-rapidos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--e-2); }
-.mesa-rapidos .btn { min-height: var(--alvo); }
-
-.mesa-ultima {
-  --cor: var(--latao);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--e-2) var(--e-4);
-  padding: var(--e-3);
-  border: 2px solid var(--cor);
-  border-radius: var(--r-2);
-  background: var(--roxo-950);
-  box-shadow: var(--sombra-janela);
-}
-.mesa-ultima[data-estado="critico"] { --cor: var(--ouro-300); box-shadow: 0 0 14px rgba(255, 213, 79, .5); }
-.mesa-ultima[data-estado="falha"] { --cor: var(--perigo); }
-.mesa-ultima__num { display: grid; gap: 2px; }
-.mesa-ultima__num small { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-3); }
-.mesa-ultima__num b { font: 700 var(--t-2xl)/1 var(--f-hud); color: var(--cor); }
-.mesa-ultima__num em { font: 700 var(--t-xs)/1 var(--f-hud); font-style: normal; color: var(--cor); text-transform: uppercase; }
-.mesa-ultima__conta { flex-basis: 100%; margin: 0; font-size: var(--t-xs); color: var(--tinta-2); }
-
-.mesa-acoes { display: grid; gap: var(--e-3); }
-.mesa-grupo { display: grid; gap: var(--e-1); }
-.mesa-grupo .ficha-subtitulo { margin: 0; }
-.mesa-acao {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--e-2);
-  min-height: 52px;
-  padding: var(--e-1) var(--e-2);
-  border: 1.5px solid var(--roxo-linha);
-  border-radius: var(--r-1);
-  background: var(--roxo-700);
-  color: var(--tinta);
-  text-align: left;
-  cursor: pointer;
-}
-.mesa-acao:hover, .mesa-acao:focus-visible { border-color: var(--ouro-400); background: var(--roxo-600); }
-.mesa-acao__icone { display: grid; place-items: center; font-size: 22px; }
-.mesa-acao__texto { display: grid; min-width: 0; }
-.mesa-acao__texto b { font: 700 var(--t-sm)/1.25 var(--f-hud); color: var(--ouro-300); overflow-wrap: anywhere; }
-.mesa-acao__texto small { font: 600 var(--t-xs)/1.3 var(--f-hud); color: var(--tinta-3); }
-.mesa-acao__dado { font-size: 20px; }
-
-.mesa-atributos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-1); }
-.mesa-atributo {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  min-height: 56px;
-  padding: var(--e-1);
-  border: 1.5px solid var(--roxo-linha);
-  border-radius: var(--r-1);
-  background: var(--roxo-700);
-  color: var(--tinta);
-  cursor: pointer;
-}
-.mesa-atributo:hover, .mesa-atributo:focus-visible { border-color: var(--ouro-400); }
-.mesa-atributo b { font: 700 var(--t-md)/1 var(--f-hud); color: var(--ouro-300); }
-.mesa-atributo small { font: 700 var(--t-sm)/1 var(--f-hud); color: var(--tinta-2); }
-.mesa-comp { display: flex; gap: var(--e-1); }
-.mesa-comp select { flex: 1; }
 
 /* === styles/screens/paineis.css === */
 /* =========================================================================
@@ -10741,6 +10810,12 @@ window.BW = {
 
   let abaAtual = 'combate';
 
+  // Modo da Ficha (2.1): "jogar" (sessão: nada é campo de texto) ou "editar" (todos os campos).
+  // Fica guardado no navegador; o antigo Modo Mesa (#mesa) abre a Ficha em "jogar".
+  const CHAVE_MODO = 'bw_ficha_modo';
+  F.modo = () => { try { return localStorage.getItem(CHAVE_MODO) === 'jogar' ? 'jogar' : 'editar'; } catch { return 'editar'; } };
+  F.definirModo = modo => { try { localStorage.setItem(CHAVE_MODO, modo === 'jogar' ? 'jogar' : 'editar'); } catch { /* modo privado */ } };
+
   const sinal = n => (Number(n) > 0 ? '+' : '') + n;
   const sinalMod = m => (m > 0 ? 'pos' : m < 0 ? 'neg' : 'zero');
   const num = v => Number(v) || 0;
@@ -10772,7 +10847,10 @@ window.BW = {
         ${typeof renderUndoButtonsHTML === 'function' ? cru(renderUndoButtonsHTML()) : ''}
       </div>
       <div class="ficha-barra__grupo">
-        <button type="button" class="btn btn--pequeno" data-acao="ficha.mesa" title="Ficha enxuta para jogar pelo celular">${BW.ui.icone('celular')} Mesa</button>
+        <span class="modo-ficha" role="group" aria-label="Modo da ficha">
+          <button type="button" class="modo-ficha__botao" data-acao="ficha.modo" data-arg="jogar" aria-pressed="${String(F.modo() === 'jogar')}" title="Jogar: barras, ações com Usar, testes e histórico — sem campos de texto">${BW.ui.icone('dados')} Jogar</button>
+          <button type="button" class="modo-ficha__botao" data-acao="ficha.modo" data-arg="editar" aria-pressed="${String(F.modo() === 'editar')}" title="Editar: todos os campos da ficha">${BW.ui.icone('lapis')} Editar</button>
+        </span>
         <details class="ficha-mais">
           <summary class="btn btn--pequeno" title="Fichas, validar, imprimir, Roll20, criar e arquivos">☰ Mais</summary>
           <div class="ficha-mais__menu">
@@ -10884,23 +10962,26 @@ window.BW = {
     </div>`;
   }
 
-  function barraExtra(bar, i) {
+  // jogar: nome só para ler (sem campo, cor nem remover) — modo Jogar
+  function barraExtra(bar, i, { jogar = false } = {}) {
     const nome = bar.name || 'Barra';
     return html`<div class="vital vital--extra" data-cor="${bar.color || 'emerald'}" data-vital="x${i}">
       <div class="vital__topo">
-        <input class="vital__nome" type="text" value="${bar.name || ''}" placeholder="Ex: ATP, Fúria…" aria-label="Nome da barra" data-acao-digitar="ficha.extraTexto" data-arg="${i}">
+        ${jogar ? html`<span class="rotulo vital__nome-fixo">${nome}</span>` : html`<input class="vital__nome" type="text" value="${bar.name || ''}" placeholder="Ex: ATP, Fúria…" aria-label="Nome da barra" data-acao-digitar="ficha.extraTexto" data-arg="${i}">
         <select class="vital__cor no-print" aria-label="Cor da barra" data-acao-mudar="ficha.extraCor" data-arg="${i}">
           ${CORES_EXTRA.map(([v, n]) => html`<option value="${v}" ${bar.color === v ? 'selected' : ''}>${n}</option>`)}
-        </select>
+        </select>`}
         <button type="button" class="vital__abrir" data-acao="ficha.vitalPop" data-arg="x${i}" aria-expanded="false" aria-controls="vital-pop-x${i}" title="Ajustar ${nome}">
           <span class="medidor__num" id="vital-label-extra-${i}">${num(bar.cur)}/${num(bar.max)}</span>${BW.ui.icone('lapis')}
         </button>
-        <button type="button" class="btn btn--pequeno btn--fantasma no-print" data-acao="ficha.extraRemover" data-arg="${i}" aria-label="Remover barra">✕</button>
+        ${jogar ? '' : html`<button type="button" class="btn btn--pequeno btn--fantasma no-print" data-acao="ficha.extraRemover" data-arg="${i}" aria-label="Remover barra">✕</button>`}
       </div>
       <div class="vital__barra" data-acao="ficha.vitalPop" data-arg="x${i}">${C.Barra({ atual: bar.cur, max: bar.max, id: `vital-bar-extra-${i}` })}</div>
       ${ajusteVital({ alvo: 'x' + i, rotulo: nome, max: num(bar.max), chips: [-2, -1, 1, 2], acaoPasso: 'ficha.extra', prefixo: i, maxAcao: 'ficha.extraNum', maxArg: i + '|max' })}
     </div>`;
   }
+
+  F.partes = { vital: a => vital(a), barraExtra: (b, i) => barraExtra(b, i, { jogar: true }) };
 
   function vitais(s) {
     const v = s.vitals;
@@ -11179,11 +11260,19 @@ window.BW = {
   F.render = () => {
     $('current-section-icon').textContent = '📜';
     $('current-section-title').textContent = 'Ficha de Personagem';
-    $('current-section-subtitle').textContent = 'Status, afinidades e tudo do personagem — Q / E trocam de aba';
+    const jogar = F.modo() === 'jogar';
+    $('current-section-subtitle').textContent = jogar
+      ? 'Modo Jogar: toque nas barras, use ações e faça testes; o histórico fica ao lado'
+      : 'Status, afinidades e tudo do personagem — Q / E trocam de aba';
     $('subcategory-tabs').classList.add('hidden');
     $('header-actions-bar').classList.add('hidden');
 
     const s = playerSheet;
+    if (jogar) {
+      $('content-area').innerHTML = String(html`<div class="ficha ficha--jogar">${barraFerramentas(s)}${BW.telas.fichaJogar.html(s)}</div>`);
+      syncStickyHeaderOffset();
+      return;
+    }
     $('content-area').innerHTML = String(html`<div class="ficha">
       ${barraFerramentas(s)}
       ${cabeca(s)}
@@ -11256,6 +11345,12 @@ window.BW = {
   A('ficha.trocar', (_, el) => switchSheetSlot(el.value));
   A('ficha.fichas', () => openSheetsManagerModal());
   A('ficha.mesa', () => openTableModeView());
+  A('ficha.modo', modo => {
+    if (modo === F.modo()) return;
+    F.definirModo(modo);
+    window.scrollTo(0, 0);
+    renderCharacterSheetView();
+  });
   A('ficha.imprimir', (modo, el) => {
     el.closest('details')?.removeAttribute('open');
     printCharacterSheetPretty(modo === 'branca' ? { branca: true } : modo === 'maximos' ? { maximos: true } : {});
@@ -11403,7 +11498,7 @@ window.BW = {
 
   // Q / E trocam de aba (fora de campos de texto e sem janela aberta)
   document.addEventListener('keydown', ev => {
-    if (currentView !== 'SHEET' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (currentView !== 'SHEET' || F.modo() !== 'editar' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const k = ev.key.toLowerCase();
     if (k !== 'q' && k !== 'e') return;
     const el = document.activeElement;
@@ -12574,165 +12669,210 @@ h2 span { color: var(--ouro); }
 </script>
 
 <script>
-// === screens/mesa.js ===
+// === screens/ficha-jogar.js ===
 // =========================================================================
-// TELA: MODO MESA (#mesa) — ficha enxuta para jogar pelo celular.
-// Vida, efeitos, ações e testes num toque. Abre pelo botão 📱 Mesa da Ficha.
+// FICHA — MODO JOGAR (UI/UX 2.1; substitui o antigo Modo Mesa, #mesa)
+// Tela de sessão: nada é campo de texto. Barras de tocar (Dano / Cura /
+// Definir), efeitos, Porta da Morte, ações como cartas com "Usar" e
+// "Usar com…", testes num toque e o histórico da sessão numa coluna.
 //
-//   BW.telas.mesa.render()   (renderTableModeView continua valendo)
+//   BW.telas.fichaJogar.html(s)   desenhado por BW.telas.ficha.render
 //
-// As rolagens passam pelo simulador de sempre (tableRollSource,
-// tableRollAttr, tableRollComp, tableRollInitiative em qol.js); depois de
-// rolar, simAfterChange redesenha esta tela.
+// As regras continuam onde estavam: rollSimSourceInPlace / executeSimAction
+// (simskills.js), quickRollAttribute / quickRollSocial / quickRollCompetency,
+// advanceSimulatorRound, applyCalculatedCostsToSheet, tableRollInitiative.
+// Ajustes avançados (afinidade do alvo, multiplicadores, Combo Link, editar o
+// perfil da rolagem) seguem no Simulador.
 // =========================================================================
 (() => {
   const { html, cru } = BW.ui;
   const C = BW.ui.c;
-  const $ = id => document.getElementById(id);
-  const M = BW.telas.mesa = {};
-
-  const ATRIBUTOS = ['FOR', 'VIT', 'AGI', 'DES', 'INT', 'MEN', 'CON', 'SOR'];
-  const GRUPOS = [
-    ['weapons', '⚔️ Ataques & Armas'], ['techniques', '🗡️ Técnicas'], ['spells', '🔮 Magias'],
-    ['classSkills', '🛡️ Classe'], ['raceSkills', '🧬 Raça'], ['sourceSkills', '✨ Fontes']
-  ];
+  const J = BW.telas.fichaJogar = {};
   const num = v => Number(v) || 0;
 
-  function medidor(tipo, rotulo, cur, max) {
-    return html`<div class="mesa-vital">
-      <div class="mesa-vital__topo"><span class="rotulo">${rotulo}</span><b class="medidor__num">${cur}/${max}</b></div>
-      ${C.Barra({ atual: cur, max, tipo })}
-      <div class="mesa-vital__botoes">
-        ${[-5, -1, 1, 5].map(d => html`<button type="button" class="btn ${d < 0 ? 'mesa-vital__menos' : ''}" data-acao="mesa.vital" data-arg="${tipo}|${d}" aria-label="${rotulo} ${d > 0 ? '+' : ''}${d}">${d > 0 ? '+' : '−'}${Math.abs(d)}</button>`)}
-      </div>
-    </div>`;
-  }
+  const ATRIBUTOS = ['FOR', 'VIT', 'AGI', 'DES', 'INT', 'MEN', 'CON', 'SOR'];
+  const SOCIAIS = [['Labia', 'Lábia'], ['Enganacao', 'Enganação'], ['Intimidacao', 'Intimidação'], ['Aparencia', 'Aparência'], ['Psique', 'Psique']];
+  const GRUPOS = [
+    ['weapons', 'Ataques & Armas', 'espadas'], ['techniques', 'Técnicas', 'espada'], ['spells', 'Magias', 'orbe'],
+    ['classSkills', 'Classe', 'emblema'], ['raceSkills', 'Raça', 'raca'], ['sourceSkills', 'Fontes', 'brilho']
+  ];
+  const ID_COM = 'bw-usar-com-modal';
 
-  function ultimaRolagem() {
-    const r = simState.history[0];
-    if (!r) return '';
-    const estado = r.isCritSuccess ? 'critico' : r.isCritFail ? 'falha' : 'normal';
-    const rotuloDano = r.mode === 'cura' ? 'Cura' : r.mode === 'escudo' ? 'Escudo' : 'Dano';
-    return html`<section class="mesa-ultima" data-estado="${estado}" aria-live="polite">
-      <div class="mesa-ultima__num"><small>${r.label}</small><b>${r.totalTest}</b>${r.isCritSuccess ? html`<em>CRÍTICO!</em>` : r.isCritFail ? html`<em>Falha crítica</em>` : ''}</div>
-      ${r.mode !== 'teste' && r.finalDamage !== undefined ? html`<div class="mesa-ultima__num"><small>${rotuloDano}</small><b>${r.finalDamage}</b></div>` : ''}
-      <p class="mesa-ultima__conta">${r.testBreakdown || ''}</p>
+  // ---- Cabeça compacta ----
+  function cabeca(s) {
+    const v = s.vitals;
+    const img = sanitizeImageSrc(s.token) || sanitizeImageSrc(s.portrait);
+    const chip = (rotulo, valor, tom = '') => html`<span class="jogo-chip" ${tom ? html`data-tom="${tom}"` : ''}><small>${rotulo}</small><b>${valor}</b></span>`;
+    return html`<section class="janela jogo-cabeca">
+      <div class="jogo-cabeca__retrato">${img ? html`<img src="${img}" alt="">` : BW.ui.icone('personagem')}</div>
+      <div class="jogo-cabeca__texto">
+        <h2 class="jogo-cabeca__nome">${s.info.name || 'Sem nome'}</h2>
+        <p class="jogo-cabeca__linha">Nv ${s.info.level || 1} · ${[s.info.race, s.info.subrace, s.info.mainClass].filter(Boolean).join(' · ') || 'Raça e classe não definidas'}</p>
+      </div>
+      <div class="jogo-cabeca__chips">
+        ${chip('DEF', v.def)} ${chip('ESQ', v.esq)} ${chip('PP', v.pp)} ${chip('Desl.', v.speed || '—')} ${chip('Herói', num(v.heroPoints), 'heroi')}
+      </div>
     </section>`;
   }
 
-  function acoes(s) {
-    const fontes = getSimSources();
-    const grupos = GRUPOS.map(([g, rotulo]) => {
-      const lista = fontes.filter(x => x.group === g);
-      if (!lista.length) return '';
-      return html`<div class="mesa-grupo">
-        <h3 class="ficha-subtitulo">${rotulo}</h3>
-        ${lista.map(src => {
-          const pr = getRollProfile(src);
-          const detalhes = [src.obj.rank ? `Rank ${src.obj.rank}` : '', pr.costPA ? `${pr.costPA} PA` : '', pr.costMP ? `${pr.costMP} MP` : '', pr.dmgDice || ''].filter(Boolean).join(' • ');
-          return html`<button type="button" class="mesa-acao" data-acao="mesa.acao" data-arg="${src.uid}" title="${src.obj.desc || src.obj.notes || ''}">
-            <span class="mesa-acao__icone">${src.obj.icon ? cru(renderIconHTML(src.obj.icon, '⚔️', 22)) : (SIM_MODES[pr.mode]?.icon || '🎲')}</span>
-            <span class="mesa-acao__texto"><b>${src.obj.name}</b>${detalhes ? html`<small>${detalhes}</small>` : ''}</span>
-            <span class="mesa-acao__dado" aria-hidden="true">${BW.ui.icone('dados')}</span>
-          </button>`;
-        })}
-      </div>`;
-    }).filter(Boolean);
-    return grupos.length ? grupos : html`<p class="ficha-vazio">Nenhuma ação: equipe armas ou dê nome às técnicas e magias na ficha.</p>`;
-  }
-
-  function painel(s) {
+  // ---- Vitais, rodada, Porta da Morte e efeitos ----
+  function vitais(s) {
     const v = s.vitals;
-    const token = sanitizeImageSrc(s.token) || sanitizeImageSrc(s.portrait);
+    const P = BW.telas.ficha.partes;
     const custos = computeDynamicCosts();
-    return html`<div class="mesa">
-      <div class="mesa-barra no-print">
-        <select class="entrada entrada--mini" aria-label="Ficha ativa" data-acao-mudar="ficha.trocar">
-          ${sheetsStore.sheets.map(slot => html`<option value="${slot.id}" ${slot.id === sheetsStore.activeId ? 'selected' : ''}>${slot.data?.info?.name || 'Sem Nome'} (Nv ${slot.data?.info?.level || 1})</option>`)}
-        </select>
-        ${cru(renderUndoButtonsHTML())}
-        <button type="button" class="btn btn--pequeno" data-acao="mesa.ficha" title="Voltar à ficha completa">${BW.ui.icone('pergaminho')} Ficha</button>
+    const temCusto = custos.finalPA || custos.finalMP || custos.finalATP;
+    return html`<section id="sheet-sec-vitals" class="janela jogo-vitais">
+      <h3 class="janela__titulo">Vitais</h3>
+      <div class="janela__corpo jogo-vitais__corpo">
+        ${P.vital({ tipo: 'hp', rotulo: 'HP', cur: v.hpCur, max: v.hpMax, chips: [-10, -5, -1, 1, 5, 10], chaveMax: 'vitals.hpMax' })}
+        ${P.vital({ tipo: 'mp', rotulo: 'MP', cur: v.mpCur, max: v.mpMax, chips: [-10, -5, -1, 1, 5, 10], chaveMax: 'vitals.mpMax' })}
+        ${P.vital({ tipo: 'pa', rotulo: 'PA', cur: v.paCur, max: v.paMax, chips: [-2, -1, 1, 2], chaveMax: 'vitals.paMax' })}
+        ${(v.extraBars || []).map((b, i) => P.barraExtra(b, i))}
+        <div class="jogo-rapidos no-print">
+          <button type="button" class="btn" data-acao="jogo.rodada" title="Próxima rodada: soma o PA Regen e passa os efeitos">${BW.ui.icone('proximo')} Rodada (+${num(v.paRegen) || 4} PA)</button>
+          <button type="button" class="btn" data-acao="jogo.iniciativa" title="3d6 + AGI (+ Reflexos, classe e efeitos)">${BW.ui.icone('bandeira')} Iniciativa</button>
+          <button type="button" class="btn" data-acao="jogo.custo" ${temCusto ? '' : 'disabled'} title="Desconta da ficha o custo da última ação">${BW.ui.icone('raio')} Custo: −${custos.finalPA} PA · −${custos.finalMP} MP${custos.finalATP ? ` · −${custos.finalATP} ATP` : ''}</button>
+        </div>
+        <div id="sheet-death-door" class="ficha-morte">${cru(bwDeathBoxInner(s))}</div>
+        ${BW.ui.efeitos.bloco(s)}
       </div>
-
-      <section class="mesa-cabeca janela">
-        <div class="mesa-cabeca__token">${token ? html`<img src="${token}" alt="">` : html`<span aria-hidden="true">${BW.ui.icone('personagem')}</span>`}</div>
-        <div class="mesa-cabeca__texto">
-          <h2 class="mesa-cabeca__nome">${s.info.name || 'Sem nome'}</h2>
-          <p class="mesa-cabeca__linha">Nv ${s.info.level} • ${[s.info.race, s.info.mainClass].filter(Boolean).join(' • ')}</p>
-          <p class="ficha-ident__chips">
-            ${C.Chip({ texto: `🛡️ DEF ${v.def}` })} ${C.Chip({ texto: `💨 ESQ ${v.esq}` })} ${C.Chip({ texto: `👁️ PP ${v.pp}` })} ${C.Chip({ texto: `👑 ${v.heroPoints}`, tom: 'ouro' })}
-          </p>
-        </div>
-      </section>
-
-      <section class="janela mesa-vitais">
-        <div class="janela__corpo">
-          ${medidor('hp', 'HP', v.hpCur, v.hpMax)}
-          ${medidor('mp', 'MP', v.mpCur, v.mpMax)}
-          ${medidor('pa', 'PA', v.paCur, v.paMax)}
-        </div>
-      </section>
-
-      <section class="janela">
-        <h3 class="janela__titulo">Efeitos</h3>
-        <div class="janela__corpo mesa-efeitos">
-          <div class="mesa-efeitos__lista">${BW.ui.efeitos.chips(s)}</div>
-          <div class="no-print">${cru(renderSearchPicker('tbl-effect-table', effectPickerOptions(s), id => addEffectFromPicker(id), { placeholder: '＋ efeito' }))}</div>
-        </div>
-      </section>
-
-      <div class="mesa-rapidos no-print">
-        <button type="button" class="btn" data-acao="mesa.rodada" title="Próxima rodada: soma o PA Regen">${BW.ui.icone('proximo')} Rodada (+${num(v.paRegen)} PA)</button>
-        <button type="button" class="btn" data-acao="mesa.custo" title="Descontar da ficha o custo da última ação">${BW.ui.icone('raio')} −${custos.finalPA} PA • −${custos.finalMP} MP</button>
-        <button type="button" class="btn btn--primario" data-acao="mesa.iniciativa">${BW.ui.icone('bandeira')} Iniciativa</button>
-      </div>
-
-      ${ultimaRolagem()}
-
-      <section class="janela">
-        <h3 class="janela__titulo">Ações</h3>
-        <div class="janela__corpo mesa-acoes">${acoes(s)}</div>
-      </section>
-
-      <section class="janela">
-        <h3 class="janela__titulo">${BW.ui.icone('alvo')} Testes rápidos</h3>
-        <div class="janela__corpo ficha-lista">
-          <div class="mesa-atributos">
-            ${ATRIBUTOS.map(k => html`<button type="button" class="mesa-atributo" data-acao="mesa.atributo" data-arg="${k}" aria-label="Teste de ${k}"><b>${k}</b><small>${formatMod(calcBitsWorldModifier(s.attributes[k] ?? 5))}</small></button>`)}
-          </div>
-          <div class="mesa-comp">
-            <select class="entrada entrada--mini" aria-label="Competência" data-acao-mudar="mesa.compEscolher">
-              <option value="-1">Competência...</option>
-              ${(s.competencies || []).map((c, i) => html`<option value="${i}" ${tableCompIdx === i ? 'selected' : ''}>${c.name} (${num(c.level) >= 0 ? '+' : ''}${c.level} • ${c.attr})</option>`)}
-            </select>
-            <button type="button" class="btn btn--primario btn--icone" data-acao="mesa.comp" aria-label="Rolar competência" title="Rolar competência">${BW.ui.icone('dados')}</button>
-          </div>
-        </div>
-      </section>
-    </div>`;
+    </section>`;
   }
 
-  M.render = () => {
-    setHeaderIcon('📱');
-    $('current-section-title').textContent = 'Modo Mesa';
-    $('current-section-subtitle').textContent = 'Ficha enxuta para jogar pelo celular: vida, efeitos, ações e testes num toque';
-    $('subcategory-tabs').classList.add('hidden');
-    $('header-actions-bar').classList.add('hidden');
-    if (typeof simAnimatePending !== 'undefined' && simAnimatePending) simAnimatePending = false;
-    $('content-area').innerHTML = String(painel(playerSheet));
-  };
+  // ---- Ações como cartas ----
+  function detalhes(src) {
+    const pr = getRollProfile(src);
+    return [src.obj.rank ? `Rank ${src.obj.rank}` : '', pr.costPA ? `${pr.costPA} PA` : '', pr.costMP ? `${pr.costMP} MP` : '', pr.dmgDice || '', pr.links.length ? `+${pr.links.length} junto` : ''].filter(Boolean).join(' · ');
+  }
+  function carta(src) {
+    const pr = getRollProfile(src);
+    const modo = SIM_MODES[pr.mode] || {};
+    const det = detalhes(src);
+    return html`<article class="carta" data-modo="${pr.mode || ''}">
+      <div class="carta__topo">
+        <span class="carta__icone">${src.obj.icon ? cru(renderIconHTML(src.obj.icon, '⚔️', 24)) : BW.ui.rotulo(modo.icon || '🎲')}</span>
+        <div class="carta__texto">
+          <b class="carta__nome">${src.obj.name}</b>
+          ${det ? html`<small class="carta__info">${det}</small>` : ''}
+        </div>
+      </div>
+      ${src.obj.desc || src.obj.notes ? html`<p class="carta__desc">${src.obj.desc || src.obj.notes}</p>` : ''}
+      <div class="carta__acoes no-print">
+        <button type="button" class="btn btn--primario btn--pequeno" data-acao="jogo.usar" data-arg="${src.uid}" title="Rola, calcula o dano e registra no histórico">${BW.ui.icone('dados')} Usar</button>
+        <button type="button" class="btn btn--pequeno" data-acao="jogo.usarCom" data-arg="${src.uid}" title="Juntar com outras ações (ex.: técnica + arma + encantamento)">${BW.ui.icone('link')} Usar com…</button>
+      </div>
+    </article>`;
+  }
+  function acoes() {
+    const fontes = getSimSources();
+    const grupos = GRUPOS.map(([g, rotulo, icone]) => {
+      const lista = fontes.filter(x => x.group === g);
+      return lista.length ? html`<div class="jogo-grupo">
+        <h4 class="ficha-subtitulo">${BW.ui.icone(icone)} ${rotulo}</h4>
+        <div class="cartas">${lista.map(carta)}</div>
+      </div>` : '';
+    }).filter(Boolean);
+    return html`<section class="janela jogo-acoes">
+      <h3 class="janela__titulo">Ações
+        <span class="janela__acoes no-print"><button type="button" class="btn btn--pequeno btn--fantasma" data-acao="jogo.simulador" title="Afinidade do alvo, multiplicadores, Combo Link e editar o perfil da rolagem">${BW.ui.icone('engrenagem')} Ajustes avançados</button></span>
+      </h3>
+      <div class="janela__corpo">${grupos.length ? grupos : html`<p class="ficha-vazio">Nenhuma ação: equipe armas ou dê nome às técnicas e magias (modo Editar).</p>`}</div>
+    </section>`;
+  }
+
+  // ---- Testes num toque ----
+  function testes(s) {
+    const comps = s.competencies || [];
+    return html`<section class="janela jogo-testes">
+      <h3 class="janela__titulo">Testes <small class="janela__dica">3d6 + MOD</small></h3>
+      <div class="janela__corpo jogo-testes__corpo">
+        <div class="jogo-teclas jogo-teclas--atr">
+          ${ATRIBUTOS.map(k => html`<button type="button" class="jogo-tecla" data-acao="ficha.rolarAtributo" data-arg="${k}" aria-label="Teste de ${k}"><b>${k}</b><small>${formatMod(calcBitsWorldModifier(s.attributes[k] ?? 5))}</small></button>`)}
+        </div>
+        <h4 class="ficha-subtitulo">Sociais</h4>
+        <div class="jogo-teclas">
+          ${SOCIAIS.map(([k, nome]) => html`<button type="button" class="jogo-tecla" data-acao="ficha.rolarSocial" data-arg="${k}" aria-label="Teste de ${nome}"><b>${nome}</b><small>${formatMod(num(s.social?.[k]))}</small></button>`)}
+        </div>
+        ${comps.length ? html`<h4 class="ficha-subtitulo">Competências</h4>
+        <div class="jogo-teclas jogo-teclas--comp">
+          ${comps.map((c, i) => html`<button type="button" class="jogo-tecla jogo-tecla--comp" data-acao="ficha.rolarComp" data-arg="${i}" aria-label="Teste de ${c.name}"><b>${c.name || 'Sem nome'}</b><small>${c.attr} ${formatMod(num(c.level))}</small></button>`)}
+        </div>` : ''}
+      </div>
+    </section>`;
+  }
+
+  // ---- Histórico da sessão ----
+  function historico() {
+    const h = simState.history || [];
+    return html`<aside class="janela jogo-historico" aria-label="Histórico de rolagens">
+      <h3 class="janela__titulo">Histórico
+        ${h.length ? html`<span class="janela__acoes no-print"><button type="button" class="btn btn--pequeno btn--fantasma" data-acao="jogo.limparHistorico">Limpar</button></span>` : ''}
+      </h3>
+      <div class="janela__corpo">
+        ${h.length ? html`<ol class="historico">${h.map((e, i) => {
+          const crit = e.isCritSuccess ? 'critico' : e.isCritFail ? 'critico-falha' : '';
+          const dano = e.mode === 'teste' || e.finalDamage === undefined ? '' : e.mode === 'cura' || e.finalDamage < 0 ? `+${Math.abs(e.finalDamage)} cura` : e.mode === 'escudo' ? `${e.finalDamage} escudo` : `${e.finalDamage} dano`;
+          return html`<li><button type="button" class="historico__item" data-acao="jogo.verRolagem" data-arg="${i}" ${crit ? html`data-tom="${crit}"` : ''} title="${e.testBreakdown || ''}">
+            <span class="historico__total">${e.totalTest}</span>
+            <span class="historico__texto"><b>${e.label}</b><small>${e.time}${crit ? (e.isCritSuccess ? ' · Sucesso crítico' : ' · Falha crítica') : ''}${dano ? ` · ${dano}` : ''}</small></span>
+          </button></li>`;
+        })}</ol>` : html`<p class="ficha-vazio">Nenhuma rolagem ainda nesta sessão.</p>`}
+      </div>
+    </aside>`;
+  }
+
+  J.html = s => html`<div class="jogo">
+      ${cabeca(s)}
+      <div class="jogo-colunas">
+        <div class="jogo-principal">
+          ${vitais(s)}
+          ${acoes()}
+          ${testes(s)}
+        </div>
+        ${historico()}
+      </div>
+    </div>`;
+
+  // ---- Usar com… (junta outras ações à principal) ----
+  function janelaCom() {
+    const a = getSimAction();
+    const principal = findSimSource(a.main);
+    if (!principal) { BW.ui.janela.fechar(ID_COM); return; }
+    const outras = getSimSources().filter(x => x.uid !== principal.uid);
+    BW.ui.janela.abrir(ID_COM, {
+      titulo: `Usar ${principal.obj.name} com…`, icone: '🔗', tamanho: 'estreita',
+      corpo: html`<p class="sim-ajuda">Marque o que entra junto (ex.: técnica + arma + encantamento). Custos e dano somam numa rolagem só.</p>
+        ${outras.length ? html`<div class="usar-com">${outras.map(src => {
+          const junto = a.links.includes(src.uid);
+          const det = detalhes(src);
+          return html`<button type="button" class="usar-com__item" data-acao="jogo.juntar" data-arg="${src.uid}" aria-pressed="${String(junto)}">
+            <span class="usar-com__marca" aria-hidden="true">${junto ? BW.ui.icone('ok') : ''}</span>
+            <span><b>${src.obj.name}</b>${det ? html`<small>${det}</small>` : ''}</span>
+          </button>`;
+        })}</div>` : html`<p class="ficha-vazio">Não há outras ações na ficha.</p>`}`,
+      rodape: html`<button type="button" class="btn" data-acao="janela.fechar" data-arg="${ID_COM}">Cancelar</button>
+        <button type="button" class="btn btn--primario" data-acao="jogo.rolarCom">${BW.ui.icone('dados')} Rolar${a.links.length ? ` (+${a.links.length})` : ''}</button>`
+    });
+  }
 
   // ------------------------------------------------------------------ ações
   const A = BW.ui.acao;
-  A('mesa.vital', arg => { const [tipo, d] = String(arg).split('|'); tableAdjust(tipo, Number(d)); });
-  A('mesa.rodada', () => advanceSimulatorRound());
-  A('mesa.custo', () => applyCalculatedCostsToSheet());
-  A('mesa.iniciativa', () => tableRollInitiative());
-  A('mesa.acao', uid => tableRollSource(uid));
-  A('mesa.atributo', k => tableRollAttr(k));
-  A('mesa.compEscolher', (_, el) => { tableCompIdx = Number(el.value); });
-  A('mesa.comp', () => tableRollComp());
-  A('mesa.ficha', () => openCharacterSheetView());
+  A('jogo.usar', uid => rollSimSourceInPlace(uid));
+  A('jogo.usarCom', uid => { simUseAsMain(uid, true); janelaCom(); });
+  A('jogo.juntar', uid => {
+    const a = getSimAction();
+    if (!a.main || uid === a.main) return;
+    a.links = a.links.includes(uid) ? a.links.filter(x => x !== uid) : [...a.links, uid];
+    saveSimState();
+    janelaCom();
+  });
+  A('jogo.rolarCom', () => { BW.ui.janela.fechar(ID_COM); executeSimAction(); });
+  A('jogo.rodada', () => advanceSimulatorRound());
+  A('jogo.iniciativa', () => tableRollInitiative());
+  A('jogo.custo', () => applyCalculatedCostsToSheet());
+  A('jogo.simulador', () => openDiceSimulatorView());
+  A('jogo.verRolagem', i => { const e = simState.history[Number(i)]; if (e) BW.ui.rolagem.mostrar(e); });
+  A('jogo.limparHistorico', () => { simState.history = []; saveSimState(); renderCharacterSheetView(); });
 })();
 
 </script>
@@ -15265,7 +15405,7 @@ h2 span { color: var(--ouro); }
       ['wizard', '🧙', 'Wizard de Criação', () => openWizardModal()],
       ['gerador', '🎰', 'Gerador de NPC', () => openGeneratorModal()],
       ['fichas', '🗂️', 'Fichas Salvas', () => openSheetsManagerModal()],
-      ['mesa', '📱', 'Modo Mesa', () => openTableModeView()],
+      ['mesa', '🎲', 'Jogar (Ficha)', () => openTableModeView()],
       ['validar', '🩺', 'Validar Ficha', () => openSheetValidator()],
       ['loja', '🏪', 'Loja', () => openShopModal()],
       ['levelup', '⬆️', `Level Up (Nv ${Math.min(MAX_CHAR_LEVEL, lvl + 1)})`, () => { openCharacterSheetView(); openLevelUpModal(); }],
@@ -28443,7 +28583,7 @@ function renderMenuView() {
 //  1) Desfazer / Refazer na ficha (Ctrl+Z / Ctrl+Y) — guarda até 40 passos
 //  2) Backup completo (todas as fichas + livro + simulador) com lembrete
 //  3) Impressão da ficha (o layout A4 fica em screens/ficha-impressa.js)
-//  4) Modo Mesa: rolagens e ajustes (a tela fica em screens/mesa.js)
+//  4) Modo Jogar (antigo Modo Mesa): rolagens e ajustes (a tela fica em screens/ficha-jogar.js)
 // =========================================================================
 
 // ------------------------------------------------------------------ 1) UNDO
@@ -28706,12 +28846,10 @@ function printCharacterSheetPretty(opcoes = {}) {
 // ------------------------------------------------------------------ 4) MODO MESA (celular)
 let tableCompIdx = -1;
 
+// O Modo Mesa virou o modo Jogar da Ficha (UI/UX 2.1): #mesa e os atalhos antigos abrem a Ficha nele.
 function openTableModeView() {
-  currentView = 'TABLE';
-  searchQuery = '';
-  BW.shell.fecharGaveta();
-  renderSidebar();
-  renderTableModeView();
+  BW.telas.ficha.definirModo('jogar');
+  openCharacterSheetView();
 }
 
 function tableRollSource(uid) {
@@ -28762,9 +28900,9 @@ function tableAdjust(kind, delta) {
   if (currentView === 'TABLE') renderTableModeView();
 }
 
-// A tela do Modo Mesa é desenhada por screens/mesa.js; este nome continua valendo.
+// Nome antigo: redesenha a Ficha (o Modo Mesa agora é o modo Jogar dela).
 function renderTableModeView() {
-  BW.telas.mesa.render();
+  renderCharacterSheetView();
 }
 
 </script>

@@ -92,7 +92,7 @@ check('faixa de afinidades: 10 botões, Neutro apagado, toque abre/troca/fecha o
 const barra = await ev(`(() => {
   const b = document.querySelector('.ficha-barra'); const fora = sel => !!b.querySelector(sel) && !b.querySelector('.ficha-mais__menu ' + sel) || false;
   const menu = b.querySelector('.ficha-mais__menu');
-  return { seletor: !!b.querySelector('#sheet-slot-selector'), mesa: fora('[data-acao="ficha.mesa"]'),
+  return { seletor: !!b.querySelector('#sheet-slot-selector'), mesa: fora('[data-acao="ficha.modo"][data-arg="jogar"]') && fora('[data-acao="ficha.modo"][data-arg="editar"]'),
     noMais: ['ficha.fichas', 'ficha.roll20', 'ficha.imprimir'].every(a => menu.querySelector('[data-acao="' + a + '"]')),
     validarFora: !!b.querySelector('.ficha-barra__grupo > [data-acao="val.abrir"]'), problemas: BW.telas.paineis.problemas(playerSheet),
     validarTotal: b.querySelectorAll('[data-acao="val.abrir"]').length };
@@ -355,28 +355,45 @@ check('ataque corporal: novo, dado ▲, nome, atributo e remover', equipo.dado &
 check('progressão: +EXP soma Pontos de Maestria; pontos de habilidade', equipo.exp && equipo.pontos, equipo);
 check('história e personalidade gravam pela caixa nova', equipo.historia && equipo.personalidade, equipo);
 
-// Modo Mesa no visual novo
-const mesa = await ev(`(() => {
+// Modo Jogar (2.1; antigo Modo Mesa): sem campos de texto, barras, cartas com Usar / Usar com…, testes e histórico
+const jogo = await ev(`(async () => {
+  const w = (ms = 80) => new Promise(r => setTimeout(r, ms));
   const q = s => document.querySelector(s);
-  document.querySelector('[data-acao="ficha.mesa"]').click();
-  const r = { view: currentView, legado: !document.querySelector('.bw-tbl'), acoes: document.querySelectorAll('.mesa-acao').length };
-  playerSheet.vitals.hpCur = playerSheet.vitals.hpMax; savePlayerSheet(); renderTableModeView();
-  q('[data-acao="mesa.vital"][data-arg="hp|-5"]').click();
-  r.hp = playerSheet.vitals.hpCur === playerSheet.vitals.hpMax - 5 && q('.mesa-vital .medidor__num').textContent === playerSheet.vitals.hpCur + '/' + playerSheet.vitals.hpMax;
-  const nHist = simState.history.length;
-  q('[data-acao="mesa.atributo"][data-arg="FOR"]').click();
-  r.teste = simState.history.length === nHist + 1 && !!q('.mesa-ultima') && q('.mesa-ultima').textContent.includes('FOR');
-  const sel = q('[data-acao-mudar="mesa.compEscolher"]');
-  sel.value = '0'; sel.dispatchEvent(new Event('change', { bubbles: true }));
-  q('[data-acao="mesa.comp"]').click();
-  r.comp = simState.history.length === nHist + 2 && q('.mesa-ultima').textContent.includes(playerSheet.competencies[0].name);
-  q('[data-acao="mesa.ficha"]').click();
-  r.volta = currentView === 'SHEET';
+  q('[data-acao="ficha.modo"][data-arg="jogar"]').click(); await w();
+  const extras0 = playerSheet.vitals.extraBars; playerSheet.vitals.extraBars = [...(extras0 || []), { name: 'Fúria', cur: 2, max: 5, color: 'rose' }]; renderCharacterSheetView(); await w();
+  const extraOk = !!q('.jogo .vital--extra .vital__nome-fixo') && !q('.jogo .vital__cor') && !q('.jogo [data-acao="ficha.extraRemover"]');
+  const r = { view: currentView, modo: BW.telas.ficha.modo(), cartas: document.querySelectorAll('.carta').length, fontes: getSimSources().length,
+    textos: document.querySelectorAll('#content-area .jogo input[type=text]:not(.seletor__campo), #content-area .jogo textarea').length, extraOk, morte: !!q('.jogo #sheet-death-door'), efeitos: !!q('.jogo .efeitos') };
+  playerSheet.vitals.extraBars = extras0; playerSheet.vitals.hpCur = playerSheet.vitals.hpMax; savePlayerSheet(); renderCharacterSheetView(); await w();
+  q('#vital-pop-hp [data-arg="hp|-5"]').click();
+  r.hp = playerSheet.vitals.hpCur === playerSheet.vitals.hpMax - 5 && q('#vital-label-hp').textContent === playerSheet.vitals.hpCur + '/' + playerSheet.vitals.hpMax;
+  const n = simState.history.length;
+  q('.jogo [data-acao="ficha.rolarAtributo"][data-arg="FOR"]').click(); await w();
+  q('.jogo [data-acao="ficha.rolarComp"][data-arg="0"]').click(); await w();
+  r.testes = simState.history.length === n + 2 && simState.history[0].label.includes(playerSheet.competencies[0].name);
+  r.historico = document.querySelectorAll('.historico__item').length === simState.history.length && q('.historico__item .historico__total').textContent === String(simState.history[0].totalTest);
+  const pa0 = playerSheet.vitals.paCur;
+  q('.carta [data-acao="jogo.usar"]').click(); await w();
+  r.usar = simState.history.length === n + 3;
+  q('.carta [data-acao="jogo.usarCom"]').click(); await w();
+  const itens = document.querySelectorAll('#bw-usar-com-modal .usar-com__item');
+  itens[0].click(); await w();
+  r.marcou = document.querySelector('#bw-usar-com-modal .usar-com__item').getAttribute('aria-pressed') === 'true' && getSimAction().links.length >= 1;
+  q('[data-acao="jogo.rolarCom"]').click(); await w(150);
+  r.combinado = simState.history.length === n + 4 && !document.getElementById('bw-usar-com-modal');
+  r.custoBotao = !!q('[data-acao="jogo.custo"]');
+  q('[data-acao="jogo.rodada"]').click(); await w();
+  r.rodada = playerSheet.vitals.paCur >= Math.min(pa0, playerSheet.vitals.paMax);
+  BW.shell.ir('mesa'); await w(200);
+  r.rotaMesa = currentView === 'SHEET' && BW.telas.ficha.modo() === 'jogar' && !!q('.jogo');
+  q('[data-acao="ficha.modo"][data-arg="editar"]').click(); await w();
+  r.volta = BW.telas.ficha.modo() === 'editar' && !q('.jogo') && !!q('#ficha-status');
   return r;
 })()`);
-check('Modo Mesa abre no visual novo com as ações da ficha', mesa.view === 'TABLE' && mesa.legado && mesa.acoes > 0, mesa);
-check('Modo Mesa: HP −5, teste de atributo e de competência', mesa.hp && mesa.teste && mesa.comp, mesa);
-check('Modo Mesa volta para a ficha', mesa.volta, mesa);
+check('modo Jogar: sem campo de texto, com as ações da ficha, Porta da Morte e efeitos', jogo.view === 'SHEET' && jogo.modo === 'jogar' && jogo.cartas === jogo.fontes && jogo.cartas > 0 && jogo.textos === 0 && jogo.extraOk && jogo.morte && jogo.efeitos, jogo);
+check('modo Jogar: HP pelo ajuste, testes de atributo e competência entram no histórico', jogo.hp && jogo.testes && jogo.historico, jogo);
+check('modo Jogar: Usar e Usar com… (junta ações) rolam; Rodada', jogo.usar && jogo.marcou && jogo.combinado && jogo.custoBotao && jogo.rodada, jogo);
+check('#mesa abre a Ficha em Jogar; Editar volta para a ficha completa', jogo.rotaMesa && jogo.volta, jogo);
 
 // Ficha impressa (A4): cheia e em branco
 const a4 = await ev(`(() => {

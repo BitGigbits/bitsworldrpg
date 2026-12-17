@@ -46,7 +46,8 @@ await ev(`BW.shell.ir('estilo')`); await sleep(300);
 check('guia de estilo mostra a tabela de afinidades', await ev(`document.querySelectorAll('#content-area .afinidade').length >= 10`));
 
 await ev(`BW.shell.ir('mesa')`); await sleep(300);
-check('#mesa abre o Modo Mesa e acende a Ficha', await ev(`currentView === 'TABLE' && document.querySelector('.medalhao.is-ativo')?.dataset.rota === 'ficha'`));
+check('#mesa abre a Ficha no modo Jogar e acende a Ficha', await ev(`currentView === 'SHEET' && BW.telas.ficha.modo() === 'jogar' && !!document.querySelector('.jogo') && document.querySelector('.medalhao.is-ativo')?.dataset.rota === 'ficha'`));
+await ev(`(BW.telas.ficha.definirModo('editar'), 1)`);
 check('botão "tela" saiu da ficha', await ev(`(BW.shell.ir('ficha'), ![...document.querySelectorAll('#content-area button')].some(b => b.textContent.trim().endsWith('tela')))`));
 
 await app.finish();
