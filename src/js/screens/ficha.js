@@ -581,6 +581,7 @@
     F.definirModo(modo);
     window.scrollTo(0, 0);
     renderCharacterSheetView();
+    BW.shell.sincronizar(); // Jogar e Personagem são medalhões diferentes
   });
   A('ficha.imprimir', (modo, el) => {
     el.closest('details')?.removeAttribute('open');

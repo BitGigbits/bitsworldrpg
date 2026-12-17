@@ -1,8 +1,13 @@
 // =========================================================================
 // CASCA (v1.0): trilho de medalhões, gaveta, topo (com o "?" da janela de atalhos) e rotas.
 //
+// Navegação por intenção (UI/UX 2.2): Jogar · Personagem · Códex · Campanha.
+//   Jogar       Ficha no modo Jogar (#jogar, #mesa) · Ajustes avançados = Simulador (#simulador)
+//   Personagem  Ficha no modo Editar (#ficha) · Treino (#treino)
+//   Códex       gaveta com Livro de Regras, Compêndio e Grimório (#codex, #livro, #compendio, #grimorio)
+//   Campanha    Quadro de Avisos (#menu) · Linha do Tempo (#tempo)
 // Rotas (endereço depois do #, dá para salvar nos favoritos):
-//   #menu #ficha #livro #compendio #grimorio #simulador #mesa #tempo #treino #estilo
+//   #jogar #ficha #codex #menu #livro #compendio #grimorio #simulador #mesa #tempo #treino #estilo
 //   #cap-<id do capítulo>      abre um capítulo do livro
 //
 // As telas antigas (js/legacy) ainda desenham o conteúdo; a casca só chama as
@@ -17,10 +22,11 @@
   // ---- Onde cada capítulo aparece: Livro, Compêndio ou Grimório ----
   // O Mestre pode trocar no capítulo (campo "Aparece em"); sem escolha, vale este mapa.
   S.LAYOUTS = { livro: 'Livro de Regras', compendio: 'Compêndio', grimorio: 'Grimório' };
-  // Compêndio e Grimório dividem o mesmo medalhão (e a mesma gaveta, em dois grupos)
-  const MEDALHAO_DO_LAYOUT = { livro: 'livro', compendio: 'compendio', grimorio: 'compendio' };
-  const LAYOUTS_DO_MEDALHAO = { livro: ['livro'], compendio: ['compendio', 'grimorio'] };
-  const NOME_GAVETA = { livro: 'Livro de Regras', compendio: 'Compêndio & Grimório' };
+  // Livro, Compêndio e Grimório: um medalhão só (Códex), gaveta em três grupos.
+  // "livro" e "compendio" seguem como modos de gaveta para as rotas antigas.
+  const MEDALHAO_DO_LAYOUT = { livro: 'codex', compendio: 'codex', grimorio: 'codex' };
+  const LAYOUTS_DO_MEDALHAO = { codex: ['livro', 'compendio', 'grimorio'], livro: ['livro'], compendio: ['compendio', 'grimorio'] };
+  const NOME_GAVETA = { codex: 'Códex', livro: 'Livro de Regras', compendio: 'Compêndio & Grimório' };
   const LAYOUT_PADRAO = {
     introducao: 'livro', competencias: 'livro', maestrias: 'livro', elementos: 'livro', combate: 'livro',
     racas: 'compendio', classes: 'compendio', subclasses: 'compendio', 'monstros-npcs': 'compendio', itens: 'compendio',
@@ -29,20 +35,33 @@
   S.layoutDoCapitulo = sec => (sec && S.LAYOUTS[sec.layout] ? sec.layout : (LAYOUT_PADRAO[sec?.id] || 'livro'));
 
   // ---- Medalhões do trilho (ordem = teclas 1…9) ----
+  const fichaEm = modo => () => { BW.telas.ficha.definirModo(modo); openCharacterSheetView(); };
   const ITENS = [
-    { id: 'menu', nome: 'Menu', icone: 'menu', abrir: () => openMenuView() },
-    { id: 'ficha', nome: 'Ficha', icone: 'ficha', abrir: () => openCharacterSheetView() },
-    { id: 'livro', nome: 'Livro', icone: 'livro', capitulos: true },
-    { id: 'compendio', nome: 'Compêndio', icone: 'compendio', capitulos: true, titulo: 'Compêndio & Grimório: raças, classes, monstros, itens, fontes e vantagens' },
-    { id: 'simulador', nome: 'Simular', icone: 'dados', abrir: () => openDiceSimulatorView() },
-    { id: 'tempo', nome: 'Linha do Tempo', icone: 'tempo', titulo: 'Linha do Tempo das campanhas', abrir: () => openTimelineView() },
-    { id: 'treino', nome: 'Treino', icone: 'treino', titulo: 'Treinamento, energia e humor', abrir: () => openTrainingView() }
+    { id: 'jogar', nome: 'Jogar', icone: 'dados', titulo: 'Jogar: barras, ações com Usar, testes e histórico da sessão', abrir: fichaEm('jogar') },
+    { id: 'personagem', nome: 'Personagem', icone: 'ficha', titulo: 'Personagem: a ficha completa para editar e o Treino (entre sessões)', abrir: fichaEm('editar') },
+    { id: 'codex', nome: 'Códex', icone: 'livro', capitulos: true, titulo: 'Códex: Livro de Regras, Compêndio e Grimório' },
+    { id: 'campanha', nome: 'Campanha', icone: 'tempo', titulo: 'Campanha: Quadro de Avisos e Linha do Tempo', abrir: () => openMenuView() }
   ];
+  // Telas de cada medalhão (sub-navegação no topo). A 1ª é a que o medalhão abre.
+  const SUBTELAS = {
+    jogar: [['jogar', 'Jogar', 'dados'], ['simulador', 'Ajustes avançados', 'engrenagem']],
+    personagem: [['ficha', 'Ficha', 'ficha'], ['treino', 'Treino', 'treino']],
+    campanha: [['menu', 'Quadro de Avisos', 'alfinete'], ['tempo', 'Linha do Tempo', 'tempo']]
+  };
+  // Rotas de tela (sem medalhão próprio) → como abrir e qual medalhão acende
+  const ROTAS = {
+    jogar: { medalhao: 'jogar', abrir: fichaEm('jogar') },
+    mesa: { medalhao: 'jogar', abrir: () => openTableModeView() },
+    simulador: { medalhao: 'jogar', abrir: () => openDiceSimulatorView() },
+    ficha: { medalhao: 'personagem', abrir: fichaEm('editar') },
+    treino: { medalhao: 'personagem', abrir: () => openTrainingView() },
+    menu: { medalhao: 'campanha', abrir: () => openMenuView() },
+    tempo: { medalhao: 'campanha', abrir: () => openTimelineView() }
+  };
   const BAIXO = [
     { id: 'gaveta-mestre', nome: 'Mestre', icone: 'mestre', titulo: 'Modo Mestre: senha, edição do livro e exportações' },
     { id: 'gaveta-dados', nome: 'Dados', icone: 'salvar', titulo: 'Backup, carregar JSON e guia de estilo' }
   ];
-  const ROTAS_SEM_MEDALHAO = { mesa: { medalhao: 'ficha', abrir: () => openTableModeView() } };
   const VIEW_PARA_ROTA = { MENU: 'menu', SHEET: 'ficha', SIMULATOR: 'simulador', TABLE: 'mesa', TIMELINE: 'tempo', TRAINING: 'treino', ESTILO: 'estilo' };
 
   function desenharTrilho() {
@@ -53,6 +72,9 @@
     const emblema = document.querySelector('link[rel="icon"]')?.getAttribute('href') || '';
     $('trilho').innerHTML = html`<div class="trilho__marca">${emblema ? html`<img class="trilho__emblema" src="${emblema}" alt="" width="40" height="40">` : ''}<b>BIT'S</b>WORLD</div>
       ${ITENS.map((it, i) => med(it, i))}
+      <button type="button" class="medalhao medalhao--rolar" data-acao="casca.rolar" title="Rolar: abre o Jogar nos testes">
+        <span class="medalhao__disco">${icone('dados')}</span><span class="medalhao__nome">Rolar</span>
+      </button>
       <span class="trilho__sep"></span>
       ${BAIXO.map(it => med(it))}`.toString();
   }
@@ -66,6 +88,7 @@
     g.dataset.modo = modo;
     g.querySelectorAll('[data-gaveta]').forEach(b => { b.hidden = !b.dataset.gaveta.split(' ').includes(modo); });
     $('gaveta-titulo').textContent = NOME_GAVETA[modo] || (modo === 'mestre' ? 'Modo Mestre' : 'Dados & Backup');
+    g.dataset.capitulos = LAYOUTS_DO_MEDALHAO[modo] ? '1' : '';
     if (LAYOUTS_DO_MEDALHAO[modo] && typeof renderSidebar === 'function') renderSidebar();
     g.classList.add('is-aberta');
     $('sidebar-backdrop').classList.add('is-aberta');
@@ -89,17 +112,26 @@
       if (typeof searchQuery !== 'undefined' && searchQuery) return 'livro';
       return 'cap-' + currentSectionId;
     }
+    if (currentView === 'SHEET' && BW.telas.ficha && BW.telas.ficha.modo() === 'jogar') return 'jogar';
     return VIEW_PARA_ROTA[currentView] || '';
   }
   function medalhaoDaRota(rota) {
-    if (ROTAS_SEM_MEDALHAO[rota]) return ROTAS_SEM_MEDALHAO[rota].medalhao;
-    if (!rota.startsWith('cap-')) return rota;
-    const sec = appData.sections.find(s => s.id === rota.slice(4));
-    return MEDALHAO_DO_LAYOUT[S.layoutDoCapitulo(sec)];
+    if (ROTAS[rota]) return ROTAS[rota].medalhao;
+    if (rota.startsWith('cap-')) return 'codex';
+    return rota;
+  }
+  // Sub-navegação do medalhão aceso (Ficha · Treino; Quadro de Avisos · Linha do Tempo; Jogar · Ajustes avançados)
+  function desenharSubnav(rota) {
+    const nav = $('casca-subnav');
+    if (!nav) return;
+    const lista = SUBTELAS[medalhaoDaRota(rota)];
+    nav.hidden = !lista;
+    nav.innerHTML = lista ? lista.map(([id, nome, ic]) => html`<button type="button" class="subnav__item ${id === rota ? 'is-ativo' : ''}" data-acao="casca.ir" data-arg="${id}" ${id === rota ? 'aria-current="page"' : ''}>${icone(ic)} ${nome}</button>`).join('') : '';
   }
   function sincronizarTrilho() {
     const rota = rotaAtual();
-    const aceso = S.gavetaAberta() ? (LAYOUTS_DO_MEDALHAO[S.modoGaveta] ? S.modoGaveta : 'gaveta-' + S.modoGaveta) : medalhaoDaRota(rota);
+    const aceso = S.gavetaAberta() ? (LAYOUTS_DO_MEDALHAO[S.modoGaveta] ? 'codex' : 'gaveta-' + S.modoGaveta) : medalhaoDaRota(rota);
+    desenharSubnav(rota);
     document.querySelectorAll('.medalhao').forEach(b => {
       const on = b.dataset.rota === aceso;
       b.classList.toggle('is-ativo', on);
@@ -124,7 +156,7 @@
   // ---- Janela de atalhos ("?" no topo ou a tecla ?) ----
   // Fica aqui o que antes era o rodapé fixo: teclas, estado do Modo Mestre e versão.
   const ATALHOS = [
-    ['Em qualquer tela', [[['1', '…', '9'], 'Ir para a tela do medalhão'], [['/'], 'Buscar no livro'], [['Ctrl', 'Z'], 'Desfazer (Ficha)'], [['Ctrl', 'Y'], 'Refazer (Ficha)'], [['Esc'], 'Fechar janela, gaveta ou ajuste'], [['?'], 'Abrir esta janela']]],
+    ['Em qualquer tela', [[['1', '…', '4'], 'Jogar, Personagem, Códex, Campanha'], [['/'], 'Buscar no livro'], [['Ctrl', 'Z'], 'Desfazer (Ficha)'], [['Ctrl', 'Y'], 'Refazer (Ficha)'], [['Esc'], 'Fechar janela, gaveta ou ajuste'], [['?'], 'Abrir esta janela']]],
     ['Ficha', [[['Q'], 'Aba anterior'], [['E'], 'Próxima aba']]]
   ];
   S.atalhos = () => {
@@ -162,7 +194,7 @@
     if (LAYOUTS_DO_MEDALHAO[rota]) { abrirPrimeiroCapitulo(rota); return true; }
     if (rota === 'grimorio') { abrirPrimeiroCapitulo('compendio', 'grimorio'); return true; }
     if (rota === 'estilo') { BW.telas.estilo.abrir(); return true; }
-    if (ROTAS_SEM_MEDALHAO[rota]) { ROTAS_SEM_MEDALHAO[rota].abrir(); return true; }
+    if (ROTAS[rota]) { S.fecharGaveta(); ROTAS[rota].abrir(); return true; }
     const it = ITENS.find(i => i.id === rota && i.abrir);
     if (!it) return false;
     it.abrir();
@@ -195,10 +227,14 @@
     it.abrir();
   });
   BW.ui.acao('casca.fecharGaveta', () => S.fecharGaveta());
-  BW.ui.acao('casca.capitulos', () => {
-    const sec = getCurrentSection();
-    S.abrirGaveta(currentView === 'GRIMOIRE' ? MEDALHAO_DO_LAYOUT[S.layoutDoCapitulo(sec)] : 'livro');
+  BW.ui.acao('casca.ir', rota => S.ir(rota));
+  // Celular: "Rolar" abre o Jogar já nos testes
+  BW.ui.acao('casca.rolar', () => {
+    S.ir('jogar');
+    const t = document.querySelector('.jogo-testes');
+    if (t) t.scrollIntoView({ block: 'start' });
   });
+  BW.ui.acao('casca.capitulos', () => S.abrirGaveta('codex'));
   // Botões fixos da gaveta (Mestre, livro, exportar) e do topo do livro
   BW.ui.acao('gaveta.mestre', () => handleGMButtonClick());
   BW.ui.acao('gaveta.novoCapitulo', () => openSectionModal());

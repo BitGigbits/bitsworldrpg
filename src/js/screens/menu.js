@@ -179,8 +179,8 @@
   // ------------------------------------------------------------------ tela
   T.render = () => {
     setHeaderIcon('🏰');
-    $('current-section-title').textContent = "Menu — Bit's World";
-    $('current-section-subtitle').textContent = 'Quadro de avisos, busca rápida e atalhos para todas as telas';
+    $('current-section-title').textContent = 'Campanha — Quadro de Avisos';
+    $('current-section-subtitle').textContent = 'Avisos do Mestre, busca rápida e atalhos para todas as telas';
     $('subcategory-tabs').classList.add('hidden');
     $('header-actions-bar').classList.add('hidden');
     const s = playerSheet;

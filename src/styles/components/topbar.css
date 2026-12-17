@@ -5,6 +5,7 @@
      .topo__titulo       nome da tela
      .topo__sub          subtítulo (só leitor de tela + dica do título)
      .topo__ajuda        botão "?" (janela de atalhos)
+   .subnav               telas do medalhão aceso · __item(.is-ativo)
      .topo__acoes        busca e botões à direita
    .abas                 fileira de abas (subcategorias, abas da ficha)
      .aba / .aba.is-ativa
@@ -48,6 +49,34 @@
 }
 .topo__sub { font-size: var(--t-sm); color: var(--tinta-2); } /* só para leitor de tela; o texto vira a dica do título */
 .topo__ajuda { flex: none; order: 99; }
+
+/* Sub-navegação do medalhão aceso (Ficha · Treino; Quadro de Avisos · Linha do Tempo; Jogar · Ajustes avançados) */
+.subnav { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); }
+.subnav[hidden] { display: none; }
+.subnav__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px var(--e-3);
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--tinta-2);
+  font: 700 var(--t-sm)/1 var(--f-hud);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.subnav__item:hover { color: var(--tinta); background: var(--roxo-800); }
+.subnav__item.is-ativo { background: var(--roxo-700); color: var(--ouro-300); }
+.subnav__item:focus-visible { outline: none; box-shadow: var(--foco); }
+@media (max-width: 760px) {
+  .topo__ident { order: 0; flex: 1 1 0; min-width: 0; }
+  .topo__ajuda { order: 1; }
+  .topo__acoes { order: 2; }
+  .subnav { order: 98; width: 100%; overflow-x: auto; }
+  .subnav__item { flex: 1; justify-content: center; }
+}
 .topo__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); flex: 1 1 320px; max-width: 520px; }
 .topo__acoes .busca { flex: 1; min-width: 120px; }
 .topo__acoes > .btn { flex: none; }
