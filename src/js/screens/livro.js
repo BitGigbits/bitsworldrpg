@@ -207,10 +207,39 @@
     </section>`;
   }
 
+  // Caixas de destaque (item.callouts): exemplo, nota, atenção
+  function destaques(lista) {
+    if (!Array.isArray(lista) || !lista.length) return '';
+    const tipos = BW.core.moldes.DESTAQUES;
+    return html`${lista.map(d => {
+      const tipo = tipos[d.kind] ? d.kind : 'note';
+      return html`<aside class="destaque" data-tipo="${tipo}">
+        <p class="destaque__titulo"><span aria-hidden="true">${tipos[tipo].icone}</span> ${d.title || tipos[tipo].nome}</p>
+        ${d.text ? html`<p class="destaque__texto">${paragrafos(d.text)}</p>` : ''}
+      </aside>`;
+    })}`;
+  }
+
   L.corpoLeitura = (sec, item) => {
     const img = sanitizeImageSrc(item.image);
     const atributos = tabelaAtributos(item.attributesTable, `Atributos base — ${item.title}`);
     const temSub = (item.subraces || []).length > 0;
+    // Molde (core/moldes.js): Raça e Classe mostram a ficha técnica à parte do resto das regras
+    const MO = BW.core.moldes;
+    const moldeId = MO.moldeDoRegistro(item, sec);
+    const def = MO.MOLDES[moldeId];
+    const linhas = def.linhas.length ? MO.lerLinhas(item.stats || '', moldeId) : [];
+    const tecnicas = linhas.filter(l => l.chave);
+    const outras = tecnicas.length ? MO.outras(linhas).trim() : '';
+    const rotuloRegras = def.rotulos.regras || 'Características & Regras';
+    const ficha = tecnicas.length ? html`<section class="janela">
+      <h4 class="janela__titulo">📋 Ficha técnica</h4>
+      <dl class="janela__corpo ficha-tecnica">${tecnicas.map(l => {
+        const corpo = l.texto.slice(l.marca.length);
+        const i = corpo.indexOf(':');
+        return html`<div class="ficha-tecnica__linha"><dt>${corpo.slice(0, i)}</dt><dd>${corpo.slice(i + 1).trim()}</dd></div>`;
+      })}</dl>
+    </section>` : '';
     return html`
       ${img ? html`<figure class="leitura__imagem"><img src="${img}" alt="${item.title}"></figure>` : ''}
       ${item.lore ? html`<section class="leitura__lore">
@@ -218,13 +247,19 @@
         <p>${paragrafos(item.lore)}</p>
       </section>` : ''}
       ${tabelaPropria(item.customTable)}
-      ${item.stats || atributos ? html`<div class="leitura__regras ${atributos ? 'leitura__regras--com-tabela' : ''}">
+      ${ficha ? html`<div class="leitura__regras ${atributos ? 'leitura__regras--com-tabela' : ''}">${ficha}${atributos}</div>
+        ${outras ? html`<section class="janela">
+          <h4 class="janela__titulo">⚙️ ${rotuloRegras}</h4>
+          <div class="janela__corpo leitura__stats">${linhasDeRegra(outras)}</div>
+        </section>` : ''}`
+      : item.stats || atributos ? html`<div class="leitura__regras ${atributos ? 'leitura__regras--com-tabela' : ''}">
         ${item.stats ? html`<section class="janela">
           <h4 class="janela__titulo">⚙️ Características &amp; Regras</h4>
-          <div class="janela__corpo leitura__stats">${linhasDeRegra(item.stats)}</div>
+          <div class="janela__corpo leitura__stats ${moldeId === 'geral' ? 'leitura__stats--texto' : ''}">${linhasDeRegra(item.stats)}</div>
         </section>` : ''}
         ${atributos}
       </div>` : ''}
+      ${destaques(item.callouts)}
       ${poderes(item.skills, item.skillChoiceNote, temSub ? 'Habilidades base (comuns)' : 'Habilidades', 'ouro')}
       ${temSub ? html`<section class="leitura__subracas">
         <h4 class="livro-grupo__titulo"><span aria-hidden="true">🧬</span> Sub-raças &amp; Linhagens <span class="janela__conta">${item.subraces.length}</span></h4>

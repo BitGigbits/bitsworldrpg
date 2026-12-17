@@ -101,3 +101,37 @@
   .efeito { grid-template-columns: minmax(0, 1fr) auto; }
   .efeito__corpo { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* ---- Moldes (core/moldes.js): Geral, Raça, Classe ----
+   .editor__ficha              grade da ficha técnica (campos = linhas do texto de regras)
+   .editor__campo-linha        caixa de uma linha da ficha técnica (cresce se precisar)
+   .editor__regras--leitura    texto de regras do molde Geral, na fonte de leitura
+   .editor__aviso              aviso curto dentro de um campo
+   .editor__extras             botões "＋ bloco" dos blocos fora do molde
+   .editor__curto              campo que não precisa da largura toda
+   .editor-destaque[data-tipo=example|note|warning]  um destaque · __linha __tipo
+   .editor-tabela(__rolagem __cab)  construtor da tabela de regras */
+.editor__ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-3); }
+.editor .editor__campo-linha { min-height: 40px; font: 500 var(--t-sm)/1.45 var(--f-hud); }
+.editor .editor__regras--leitura { font: 400 var(--t-md)/1.7 var(--f-texto); }
+.editor__aviso { padding: var(--e-1) var(--e-2); border-left: 3px solid var(--bonus); background: rgba(0, 0, 0, .2); font: 600 var(--t-xs)/1.4 var(--f-hud); color: var(--tinta-2); }
+.editor__extras { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); padding: var(--e-2) var(--e-3); border: 1px dashed var(--roxo-linha); border-radius: var(--r-2); }
+.editor__curto { max-width: 360px; }
+
+.editor-destaque { display: grid; gap: var(--e-2); padding: var(--e-3); border-left: 4px solid var(--mp); border-radius: var(--r-1); background: var(--roxo-800); }
+.editor-destaque[data-tipo="note"] { border-left-color: var(--ouro-400); }
+.editor-destaque[data-tipo="warning"] { border-left-color: var(--perigo); }
+.editor-destaque__linha { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; gap: var(--e-2); align-items: center; }
+
+.editor-tabela__rolagem { overflow-x: auto; }
+.editor-tabela { border-collapse: separate; border-spacing: var(--e-1); }
+.editor-tabela th, .editor-tabela td { padding: 0; vertical-align: middle; }
+.editor-tabela .entrada { min-width: 120px; }
+.editor-tabela thead .entrada { font-weight: 700; color: var(--ouro-300); }
+.editor-tabela__cab { display: flex; align-items: center; gap: 2px; }
+
+@media (max-width: 760px) {
+  .editor__ficha { grid-template-columns: minmax(0, 1fr); }
+  .editor-destaque__linha { grid-template-columns: minmax(0, 1fr) auto; }
+  .editor-destaque__tipo { grid-column: 1 / -1; }
+}

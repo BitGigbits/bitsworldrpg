@@ -225,6 +225,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         return out;
       });
 
+    const molde = BW.telas.editor.coletar(); // texto de regras, destaques, tabela, molde (screens/editor.js)
     const updatedObj = {
       ...(existing ? JSON.parse(JSON.stringify(existing)) : {}),
       id: itemId || `item-${Date.now()}`,
@@ -238,9 +239,8 @@ window.addEventListener('DOMContentLoaded', async () => {
         ? { imageFocus: normalizeImageFocus(currentEditingImageFocus) } : {}),
       summary: document.getElementById('field-summary').value.trim(),
       lore: document.getElementById('field-lore').value.trim(),
-      stats: document.getElementById('field-stats').value.trim(),
-      skillChoiceNote: document.getElementById('field-skill-choice-note').value.trim(),
-      ...(existing?.customTable ? { customTable: existing.customTable } : {}),
+      stats: molde.stats.trim(),
+      skillChoiceNote: molde.skillChoiceNote.trim(),
       mechanicalData: currentEditingMechData || undefined,
       ...(currentEditingStructuredEntries.length > 0 ? { structuredEntries: currentEditingStructuredEntries } : {}),
       attributesTable: currentEditingAttrTable || [],
@@ -251,6 +251,11 @@ window.addEventListener('DOMContentLoaded', async () => {
     // Enquadramento só vale com imagem (o que veio do registro antigo não pode "voltar" sozinho)
     if (!(currentEditingImageFocus && updatedObj.image)) delete updatedObj.imageFocus;
     if (!currentEditingStructuredEntries.length) delete updatedObj.structuredEntries;
+    // Campos do molde: só existem quando têm conteúdo (registro antigo sem eles continua igual)
+    if (molde.customTable) updatedObj.customTable = molde.customTable; else delete updatedObj.customTable;
+    if (molde.callouts.length) updatedObj.callouts = molde.callouts; else delete updatedObj.callouts;
+    if (molde.template) updatedObj.template = molde.template; else delete updatedObj.template;
+    if (typeof molde.subraceOptional === 'boolean') updatedObj.subraceOptional = molde.subraceOptional; else delete updatedObj.subraceOptional;
 
     if (itemId) {
       const idx = section.items.findIndex(i => i.id === itemId);
@@ -284,6 +289,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     const subtitle = document.getElementById('sec-desc').value.trim();
     const restricted = document.getElementById('sec-restricted').checked;
     const layout = document.getElementById('sec-layout').value;
+    const template = document.getElementById('sec-template').value; // molde dos registros (core/moldes.js)
     const editId = document.getElementById('sec-edit-id').value;
 
     if (editId) {
@@ -291,6 +297,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       if (sec) {
         Object.assign(sec, { title, icon, subtitle, restricted });
         if (layout) sec.layout = layout; else delete sec.layout;
+        if (template) sec.template = template; else delete sec.template;
         saveDataToLocal();
         closeSectionModal();
         renderSidebar();
@@ -302,6 +309,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
     const newSec = { id: `sec-${Date.now()}`, title, icon, subtitle, restricted, items: [] };
     if (layout) newSec.layout = layout;
+    if (template) newSec.template = template;
     appData.sections.push(newSec);
     saveDataToLocal();
     closeSectionModal();

@@ -180,8 +180,12 @@
           </div>
         </div>
 
-        <label class="campo editor__mover"><span class="campo__rotulo">📦 Capítulo deste registro <span class="editor__dica">mude para mover o registro ao salvar</span></span>
-          <select id="field-target-section" class="entrada"></select></label>
+        <div class="editor__grade editor__grade--2 editor__capitulo">
+          <label class="campo editor__mover"><span class="campo__rotulo">📦 Capítulo deste registro <span class="editor__dica">mude para mover ao salvar</span></span>
+            <select id="field-target-section" class="entrada"></select></label>
+          <label class="campo editor__mover"><span class="campo__rotulo">🧩 Molde <span class="editor__dica">quais campos o registro tem</span></span>
+            <select id="field-template" class="entrada" data-acao-mudar="editor.molde"></select></label>
+        </div>
 
         <div class="editor__grade editor__grade--3">
           <label class="campo"><span class="campo__rotulo">Subcategoria (aba, opcional)</span>
@@ -220,36 +224,9 @@
           <textarea id="field-summary" rows="2" required class="entrada entrada--texto bw-no-autosize"></textarea></label>
         <label class="campo"><span class="campo__rotulo">Lore / história / descrição geral</span>
           <textarea id="field-lore" rows="3" class="entrada entrada--texto bw-no-autosize editor__lore"></textarea></label>
-        <label class="campo"><span class="campo__rotulo">Características / regras (uma por linha; "• Nome: texto" ganha destaque)</span>
-          <textarea id="field-stats" rows="4" class="entrada entrada--texto bw-no-autosize editor__regras"></textarea></label>
-
-        <!-- Dados mecânicos do capítulo (Classes, Subclasses, Raças) -->
-        <section id="structured-mechanical-editor" class="janela editor__mecanica hidden"></section>
-
-        <!-- Tabela de atributos (raças) -->
-        <section class="janela">
-          <h4 class="janela__titulo">📊 Tabela de modificadores <span class="janela__dica">a ficha e o Wizard puxam sozinhos</span>
-            <button type="button" class="btn btn--pequeno editor__acao-titulo" data-acao="editor.tabelaBase">＋ Preencher 10 linhas</button></h4>
-          <div id="race-attr-editor-grid" class="janela__corpo editor__grade editor__grade--5"></div>
-        </section>
-
-        <!-- Habilidades -->
-        <section class="janela">
-          <h4 class="janela__titulo">✨ Habilidades base <span class="janela__dica">aparecem nas listas da ficha</span>
-            <button type="button" class="btn btn--pequeno btn--primario editor__acao-titulo" data-acao="editor.habNova">＋ Adicionar habilidade</button></h4>
-          <div class="janela__corpo editor__pilha">
-            <label class="campo"><span class="campo__rotulo">📌 Regra de escolha no nível 1</span>
-              <input type="text" id="field-skill-choice-note" class="entrada" placeholder="Ex: Escolha 1 Habilidade Racial no Nível 1..." /></label>
-            <div id="main-skills-editor-list" class="editor__lista"></div>
-          </div>
-        </section>
-
-        <!-- Sub-raças / linhagens -->
-        <section class="janela editor-sub">
-          <h4 class="janela__titulo">🧬 Sub-raças &amp; linhagens variantes
-            <button type="button" class="btn btn--pequeno editor__acao-titulo" data-acao="editor.srNova">＋ Adicionar sub-raça / variante</button></h4>
-          <div id="subraces-editor-list" class="janela__corpo editor__lista"></div>
-        </section>
+        <!-- Blocos do molde (Geral, Raça, Classe): ficha técnica, regras, destaques, tabela,
+             mecânica, atributos, habilidades e sub-raças — desenhados por js/screens/editor.js -->
+        <div id="editor-molde" class="editor__pilha"></div>
 
         <div class="modal__rodape modal__rodape--solto editor__rodape">
           <button type="button" class="btn" data-acao="editor.fechar">Cancelar</button>
@@ -287,6 +264,13 @@
             <option value="livro">Livro de Regras</option>
             <option value="compendio">Compêndio</option>
             <option value="grimorio">Grimório</option>
+          </select></label>
+        <label class="campo"><span class="campo__rotulo">Molde dos registros <span class="editor__dica">cada registro ainda pode escolher o seu</span></span>
+          <select id="sec-template" class="entrada">
+            <option value="">Automático (Raças → Raça; Classes/Subclasses → Classe; outros → Geral)</option>
+            <option value="geral">Geral (texto e tabelas)</option>
+            <option value="raca">Raça</option>
+            <option value="classe">Classe / Subclasse</option>
           </select></label>
         <label class="marca"><input type="checkbox" id="sec-restricted" /> 🔒 Trancado: só o Modo Mestre vê o conteúdo</label>
         <div class="modal__rodape modal__rodape--solto">

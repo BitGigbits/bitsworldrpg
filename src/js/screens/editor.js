@@ -5,8 +5,15 @@
 // mecânica (efeitos). Os campos fixos (título, imagem, textos) estão no HTML;
 // abrir, salvar e a imagem continuam em grimoire.js / app.js.
 //
-//   BW.telas.editor.desenhar(capId)   redesenha todas as partes
+//   BW.telas.editor.carregar(item|null, capId)  prepara o estado do molde
+//   BW.telas.editor.desenhar(capId)   redesenha os blocos do molde
+//   BW.telas.editor.coletar()         campos do molde para o submit (app.js)
 //   BW.telas.editor.efeitos(caminho, escopo)  formulário de efeitos (HTML)
+//
+// MOLDES (core/moldes.js): Geral, Raça e Classe/Subclasse. Cada um tem a sua
+// lista de blocos; um bloco fora do molde aparece se o registro tiver dado
+// nele (nada some) ou se o Mestre o acrescentar. A mecânica aparece pelo
+// capítulo (Classes, Subclasses, Raças), porque é de lá que as regras leem.
 //
 // O estado é o mesmo de antes (storage.js): currentEditingMechData,
 // currentEditingAttrTable, currentEditingSkills, currentEditingSubraces.
@@ -286,18 +293,248 @@
     </section>`).join(''));
   };
 
+  // ------------------------------------------------------------------ moldes (Geral, Raça, Classe)
+  // Estado do que não tem variável própria em storage.js
+  const MO = BW.core.moldes;
+  const clonar = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+  const est = E.estado = { capId: '', template: '', molde: 'geral', linhas: [], escolha: '', tabela: undefined, destaques: [], subraceOptional: undefined, extras: new Set(), entradas: 0 };
+
+  E.carregar = (item, capId) => {
+    const sec = appData.sections.find(s => s.id === capId);
+    est.capId = capId;
+    est.template = item && MO.MOLDES[item.template] ? item.template : '';
+    est.molde = MO.moldeDoRegistro(item, sec);
+    est.linhas = MO.lerLinhas(item ? item.stats || '' : '', est.molde);
+    est.escolha = item ? item.skillChoiceNote || '' : '';
+    est.tabela = item ? clonar(item.customTable) : undefined;
+    est.destaques = item && Array.isArray(item.callouts) ? clonar(item.callouts) : [];
+    est.subraceOptional = item ? item.subraceOptional : undefined;
+    est.extras = new Set();
+    est.entradas = item && Array.isArray(item.structuredEntries) ? item.structuredEntries.length : 0;
+  };
+
+  // O que o submit (app.js) grava além dos campos fixos
+  E.coletar = () => {
+    const destaques = est.destaques
+      .map(d => ({ ...d, kind: MO.DESTAQUES[d.kind] ? d.kind : 'note', title: String(d.title || '').trim(), text: String(d.text || '').trim() }))
+      .filter(d => d.title || d.text);
+    const t = est.tabela;
+    const tabelaVazia = !t || (!String(t.title || '').trim() && !(t.headers || []).some(h => String(h).trim()) && !(t.rows || []).length);
+    return {
+      stats: MO.juntarLinhas(est.linhas),
+      skillChoiceNote: est.escolha,
+      customTable: tabelaVazia ? undefined : t,
+      callouts: destaques,
+      template: est.template,
+      subraceOptional: est.subraceOptional
+    };
+  };
+
+  const temDado = {
+    destaques: () => est.destaques.length > 0,
+    tabela: () => !!est.tabela,
+    habilidades: () => currentEditingSkills.length > 0 || !!String(est.escolha).trim(),
+    atributos: () => (currentEditingAttrTable || []).length > 0,
+    subracas: () => currentEditingSubraces.length > 0 || typeof est.subraceOptional === 'boolean'
+  };
+  const CAPITULOS_COM_MECANICA = ['classes', 'subclasses', 'racas'];
+
+  function blocosVisiveis() {
+    const def = MO.MOLDES[est.molde];
+    const lista = def.blocos.filter(b => b !== 'ficha' || def.linhas.length);
+    // a mecânica vale pelo capítulo (é de lá que as regras leem), qualquer que seja o molde
+    if (CAPITULOS_COM_MECANICA.includes(est.capId) && !lista.includes('mecanica')) lista.splice(lista.indexOf('regras') + 1, 0, 'mecanica');
+    if (!CAPITULOS_COM_MECANICA.includes(est.capId)) { const i = lista.indexOf('mecanica'); if (i >= 0) lista.splice(i, 1); }
+    // nada some: bloco fora do molde aparece se o registro tem dado nele (ou o Mestre o pediu)
+    MO.EXTRAS.forEach(b => { if (!lista.includes(b) && (temDado[b]() || est.extras.has(b))) lista.push(b); });
+    return lista;
+  }
+
+  const rotulo = b => (MO.MOLDES[est.molde].rotulos || {})[b] || MO.BLOCOS[b].nome;
+
+  const BLOCO = {
+    ficha: () => html`<section class="janela editor__ficha-janela">
+      <h4 class="janela__titulo">📋 ${rotulo('ficha')} <span class="janela__dica">cada campo é uma linha do texto de regras (o Wizard e o Level Up leem daqui)</span></h4>
+      <div class="janela__corpo editor__ficha">
+        ${MO.MOLDES[est.molde].linhas.map(l => html`<label class="campo">
+          <span class="campo__rotulo">${l.rotulo}${l.dica ? html` <span class="editor__dica">${l.dica}</span>` : ''}</span>
+          <textarea class="entrada entrada--texto bw-no-autosize editor__campo-linha" rows="1" placeholder="${l.rotulo}: …" data-acao-digitar="editor.linha" data-arg="${l.chave}">${MO.campo(est.linhas, l.chave)}</textarea>
+        </label>`)}
+      </div>
+    </section>`,
+
+    regras: () => html`<label class="campo">
+      <span class="campo__rotulo">${rotulo('regras')} <span class="editor__dica">uma por linha; "• Nome: texto" ganha destaque na leitura</span></span>
+      ${est.entradas ? html`<span class="editor__aviso">Este registro tem ${est.entradas} entrada(s) estruturada(s), que é o que a ficha lê; este texto aparece no livro.</span>` : ''}
+      <textarea id="field-stats" class="entrada entrada--texto bw-no-autosize editor__regras ${est.molde === 'geral' ? 'editor__regras--leitura' : ''}" rows="${est.molde === 'geral' ? 8 : 4}" data-acao-digitar="editor.outras">${MO.outras(est.linhas)}</textarea>
+    </label>`,
+
+    destaques: () => html`<section class="janela">
+      <h4 class="janela__titulo">💡 ${rotulo('destaques')} <span class="janela__dica">caixas de exemplo, nota ou atenção na leitura</span>
+        <button type="button" class="btn btn--pequeno editor__acao-titulo" data-acao="editor.destaqueNovo">＋ Destaque</button></h4>
+      <div class="janela__corpo editor__lista">
+        ${est.destaques.length ? est.destaques.map((d, i) => html`<div class="editor-destaque" data-tipo="${d.kind}">
+          <div class="editor-destaque__linha">
+            <select class="entrada entrada--mini editor-destaque__tipo" data-acao-mudar="editor.destaque" data-arg="${i}|kind" aria-label="Tipo do destaque">
+              ${Object.entries(MO.DESTAQUES).map(([k, v]) => html`<option value="${k}" ${d.kind === k ? 'selected' : ''}>${v.icone} ${v.nome}</option>`)}
+            </select>
+            <input type="text" class="entrada entrada--mini" value="${d.title || ''}" placeholder="Título (opcional)" data-acao-digitar="editor.destaque" data-arg="${i}|title" aria-label="Título do destaque">
+            <button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="editor.destaqueTirar" data-arg="${i}" aria-label="Remover destaque">✕</button>
+          </div>
+          <textarea class="entrada entrada--texto bw-no-autosize editor__regras--leitura" rows="2" placeholder="Texto do destaque…" data-acao-digitar="editor.destaque" data-arg="${i}|text" aria-label="Texto do destaque">${d.text || ''}</textarea>
+        </div>`) : html`<p class="editor__vazio">Nenhum destaque. Use "＋ Destaque" para um exemplo, nota ou aviso.</p>`}
+      </div>
+    </section>`,
+
+    tabela: () => {
+      const t = est.tabela;
+      return html`<section class="janela">
+        <h4 class="janela__titulo">📐 ${rotulo('tabela')} <span class="janela__dica">aparece na leitura como tabela de consulta</span>
+          ${t ? html`<button type="button" class="btn btn--pequeno btn--perigo editor__acao-titulo" data-acao="editor.tabelaTirar">Remover tabela</button>`
+              : html`<button type="button" class="btn btn--pequeno editor__acao-titulo" data-acao="editor.tabelaNova">＋ Criar tabela</button>`}</h4>
+        <div class="janela__corpo editor__pilha">
+          ${t ? html`
+            <label class="campo"><span class="campo__rotulo">Título da tabela</span>
+              <input type="text" class="entrada" value="${t.title || ''}" data-acao-digitar="editor.tabelaTitulo"></label>
+            <div class="editor-tabela__rolagem"><table class="editor-tabela">
+              <thead><tr>${(t.headers || []).map((h, c) => html`<th><div class="editor-tabela__cab">
+                <input type="text" class="entrada entrada--mini" value="${h}" placeholder="Coluna ${c + 1}" data-acao-digitar="editor.celula" data-arg="h|${c}" aria-label="Cabeçalho da coluna ${c + 1}">
+                <button type="button" class="btn btn--pequeno btn--icone btn--fantasma" data-acao="editor.colunaTirar" data-arg="${c}" title="Remover coluna" aria-label="Remover coluna ${c + 1}">✕</button></div></th>`)}<th></th></tr></thead>
+              <tbody>${(t.rows || []).map((row, r) => html`<tr>${(t.headers || []).map((_, c) => html`<td>
+                <input type="text" class="entrada entrada--mini" value="${row[c] ?? ''}" placeholder="—" data-acao-digitar="editor.celula" data-arg="${r}|${c}" aria-label="Linha ${r + 1}, coluna ${c + 1}"></td>`)}
+                <td><button type="button" class="btn btn--pequeno btn--icone btn--fantasma" data-acao="editor.linhaTirar" data-arg="${r}" title="Remover linha" aria-label="Remover linha ${r + 1}">✕</button></td></tr>`)}</tbody>
+            </table></div>
+            <div class="editor__cabeca">
+              <button type="button" class="btn btn--pequeno" data-acao="editor.linhaNova">＋ Linha</button>
+              <button type="button" class="btn btn--pequeno" data-acao="editor.colunaNova">＋ Coluna</button>
+            </div>` : html`<p class="editor__vazio">Sem tabela.</p>`}
+        </div>
+      </section>`;
+    },
+
+    mecanica: () => html`<section id="structured-mechanical-editor" class="janela editor__mecanica hidden"></section>`,
+
+    atributos: () => html`<section class="janela">
+      <h4 class="janela__titulo">📊 ${rotulo('atributos')} <span class="janela__dica">a ficha e o Wizard puxam sozinhos</span>
+        <button type="button" class="btn btn--pequeno editor__acao-titulo" data-acao="editor.tabelaBase">＋ Preencher 10 linhas</button></h4>
+      <div id="race-attr-editor-grid" class="janela__corpo editor__grade editor__grade--5"></div>
+    </section>`,
+
+    habilidades: () => html`<section class="janela">
+      <h4 class="janela__titulo">✨ ${rotulo('habilidades')} <span class="janela__dica">aparecem nas listas da ficha</span>
+        <button type="button" class="btn btn--pequeno btn--primario editor__acao-titulo" data-acao="editor.habNova">＋ Adicionar habilidade</button></h4>
+      <div class="janela__corpo editor__pilha">
+        <label class="campo"><span class="campo__rotulo">📌 Regra de escolha no nível 1</span>
+          <input type="text" id="field-skill-choice-note" class="entrada" value="${est.escolha}" placeholder="Ex: Escolha 1 Habilidade Racial no Nível 1..." data-acao-digitar="editor.escolha"></label>
+        <div id="main-skills-editor-list" class="editor__lista"></div>
+      </div>
+    </section>`,
+
+    subracas: () => html`<section class="janela editor-sub">
+      <h4 class="janela__titulo">🧬 ${rotulo('subracas')}
+        <button type="button" class="btn btn--pequeno editor__acao-titulo" data-acao="editor.srNova">＋ Adicionar sub-raça / variante</button></h4>
+      <div class="janela__corpo editor__pilha">
+        <label class="campo editor__curto"><span class="campo__rotulo">Escolher sub-raça na criação</span>
+          <select class="entrada" data-acao-mudar="editor.srOpcional">
+            <option value="" ${typeof est.subraceOptional !== 'boolean' ? 'selected' : ''}>Automático (pelo texto da raça)</option>
+            <option value="nao" ${est.subraceOptional === false ? 'selected' : ''}>Obrigatória</option>
+            <option value="sim" ${est.subraceOptional === true ? 'selected' : ''}>Opcional</option>
+          </select></label>
+        <div id="subraces-editor-list" class="editor__lista"></div>
+      </div>
+    </section>`
+  };
+
+  function seletorMolde() {
+    const sel = $('field-template');
+    if (!sel) return;
+    const sec = appData.sections.find(s => s.id === est.capId);
+    const auto = MO.MOLDES[MO.moldeDoCapitulo(sec)].nome;
+    sel.innerHTML = String(html`<option value="" ${!est.template ? 'selected' : ''}>Automático (${auto})</option>
+      ${Object.values(MO.MOLDES).map(m => html`<option value="${m.id}" ${est.template === m.id ? 'selected' : ''}>${m.nome}</option>`)}`);
+    sel.title = MO.MOLDES[est.molde].descricao;
+  }
+
   E.desenhar = capId => {
+    if (capId) est.capId = capId;
     ensureFxAdvantageDatalist();
-    E.mecanica(capId);
-    E.atributos();
-    E.habilidades();
-    E.subracas();
+    seletorMolde();
+    const caixa = $('editor-molde');
+    if (!caixa) return;
+    const lista = blocosVisiveis();
+    const faltam = MO.EXTRAS.filter(b => !lista.includes(b));
+    caixa.dataset.molde = est.molde;
+    caixa.innerHTML = String(html`${lista.map(b => BLOCO[b]())}
+      ${faltam.length ? html`<div class="editor__extras">
+        <span class="editor__dica">Acrescentar bloco:</span>
+        ${faltam.map(b => html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="editor.bloco" data-arg="${b}">＋ ${MO.BLOCOS[b].nome}</button>`)}
+      </div>` : ''}`);
+    if (lista.includes('mecanica')) E.mecanica(est.capId);
+    if (lista.includes('atributos')) E.atributos();
+    if (lista.includes('habilidades')) E.habilidades();
+    if (lista.includes('subracas')) E.subracas();
   };
 
   // ------------------------------------------------------------------ ações
   const A = BW.ui.acao;
   const partes = arg => String(arg).split('|');
   const num = v => Number(v) || 0;
+
+  // Molde e blocos
+  A('editor.molde', (_, el) => {
+    const texto = MO.juntarLinhas(est.linhas);
+    est.template = MO.MOLDES[el.value] ? el.value : '';
+    est.molde = MO.moldeDoRegistro({ template: est.template }, appData.sections.find(s => s.id === est.capId));
+    est.linhas = MO.lerLinhas(texto, est.molde); // o texto não muda; só a divisão em campos
+    E.desenhar();
+  });
+  A('editor.bloco', b => { est.extras.add(b); if (b === 'tabela' && !est.tabela) est.tabela = { title: '', headers: ['', ''], rows: [['', '']] }; E.desenhar(); });
+  // Campo da ficha técnica: regrava só a sua linha do texto de regras
+  A('editor.linha', (chave, el) => MO.gravarCampo(est.linhas, est.molde, chave, el.value));
+  A('editor.outras', (_, el) => MO.gravarOutras(est.linhas, el.value));
+  A('editor.escolha', (_, el) => { est.escolha = el.value; });
+
+  // Destaques
+  A('editor.destaqueNovo', () => { est.destaques.push({ kind: 'example', title: '', text: '' }); est.extras.add('destaques'); E.desenhar(); });
+  A('editor.destaqueTirar', i => { est.destaques.splice(Number(i), 1); E.desenhar(); });
+  A('editor.destaque', (arg, el) => {
+    const [i, prop] = partes(arg);
+    const d = est.destaques[Number(i)];
+    if (!d) return;
+    d[prop] = el.value;
+    if (prop === 'kind') el.closest('.editor-destaque').dataset.tipo = el.value;
+  });
+
+  // Tabela de regras
+  A('editor.tabelaNova', () => { est.tabela = { title: '', headers: ['', ''], rows: [['', '']] }; est.extras.add('tabela'); E.desenhar(); });
+  A('editor.tabelaTirar', () => { est.tabela = undefined; E.desenhar(); });
+  A('editor.tabelaTitulo', (_, el) => { if (est.tabela) est.tabela.title = el.value; });
+  A('editor.celula', (arg, el) => {
+    const [r, c] = partes(arg);
+    const t = est.tabela;
+    if (!t) return;
+    if (r === 'h') t.headers[Number(c)] = el.value;
+    else if (t.rows[Number(r)]) t.rows[Number(r)][Number(c)] = el.value;
+  });
+  A('editor.linhaNova', () => { const t = est.tabela; if (!t) return; t.rows.push((t.headers || []).map(() => '')); E.desenhar(); });
+  A('editor.linhaTirar', r => { if (est.tabela) { est.tabela.rows.splice(Number(r), 1); E.desenhar(); } });
+  A('editor.colunaNova', () => {
+    const t = est.tabela;
+    if (!t) return;
+    t.headers = [...(t.headers || []), ''];
+    t.rows = (t.rows || []).map(row => [...row, '']);
+    E.desenhar();
+  });
+  A('editor.colunaTirar', c => {
+    const t = est.tabela;
+    if (!t) return;
+    t.headers.splice(Number(c), 1);
+    t.rows.forEach(row => row.splice(Number(c), 1));
+    E.desenhar();
+  });
+
+  // Sub-raça na criação: automático / obrigatória / opcional
+  A('editor.srOpcional', (_, el) => { est.subraceOptional = el.value === 'sim' ? true : el.value === 'nao' ? false : undefined; });
 
   // Janela e imagem do registro
   A('editor.fechar', () => closeEditorModal());

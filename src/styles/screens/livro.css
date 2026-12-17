@@ -176,3 +176,25 @@
   .poder { grid-template-columns: 40px minmax(0, 1fr); padding: var(--e-2); }
   .poder__icone { width: 40px; height: 40px; }
 }
+
+/* ---- Moldes na leitura ----
+   .ficha-tecnica(__linha)     ficha técnica de Raça e Classe (dt = rótulo, dd = valor)
+   .leitura__stats--texto      texto de regras do molde Geral (fonte de leitura maior)
+   .destaque[data-tipo=example|note|warning]  caixa de destaque · __titulo __texto */
+.ficha-tecnica { display: grid; gap: 0; margin: 0; padding: 0; }
+.ficha-tecnica__linha { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr); gap: var(--e-3); padding: var(--e-2) var(--e-4); border-bottom: 1px solid var(--roxo-700); }
+.ficha-tecnica__linha:nth-child(even) { background: rgba(0, 0, 0, .16); }
+.ficha-tecnica__linha:last-child { border-bottom: 0; }
+.ficha-tecnica dt { font: 700 var(--t-sm)/1.4 var(--f-hud); color: var(--bonus); }
+.ficha-tecnica dd { margin: 0; font: 400 var(--t-sm)/1.6 var(--f-texto); color: var(--tinta); }
+.leitura__stats--texto { font-size: var(--t-md); line-height: 1.75; }
+
+.destaque { padding: var(--e-3) var(--e-4); border: 1px solid var(--mp); border-left-width: 5px; border-radius: var(--r-2); background: rgba(80, 140, 255, .08); }
+.destaque[data-tipo="note"] { border-color: var(--ouro-500); background: rgba(255, 213, 79, .07); }
+.destaque[data-tipo="warning"] { border-color: var(--perigo); background: rgba(255, 77, 94, .08); }
+.destaque__titulo { margin: 0 0 var(--e-1); font: 700 var(--t-sm)/1.3 var(--f-hud); color: var(--ouro-300); text-transform: uppercase; letter-spacing: .04em; }
+.destaque__texto { margin: 0; font: 400 var(--t-md)/1.7 var(--f-texto); color: var(--tinta); }
+
+@media (max-width: 760px) {
+  .ficha-tecnica__linha { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}

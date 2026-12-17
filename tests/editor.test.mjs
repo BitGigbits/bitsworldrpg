@@ -118,6 +118,74 @@ check('Cancelar não salva (rascunho e remoção descartados)', await ev(`(() =>
 await ev(`openEditorModal('racas')`); await sleep(150);
 check('registro novo de raça já vem com as 10 linhas da tabela', await ev(`currentEditingAttrTable.length === 10 && currentEditingAttrTable[0].bonus === '+2' && document.querySelectorAll('#race-attr-editor-grid input').length === 10`));
 await ev(`closeEditorModal(); openEditorModal('introducao')`); await sleep(150);
-check('capítulo sem dados mecânicos esconde o bloco e a mecânica das habilidades', await ev(`(() => { currentEditingSkills.push({ name: 'x', rank: 'E', type: 'H', icon: '', desc: '' }); BW.telas.editor.habilidades(); const ok = document.getElementById('structured-mechanical-editor').classList.contains('hidden') && !document.querySelector('#main-skills-editor-list .editor__efeitos'); closeEditorModal(); return ok; })()`));
+check('capítulo Geral: sem mecânica; habilidade acrescentada aparece sem efeitos', await ev(`(() => { const semMec = !document.getElementById('structured-mechanical-editor'); currentEditingSkills.push({ name: 'x', rank: 'E', type: 'H', icon: '', desc: '' }); BW.telas.editor.desenhar(); const ok = semMec && !!document.querySelector('#main-skills-editor-list .editor-hab') && !document.querySelector('#main-skills-editor-list .editor__efeitos'); closeEditorModal(); return ok; })()`));
+
+// 5) Moldes (core/moldes.js)
+check('molde pelo capítulo: Raças → raça, Classes/Subclasses → classe, outros → geral', await ev(`(() => { const M = BW.core.moldes; const s = id => appData.sections.find(x => x.id === id); return M.moldeDoRegistro({}, s('racas')) === 'raca' && M.moldeDoRegistro({}, s('subclasses')) === 'classe' && M.moldeDoRegistro({}, s('combate')) === 'geral' && M.moldeDoRegistro({ template: 'geral' }, s('classes')) === 'geral' && M.moldeDoCapitulo({ id: 'x', template: 'raca' }) === 'raca'; })()`));
+check('linhas: campo regrava só a sua linha; outras voltam no lugar; nada muda sem mexer', await ev(`(() => {
+  const M = BW.core.moldes;
+  const txt = '• Crescimento: 1d12 HP\\n• Algo livre: x\\n• Maestrias: 2\\nTexto solto';
+  const L = M.lerLinhas(txt, 'classe');
+  const ok0 = M.juntarLinhas(L) === txt && M.campo(L, 'crescimento') === 'Crescimento: 1d12 HP' && M.outras(L) === '• Algo livre: x\\nTexto solto';
+  M.gravarCampo(L, 'classe', 'crescimento', 'Crescimento: 1d10 HP');
+  M.gravarCampo(L, 'classe', 'requisitos', 'INT 9');
+  M.gravarCampo(L, 'classe', 'maestrias', '');
+  // a linha nova entra logo depois da última da ficha técnica (aqui, onde estava Maestrias)
+  const ok1 = M.juntarLinhas(L) === '• Crescimento: 1d10 HP\\n• Algo livre: x\\n• Pré-requisitos: INT 9\\nTexto solto';
+  M.gravarOutras(L, '• Algo livre: y');
+  return ok0 && ok1 && M.juntarLinhas(L) === '• Crescimento: 1d10 HP\\n• Algo livre: y\\n• Pré-requisitos: INT 9';
+})()`));
+
+const sub = await ev(`(() => { const it = appData.sections.find(s => s.id === 'subclasses').items.find(i => /Pré-requisitos/.test(i.stats || '')); openEditorModal('subclasses', it.id); return { id: it.id, stats: it.stats }; })()`);
+await sleep(150);
+const fichaTela = await ev(`({ molde: document.getElementById('editor-molde').dataset.molde, campos: document.querySelectorAll('[data-acao-digitar="editor.linha"]').length, req: document.querySelector('[data-acao-digitar="editor.linha"][data-arg="requisitos"]').value, regras: document.getElementById('field-stats').value })`);
+check('classe: ficha técnica com os campos e as linhas reconhecidas fora do texto', fichaTela.molde === 'classe' && fichaTela.campos === 12 && fichaTela.req.startsWith('Pré-requisitos:') && !fichaTela.regras.includes('Pré-requisitos'), fichaTela);
+await ev(mexe('[data-acao-digitar="editor.linha"][data-arg="requisitos"]', 'ter INT 12'));
+await ev(`document.getElementById('item-editor-form').requestSubmit()`); await sleep(150);
+const subSalvo = await ev(`appData.sections.find(s => s.id === 'subclasses').items.find(i => i.id === '${sub.id}').stats`);
+const outrasIguais = (s) => s.split('\n').filter(l => !/Pré-requisitos/.test(l)).join('\n');
+check('campo da ficha técnica grava a linha com o rótulo e mantém o resto do texto', subSalvo.includes('• Pré-requisitos: ter INT 12') && outrasIguais(subSalvo) === outrasIguais(sub.stats), subSalvo);
+
+// Geral: destaques e tabela
+const ger = await ev(`(() => { const it = appData.sections.find(s => s.id === 'combate').items[0]; openEditorModal('combate', it.id); return { id: it.id, stats: it.stats }; })()`);
+await sleep(150);
+const blocosGeral = await ev(`({ molde: document.getElementById('editor-molde').dataset.molde, ficha: !!document.querySelector('[data-acao-digitar="editor.linha"]'), regrasLeitura: document.getElementById('field-stats').classList.contains('editor__regras--leitura'), extras: [...document.querySelectorAll('[data-acao="editor.bloco"]')].map(b => b.dataset.arg) })`);
+check('geral: sem ficha técnica, texto na fonte de leitura e blocos extras para acrescentar', blocosGeral.molde === 'geral' && !blocosGeral.ficha && blocosGeral.regrasLeitura && blocosGeral.extras.includes('habilidades') && !blocosGeral.extras.includes('destaques'), blocosGeral);
+await ev(`document.querySelector('[data-acao="editor.destaqueNovo"]').click()`); await sleep(80);
+await ev(mexe('[data-acao-digitar="editor.destaque"][data-arg="0|title"]', 'Exemplo de ataque'));
+await ev(mexe('[data-acao-digitar="editor.destaque"][data-arg="0|text"]', 'Rola 3d6 + FOR.'));
+await ev(`document.querySelector('[data-acao="editor.tabelaNova"]').click()`); await sleep(80);
+await ev(`document.querySelector('[data-acao="editor.colunaNova"]').click()`); await sleep(80);
+await ev(`document.querySelector('[data-acao="editor.linhaNova"]').click()`); await sleep(80);
+await ev(mexe('[data-acao-digitar="editor.tabelaTitulo"]', 'Dificuldades'));
+await ev(mexe('[data-acao-digitar="editor.celula"][data-arg="h|0"]', 'Tarefa'));
+await ev(mexe('[data-acao-digitar="editor.celula"][data-arg="1|2"]', '15'));
+await ev(`document.querySelector('[data-acao="editor.linhaTirar"][data-arg="0"]').click()`); await sleep(80);
+await ev(`document.getElementById('item-editor-form').requestSubmit()`); await sleep(150);
+const gSalvo = await ev(`(() => { const it = appData.sections.find(s => s.id === 'combate').items.find(i => i.id === '${ger.id}'); return { callouts: it.callouts, tabela: it.customTable, stats: it.stats, template: 'template' in it }; })()`);
+check('geral: destaque e tabela salvos; texto e molde intactos', JSON.stringify(gSalvo.callouts) === JSON.stringify([{ kind: 'example', title: 'Exemplo de ataque', text: 'Rola 3d6 + FOR.' }]) && gSalvo.tabela.title === 'Dificuldades' && gSalvo.tabela.headers.length === 3 && gSalvo.tabela.headers[0] === 'Tarefa' && gSalvo.tabela.rows.length === 1 && gSalvo.tabela.rows[0][2] === '15' && gSalvo.stats === ger.stats && !gSalvo.template, gSalvo);
+await ev(`openDetailModal('combate', '${ger.id}')`); await sleep(150);
+check('leitura mostra o destaque e a tabela', await ev(`!!document.querySelector('#modal-body .destaque[data-tipo="example"]') && document.querySelector('#modal-body .tabela-livro--centro').textContent.includes('Tarefa')`));
+await ev(`closeDetailModal()`);
+
+// Troca de molde no registro: texto igual; "Automático" tira a marca
+await ev(`openEditorModal('classes', appData.sections.find(s => s.id === 'classes').items[0].id)`); await sleep(150);
+const antesClasse = await ev(`JSON.stringify(appData.sections.find(s => s.id === 'classes').items[0])`);
+await ev(mexe('#field-template', 'geral', 'change')); await sleep(80);
+const trocado = await ev(`({ molde: document.getElementById('editor-molde').dataset.molde, mec: !!document.getElementById('structured-mechanical-editor'), hab: !!document.getElementById('main-skills-editor-list') })`);
+check('molde Geral numa classe: mecânica e habilidades continuam (as regras leem delas)', trocado.molde === 'geral' && trocado.mec && trocado.hab, trocado);
+await ev(`document.getElementById('item-editor-form').requestSubmit()`); await sleep(150);
+const comMolde = await ev(`appData.sections.find(s => s.id === 'classes').items[0]`);
+await ev(`openEditorModal('classes', appData.sections.find(s => s.id === 'classes').items[0].id)`); await sleep(100);
+await ev(mexe('#field-template', '', 'change')); await sleep(80);
+await ev(`document.getElementById('item-editor-form').requestSubmit()`); await sleep(150);
+check('trocar o molde não muda o texto; voltar ao automático devolve o registro igual', comMolde.template === 'geral' && JSON.stringify({ ...comMolde, template: undefined }) === JSON.stringify({ ...JSON.parse(antesClasse), template: undefined }) && await ev(`JSON.stringify(appData.sections.find(s => s.id === 'classes').items[0])`) === antesClasse);
+
+// Molde padrão do capítulo
+await ev(`openSectionModal('combate')`); await sleep(80);
+await ev(`document.getElementById('sec-template').value = 'classe'; document.getElementById('new-section-form').requestSubmit()`); await sleep(150);
+await ev(`openEditorModal('combate', appData.sections.find(s => s.id === 'combate').items[1].id)`); await sleep(100);
+check('molde do capítulo vale para os registros dele', await ev(`appData.sections.find(s => s.id === 'combate').template === 'classe' && document.getElementById('editor-molde').dataset.molde === 'classe'`));
+await ev(`closeEditorModal()`);
 
 await app.finish();

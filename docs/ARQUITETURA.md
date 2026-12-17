@@ -57,6 +57,10 @@ tests/                  testes (navegador sem janela) e a foto das regras
 - **Mexer na ficha impressa:** `js/screens/ficha-impressa.js` gera o documento A4 inteiro (CSS próprio, tema claro). `buildPrintableSheetHTML` continua existindo porque a Sala do Mestre usa.
 - **Mexer no Livro (Livro, Compêndio, Grimório):** `js/screens/livro.js` desenha os cartões (`.verbete`), as abas de subcategoria, a busca e a janela de leitura. `renderMainContent()` e `openDetailModal()` continuam existindo e só repassam para lá. A Linha do Tempo também usa a janela de leitura (`#detail-modal`).
 - **Mexer no editor do Mestre:** os campos fixos estão em `src/index.html` (`#editor-modal`); abrir e salvar continuam em `grimoire.js` (`openEditorModal`) e `app.js` (submit do formulário). As partes que mudam (dados mecânicos, afinidades, tabela, habilidades, sub-raças e efeitos) são de `js/screens/editor.js`. Cada campo aponta para o dado por um caminho curto no `data-arg`: `m` (mecânica da raça), `h:i` (habilidade i), `r:i` (sub-raça i), `s:i:j` (habilidade j da sub-raça i). Desenhar não cria `mechanics` vazio.
+- **Moldes dos registros (Geral, Raça, Classe/Subclasse):** os esquemas estão em `js/core/moldes.js` (`MOLDES`: blocos em ordem, rótulos e as linhas da ficha técnica). Qual molde vale: `item.template` → `capítulo.template` (janela do capítulo) → Raças = Raça, Classes/Subclasses = Classe → Geral.
+  - A **ficha técnica** (Pré-requisitos, Crescimento, Deslocamento…) é uma vista sobre as linhas de `item.stats`: o Wizard, o Level Up e o catálogo leem esse texto, então cada campo regrava só a sua linha e o formato salvo não muda. Para um campo novo, acrescente `L(chave, rótulo, regex)` na lista `linhas` do molde.
+  - Campos novos, só presentes quando têm conteúdo: `callouts` (destaques: `{ kind: example|note|warning, title, text }`), `customTable` (agora editável), `template`; `subraceOptional` ganhou campo.
+  - Um bloco fora do molde aparece se o registro tiver dado nele (nada some) ou se o Mestre o acrescentar. A mecânica aparece pelo capítulo (Classes, Subclasses, Raças), porque é de lá que as regras leem.
 - **Janelas:** use o padrão `.modal` (`components/modal.css`). Ela aparece tirando `.hidden`; não ponha a classe `flex` nela.
 - **Lista com busca** (escolher efeito, item, vantagem…): `BW.ui.seletor.html(id, opcoes, aoEscolher, { dica })` em `js/ui/seletor.js`. O nome antigo `renderSearchPicker` repassa para lá.
 - **Mudar onde um capítulo aparece** (Livro, Compêndio ou Grimório): no Modo Mestre, edite o capítulo e use o campo "Aparece em". Sem escolha, vale o mapa em `js/shell/shell.js` (`LAYOUT_PADRAO`).
@@ -73,7 +77,7 @@ As chaves do `localStorage` não mudaram (`bits_world_rpg_custom_v44`, `bits_wor
 | F1 | Tokens, componentes, fontes, casca nova, rotas, guia de estilo; Compêndio e Grimório num medalhão só; Modo Mesa só dentro da Ficha | feita |
 | F2 | Ficha nova: barra de ferramentas, cabeça de status (retrato, nível, EXP, defesas), vitais, atributos, tabela de afinidades sempre aberta, 8 abas com Q/E, Identidade, Combate, História; ficha A4 cheia e em branco | feita |
 | F2b | Perícias, Habilidades, Slots, Inventário, Progressão, Ataques e galeria da História no visual novo; Modo Mesa novo; fórmulas da ficha em `BW.core` (foto das regras ampliada) | feita |
-| F3 | Livro, Compêndio, Grimório (cartões, busca, leitura), janelas do Mestre (senha, capítulo, confirmar, mover), editor do Mestre e seletor com busca como componente | feita |
+| F3 | Livro, Compêndio, Grimório (cartões, busca, leitura), janelas do Mestre (senha, capítulo, confirmar, mover), editor do Mestre, seletor com busca como componente; moldes Geral / Raça / Classe no editor e na leitura | feita |
 | F4 | Wizard e Gerador | próxima |
 | F5 | Simulador e Roll20 (inclui o bloco "Efeitos & Condições", que a Ficha e o Simulador dividem) | |
 | F6 | Linha do tempo, Treino, Menu; remoção do CSS e do JS antigos (menos o que o Multiplayer ainda usa) | |

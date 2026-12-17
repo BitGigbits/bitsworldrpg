@@ -29,6 +29,7 @@ const jsOrder = [
   // ---- v1.0: base nova (BW.*) ----
   'ui/bw.js',           // cria o objeto BW
   'core/ficha.js',      // regras puras da ficha (BW.core)
+  'core/moldes.js',     // moldes dos registros do livro (Geral, Raça, Classe)
   'ui/html.js',         // html`` com escape
   'ui/actions.js',      // cliques por data-acao
   'ui/icons.js',        // ícones da interface

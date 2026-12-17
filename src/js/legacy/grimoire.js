@@ -363,8 +363,6 @@ function openEditorModal(sectionId, itemId = null) {
     document.getElementById('field-image-url').value = item.image || '';
     document.getElementById('field-summary').value = item.summary || '';
     document.getElementById('field-lore').value = item.lore || '';
-    document.getElementById('field-stats').value = item.stats || '';
-    document.getElementById('field-skill-choice-note').value = item.skillChoiceNote || '';
     currentEditingAttrTable = item.attributesTable ? JSON.parse(JSON.stringify(item.attributesTable)) : [];
     currentEditingMechData = item.mechanicalData ? JSON.parse(JSON.stringify(item.mechanicalData)) : null;
     currentEditingStructuredEntries = item.structuredEntries ? JSON.parse(JSON.stringify(item.structuredEntries)) : [];
@@ -390,6 +388,7 @@ function openEditorModal(sectionId, itemId = null) {
       skills: getNormalizedSubraceSkills(sr).map(cloneSkill)
     }));
 
+    BW.telas.editor.carregar(item, sectionId); // molde, ficha técnica, destaques, tabela
     BW.telas.editor.desenhar(sectionId);
     previewEditorImage(item.image || '');
   } else {
@@ -399,7 +398,6 @@ function openEditorModal(sectionId, itemId = null) {
     document.getElementById('edit-item-id').value = '';
     document.getElementById('field-icon').value = section.icon || '📜';
     document.getElementById('field-category').value = currentSubcategory !== 'ALL' ? currentSubcategory : '';
-    document.getElementById('field-skill-choice-note').value = '';
     populateSectionSelect('field-target-section', sectionId);
     currentEditingImageFocus = null;
     currentEditingMechData = null;
@@ -407,6 +405,7 @@ function openEditorModal(sectionId, itemId = null) {
     currentEditingAttrTable = sectionId === 'racas' ? BW.telas.editor.tabelaRacaPadrao() : [];
     currentEditingSkills = [];
     currentEditingSubraces = [];
+    BW.telas.editor.carregar(null, sectionId);
     BW.telas.editor.desenhar(sectionId);
     clearEditorImage();
   }
@@ -500,6 +499,7 @@ function openSectionModal(editSectionId = null) {
   document.getElementById('sec-desc').value = sec ? (sec.subtitle || '') : '';
   document.getElementById('sec-restricted').checked = sec ? !!sec.restricted : false;
   document.getElementById('sec-layout').value = sec && sec.layout ? sec.layout : '';
+  document.getElementById('sec-template').value = sec && sec.template ? sec.template : '';
   document.getElementById('section-modal-title').textContent = sec ? `✏️ Editar Capítulo: ${sec.title}` : '✦ Novo Capítulo do Grimório';
   document.getElementById('section-modal-submit').textContent = sec ? '💾 Salvar Capítulo' : 'Criar Capítulo';
   refreshIconFieldPreview('sec-icon', 'sec-icon-preview', '✨');
