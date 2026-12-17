@@ -21,7 +21,6 @@
 .bg-amber-950{background-color:rgb(69 26 3)}
 .bg-amber-950\/40{background-color:rgb(69 26 3 / 0.4)}
 .bg-amber-950\/60{background-color:rgb(69 26 3 / 0.6)}
-.bg-blue-950\/60{background-color:rgb(23 37 84 / 0.6)}
 .bg-cyan-400{background-color:rgb(34 211 238)}
 .bg-cyan-950\/30{background-color:rgb(8 51 68 / 0.3)}
 .bg-cyan-950\/35{background-color:rgb(8 51 68 / 0.35)}
@@ -29,7 +28,6 @@
 .bg-emerald-900{background-color:rgb(6 78 59)}
 .bg-emerald-950\/30{background-color:rgb(2 44 34 / 0.3)}
 .bg-emerald-950\/40{background-color:rgb(2 44 34 / 0.4)}
-.bg-emerald-950\/60{background-color:rgb(2 44 34 / 0.6)}
 .bg-emerald-950\/70{background-color:rgb(2 44 34 / 0.7)}
 .bg-grimoire-950\/40{background-color:rgb(20 10 38 / 0.4)}
 .bg-indigo-950{background-color:rgb(30 27 75)}
@@ -44,7 +42,6 @@
 .border-cyan-400{border-color:rgb(34 211 238)}
 .border-cyan-500{border-color:rgb(6 182 212)}
 .border-cyan-600\/50{border-color:rgb(8 145 178 / 0.5)}
-.border-emerald-500\/50{border-color:rgb(16 185 129 / 0.5)}
 .border-emerald-500\/60{border-color:rgb(16 185 129 / 0.6)}
 .border-emerald-600\/50{border-color:rgb(5 150 105 / 0.5)}
 .border-indigo-500{border-color:rgb(99 102 241)}
@@ -53,14 +50,12 @@
 .border-rose-500{border-color:rgb(244 63 94)}
 .border-rose-500\/70{border-color:rgb(244 63 94 / 0.7)}
 .border-rose-600{border-color:rgb(225 29 72)}
-.border-sky-500\/50{border-color:rgb(14 165 233 / 0.5)}
 .border-slate-600{border-color:rgb(71 85 105)}
 .cursor-help{cursor:help}
 .hover\:bg-emerald-600:hover{background-color:rgb(5 150 105)}
 .hover\:bg-emerald-800:hover{background-color:rgb(6 95 70)}
 .hover\:bg-rose-900:hover{background-color:rgb(136 19 55)}
 .hover\:bg-slate-800:hover{background-color:rgb(42 22 80)}
-.hover\:text-amber-300:hover{color:rgb(252 211 77)}
 .hover\:underline:hover{text-decoration-line:underline}
 .items-end{align-items:flex-end}
 @media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}}
@@ -81,20 +76,17 @@
 .p-6{padding:1.5rem}
 .p-8{padding:2rem}
 .pr-1{padding-right:0.25rem}
-.py-10{padding-top:2.5rem;padding-bottom:2.5rem}
 .py-4{padding-top:1rem;padding-bottom:1rem}
 .py-6{padding-top:1.5rem;padding-bottom:1.5rem}
 @media (min-width: 640px){.sm\:p-4{padding:1rem}}
 @media (min-width: 640px){.sm\:text-\[17px\]{font-size:17px}}
 .text-2xl{font-size:1.5rem;line-height:2rem}
-.text-4xl{font-size:2.25rem;line-height:2.5rem}
 .text-\[10px\]{font-size:10px}
 .text-\[11px\]{font-size:11px}
 .text-\[12px\]{font-size:12px}
 .text-\[9px\]{font-size:9px}
 .text-amber-100{color:rgb(254 243 199)}
 .text-cyan-100{color:rgb(207 250 254)}
-.text-cyan-200\/80{color:rgb(165 243 252 / 0.8)}
 .text-indigo-200{color:rgb(199 210 254)}
 .text-right{text-align:right}
 .text-rose-500{color:rgb(244 63 94)}
@@ -102,7 +94,6 @@
 .w-14{width:3.5rem}
 .w-20{width:5rem}
 .w-24{width:6rem}
-.w-40{width:10rem}
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: #140a26; }
 ::-webkit-scrollbar-thumb { background: #223861; border: 1px solid #35548c; border-radius: 3px; }
@@ -2439,6 +2430,59 @@ button.cristais__item:hover { opacity: .9; }
   .gaveta { left: 0; bottom: 78px; width: min(var(--drawer-w), 100vw); transform: translateX(-100%); }
 }
 
+/* === styles/components/efeitos.css === */
+/* =========================================================================
+   EFEITOS & CONDIÇÕES (js/ui/efeitos.js) — Ficha, Simulador e Modo Mesa
+   .efeitos                 bloco da Ficha
+     __topo __titulo __acoes   título, "−1 rodada" e "📖"
+     __lista                selos dos efeitos ativos · __vazio
+     __aplicar __busca __duracao   aplicar efeito (busca + rodadas)
+   .efeito-chip             selo de um efeito (--fx = cor do grupo)
+     __icone __nome __rodadas
+   .efeito-janela           janela de um efeito ativo (padrão .modal)
+     __texto __linha __valor __faixa __saida
+   ========================================================================= */
+.efeitos { display: grid; gap: var(--e-2); padding: var(--e-3); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); }
+.efeitos__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
+.efeitos__titulo { font: 700 var(--t-md)/1.2 var(--f-hud); color: var(--ouro-400); text-shadow: var(--contorno-texto); }
+.efeitos__acoes { display: flex; gap: var(--e-1); }
+.efeitos__lista { display: flex; flex-wrap: wrap; gap: var(--e-1); min-height: 32px; align-items: center; }
+.efeitos__vazio { font: 400 var(--t-sm)/1.3 var(--f-texto); font-style: italic; color: var(--tinta-3); }
+.efeitos__aplicar { display: flex; align-items: center; gap: var(--e-2); }
+.efeitos__busca { flex: 1; min-width: 0; }
+.efeitos__duracao { display: flex; align-items: center; gap: var(--e-1); font: 600 var(--t-xs)/1 var(--f-hud); color: var(--tinta-3); }
+.efeitos__duracao .entrada { width: 64px; text-align: center; }
+
+.efeito-chip {
+  --fx: var(--ouro-400);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 3px 4px 3px 8px;
+  border: 1px solid var(--fx);
+  border-left-width: 4px;
+  border-radius: var(--r-1);
+  background: color-mix(in srgb, var(--fx) 14%, var(--roxo-900));
+  color: var(--tinta);
+  font: 700 var(--t-xs)/1.1 var(--f-hud);
+  text-align: left;
+}
+button.efeito-chip { cursor: pointer; }
+button.efeito-chip:hover { background: color-mix(in srgb, var(--fx) 26%, var(--roxo-900)); }
+.efeito-chip__icone { display: inline-grid; place-items: center; width: 18px; height: 18px; }
+.efeito-chip__icone img { width: 16px; height: 16px; object-fit: cover; border-radius: 3px; }
+.efeito-chip__rodadas { min-width: 26px; padding: 2px 5px; border-radius: var(--r-pill); background: var(--roxo-950); color: var(--fx); text-align: center; font-variant-numeric: tabular-nums; }
+
+.efeito-janela { border-color: var(--fx); }
+.efeito-janela .modal__topo { box-shadow: inset 0 -3px 0 var(--fx); }
+.efeito-janela__texto { margin: 0; font: 400 var(--t-md)/1.6 var(--f-texto); color: var(--tinta); white-space: pre-line; }
+.efeito-janela__linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+.efeito-janela__valor { min-width: 64px; font: 700 var(--t-md)/1 var(--f-hud); color: var(--ouro-300); text-align: center; font-variant-numeric: tabular-nums; }
+.efeito-janela__faixa { flex: 1; min-width: 120px; accent-color: var(--ouro-400); }
+.efeito-janela__saida { font: 600 var(--t-sm)/1.4 var(--f-hud); color: var(--ouro-300); }
+.efeito-janela .btn.is-ativo { border-color: var(--ouro-300); color: var(--ouro-300); }
+
 /* === styles/components/field.css === */
 /* =========================================================================
    PADRÃO: CAMPOS DE FORMULÁRIO
@@ -4666,6 +4710,213 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
 .mesa-atributo small { font: 700 var(--t-sm)/1 var(--f-hud); color: var(--tinta-2); }
 .mesa-comp { display: flex; gap: var(--e-1); }
 .mesa-comp select { flex: 1; }
+
+/* === styles/screens/roll20.css === */
+/* =========================================================================
+   JANELA: EXPORTAR PARA O ROLL20 (js/screens/roll20.js)
+   .r20 (caixa) · __corpo · .r20-abas (Bio / Atributos / Macros)
+   .r20-opcoes .r20-grade .r20-marcas   campos e opções da exportação
+   .r20-aviso .r20-texto .r20-nota .r20-como   avisos, textos e "como colocar"
+   .r20-partes / .r20-parte __topo / .r20-quadro   prévias da Bio (iframes)
+   .r20-atributos .r20-valor             tabela de Attributes (clique copia)
+   .r20-barra .r20-filtros .r20-acoes    filtros e "copiar tudo"
+   .r20-macros / .r20-macro / .r20-codigo __texto   cada Ability
+   .r20-previa __titulo __linha __rolagem __botao   como aparece no chat do Roll20
+   ========================================================================= */
+.r20 { width: min(100%, 1040px); height: min(94vh, 980px); }
+.r20-abas { display: flex; flex-wrap: wrap; gap: var(--e-1); padding: var(--e-2) var(--e-4); background: var(--roxo-950); border-bottom: 2px solid var(--roxo-linha); }
+.r20__corpo { gap: var(--e-3); }
+.r20-opcoes { display: grid; gap: var(--e-3); padding: var(--e-3); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); }
+.r20-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--e-3); }
+.r20-marcas { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); }
+.r20-aviso { margin: 0; padding: var(--e-2) var(--e-3); border: 1px solid var(--ouro-500); border-left-width: 4px; border-radius: var(--r-2); background: rgba(255, 213, 79, .08); font: 600 var(--t-sm)/1.5 var(--f-hud); color: var(--ouro-300); }
+.r20-texto { margin: 0; font: 400 var(--t-sm)/1.55 var(--f-hud); color: var(--tinta-2); }
+.r20-texto code, .r20-como code { color: var(--ouro-300); }
+.r20-nota { margin: 0; font: 400 var(--t-xs)/1.5 var(--f-hud); color: var(--tinta-3); }
+.r20-como { padding: var(--e-2) var(--e-3); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); font: 400 var(--t-sm)/1.55 var(--f-hud); color: var(--tinta-2); }
+.r20-como summary { cursor: pointer; font-weight: 700; color: var(--bonus); }
+.r20-como ol { margin: var(--e-2) 0; padding-left: var(--e-5); }
+.r20-como p { margin: 0; }
+
+.r20-partes { display: grid; gap: var(--e-3); }
+.r20-parte { display: grid; gap: var(--e-2); }
+.r20-parte__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); font: 600 var(--t-sm)/1.3 var(--f-hud); color: var(--tinta-2); }
+.r20-parte__topo b { color: var(--ouro-300); }
+.r20-parte__topo em { font-style: normal; color: var(--bonus); }
+.r20-acoes { display: inline-flex; flex-wrap: wrap; gap: var(--e-1); }
+.r20-quadro { display: block; width: 100%; min-height: 120px; border: 2px solid var(--latao); border-radius: var(--r-2); background: #fff; }
+
+.r20-atributos { width: 100%; border-collapse: collapse; font: 600 var(--t-sm)/1.2 var(--f-hud); }
+.r20-atributos th, .r20-atributos td { padding: 4px var(--e-2); border-bottom: 1px solid var(--roxo-linha); text-align: left; }
+.r20-atributos thead th { color: var(--ouro-400); text-transform: uppercase; font-size: var(--t-xs); }
+.r20-atributos tbody th { color: var(--tinta-2); font-weight: 700; }
+.r20-valor { min-height: 32px; padding: 2px var(--e-2); border: 1px solid var(--roxo-500); border-radius: var(--r-1); background: var(--roxo-800); color: var(--tinta); font: inherit; font-variant-numeric: tabular-nums; cursor: copy; }
+.r20-valor:hover { border-color: var(--ouro-400); color: var(--ouro-300); }
+
+.r20-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
+.r20-filtros { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.r20-macros { display: grid; gap: var(--e-3); }
+.r20-macro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--e-3); padding: var(--e-3); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-800); }
+.r20-codigo { display: grid; gap: var(--e-2); align-content: start; }
+.r20 .r20-codigo__texto { min-height: 96px; font: 400 var(--t-xs)/1.45 ui-monospace, Consolas, monospace; color: var(--tinta-2); }
+
+/* prévia no estilo do template padrão do Roll20 (fundo claro do chat) */
+.r20-previa { align-self: start; overflow: hidden; border: 1px solid #b7a27a; border-radius: 4px; background: #fff; color: #222; font: 400 12px/1.4 Arial, sans-serif; }
+.r20-previa__titulo { padding: 5px 8px; background: #5b2a86; color: #fff; font-weight: 700; }
+.r20-previa__linha { display: grid; grid-template-columns: 34% 1fr; border-top: 1px solid #e3d9c4; }
+.r20-previa__linha:nth-child(odd) { background: #f6f1e7; }
+.r20-previa__linha b { padding: 4px 8px; }
+.r20-previa__linha span { padding: 4px 8px; overflow-wrap: anywhere; }
+.r20-previa__rolagem { display: inline-block; min-width: 24px; padding: 0 4px; border: 2px solid #d9c27a; border-radius: 3px; background: #fef6d6; font-weight: 700; text-align: center; }
+.r20-previa__botao { display: inline-block; margin: 1px 0; padding: 1px 6px; border-radius: 3px; background: #ce0f69; color: #fff; font-weight: 700; }
+
+@media (max-width: 760px) {
+  .r20 { height: 96vh; }
+  .r20-macro { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* === styles/screens/simulador.css === */
+/* =========================================================================
+   TELA: SIMULADOR (js/screens/simulador.js)
+   .sim                      a tela
+   .sim-status __linha __nome __vitais __acoes   personagem, vitais e rodada (+ bloco de efeitos)
+   .sim-colunas / .sim-coluna(--fixa)            configuração | resultado (acompanha a rolagem)
+   .sim-janela[data-tom=ouro|dano] __corpo · --arsenal --resultado
+   .sim-grade(--2|3|4|nome|acerto|dano) · .sim-linha(--fim) · .sim-pilha · .sim-marcas · .sim-mult
+   .sim-caixa[data-tom=azul|dano] __mult         resumo de acerto e de dano da Ação Montada
+   .sim-combo __parte(.is-principal) __mais       partes da Ação Montada
+   .sim-afinidade · .sim-custo · .sim-regras · .sim-ajuda · .sim-divisor · .sim-num · .sim-dados
+   .sim-arsenal / .sim-grupo __titulo / .sim-fonte(.is-principal .is-junto) __topo __icone __textos
+     __nome __resumo __botoes __desc · .sim-tag(--junto) · .sim-filtro
+   .sim-editor __grupo[data-tom=dano|ligacao] __texto · .sim-chips / .sim-chip(--largo .is-ativo) · .sim-ctrl(.is-desligado)
+   .sim-atalhos              botões de rolar sempre à mão
+   .sim-resultado[data-estado=critico|falha] __rotulo __dano __detalhes(.is-escondido) · .sim-partes · .sim-conta · .sim-vazio
+   .sim-historico __total
+   ========================================================================= */
+.sim { display: grid; gap: var(--e-4); padding-bottom: var(--e-6); }
+.sim-status { display: grid; gap: var(--e-3); padding: var(--e-3) var(--e-4); background: var(--roxo-900); border: 2px solid var(--latao); border-radius: var(--r-3); box-shadow: var(--sombra-janela); }
+.sim-status__linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-3); }
+.sim-status__nome { display: grid; gap: 2px; }
+.sim-status__nome strong { font: 700 var(--t-lg)/1.1 var(--f-hud); color: var(--ouro-300); }
+.sim-status__nome em { font-style: normal; color: var(--tinta-2); font-size: var(--t-sm); }
+.sim-status__vitais, .sim-status__acoes { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+
+.sim-colunas { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--e-4); align-items: start; }
+.sim-coluna { display: grid; gap: var(--e-4); min-width: 0; }
+.sim-coluna--fixa { position: sticky; top: calc(var(--topbar-h) + var(--e-2)); max-height: calc(100vh - var(--topbar-h) - var(--hint-h) - var(--e-4)); overflow-y: auto; padding-right: 2px; }
+
+.sim-janela[data-tom="ouro"] { border-color: var(--ouro-500); }
+.sim-janela[data-tom="dano"] { border-color: #b0303f; }
+.sim-janela[data-tom="dano"] > .janela__titulo { border-bottom-color: #7a1424; }
+.sim-janela__corpo { display: grid; gap: var(--e-3); }
+.sim-janela .janela__titulo { font-size: var(--t-md); flex-wrap: wrap; }
+
+.sim-grade { display: grid; gap: var(--e-3); align-items: end; }
+.sim-grade--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.sim-grade--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sim-grade--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sim-grade--nome { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.sim-grade--acerto { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 96px; }
+.sim-grade--dano { grid-template-columns: 120px 96px minmax(0, 1fr); }
+.sim-linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-3); }
+.sim-linha--fim { justify-content: space-between; }
+.sim-pilha { display: grid; gap: var(--e-1); align-self: center; }
+.sim-marcas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-4); }
+.sim-mult { display: inline-flex; align-items: center; gap: var(--e-2); font: 600 var(--t-sm)/1 var(--f-hud); color: var(--tinta-2); }
+.sim-mult .entrada { width: 80px; }
+.sim-num { text-align: center; font-variant-numeric: tabular-nums; }
+.sim-dados { font-weight: 700; color: #ffc2c8; font-family: var(--f-hud); }
+
+.sim-caixa { display: grid; gap: 4px; padding: var(--e-2) var(--e-3); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); font: 400 var(--t-sm)/1.45 var(--f-hud); color: var(--tinta-2); }
+.sim-caixa strong { font-weight: 700; }
+.sim-caixa[data-tom="azul"] { border-color: var(--bonus); }
+.sim-caixa[data-tom="azul"] strong { color: var(--bonus); }
+.sim-caixa[data-tom="dano"] { border-color: var(--perigo); }
+.sim-caixa[data-tom="dano"] strong { color: #ffc2c8; }
+.sim-caixa__mult { color: var(--ouro-300); }
+
+.sim-combo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); }
+.sim-combo__parte { display: inline-flex; align-items: center; gap: var(--e-1); min-height: 34px; padding: 2px var(--e-2); border: 1px solid var(--bonus); border-radius: var(--r-pill); background: var(--roxo-800); font: 700 var(--t-sm)/1 var(--f-hud); }
+.sim-combo__parte.is-principal { border-color: var(--ouro-400); color: var(--ouro-300); }
+.sim-combo__mais { font: 700 var(--t-lg)/1 var(--f-hud); color: var(--tinta-3); }
+.sim-afinidade { display: inline-flex; align-items: center; gap: var(--e-1); font: 600 var(--t-sm)/1 var(--f-hud); }
+.sim-custo { font: 700 var(--t-sm)/1.4 var(--f-hud); color: var(--ouro-300); }
+.sim-custo small { font-weight: 400; color: var(--tinta-3); }
+.sim-regras { margin: 0; padding: var(--e-2) var(--e-3); border-radius: var(--r-1); background: var(--roxo-950); font: 600 var(--t-xs)/1.5 var(--f-hud); color: #a7f3c4; }
+.sim-ajuda { margin: 0; font: 400 var(--t-sm)/1.5 var(--f-hud); color: var(--tinta-3); }
+.sim-ajuda strong { color: var(--ouro-300); }
+.sim-divisor { display: flex; align-items: center; gap: var(--e-2); margin: 0; font: 700 var(--t-sm)/1 var(--f-hud); color: var(--ouro-400); text-transform: uppercase; letter-spacing: .06em; }
+.sim-divisor::before, .sim-divisor::after { content: ""; flex: 1; height: 2px; background: var(--roxo-linha); }
+
+.sim-arsenal { display: grid; gap: var(--e-3); max-height: 560px; overflow-y: auto; padding-right: 2px; }
+.sim-filtro { width: 170px; }
+.sim-grupo { display: grid; gap: var(--e-2); }
+.sim-grupo__titulo { margin: 0; font: 700 var(--t-sm)/1.2 var(--f-hud); color: var(--ouro-400); text-transform: uppercase; letter-spacing: .04em; }
+.sim-fonte { display: grid; gap: var(--e-2); padding: var(--e-2) var(--e-3); border: 1px solid var(--roxo-linha); border-left-width: 4px; border-radius: var(--r-2); background: var(--roxo-800); }
+.sim-fonte.is-principal { border-color: var(--ouro-400); box-shadow: 0 0 0 1px var(--ouro-700); }
+.sim-fonte.is-junto { border-color: var(--bonus); }
+.sim-fonte__topo { display: flex; align-items: center; gap: var(--e-2); }
+.sim-fonte__icone { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--r-1); background: var(--roxo-950); }
+.sim-fonte__textos { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.sim-fonte__nome { font: 700 var(--t-md)/1.2 var(--f-hud); color: var(--tinta); }
+.sim-fonte__nome em { font-style: normal; color: var(--ouro-400); font-size: var(--t-xs); }
+.sim-fonte__resumo { font: 400 var(--t-xs)/1.4 var(--f-hud); color: var(--tinta-2); overflow-wrap: anywhere; }
+.sim-fonte__botoes { display: flex; flex-wrap: wrap; gap: var(--e-1); justify-content: flex-end; }
+.sim-fonte__botoes .btn.is-ativo, .sim-chip.is-ativo { border-color: var(--ouro-300); color: var(--ouro-300); background: var(--roxo-600); }
+.sim-fonte__desc { margin: 0; padding: var(--e-2) var(--e-3); border-radius: var(--r-1); background: var(--roxo-950); font: 400 var(--t-sm)/1.55 var(--f-texto); color: var(--tinta-2); white-space: pre-line; }
+.sim-tag { padding: 1px 6px; border-radius: var(--r-pill); background: var(--ouro-500); color: var(--ouro-tinta); font: 700 10px/1.4 var(--f-hud); text-transform: uppercase; vertical-align: middle; }
+.sim-tag--junto { background: var(--bonus); }
+
+.sim-editor { display: grid; gap: var(--e-3); padding: var(--e-3); border: 1px dashed var(--ouro-700); border-radius: var(--r-2); background: var(--roxo-900); }
+.sim-editor__grupo { display: grid; gap: var(--e-2); margin: 0; padding: var(--e-2) var(--e-3) var(--e-3); border: 1px solid var(--bonus); border-radius: var(--r-2); }
+.sim-editor__grupo legend { padding: 0 var(--e-1); font: 700 var(--t-sm)/1 var(--f-hud); color: var(--bonus); }
+.sim-editor__grupo[data-tom="dano"] { border-color: var(--perigo); }
+.sim-editor__grupo[data-tom="dano"] legend { color: #ffc2c8; }
+.sim-editor__grupo[data-tom="ligacao"] { border-color: var(--ouro-500); }
+.sim-editor__grupo[data-tom="ligacao"] legend { color: var(--ouro-300); }
+.sim-editor__texto { font-family: var(--f-texto); }
+.sim-chips { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.sim-chip { display: inline-flex; align-items: baseline; gap: 4px; min-height: 32px; padding: 4px var(--e-2); border: 1px solid var(--roxo-500); border-radius: var(--r-1); background: var(--roxo-800); color: var(--tinta-2); font: 700 var(--t-xs)/1 var(--f-hud); cursor: pointer; }
+.sim-chip small { font-weight: 600; color: var(--tinta-3); }
+.sim-chip--largo { padding-inline: var(--e-3); }
+.sim-ctrl.is-desligado { opacity: .55; }
+
+.sim-atalhos { display: flex; flex-wrap: wrap; gap: var(--e-2); padding: var(--e-2); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); }
+.sim-resultado { display: grid; gap: var(--e-3); text-align: center; }
+.sim-resultado[data-estado="critico"] { box-shadow: inset 0 0 0 2px var(--sucesso); border-radius: var(--r-2); padding: var(--e-2); }
+.sim-resultado[data-estado="falha"] { box-shadow: inset 0 0 0 2px var(--perigo); border-radius: var(--r-2); padding: var(--e-2); }
+.sim-resultado__rotulo { margin: 0; font: 600 var(--t-xs)/1.4 var(--f-hud); color: var(--tinta-3); }
+.sim-resultado__dano { color: #ffc2c8; }
+.sim-resultado__detalhes { display: grid; gap: var(--e-2); text-align: left; }
+.sim-resultado__detalhes.is-escondido { visibility: hidden; }
+.sim-partes { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: var(--e-1); }
+.sim-partes > div { display: flex; justify-content: space-between; gap: var(--e-1); padding: 4px var(--e-2); border-radius: var(--r-1); background: var(--roxo-950); font: 600 var(--t-xs)/1.3 var(--f-hud); }
+.sim-partes em { font-style: normal; color: var(--tinta-3); }
+.sim-conta { margin: 0; font: 400 var(--t-xs)/1.5 var(--f-hud); color: var(--tinta-2); overflow-wrap: anywhere; }
+.sim-vazio { display: grid; justify-items: center; gap: var(--e-1); padding: var(--e-5) var(--e-3); text-align: center; }
+.sim-vazio > span { font-size: 36px; }
+.sim-vazio strong { font: 700 var(--t-lg)/1.2 var(--f-hud); color: var(--ouro-300); }
+.sim-vazio p { margin: 0; font: 400 var(--t-sm)/1.5 var(--f-hud); color: var(--tinta-3); }
+.sim-historico { display: grid; gap: var(--e-1); max-height: 288px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.sim-historico li { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); padding: var(--e-1) var(--e-2); border: 1px solid var(--roxo-linha); border-radius: var(--r-1); background: var(--roxo-950); }
+.sim-historico li > div { display: grid; min-width: 0; }
+.sim-historico strong { font: 700 var(--t-sm)/1.3 var(--f-hud); color: var(--ouro-300); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sim-historico small { font: 400 var(--t-xs)/1.3 var(--f-hud); color: var(--tinta-3); }
+.sim-historico__total { flex: none; min-width: 40px; padding: 2px var(--e-2); border: 1px solid var(--bonus); border-radius: var(--r-1); color: var(--bonus); font: 700 var(--t-md)/1.2 var(--f-hud); text-align: center; }
+
+@media (max-width: 1100px) {
+  .sim-colunas { grid-template-columns: minmax(0, 1fr); }
+  .sim-coluna--fixa { position: static; max-height: none; overflow: visible; order: -1; }
+}
+@media (max-width: 760px) {
+  .sim-grade--2, .sim-grade--3, .sim-grade--nome { grid-template-columns: minmax(0, 1fr); }
+  .sim-grade--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sim-grade--acerto, .sim-grade--dano { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sim-grade--acerto > :first-child, .sim-grade--dano > :last-child { grid-column: 1 / -1; }
+  .sim-fonte__topo { flex-wrap: wrap; }
+  .sim-fonte__botoes { width: 100%; justify-content: flex-start; }
+  .sim-filtro { width: 100%; }
+}
 
 </style>
 </head>
@@ -10177,6 +10428,137 @@ window.BW = {
 </script>
 
 <script>
+// === ui/efeitos.js ===
+// =========================================================================
+// EFEITOS & CONDIÇÕES (BW.ui.efeitos) — o mesmo bloco na Ficha e no Simulador
+//   BW.ui.efeitos.chips(ficha, { editavel })  selos dos efeitos ativos
+//   BW.ui.efeitos.bloco(ficha)                bloco da Ficha: selos, −1 rodada,
+//                                             aplicar efeito (busca + duração)
+//   BW.ui.efeitos.editor()                    janela de um efeito ativo (#bw-fx-modal)
+//
+// Regras, catálogo e estado: legacy/effects.js (resolveActiveEffects,
+// addEffectToSheet, tickSheetEffects, fxEditor*…). Os nomes antigos
+// renderEffectChipsHTML, renderSheetEffectsHTML e renderEffectEditor repassam
+// para cá (Modo Mesa e Multiplayer continuam chamando por eles).
+// =========================================================================
+(() => {
+  const { html, cru } = BW.ui;
+  const E = BW.ui.efeitos = {};
+  const grupo = def => EFFECT_GROUPS[def.group] || EFFECT_GROUPS.fisico;
+
+  E.chips = (ficha, { editavel = true } = {}) => {
+    const ativos = resolveActiveEffects(ficha);
+    if (!ativos.length) return html`<span class="efeitos__vazio">Nenhum efeito ativo</span>`;
+    return html`${ativos.map(({ a, def }) => {
+      const g = grupo(def);
+      const dica = `${def.name}${def.mech?.hint ? ' — ' + def.mech.hint : ''}${a.note ? ' • ' + a.note : ''}${a.source ? ' • fonte: ' + a.source : ''}`;
+      const dentro = html`<span class="efeito-chip__icone">${cru(renderIconHTML(def.icon, '✨', 16))}</span><span class="efeito-chip__nome">${effectLabel(a, def)}</span><b class="efeito-chip__rodadas">${effectRoundsText(a)}</b>`;
+      return editavel
+        ? html`<button type="button" class="efeito-chip" style="--fx:${g.color}" data-acao="efeitos.abrir" data-arg="${a.uid}" title="${dica}">${dentro}</button>`
+        : html`<span class="efeito-chip" style="--fx:${g.color}" title="${dica}">${dentro}</span>`;
+    })}`;
+  };
+
+  E.bloco = ficha => {
+    const n = ensureSheetEffects(ficha).length;
+    return html`<section class="efeitos" id="sheet-effects-box" aria-label="Efeitos e condições">
+      <div class="efeitos__topo">
+        <span class="efeitos__titulo">✨ Efeitos &amp; Condições${n ? html` <span class="janela__conta">${n}</span>` : ''}</span>
+        <span class="efeitos__acoes no-print">
+          <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="efeitos.passar" title="Passar 1 rodada: diminui a duração de todos os efeitos">⏭️ −1 rodada</button>
+          <button type="button" class="btn btn--pequeno btn--fantasma btn--icone" data-acao="efeitos.capitulo" title="Ver todos os efeitos no grimório" aria-label="Ver efeitos no grimório">📖</button>
+        </span>
+      </div>
+      <div class="efeitos__lista">${E.chips(ficha)}</div>
+      <div class="efeitos__aplicar no-print">
+        <div class="efeitos__busca">${cru(renderSearchPicker('sheet-effect', effectPickerOptions(ficha), id => addEffectFromPicker(id), { placeholder: '＋ Aplicar efeito' }))}</div>
+        <label class="efeitos__duracao" title="Duração em rodadas (vazio = até remover)">
+          <input type="number" class="entrada entrada--mini" min="0" value="${fxAddRounds}" placeholder="∞" data-acao-digitar="efeitos.duracao" aria-label="Duração em rodadas">
+          <span>rod.</span>
+        </label>
+      </div>
+    </section>`;
+  };
+
+  // ------------------------------------------------------------------ janela de um efeito
+  E.editor = () => {
+    const ficha = fxEditorSheet();
+    const achado = resolveActiveEffects(ficha).find(x => x.a.uid === fxEditorUid);
+    if (!achado) { closeEffectEditor(); return; }
+    const { a, def } = achado;
+    const g = grupo(def);
+    let m = document.getElementById('bw-fx-modal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'bw-fx-modal';
+      m.setAttribute('data-runtime-ui', '1');
+      m.className = 'modal no-print';
+      m.setAttribute('role', 'dialog');
+      m.setAttribute('aria-modal', 'true');
+      m.setAttribute('aria-labelledby', 'fx-editor-titulo');
+      m.addEventListener('mousedown', ev => { if (ev.target === m) closeEffectEditor(); });
+      document.body.appendChild(m);
+    }
+    const it = def.mech?.intensity;
+    const semFim = a.rounds === null || a.rounds === undefined;
+    m.innerHTML = String(html`
+      <div class="modal__caixa modal__caixa--estreita efeito-janela" style="--fx:${g.color}">
+        <div class="modal__topo">
+          <span class="modal__icone" aria-hidden="true">${cru(renderIconHTML(def.icon, '✨', 30))}</span>
+          <div class="modal__textos">
+            <h3 id="fx-editor-titulo" class="modal__titulo">${def.name}</h3>
+            <p class="modal__sub">${g.label}${def.mech?.hint ? ` • ${def.mech.hint}` : ''}</p>
+          </div>
+          <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="efeitos.fechar" aria-label="Fechar">✕</button>
+        </div>
+        <div class="modal__corpo">
+          <p class="efeito-janela__texto">${def.text || 'Sem descrição.'}</p>
+          <div class="efeito-janela__linha">
+            <span class="campo__rotulo">⏳ Duração</span>
+            <button type="button" class="btn btn--pequeno btn--icone" data-acao="efeitos.rodadas" data-arg="-1" aria-label="Menos 1 rodada">−</button>
+            <b class="efeito-janela__valor">${semFim ? '∞ até remover' : `${a.rounds} rodada(s)`}</b>
+            <button type="button" class="btn btn--pequeno btn--icone" data-acao="efeitos.rodadas" data-arg="1" aria-label="Mais 1 rodada">＋</button>
+            <button type="button" class="btn btn--pequeno btn--icone ${semFim ? 'is-ativo' : ''}" data-acao="efeitos.rodadas" data-arg="sem" title="Sem duração (até remover)" aria-label="Sem duração">∞</button>
+          </div>
+          ${it ? html`<label class="efeito-janela__linha">
+            <span class="campo__rotulo">📶 ${it.label}</span>
+            <input type="range" class="efeito-janela__faixa" min="${it.min}" max="${it.max}" step="1" value="${Number(a.intensity ?? it.def)}" data-acao-digitar="efeitos.intensidade">
+            <b class="efeito-janela__valor" id="fx-int-val">${formatMod(Number(a.intensity ?? it.def))}</b>
+          </label>` : ''}
+          <label class="campo"><span class="campo__rotulo">📝 Nota</span>
+            <input type="text" class="entrada" value="${a.note || ''}" placeholder="Ex.: dif. 14, −2 FOR, 1d4 por rodada…" data-acao-digitar="efeitos.campo" data-arg="note"></label>
+          <label class="campo"><span class="campo__rotulo">🎯 Fonte</span>
+            <input type="text" class="entrada" value="${a.source || ''}" placeholder="Quem ou qual habilidade causou" data-acao-digitar="efeitos.campo" data-arg="source"></label>
+          ${def.mech?.confusion ? html`<div class="efeito-janela__linha">
+            <button type="button" class="btn btn--pequeno" data-acao="efeitos.confusao">🎲 Rolar 1d4 da Confusão</button>
+            <span id="fx-confusion-out" class="efeito-janela__saida" aria-live="polite"></span>
+          </div>` : ''}
+        </div>
+        <div class="modal__rodape">
+          ${def.itemId ? html`<button type="button" class="btn btn--fantasma" data-acao="efeitos.grimorio" data-arg="${def.sectionId}|${def.itemId}">📖 Grimório</button>` : ''}
+          <button type="button" class="btn btn--perigo" data-acao="efeitos.remover">🗑️ Remover efeito</button>
+        </div>
+      </div>`);
+  };
+
+  // ------------------------------------------------------------------ ações
+  const A = BW.ui.acao;
+  A('efeitos.abrir', uid => openEffectEditor(uid));
+  A('efeitos.passar', () => tickActiveSheetEffects());
+  A('efeitos.capitulo', () => openEffectsChapter());
+  A('efeitos.duracao', (_, el) => { fxAddRounds = el.value; });
+  A('efeitos.fechar', () => closeEffectEditor());
+  A('efeitos.rodadas', d => fxEditorRounds(d === 'sem' ? null : Number(d)));
+  A('efeitos.intensidade', (_, el) => fxEditorIntensity(el.value));
+  A('efeitos.campo', (prop, el) => fxEditorField(prop, el.value));
+  A('efeitos.confusao', () => rollConfusionTable());
+  A('efeitos.remover', () => fxEditorRemove());
+  A('efeitos.grimorio', arg => { const [sec, item] = String(arg).split('|'); closeEffectEditor(); openDetailModal(sec, item); });
+})();
+
+</script>
+
+<script>
 // === shell/shell.js ===
 // =========================================================================
 // CASCA (v1.0): trilho de medalhões, gaveta, topo, barra de atalhos e rotas.
@@ -10716,7 +11098,7 @@ window.BW = {
         </div>
         ${(v.extraBars || []).map(barraExtra)}
         <div id="sheet-death-door" class="ficha-morte">${cru(bwDeathBoxInner(s))}</div>
-        ${typeof renderSheetEffectsHTML === 'function' ? cru(renderSheetEffectsHTML(s)) : ''}
+        ${BW.ui.efeitos.bloco(s)}
       </div>
     </section>`;
   }
@@ -12367,7 +12749,7 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
       <section class="janela">
         <h3 class="janela__titulo">Efeitos</h3>
         <div class="janela__corpo mesa-efeitos">
-          <div class="mesa-efeitos__lista">${cru(renderEffectChipsHTML(s))}</div>
+          <div class="mesa-efeitos__lista">${BW.ui.efeitos.chips(s)}</div>
           <div class="no-print">${cru(renderSearchPicker('tbl-effect-table', effectPickerOptions(s), id => addEffectFromPicker(id), { placeholder: '＋ efeito', inputCls: 'text-emerald-200' }))}</div>
         </div>
       </section>
@@ -14137,6 +14519,586 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
   };
 
   window.addEventListener('keydown', ev => { if (ev.key === 'Escape' && a && a.ativo) { ev.stopPropagation(); terminar(false); } }, true);
+})();
+
+</script>
+
+<script>
+// === screens/simulador.js ===
+// =========================================================================
+// TELA: SIMULADOR DE ROLAGENS, DANO & CUSTOS (3d6)
+//   BW.telas.simulador.render()                 desenha a tela (renderDiceSimulatorView repassa)
+//   BW.telas.simulador.editorFonte(src, pr, lista)  editor "por dentro" de uma arma/habilidade
+//                                               (também usado no Multiplayer)
+//
+// Regras e estado: legacy/simulator.js (simState, execute3d6Simulation,
+// computeDynamicCosts…) e legacy/simskills.js (Arsenal, perfis de rolagem,
+// Ação Montada, executeSimAction). Efeitos & Condições: o mesmo bloco da Ficha.
+// Campos do simState gravam por nome: data-arg="campo|tipo|redesenha"
+//   tipo: num | check | (texto)   redesenha: 1 = redesenha ao confirmar (change)
+// =========================================================================
+(() => {
+  const { html, cru } = BW.ui;
+  const $ = id => document.getElementById(id);
+  const T = BW.telas.simulador = {};
+  const ATRIBUTOS = ['FOR', 'VIT', 'AGI', 'DES', 'INT', 'MEN', 'CON', 'SOR'];
+  const AFINIDADES = [
+    ['Fraqueza', 'Fraqueza (1.5x)'], ['Neutro', 'Neutro (1.0x)'], ['Meia-Resistência', 'Meia-Resist. (0.75x)'],
+    ['Resistência (Re)', 'Resistência (0.5x)'], ['Resistência Superior (Rs)', 'Resist. Sup. (0.25x)'],
+    ['Nulificação (Nl)', 'Nulificação (0x)'], ['Absorção (Ab)', 'Absorção (Cura)']
+  ];
+  const modDe = (s, k) => calcBitsWorldModifier(s.attributes[k] ?? 5);
+
+  // ------------------------------------------------------------------ peças
+  const janela = (titulo, corpo, { dica = '', acoes = '', tom = '', classe = '' } = {}) => html`<section class="janela sim-janela ${classe}" ${tom ? html`data-tom="${tom}"` : ''}>
+    <h3 class="janela__titulo"><span>${titulo}${dica ? html` <span class="janela__dica">${dica}</span>` : ''}</span>${acoes ? html`<span class="janela__acoes">${acoes}</span>` : ''}</h3>
+    <div class="janela__corpo sim-janela__corpo">${corpo}</div>
+  </section>`;
+  const campo = (rotulo, controle, classe = '') => html`<label class="campo ${classe}"><span class="campo__rotulo">${rotulo}</span>${controle}</label>`;
+  const opcao = (valor, rotulo, sel) => html`<option value="${valor}" ${sel ? 'selected' : ''}>${rotulo}</option>`;
+  const arg = (nome, tipo = '', redesenha = false) => `${nome}|${tipo}|${redesenha ? 1 : ''}`;
+  const escolha = (nome, opcoes, { tipo = '', redesenha = false } = {}) => html`<select class="entrada" data-acao-mudar="sim.campo" data-arg="${arg(nome, tipo, redesenha)}">${opcoes}</select>`;
+  const numero = (nome, valor, { redesenha = false, min = '', max = '' } = {}) => html`<input type="number" class="entrada sim-num" value="${valor}" ${min !== '' ? html`min="${min}"` : ''} ${max !== '' ? html`max="${max}"` : ''}
+    data-acao-digitar="sim.campo" ${redesenha ? html`data-acao-mudar="sim.campo"` : ''} data-arg="${arg(nome, 'num', redesenha)}">`;
+  const marca = (nome, rotulo, { redesenha = false, dica = '' } = {}) => html`<label class="marca" ${dica ? html`title="${dica}"` : ''}>
+    <input type="checkbox" ${simState[nome] ? 'checked' : ''} data-acao-mudar="sim.campo" data-arg="${arg(nome, 'check', redesenha)}"> <span>${rotulo}</span></label>`;
+
+  // ------------------------------------------------------------------ status do personagem
+  function status(s) {
+    const atp = (s.vitals.extraBars || []).find(b => (b.name || '').toUpperCase() === 'ATP');
+    const v = s.vitals;
+    return html`<section class="sim-status">
+      <div class="sim-status__linha">
+        <div class="sim-status__nome"><span class="campo__rotulo">Personagem</span><strong>${s.info.name || 'Sem Nome'} <em>Nv ${s.info.level}</em></strong></div>
+        <div class="sim-status__vitais">
+          <span class="chip chip--perigo">❤️ HP ${v.hpCur}/${v.hpMax}</span>
+          <span class="chip chip--mp">💧 MP ${v.mpCur}/${v.mpMax}</span>
+          <span class="chip chip--pa">⚡ PA ${v.paCur}/${v.paMax}</span>
+          ${atp ? html`<span class="chip chip--bonus">🧬 ATP ${atp.cur}/${atp.max}</span>` : ''}
+          <span class="chip chip--ouro">👑 Heroico ${v.heroPoints}</span>
+          <span class="chip">🔄 Rodada #${simState.roundNumber}</span>
+        </div>
+        <div class="sim-status__acoes">
+          <button type="button" class="btn btn--pequeno" data-acao="sim.rodada">⏭️ Próxima rodada (+${v.paRegen} PA)</button>
+          <button type="button" class="btn btn--pequeno" data-acao="sim.paInicial" title="Voltar o PA atual ao PA inicial">↺ PA inicial (${v.paInit})</button>
+          <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="sim.ficha">📜 Voltar à Ficha</button>
+        </div>
+      </div>
+      ${BW.ui.efeitos.bloco(s)}
+    </section>`;
+  }
+
+  // ------------------------------------------------------------------ Ação Montada
+  function acaoMontada() {
+    const act = computeSimAction();
+    const a = getSimAction();
+    if (!act) {
+      return janela('⚔️ Ação Montada', html`<p class="sim-ajuda">Clique em <strong>🎯 Usar</strong> numa arma ou habilidade do Arsenal. Use <strong>＋🔗</strong> para juntar outras (ex.: técnica + espada + encantamento da espada).</p>`, { tom: 'ouro' });
+    }
+    const modo = SIM_MODES[act.mode];
+    const opcoesAf = sel => Object.keys(SIM_AFFINITY_MULT).map(k => opcao(k, `${k} (${SIM_AFFINITY_MULT[k] === -1 ? 'cura' : SIM_AFFINITY_MULT[k] + 'x'})`, sel === k));
+    const rotuloDano = act.mode === 'cura' ? '💚 Cura' : act.mode === 'escudo' ? '🛡️ Escudo' : act.mode === 'teste' ? '🎯 Só teste' : '💥 Dano';
+    return janela(`⚔️ Ação Montada • ${modo.icon} ${modo.label}`, html`
+      <div class="sim-combo">${act.parts.map((p, i) => html`<span class="sim-combo__parte ${i === 0 ? 'is-principal' : ''}">
+          ${i === 0 ? '🎯' : '🔗'} ${p.obj.name}
+          ${i > 0 ? html`<button type="button" class="btn btn--pequeno btn--icone btn--fantasma" data-acao="sim.juntar" data-arg="${p.uid}" title="Tirar da ação" aria-label="Tirar ${p.obj.name} da ação">✕</button>` : ''}
+        </span>${i < act.parts.length - 1 ? html`<span class="sim-combo__mais" aria-hidden="true">+</span>` : ''}`)}</div>
+      <div class="sim-grade sim-grade--2">
+        <div class="sim-caixa" data-tom="azul">
+          <strong>🎯 Acerto: 3d6 ${formatMod(act.hitMod)}</strong>
+          <span>${act.hitTerms.length ? act.hitTerms.map(t => `${formatMod(t.v)} ${t.label}`).join(' • ') : 'sem modificadores'}</span>
+        </div>
+        <div class="sim-caixa" data-tom="dano">
+          <strong>${rotuloDano}</strong>
+          ${act.mode === 'teste' ? html`<span>—</span>` : act.dmgComps.length
+            ? act.dmgComps.map(d => html`<span>${simElementIcon(d.element)} ${d.src.obj.name}: ${d.dice || '0'}${d.flat ? ` ${formatMod(d.flat)}` : ''}</span>`)
+            : html`<span>sem dados de dano</span>`}
+          ${act.mode !== 'teste' && act.buffMults.length ? html`<span class="sim-caixa__mult">${act.buffMults.map(b => `×${+b.mult.toFixed(3)} ${b.label}`).join(' • ')} (no total)</span>` : ''}
+        </div>
+      </div>
+      ${act.mode === 'ataque' && act.elements.length ? html`<div class="sim-linha">
+        <span class="campo__rotulo">Afinidade do alvo</span>
+        ${act.elements.map(el => html`<label class="sim-afinidade">${simElementIcon(el)} ${el.split(' ')[0]}
+          <select class="entrada entrada--mini" data-acao-mudar="sim.afinidade" data-arg="${el}" aria-label="Afinidade do alvo em ${el}">${opcoesAf(a.aff[el] || 'Neutro')}</select></label>`)}
+      </div>` : ''}
+      <div class="sim-linha sim-linha--fim">
+        <span class="sim-custo">⚡ Custo base: ${act.pa} PA • ${act.mpc} MP <small>(repetição, reação e vantagens na calculadora abaixo)</small></span>
+        <button type="button" class="btn btn--primario" data-acao="sim.rolarAcao">🎲 Rolar ação</button>
+      </div>`, { tom: 'ouro', acoes: html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="sim.limpar">Limpar</button>` });
+  }
+
+  // ------------------------------------------------------------------ Arsenal
+  T.editorFonte = (src, pr, fontes) => {
+    const s = playerSheet;
+    const u = src.uid;
+    const chips = campoAtr => html`<div class="sim-chips">${SIM_ATTRS.map(k => html`<button type="button" class="sim-chip ${pr[campoAtr].includes(k) ? 'is-ativo' : ''}" data-acao="sim.atrib" data-arg="${u}|${campoAtr}|${k}" aria-pressed="${pr[campoAtr].includes(k) ? 'true' : 'false'}">${k}<small>${formatMod(modDe(s, k))}</small></button>`)}</div>`;
+    const sel = (campoP, opcoes, rotulo) => html`<select class="entrada" data-acao-mudar="sim.fonte" data-arg="${u}|${campoP}|" aria-label="${rotulo}">${opcoes}</select>`;
+    const num = (campoP, valor, rotulo, extra = '') => html`<input type="number" class="entrada entrada--mini sim-num" value="${valor}" ${extra ? cru(extra) : ''} data-acao-mudar="sim.fonte" data-arg="${u}|${campoP}|" aria-label="${rotulo}">`;
+    const ok = (campoP, rotulo, desligado = false) => html`<label class="marca"><input type="checkbox" ${pr[campoP] && !desligado ? 'checked' : ''} ${desligado ? 'disabled' : ''} data-acao-mudar="sim.fonte" data-arg="${u}|${campoP}|check"> <span>${rotulo}</span></label>`;
+    const outros = fontes.filter(x => x.uid !== u);
+    const texto = src.group === 'weapons' ? (src.obj.notes || '') : (src.obj.desc || '');
+    const fisico = !pr.element || pr.element === SIM_PHYSICAL;
+    const ctrl = fisico ? 0 : getElementControlBonus(pr.element);
+    return html`<div class="sim-editor">
+      <div class="sim-grade sim-grade--nome">
+        ${campo('Nome', html`<input type="text" class="entrada" value="${src.obj.name}" data-acao-mudar="sim.fonteNome" data-arg="${u}">`)}
+        ${campo('Tipo de uso', sel('mode', Object.entries(SIM_MODES).map(([k, m]) => html`<option value="${k}" ${pr.mode === k ? 'selected' : ''} title="${m.hint}">${m.icon} ${m.label}</option>`), 'Tipo de uso'))}
+      </div>
+      <fieldset class="sim-editor__grupo">
+        <legend>🎯 Acerto (3d6 + …)</legend>
+        ${chips('hitAttrs')}
+        <div class="sim-grade sim-grade--acerto">
+          ${campo('Competência', sel('hitComp', html`${opcao('', 'Nenhuma', !pr.hitComp)}${(s.competencies || []).map(c => opcao(c.name, `${c.name} (${formatMod(Number(c.level) || 0)})`, pr.hitComp === c.name))}`, 'Competência'))}
+          ${campo('Maestria', sel('hitMastery', html`${opcao('', 'Nenhuma', !pr.hitMastery)}${(s.masteries || []).map(m => opcao(m.name, `${m.name} (${formatMod(getMasteryBonusFromLevel(m.level))})`, pr.hitMastery === m.name))}`, 'Maestria'))}
+          ${campo('Bônus', num('hitBonus', pr.hitBonus, 'Bônus no acerto'))}
+        </div>
+      </fieldset>
+      <fieldset class="sim-editor__grupo" data-tom="dano">
+        <legend>💥 Dano / Cura</legend>
+        <div class="sim-grade sim-grade--dano">
+          ${campo('Dados', html`<input type="text" class="entrada sim-dados" value="${pr.dmgDice}" placeholder="2d6+1" data-acao-mudar="sim.fonte" data-arg="${u}|dmgDice|">`)}
+          ${campo('Bônus', num('dmgBonus', pr.dmgBonus, 'Bônus no dano'))}
+          ${campo('Elemento', html`<select class="entrada" data-acao-mudar="sim.fonte" data-arg="${u}|element|" aria-label="Elemento">${cru(simElementOptions(pr.element))}</select>`)}
+        </div>
+        ${chips('dmgAttrs')}
+        <div class="sim-linha sim-ctrl ${fisico ? 'is-desligado' : ''}" title="${fisico ? 'Elemento físico não tem Controle Elemental' : `Controle Elemental de ${pr.element}: ${formatMod(ctrl)}`}">
+          <span class="campo__rotulo">🔮 Controle Elemental ${fisico ? '(físico: sem controle)' : `(${pr.element.split(' ')[0]} ${formatMod(ctrl)})`}</span>
+          ${ok('ctrlHit', 'Soma no acerto', fisico)}
+          ${ok('ctrlDmg', 'Soma no dano / efeito / cura / escudo', fisico)}
+        </div>
+        <div class="sim-linha">
+          ${campo('Multiplica o dano total (+%)', num('dmgMultPct', pr.dmgMultPct, 'Multiplicador do dano total', 'placeholder="50"'))}
+          <small class="sim-ajuda">Para buffs: aplicado no valor final, depois de somar dados e modificadores de toda a ação.</small>
+        </div>
+      </fieldset>
+      <div class="sim-linha">
+        ${campo('Custo PA', num('costPA', pr.costPA, 'Custo de PA', 'min="0"'))}
+        ${campo('Custo MP', num('costMP', pr.costMP, 'Custo de MP', 'min="0"'))}
+        ${ok('chargeWhenLinked', 'Cobrar o custo quando entrar como complemento')}
+      </div>
+      ${outros.length ? html`<fieldset class="sim-editor__grupo" data-tom="ligacao">
+        <legend>🔗 Sempre usar junto com</legend>
+        <div class="sim-chips">${outros.map(o => html`<button type="button" class="sim-chip sim-chip--largo ${pr.links.includes(o.uid) ? 'is-ativo' : ''}" data-acao="sim.ligar" data-arg="${u}|${o.uid}" aria-pressed="${pr.links.includes(o.uid) ? 'true' : 'false'}">${o.obj.name}</button>`)}</div>
+        <small class="sim-ajuda">Ao clicar em "Usar", estes entram juntos na ação (ex.: a espada e o encantamento dela).</small>
+      </fieldset>` : ''}
+      ${campo(src.group === 'weapons' ? 'Notas do item' : 'Descrição', html`<textarea class="entrada sim-editor__texto" rows="3" data-acao-mudar="sim.fonteTexto" data-arg="${u}">${texto}</textarea>`)}
+      <div class="sim-linha sim-linha--fim">
+        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="sim.perfilPadrao" data-arg="${u}">↺ Voltar ao perfil automático</button>
+        <button type="button" class="btn btn--pequeno btn--primario" data-acao="sim.editar" data-arg="${u}">✓ Pronto</button>
+      </div>
+    </div>`;
+  };
+
+  function arsenal() {
+    const fontes = getSimSources();
+    const a = getSimAction();
+    if (!fontes.length) return janela('📚 Arsenal do Personagem', html`<p class="sim-ajuda">Nenhuma arma, técnica, magia ou habilidade na ficha ainda. Cadastre na Ficha e elas aparecem aqui automaticamente.</p>`);
+    return janela(`📚 Arsenal do Personagem`, html`<div class="sim-arsenal bw-keep-scroll">
+      ${SIM_GROUPS.map(g => {
+        const lista = fontes.filter(x => x.group === g.key);
+        if (!lista.length) return '';
+        return html`<div class="sim-grupo">
+          <h4 class="sim-grupo__titulo">${g.icon} ${g.label} <span class="janela__conta">${lista.length}</span></h4>
+          ${lista.map(src => {
+            const pr = getRollProfile(src);
+            const principal = a.main === src.uid;
+            const junto = a.links.includes(src.uid);
+            const aberto = simEditingUid === src.uid;
+            const descAberta = simOpenDescUid === src.uid;
+            const texto = src.group === 'weapons' ? (src.obj.notes || '') : (src.obj.desc || '');
+            return html`<div class="sim-fonte ${principal ? 'is-principal' : junto ? 'is-junto' : ''}" data-sim-src="${String(src.obj.name).toLowerCase()}">
+              <div class="sim-fonte__topo">
+                <span class="sim-fonte__icone">${cru(renderIconHTML(src.obj.icon, g.icon, 22))}</span>
+                <div class="sim-fonte__textos">
+                  <div class="sim-fonte__nome">${src.obj.name}${src.obj.rank ? html` <em>${src.obj.rank}</em>` : ''}${principal ? html` <b class="sim-tag">Principal</b>` : junto ? html` <b class="sim-tag sim-tag--junto">Junto</b>` : ''}</div>
+                  <div class="sim-fonte__resumo">${SIM_MODES[pr.mode].icon} ${cru(simProfileSummary(src, pr))}</div>
+                </div>
+                <div class="sim-fonte__botoes">
+                  <button type="button" class="btn btn--pequeno btn--primario" data-acao="sim.usar" data-arg="${src.uid}" title="Usar como ação principal">🎯 Usar</button>
+                  <button type="button" class="btn btn--pequeno btn--icone ${junto ? 'is-ativo' : ''}" data-acao="sim.juntar" data-arg="${src.uid}" title="Juntar à ação atual" aria-label="Juntar ${src.obj.name} à ação" aria-pressed="${junto ? 'true' : 'false'}">＋🔗</button>
+                  <button type="button" class="btn btn--pequeno btn--icone ${aberto ? 'is-ativo' : ''}" data-acao="sim.editar" data-arg="${src.uid}" title="Editar por dentro" aria-label="Editar ${src.obj.name}" aria-expanded="${aberto ? 'true' : 'false'}">✏️</button>
+                  ${texto ? html`<button type="button" class="btn btn--pequeno btn--icone ${descAberta ? 'is-ativo' : ''}" data-acao="sim.descricao" data-arg="${src.uid}" title="Ver descrição" aria-label="Ver descrição de ${src.obj.name}" aria-expanded="${descAberta ? 'true' : 'false'}">📖</button>` : ''}
+                </div>
+              </div>
+              ${descAberta && !aberto ? html`<p class="sim-fonte__desc">${texto}</p>` : ''}
+              ${aberto ? T.editorFonte(src, pr, fontes) : ''}
+            </div>`;
+          })}
+        </div>`;
+      })}
+    </div>`, { acoes: html`<input type="search" class="entrada entrada--mini sim-filtro" placeholder="🔍 filtrar…" aria-label="Filtrar o arsenal" data-acao-digitar="sim.filtrar">`, classe: 'sim-janela--arsenal' });
+  }
+
+  // ------------------------------------------------------------------ rolagem livre, dano, custos
+  function rolagemLivre(s) {
+    return janela('🎲 Teste oficial 3d6 (puxando da Ficha)', html`
+      <div class="sim-grade sim-grade--3">
+        ${campo('Atributo base', escolha('attrKey', ATRIBUTOS.map(k => opcao(k, `${k} (${s.attributes[k] ?? 5} → ${formatMod(modDe(s, k))})`, simState.attrKey === k)), { redesenha: true }))}
+        ${campo('Competência (perícia)', escolha('compIndex', html`${opcao(-1, 'Nenhuma (+0)', simState.compIndex < 0)}${s.competencies.map((c, i) => opcao(i, `${c.name} (+${c.level})`, simState.compIndex === i))}`, { tipo: 'num', redesenha: true }))}
+        ${campo('Maestria de arma/item', escolha('masteryIndex', html`${opcao(-1, 'Nenhuma (+0)', simState.masteryIndex < 0)}${s.masteries.map((m, i) => opcao(i, `${m.name} (Nv ${m.level} → ${formatMod(getMasteryBonusFromLevel(m.level))})`, simState.masteryIndex === i))}`, { tipo: 'num', redesenha: true }))}
+      </div>
+      <div class="sim-grade sim-grade--3">
+        ${campo('Condição de rolagem', escolha('advantageMode', html`${opcao('normal', 'Normal (3d6)', simState.advantageMode === 'normal')}${opcao('advantage', 'Vantagem (2x 3d6, maior)', simState.advantageMode === 'advantage')}${opcao('disadvantage', 'Desvantagem (2x 3d6, menor)', simState.advantageMode === 'disadvantage')}`))}
+        ${campo('Bônus / penalidade extra', numero('bonusMisc', simState.bonusMisc))}
+        <div class="sim-pilha">
+          ${marca('useHeroPoint', '👑 Ponto Heroico (3d6 = 6, 6, 5)', { redesenha: true })}
+          ${marca('arautoCritico', '⚔️ Arauto do Crítico (17–18)')}
+        </div>
+      </div>`, { dica: 'Crítico: 18 (ou 17+ com Arauto)' });
+  }
+
+  function calculadoraDano(s) {
+    const sups = (s.superiorElements || []).filter(x => x.name && x.name.trim());
+    const nv5 = (Number(s.info.level) || 1) >= 5;
+    return janela('💥 Calculadora de dano, surpresa & resistência elemental', html`
+      <div class="sim-grade sim-grade--4">
+        ${campo('Dados de dano', html`<input type="text" class="entrada sim-dados" value="${simState.damageDice}" placeholder="Ex: 2d8+2" data-acao-digitar="sim.campo" data-arg="${arg('damageDice')}">`)}
+        ${campo('Atributo no dano', escolha('damageAttrKey', ['FOR', 'DES', 'INT', 'MEN', 'VIT', 'AGI', 'CON', 'SOR'].map(k => opcao(k, `${k} (${formatMod(modDe(s, k))})`, simState.damageAttrKey === k))))}
+        ${campo('Elemento do golpe', escolha('damageElement', html`
+          ${opcao('Físico / Neutro', 'Físico / Neutro', simState.damageElement === 'Físico / Neutro')}
+          ${BASE_ELEMENTS_LIST.map(el => opcao(el.name, `${el.icon} ${el.name}`, simState.damageElement === el.name))}
+          ${sups.map(x => opcao(x.name, `${iconText(x.icon, '💠')} ${x.name} (Sup. ${formatMod(Number(x.control) || 0)})`, simState.damageElement === x.name))}`, { redesenha: true }))}
+        ${campo('Afinidade do alvo', escolha('targetAffinity', AFINIDADES.map(([v, r]) => opcao(v, r, simState.targetAffinity === v))))}
+      </div>
+      <div class="sim-marcas">
+        ${marca('isSurpriseMelee', '🗡️ Surpresa corpo a corpo (1.5x)')}
+        ${marca('isSurpriseRanged', '🏹 Surpresa à distância (1.25x)')}
+        ${marca('isAtaquePoderoso', `💪 Ataque Poderoso (+${nv5 ? 8 : 5} dano / −2 acerto • só no 1º golpe)`, { dica: 'Vantagem de Luta. Soma no dano antes dos multiplicadores. Vale só no primeiro golpe: desmarca sozinho depois da rolagem.' })}
+        ${marca('isEcalATP', '🧬 ATP E-Cal (+3 dano final • 2–3 ATP)', { redesenha: true })}
+        <label class="sim-mult" title="Buff que multiplica o dano total (aplicado no valor final). Vale também para a Ação Montada.">
+          <span>✖️ Multiplicador extra</span>${numero('damageMultPct', Number(simState.damageMultPct) || 0, { redesenha: true })}<span>%</span>
+        </label>
+      </div>`, { tom: 'dano' });
+  }
+
+  function custos(costs) {
+    return janela('⚡ Calculadora automática de custos (PA / MP / ATP)', html`
+      <div class="sim-grade sim-grade--4">
+        ${campo('Custo base PA', numero('basePA', simState.basePA, { redesenha: true, min: 0 }))}
+        ${campo('Custo base MP', numero('baseMP', simState.baseMP, { redesenha: true, min: 0 }))}
+        ${campo('Repetições na rodada', numero('repeatCount', simState.repeatCount, { redesenha: true, min: 0, max: 10 }))}
+        ${campo('Nº da reação', numero('reactionCount', simState.reactionCount, { redesenha: true, min: 1, max: 10 }))}
+      </div>
+      <div class="sim-marcas">
+        ${marca('isReaction', '🛡️ É uma reação', { redesenha: true })}
+        ${marca('aproveitamentoFraqueza', '🎯 Aproveitamento de Fraquezas (−1 PA)', { redesenha: true })}
+        ${marca('comboLinkActive', '🔗 Combo Link (−1 PA)', { redesenha: true })}
+      </div>
+      ${costs.notes.length ? html`<p class="sim-regras">Regras aplicadas: ${costs.notes.join(' | ')}</p>` : ''}
+      <div class="sim-linha">
+        <button type="button" class="btn btn--primario sim-rolar" data-acao="sim.rolarLivre">🎲 Rolar 3d6 + calcular dano</button>
+        <button type="button" class="btn" data-acao="sim.custo">⚡ Descontar ${costs.finalPA} PA, ${costs.finalMP} MP${costs.finalATP ? `, ${costs.finalATP} ATP` : ''}${simState.useHeroPoint ? ', 1 Heroico' : ''} da Ficha</button>
+      </div>`, { dica: html`Total: ${costs.finalPA} PA • ${costs.finalMP} MP${costs.finalATP ? ` • ${costs.finalATP} ATP` : ''}` });
+  }
+
+  // ------------------------------------------------------------------ resultado e histórico
+  function resultado(ultimo, anim) {
+    if (!ultimo) {
+      return html`<div class="sim-vazio"><span aria-hidden="true">🎲</span><strong>Pronto para rolar</strong>
+        <p>Clique em "Rolar 3d6 + calcular dano", ou no 🎲 de qualquer atributo, perícia ou magia da sua Ficha.</p></div>`;
+    }
+    const l = ultimo;
+    const estado = anim ? 'rolando' : 'parado';
+    const rotuloDano = l.mode === 'cura' ? 'Cura' : l.mode === 'escudo' ? 'Escudo' : l.mode === 'teste' ? 'Sem dano' : `Dano final (${l.targetAffinity})`;
+    const valorDano = l.mode === 'teste' ? '—' : l.mode === 'cura' ? `+${l.finalDamage}` : l.mode === 'escudo' ? `🛡️ ${l.finalDamage}` : l.finalDamage < 0 ? `Cura ${Math.abs(l.finalDamage)}` : l.finalDamage;
+    const tomDano = l.mode === 'cura' || l.finalDamage < 0 ? 'cura' : l.mode === 'escudo' ? 'escudo' : 'dano';
+    return html`<div class="sim-resultado" data-estado="${l.isCritSuccess ? 'critico' : l.isCritFail ? 'falha' : ''}">
+      <p class="sim-resultado__rotulo">${l.label} • ${l.time}</p>
+      <div class="bandeja" id="sim-dice-test">${cru(l.dice.map(d => BW.ui.dados.html(6, d, { estado })).join(''))}</div>
+      ${(l.dmgFaces || []).length ? html`<span class="campo__rotulo sim-resultado__dano">Dados de dano</span>
+        <div class="bandeja" id="sim-dice-dmg">${cru(l.dmgFaces.map(f => BW.ui.dados.html(f.s, f.v, { estado, tom: 'dano', tamanho: 'p', negativo: f.neg })).join(''))}</div>` : ''}
+      <div id="sim-result-details" class="sim-resultado__detalhes ${anim ? 'is-escondido' : ''}">
+        ${l.isCritSuccess ? html`<p class="rolagem__selo" data-tom="ouro">✨ Acerto crítico! (dano 1.5x)</p>` : ''}
+        ${l.isCritFail ? html`<p class="rolagem__selo" data-tom="perigo">💀 Falha crítica!</p>` : ''}
+        ${l.altInfo ? html`<p class="rolagem__nota">${l.altInfo}</p>` : ''}
+        <div class="rolagem__totais">
+          <div class="rolagem__total"><span>Resultado do teste</span><strong>${l.totalTest}</strong></div>
+          <div class="rolagem__total" data-tom="${tomDano}"><span>${rotuloDano}</span><strong>${valorDano}</strong></div>
+        </div>
+        ${(l.dmgParts || []).length > 1 ? html`<div class="sim-partes">${l.dmgParts.map(p => html`<div><span>${p.icon} ${p.element.split(' ')[0]}${p.affinity !== 'Neutro' ? html` <em>${p.affinity}</em>` : ''}</span><strong>${p.final}</strong></div>`)}</div>` : ''}
+        ${l.testBreakdown ? html`<p class="sim-conta">Teste: ${l.testBreakdown}</p>` : ''}
+        <p class="sim-conta">Detalhe do dano: ${l.dmgBreakdown} | Custo: ${l.costs.finalPA} PA, ${l.costs.finalMP} MP${l.costs.finalATP ? `, ${l.costs.finalATP} ATP` : ''}</p>
+      </div>
+    </div>`;
+  }
+
+  function historico() {
+    const h = simState.history;
+    return janela(`📜 Histórico da sessão`, h.length
+      ? html`<ol class="sim-historico bw-keep-scroll">${h.map(x => html`<li>
+          <div><strong>${x.label}</strong><small>[${x.dice.join('+')}] • Dano: ${x.finalDamage}</small></div>
+          <span class="sim-historico__total">${x.totalTest}</span></li>`)}</ol>`
+      : html`<p class="sim-ajuda">Nenhuma rolagem registrada nesta sessão.</p>`,
+    { acoes: h.length ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="sim.limparHistorico">Limpar</button>` : '', dica: html`<span class="janela__conta">${h.length}</span>` });
+  }
+
+  // ------------------------------------------------------------------ desenho
+  T.render = () => {
+    setHeaderIcon('🎲');
+    $('current-section-title').textContent = 'Simulador de Rolagens, Dano & Custos — 3d6';
+    $('current-section-subtitle').textContent = 'Puxa atributos, perícias, maestrias, vantagens e calcula PA/MP/ATP e dano elemental automaticamente';
+    $('subcategory-tabs').classList.add('hidden');
+    $('header-actions-bar').classList.add('hidden');
+    const s = playerSheet;
+    const costs = computeDynamicCosts();
+    const ultimo = simState.history[0] || null;
+    const anim = !!(simAnimatePending && ultimo);
+    simAnimatePending = false;
+    const temAcao = !!computeSimAction();
+    $('content-area').innerHTML = String(html`<div class="sim">
+      ${status(s)}
+      <div class="sim-colunas">
+        <div class="sim-coluna">
+          ${acaoMontada()}
+          ${arsenal()}
+          <p class="sim-divisor">🎲 Rolagem livre &amp; modificadores da rodada</p>
+          ${rolagemLivre(s)}
+          ${calculadoraDano(s)}
+          ${custos(costs)}
+        </div>
+        <div class="sim-coluna sim-coluna--fixa">
+          <div class="sim-atalhos" role="toolbar" aria-label="Rolar">
+            ${temAcao ? html`<button type="button" class="btn btn--primario" data-acao="sim.rolarAcao">🎲 Rolar Ação Montada</button>` : html`<span class="sim-ajuda">🎯 Escolha uma ação no Arsenal (botão "Usar")</span>`}
+            <button type="button" class="btn btn--pequeno" data-acao="sim.rolarLivre">🎲 Rolagem livre</button>
+            <button type="button" class="btn btn--pequeno" data-acao="sim.custo" title="Descontar da ficha os custos calculados">⚡ −${costs.finalPA} PA • −${costs.finalMP} MP</button>
+            <button type="button" class="btn btn--pequeno" data-acao="sim.rodada">⏭️ Rodada</button>
+          </div>
+          ${janela('🏆 Resultado da rolagem', resultado(ultimo, anim), { tom: 'ouro', classe: 'sim-janela--resultado' })}
+          ${historico()}
+        </div>
+      </div>
+    </div>`);
+    if (anim) animateSimulatorDice();
+  };
+
+  // ------------------------------------------------------------------ ações
+  const A = BW.ui.acao;
+  A('sim.campo', (a, el, ev) => {
+    const [nome, tipo, redesenha] = String(a).split('|');
+    simState[nome] = tipo === 'check' ? el.checked : tipo === 'num' ? Number(el.value) : el.value;
+    if (nome === 'reactionCount') simState.isReaction = true;
+    if (nome === 'damageMultPct') simState[nome] = Number(el.value) || 0;
+    saveSimState();
+    if (redesenha && (!ev || ev.type === 'change')) T.render();
+  });
+  A('sim.rodada', () => advanceSimulatorRound());
+  A('sim.paInicial', () => { resetSheetPAInit(); T.render(); });
+  A('sim.ficha', () => openCharacterSheetView());
+  A('sim.limpar', () => simClearAction());
+  A('sim.afinidade', (el, alvo) => simSetAffinity(el, alvo.value));
+  A('sim.rolarAcao', () => executeSimAction());
+  A('sim.rolarLivre', () => execute3d6Simulation());
+  A('sim.custo', () => applyCalculatedCostsToSheet());
+  A('sim.limparHistorico', () => { simState.history = []; saveSimState(); T.render(); });
+  A('sim.filtrar', (_, el) => filterSimSources(el.value));
+  A('sim.usar', uid => simUseAsMain(uid));
+  A('sim.juntar', uid => simToggleActionLink(uid));
+  A('sim.editar', uid => toggleSimEditor(uid));
+  A('sim.descricao', uid => toggleSimDesc(uid));
+  A('sim.atrib', a => { const [u, c, k] = String(a).split('|'); toggleRollAttr(u, c, k); });
+  A('sim.ligar', a => { const [u, o] = String(a).split('|'); toggleRollLink(u, o); });
+  A('sim.fonte', (a, el) => { const [u, c, tipo] = String(a).split('|'); setRollField(u, c, tipo === 'check' ? el.checked : el.value); });
+  A('sim.fonteNome', (u, el) => { setSimSourceText(u, 'name', el.value); simRerender(); });
+  A('sim.fonteTexto', (u, el) => setSimSourceText(u, 'desc', el.value));
+  A('sim.perfilPadrao', u => resetRollProfile(u));
+})();
+
+</script>
+
+<script>
+// === screens/roll20.js ===
+// =========================================================================
+// JANELA: EXPORTAR PARA O ROLL20 (#bw-r20-modal)
+//   BW.telas.roll20.render()   desenha a janela (renderRoll20Export repassa)
+//   3 abas: 📄 Ficha (Bio & Info) · 🔢 Atributos · 🎲 Macros
+//
+// Montagem dos textos, macros, avisos e cópia: legacy/roll20.js e
+// legacy/roll20bio.js (r20State, r20BuildAll, r20BuildBioCache, r20AttrRows,
+// r20Copy, r20CopyBio, r20RefreshBio…). As prévias da Bio ficam em iframes
+// (#bw-r20-bio-frame, #bw-r20-extras-frame) que r20RefreshBio atualiza sem
+// redesenhar a janela (o campo em edição não perde o foco).
+// =========================================================================
+(() => {
+  const { html, cru } = BW.ui;
+  const R = BW.telas.roll20 = {};
+  const ABAS = [['bio', '📄 Ficha (Bio & Info)'], ['attrs', '🔢 Atributos'], ['macros', '🎲 Macros']];
+
+  const opcaoMarca = (acao, chave, rotulo, dica) => html`<label class="marca" title="${dica}"><input type="checkbox" ${r20State[chave] ? 'checked' : ''} data-acao-mudar="${acao}" data-arg="${chave}|check"> <span>${rotulo}</span></label>`;
+  const campo = (rotulo, controle) => html`<label class="campo"><span class="campo__rotulo">${rotulo}</span>${controle}</label>`;
+
+  // ------------------------------------------------------------------ Bio & Info
+  function quadro(id, chave, rotulo) {
+    return html`<div class="r20-parte">
+      <div class="r20-parte__topo"><span>${cru(rotulo)}</span>
+        <span class="r20-acoes">
+          <button type="button" class="btn btn--pequeno" data-acao="r20.copiarBio" data-arg="${chave}|1">&lt;/&gt; Código HTML</button>
+          <button type="button" class="btn btn--pequeno btn--primario" data-acao="r20.copiarBio" data-arg="${chave}|">📋 Copiar</button>
+        </span></div>
+      <iframe id="${id}" class="r20-quadro" title="Prévia: ${rotulo.replace(/<[^>]+>/g, '')}" sandbox="allow-same-origin" srcdoc="${r20FrameDoc(r20BioCache[chave])}"></iframe>
+    </div>`;
+  }
+
+  function bio() {
+    const s = playerSheet;
+    r20BuildBioCache();
+    const avisos = r20IssuesText(r20BioCache.issues);
+    return html`
+      <div class="r20-opcoes">
+        <div class="r20-grade">
+          ${campo('Peso', html`<input type="text" class="entrada" value="${s.info.weight || ''}" placeholder="Ex: 79kg" data-acao-mudar="r20.campoFicha" data-arg="weight">`)}
+          ${campo('Locais', html`<input type="text" class="entrada" value="${s.info.places || ''}" placeholder="Ex: Paraíso, ilhas desconhecidas" data-acao-mudar="r20.campoFicha" data-arg="places">`)}
+          ${campo('Link do retrato (opcional)', html`<input type="text" class="entrada" value="${s.r20?.portraitUrl || ''}" placeholder="https://i.imgur.com/....png" data-acao-mudar="r20.campoFicha" data-arg="portraitUrl">`)}
+        </div>
+        <div class="r20-marcas">
+          ${opcaoMarca('r20.bioOpt', 'skillIcons', '🖼️ Incluir ícones das habilidades', 'Adiciona uma coluna com o ícone de cada habilidade (link direto de imagem ou emoji)')}
+          ${opcaoMarca('r20.bioOpt', 'portrait', '🧙 Incluir retrato no topo', 'Mostra o retrato ao lado de "Informações Básicas", como no molde preenchido')}
+        </div>
+      </div>
+      <p id="bw-r20-bio-warn" class="r20-aviso" ${avisos.length ? '' : 'hidden'}>${cru(avisos.map(a => String(html`${a}`)).join('<br>'))}</p>
+      <details class="r20-como">
+        <summary>❓ Como colocar no Roll20</summary>
+        <ol>
+          <li>No Roll20, abra a ficha → aba <b>Bio &amp; Info</b> → <b>Edit</b>.</li>
+          <li>Clique em <b>📋 Copiar</b> na parte 1 e cole (Ctrl+V) no campo <b>Bio &amp; Info</b>. Faça o mesmo com a parte 2 no lugar onde você guarda inventário e skills.</li>
+          <li>Se o Roll20 colar sem formatação, use <b>&lt;/&gt; Código HTML</b> (para editores que aceitam HTML).</li>
+          <li>Os números da aba <b>Attributes &amp; Abilities</b> estão na aba <b>🔢 Atributos</b> desta janela (lá é preciso digitar).</li>
+        </ol>
+        <p>Imagens: só links diretos https (ex.: <code>https://i.imgur.com/abc123.png</code>). Fontes: os nomes dos elementos usam a gótica "Old English Text MT" (vem com o Office); quem não tem vê uma serifada clássica.</p>
+      </details>
+      <div class="r20-partes">
+        ${quadro('bw-r20-bio-frame', 'bio', 'Parte 1 · <b>Bio &amp; Info</b>')}
+        ${quadro('bw-r20-extras-frame', 'extras', 'Parte 2 · <b>Inventário &amp; Skills</b>')}
+      </div>`;
+  }
+
+  // ------------------------------------------------------------------ Atributos
+  function atributos() {
+    const { rows, warnings } = r20AttrRows();
+    const celula = v => {
+      const t = String(v ?? '');
+      return t ? html`<button type="button" class="r20-valor" data-acao="r20.copiarValor" data-arg="${t}" title="Clique para copiar">${t}</button>` : '';
+    };
+    return html`
+      <p class="r20-texto">A aba <b>Attributes &amp; Abilities</b> do Roll20 não aceita colar tudo de uma vez: digite estes valores (clique num valor para copiar). Os nomes à esquerda são os mesmos que as suas macros usam, como <code>@{FOR}</code>.</p>
+      ${warnings.length ? html`<p class="r20-aviso">${cru(warnings.map(w => String(html`⚠️ ${w}`)).join('<br>'))}</p>` : ''}
+      <table class="r20-atributos">
+        <thead><tr><th scope="col">Name</th><th scope="col">Current</th><th scope="col">Max</th></tr></thead>
+        <tbody>${rows.map(([n, c, m]) => html`<tr><th scope="row">${n}</th><td>${celula(c)}</td><td>${celula(m)}</td></tr>`)}</tbody>
+      </table>
+      <p class="r20-nota">ESQ, DEF e PP: Current = base (classe/raça + atributo, sem equipamento nem habilidades), Max = total da ficha. PA = PA atual / PA máximo (barra do token). FOR…SOR: Current = modificador, Max = valor. EXP: atual / 100 para subir. Base_DL = deslocamento base da raça.</p>`;
+  }
+
+  // ------------------------------------------------------------------ Macros
+  // Prévia de como a caixa aparece no chat do Roll20 (números de exemplo)
+  R.previa = m => {
+    const seg = x => {
+      if (x.t === 'raw') return html`${(x.preview || []).map(seg).map((p, i) => html`${i ? ' ' : ''}${p}`)}`;
+      if (x.t === 'roll') return html`<span class="r20-previa__rolagem" title="${x.hint || x.expr}">${r20FakeRoll(x)}</span>`;
+      if (x.t === 'btn') return html`<span class="r20-previa__botao">${r20Label(x.label)}</span>`;
+      return html`${x.s}`;
+    };
+    return html`<div class="r20-previa">
+      <div class="r20-previa__titulo">${m.title}</div>
+      ${m.rows.filter(r => r.v.length).map(r => html`<div class="r20-previa__linha"><b>${r.k}</b><span>${r.v.map((x, i) => html`${i ? ' ' : ''}${seg(x)}`)}</span></div>`)}
+    </div>`;
+  };
+
+  function macros() {
+    r20Cache = r20BuildAll();
+    const F = r20State.filter;
+    const ref = r20Ref();
+    const filtros = [['all', 'Tudo'], ['menu', '📜 Menu'], ['card', '🧙 Ficha'], ['action', `⚔️ Ações (${r20Cache.filter(x => x.kind === 'action').length})`], ['test', '🎯 Testes']];
+    const visiveis = r20Cache.map((m, i) => ({ m, i })).filter(({ m }) => F === 'all' || F === m.kind);
+    return html`
+      <div class="r20-opcoes">
+        <div class="r20-grade">
+          ${campo('Nome do personagem no Roll20', html`<input type="text" class="entrada" value="${r20State.charName}" placeholder="${playerSheet.info.name || ''}" data-acao-mudar="r20.opt" data-arg="charName|">`)}
+          ${campo('Botões do menu chamam', html`<select class="entrada" data-acao-mudar="r20.opt" data-arg="refMode|">
+            <option value="auto" ${r20State.refMode === 'auto' ? 'selected' : ''}>Automático (${ref === 'selected' ? 'token selecionado' : 'pelo nome'})</option>
+            <option value="name" ${r20State.refMode === 'name' ? 'selected' : ''}>Pelo nome do personagem</option>
+            <option value="selected" ${r20State.refMode === 'selected' ? 'selected' : ''}>O token selecionado</option>
+          </select>`)}
+        </div>
+        <div class="r20-marcas">
+          ${opcaoMarca('r20.opt', 'askAdv', '🎲 Perguntar vantagem/desvantagem', 'Abre uma caixa: Normal, Vantagem ({3d6,3d6} guarda o maior) ou Desvantagem')}
+          ${opcaoMarca('r20.opt', 'askBonus', '➕ Perguntar bônus no acerto', 'Abre uma caixa para somar um bônus/penalidade da hora')}
+          ${opcaoMarca('r20.opt', 'desc', '📖 Incluir descrição', 'Mostra o texto da habilidade na caixa')}
+          ${opcaoMarca('r20.opt', 'whisper', '🤫 Rolar escondido (só o Mestre vê)', 'Coloca /w gm na frente das rolagens')}
+        </div>
+      </div>
+      <details class="r20-como">
+        <summary>❓ Como colocar no Roll20 (1 minuto)</summary>
+        <ol>
+          <li>No Roll20, abra a ficha do personagem (o nome precisa ser <b>${r20CharName()}</b>) → aba <b>Attributes &amp; Abilities</b>.</li>
+          <li>Em <b>Abilities</b>, clique <b>+ Add</b>, dê o nome indicado em cada caixa (ex.: <code>BW-Menu</code>) e cole a macro com o botão 📋.</li>
+          <li>Marque <b>Show as Token Action</b> no <code>BW-Menu</code>: com o token selecionado, aparece um botão que abre o menu com todas as ações.</li>
+          <li>Mudou a ficha ou subiu de nível? Exporte de novo e substitua: os números ficam fixos na macro.</li>
+        </ol>
+        <p>Funciona em conta grátis (usa o template padrão do Roll20). Os dados com borda verde/vermelha no chat indicam 18 (crítico) e 3 (falha crítica).${ref === 'selected' ? html` Como o nome tem espaço, os botões do menu usam o <b>token selecionado</b>.` : ''}</p>
+      </details>
+      <div class="r20-barra">
+        <div class="abas r20-filtros" role="group" aria-label="Filtrar macros">${filtros.map(([k, l]) => html`<button type="button" class="aba ${F === k ? 'is-ativa' : ''}" aria-pressed="${F === k ? 'true' : 'false'}" data-acao="r20.opt" data-arg="filter|${k}">${l}</button>`)}</div>
+        <span class="r20-acoes">
+          <button type="button" class="btn btn--pequeno" data-acao="r20.copiarTudo">📋 Copiar tudo</button>
+          <button type="button" class="btn btn--pequeno btn--primario" data-acao="r20.baixar">💾 Baixar .txt</button>
+        </span>
+      </div>
+      <div class="r20-macros">
+        ${visiveis.length ? visiveis.map(({ m, i }) => html`<article class="r20-macro">
+          ${R.previa(m)}
+          <div class="r20-codigo">
+            <div class="r20-parte__topo">
+              <span>Ability: <b>${m.ability}</b>${m.kind === 'menu' ? html` <em>← marque "Token Action"</em>` : ''}</span>
+              <button type="button" class="btn btn--pequeno btn--primario" data-acao="r20.copiarUma" data-arg="${i}">📋 Copiar</button>
+            </div>
+            <textarea readonly rows="4" class="entrada r20-codigo__texto" aria-label="Macro ${m.ability}" data-acao="r20.selecionar">${m.code}</textarea>
+          </div>
+        </article>`) : html`<p class="r20-texto">Nada aqui.</p>`}
+      </div>`;
+  }
+
+  // ------------------------------------------------------------------ desenho
+  R.render = () => {
+    const m = document.getElementById('bw-r20-modal');
+    if (!m) return;
+    const V = ABAS.some(([k]) => k === r20State.view) ? r20State.view : 'bio';
+    const corpoAntigo = m.querySelector('.modal__corpo');
+    const rolagem = corpoAntigo && m.dataset.view === V ? corpoAntigo.scrollTop : 0;
+    m.dataset.view = V;
+    const conteudo = V === 'bio' ? bio() : V === 'attrs' ? atributos() : macros();
+    m.innerHTML = String(html`<div class="modal__caixa modal__caixa--larga r20">
+      <div class="modal__topo">
+        <span class="modal__icone" aria-hidden="true">🎲</span>
+        <div class="modal__textos">
+          <h3 id="r20-titulo" class="modal__titulo">Exportar para o Roll20</h3>
+          <p class="modal__sub">${playerSheet.info.name || 'Sem nome'}${V === 'macros' ? ` · ${r20Cache.length} macros` : ''}</p>
+        </div>
+        <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="r20.fechar" aria-label="Fechar">✕</button>
+      </div>
+      <nav class="abas r20-abas" aria-label="Partes da exportação">${ABAS.map(([k, l]) => html`<button type="button" class="aba ${V === k ? 'is-ativa' : ''}" aria-current="${V === k ? 'page' : 'false'}" data-acao="r20.opt" data-arg="view|${k}">${l}</button>`)}</nav>
+      <div class="modal__corpo r20__corpo">${conteudo}</div>
+    </div>`);
+    // prévias da Bio acompanham a altura do conteúdo (também quando r20RefreshBio troca o srcdoc)
+    m.querySelectorAll('.r20-quadro').forEach(f => f.addEventListener('load', () => r20FitFrame(f)));
+    if (rolagem) m.querySelector('.modal__corpo').scrollTop = rolagem;
+  };
+
+  // ------------------------------------------------------------------ ações
+  const A = BW.ui.acao;
+  const valor = (arg, el) => {
+    const [chave, tipo] = String(arg).split('|');
+    return [chave, tipo === 'check' ? el.checked : el.tagName === 'BUTTON' ? tipo : el.value];
+  };
+  A('r20.fechar', () => closeRoll20Export());
+  A('r20.opt', (arg, el) => r20SetOpt(...valor(arg, el)));
+  A('r20.bioOpt', (arg, el) => r20SetBioOpt(...valor(arg, el)));
+  A('r20.campoFicha', (caminho, el) => r20SetSheetField(caminho, el.value));
+  A('r20.copiarBio', arg => { const [parte, codigo] = String(arg).split('|'); r20CopyBio(parte, codigo === '1'); });
+  A('r20.copiarValor', v => r20Copy(v, `📋 Copiado: ${v}`));
+  A('r20.copiarTudo', () => r20Copy(r20AllText(), '📋 Todas as macros copiadas!'));
+  A('r20.baixar', () => r20DownloadAll());
+  A('r20.copiarUma', i => r20CopyOne(Number(i)));
+  A('r20.selecionar', (_, el) => el.select());
 })();
 
 </script>
@@ -16038,20 +17000,13 @@ function publicEffectsOf(sheet) {
 }
 
 // =========================================================================
-// UI NA FICHA (compacta: só chips; o texto completo abre ao clicar)
+// UI NA FICHA E NO SIMULADOR: desenho em js/ui/efeitos.js; aqui, o estado e as ações
 // =========================================================================
 let fxAddRounds = '';
 
-function renderEffectChipsHTML(sheet, { editable = true, onClickFn = 'openEffectEditor' } = {}) {
-  const act = resolveActiveEffects(sheet);
-  if (!act.length) return '<span class="bw-fx-empty">Nenhum efeito ativo</span>';
-  return act.map(({ a, def }) => {
-    const g = EFFECT_GROUPS[def.group] || EFFECT_GROUPS.fisico;
-    const tip = `${def.name}${def.mech?.hint ? ' — ' + def.mech.hint : ''}${a.note ? ' • ' + a.note : ''}${a.source ? ' • fonte: ' + a.source : ''}`;
-    return `<button type="button" class="bw-fx-chip" style="--fx:${g.color}" ${editable ? `onclick="${onClickFn}('${escJs(a.uid)}')"` : ''} title="${esc(tip)}">
-      <span class="bw-fx-ic">${renderIconHTML(def.icon, '✨', 16)}</span><span>${esc(effectLabel(a, def))}</span><b>${effectRoundsText(a)}</b>
-    </button>`;
-  }).join('');
+// Desenho: js/ui/efeitos.js (BW.ui.efeitos). Estes nomes continuam valendo.
+function renderEffectChipsHTML(sheet, { editable = true } = {}) {
+  return String(BW.ui.efeitos.chips(sheet, { editavel: editable }));
 }
 
 function effectPickerOptions(sheet) {
@@ -16063,23 +17018,7 @@ function effectPickerOptions(sheet) {
 }
 
 function renderSheetEffectsHTML(s) {
-  const n = ensureSheetEffects(s).length;
-  return `
-    <div class="bw-fx-box" id="sheet-effects-box">
-      <div class="bw-fx-head">
-        <span>✨ Efeitos &amp; Condições ${n ? `<em>${n}</em>` : ''}</span>
-        <span class="flex items-center gap-1 no-print">
-          <button type="button" onclick="tickActiveSheetEffects()" title="Passar 1 rodada: diminui a duração de todos os efeitos">⏭️ −1 rodada</button>
-          <button type="button" onclick="openEffectsChapter()" title="Ver todos os efeitos no grimório">📖</button>
-        </span>
-      </div>
-      <div class="bw-fx-chips">${renderEffectChipsHTML(s)}</div>
-      <div class="bw-fx-add no-print">
-        <div class="flex-1 min-w-0">${renderSearchPicker('sheet-effect', effectPickerOptions(s), (id) => addEffectFromPicker(id), { placeholder: '＋ Aplicar efeito', inputCls: 'text-emerald-200' })}</div>
-        <input type="number" min="0" value="${esc(fxAddRounds)}" oninput="fxAddRounds = this.value" placeholder="∞" title="Duração em rodadas (vazio = até remover)" class="sheet-input w-14 text-center font-mono text-[11px]" />
-        <span class="text-[9px] font-mono text-slate-500">rod.</span>
-      </div>
-    </div>`;
+  return String(BW.ui.efeitos.bloco(s));
 }
 
 function refreshEffectsUI() {
@@ -16144,60 +17083,7 @@ function closeEffectEditor() {
 }
 
 function renderEffectEditor() {
-  const sheet = fxEditorSheet();
-  const found = resolveActiveEffects(sheet).find(x => x.a.uid === fxEditorUid);
-  if (!found) { closeEffectEditor(); return; }
-  const { a, def } = found;
-  const g = EFFECT_GROUPS[def.group] || EFFECT_GROUPS.fisico;
-  let m = document.getElementById('bw-fx-modal');
-  if (!m) {
-    m = document.createElement('div');
-    m.id = 'bw-fx-modal';
-    m.setAttribute('data-runtime-ui', '1');
-    m.className = 'bw-fx-modal no-print';
-    m.addEventListener('mousedown', e => { if (e.target === m) closeEffectEditor(); });
-    document.body.appendChild(m);
-  }
-  const it = def.mech?.intensity;
-  m.innerHTML = `
-    <div class="bw-fx-card" style="--fx:${g.color}">
-      <header>
-        <span class="bw-fx-big">${renderIconHTML(def.icon, '✨', 30)}</span>
-        <div class="min-w-0 flex-1"><b>${esc(def.name)}</b><small>${esc(g.label)}${def.mech?.hint ? ' • ' + esc(def.mech.hint) : ''}</small></div>
-        <button type="button" onclick="closeEffectEditor()" class="bw-fx-x">✕</button>
-      </header>
-      <p class="bw-fx-text">${esc(def.text || 'Sem descrição.').replace(/\n/g, '<br>')}</p>
-      <div class="bw-fx-row">
-        <span>⏳ Duração</span>
-        <button type="button" onclick="fxEditorRounds(-1)">−</button>
-        <b>${a.rounds === null || a.rounds === undefined ? '∞ até remover' : `${a.rounds} rodada(s)`}</b>
-        <button type="button" onclick="fxEditorRounds(1)">＋</button>
-        <button type="button" onclick="fxEditorRounds(null)" title="Sem duração (até remover)">∞</button>
-      </div>
-      ${it ? `
-        <div class="bw-fx-row">
-          <span>📶 ${esc(it.label)}</span>
-          <input type="range" min="${it.min}" max="${it.max}" step="1" value="${Number(a.intensity ?? it.def)}" oninput="fxEditorIntensity(this.value)" />
-          <b id="fx-int-val">${formatMod(Number(a.intensity ?? it.def))}</b>
-        </div>` : ''}
-      <div class="bw-fx-row">
-        <span>📝</span>
-        <input type="text" value="${esc(a.note || '')}" oninput="fxEditorField('note', this.value)" placeholder="Nota (ex.: dif. 14, −2 FOR, 1d4 por rodada...)" class="sheet-input flex-1 text-[11px]" />
-      </div>
-      <div class="bw-fx-row">
-        <span>🎯</span>
-        <input type="text" value="${esc(a.source || '')}" oninput="fxEditorField('source', this.value)" placeholder="Fonte (quem/qual habilidade causou)" class="sheet-input flex-1 text-[11px]" />
-      </div>
-      ${def.mech?.confusion ? `
-        <div class="bw-fx-row">
-          <button type="button" class="bw-fx-roll" onclick="rollConfusionTable()">🎲 Rolar 1d4 da Confusão</button>
-          <span id="fx-confusion-out" class="text-[11px] text-amber-200"></span>
-        </div>` : ''}
-      <footer>
-        ${def.itemId ? `<button type="button" onclick="closeEffectEditor(); openDetailModal('${escJs(def.sectionId)}', '${escJs(def.itemId)}')">📖 Grimório</button>` : '<span></span>'}
-        <button type="button" class="is-danger" onclick="fxEditorRemove()">🗑️ Remover efeito</button>
-      </footer>
-    </div>`;
+  BW.ui.efeitos.editor();
 }
 
 function fxEditorEntry() {
@@ -24309,359 +25195,9 @@ function advanceSimulatorRound() {
   showToast(`🔄 Rodada ${simState.roundNumber}: +${regen} PA regenerados (Atual: ${playerSheet.vitals.paCur}/${maxPA})${fxTxt ? ` • Efeitos: ${fxTxt}` : ''}`, 'info');
 }
 
+// A tela é desenhada por screens/simulador.js; este nome continua valendo.
 function renderDiceSimulatorView() {
-  document.getElementById('current-section-icon').textContent = '🎲';
-  document.getElementById('current-section-title').textContent = 'Simulador de Rolagens, Dano & Custos — 3d6';
-  document.getElementById('current-section-subtitle').textContent = 'Puxa atributos, perícias, maestrias, vantagens e calcula PA/MP/ATP e dano elemental automaticamente';
-  document.getElementById('subcategory-tabs').classList.add('hidden');
-  document.getElementById('header-actions-bar').classList.add('hidden');
-
-  const s = playerSheet;
-  const costs = computeDynamicCosts();
-  const latest = simState.history[0] || null;
-  const anim = !!(simAnimatePending && latest);
-  simAnimatePending = false;
-  const atpBar = (s.vitals.extraBars || []).find(b => (b.name || '').toUpperCase() === 'ATP');
-  const superiorOpts = (s.superiorElements || []).filter(sup => sup.name && sup.name.trim());
-
-  const contentArea = document.getElementById('content-area');
-  contentArea.innerHTML = `
-    <div class="space-y-6 pb-10">
-
-      <!-- PAINEL DE STATUS ATIVOS DA FICHA EM COMBATE -->
-      <div class="mmo-window-gold p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
-          <div>
-            <span class="text-slate-400 block text-[10px]">PERSONAGEM</span>
-            <strong class="text-amber-300 text-sm">${esc(s.info.name || 'Sem Nome')} (Nv ${s.info.level})</strong>
-          </div>
-          <div class="px-3 py-1 rounded bg-rose-950/60 border border-rose-500/50">
-            <span class="text-rose-300 font-bold">❤️ HP: ${s.vitals.hpCur}/${s.vitals.hpMax}</span>
-          </div>
-          <div class="px-3 py-1 rounded bg-blue-950/60 border border-blue-500/50">
-            <span class="text-cyan-300 font-bold">💧 MP: ${s.vitals.mpCur}/${s.vitals.mpMax}</span>
-          </div>
-          <div class="px-3 py-1 rounded bg-amber-950/60 border border-amber-500/50">
-            <span class="text-amber-300 font-bold">⚡ PA: ${s.vitals.paCur}/${s.vitals.paMax}</span>
-          </div>
-          ${atpBar ? `
-            <div class="px-3 py-1 rounded bg-emerald-950/60 border border-emerald-500/50">
-              <span class="text-emerald-300 font-bold">🧬 ATP: ${atpBar.cur}/${atpBar.max}</span>
-            </div>
-          ` : ''}
-          <div class="px-3 py-1 rounded bg-grimoire-950 border border-amber-500/40">
-            <span class="text-amber-200 font-bold">👑 Heroico: ${s.vitals.heroPoints}</span>
-          </div>
-          <div class="px-3 py-1 rounded bg-grimoire-950 border border-grimoire-border">
-            <span class="text-emerald-300 font-bold">🔄 Rodada #${simState.roundNumber}</span>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="advanceSimulatorRound()" class="px-3 py-1.5 rounded mmo-btn text-emerald-300 text-xs font-bold cursor-pointer">
-            ⏭️ Próxima Rodada (+${s.vitals.paRegen} PA)
-          </button>
-          <button onclick="resetSheetPAInit(); renderDiceSimulatorView();" class="px-3 py-1.5 rounded mmo-btn text-cyan-300 text-xs font-bold cursor-pointer" title="Retornar PA Atual ao PA Inicial">
-            ↺ PA Inicial (${s.vitals.paInit})
-          </button>
-          <button onclick="openCharacterSheetView()" class="px-3 py-1.5 rounded mmo-btn text-amber-300 text-xs font-bold cursor-pointer">
-            📜 Voltar à Ficha
-          </button>
-        </div>
-        ${typeof renderEffectChipsHTML === 'function' ? `
-          <div class="w-full bw-fx-inline">
-            <span class="bw-fx-inline-label">✨ Efeitos:</span>
-            ${renderEffectChipsHTML(s)}
-          </div>` : ''}
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- COLUNA ESQUERDA: CONFIGURAÇÃO DE TESTE 3D6 & DANO -->
-        <div class="lg:col-span-7 space-y-5">
-          ${renderSimActionHTML()}
-          ${renderSimArsenalHTML()}
-
-          <div class="bw-sim-divider">🎲 Rolagem livre &amp; modificadores da rodada</div>
-
-          <!-- Rolagem 3d6 -->
-          <div class="mmo-window overflow-hidden">
-            <div class="px-4 py-2.5 mmo-titlebar flex items-center justify-between">
-              <span class="font-display font-bold text-xs sm:text-sm text-amber-300 uppercase">🎲 Teste Oficial 3d6 (Puxando da Ficha)</span>
-              <span class="font-mono text-[10px] text-cyan-300">Crítico: 18 (ou 17+ c/ Arauto)</span>
-            </div>
-            <div class="p-4 space-y-3 text-xs">
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label class="block text-[10px] font-mono uppercase text-amber-300 mb-1">Atributo Base</label>
-                  <select onchange="simState.attrKey = this.value; saveSimState(); renderDiceSimulatorView();" class="sheet-input w-full font-mono font-bold">
-                    ${['FOR','VIT','AGI','DES','INT','MEN','CON','SOR'].map(k => {
-                      const mod = calcBitsWorldModifier(s.attributes[k] ?? 5);
-                      return `<option value="${k}" ${simState.attrKey === k ? 'selected' : ''}>${k} (${s.attributes[k] ?? 5} → ${formatMod(mod)})</option>`;
-                    }).join('')}
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[10px] font-mono uppercase text-cyan-300 mb-1">Competência (Perícia)</label>
-                  <select onchange="simState.compIndex = Number(this.value); saveSimState(); renderDiceSimulatorView();" class="sheet-input w-full">
-                    <option value="-1">Nenhuma (+0)</option>
-                    ${s.competencies.map((c, idx) => `<option value="${idx}" ${simState.compIndex === idx ? 'selected' : ''}>${esc(c.name)} (+${c.level})</option>`).join('')}
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[10px] font-mono uppercase text-purple-300 mb-1">Maestria de Arma/Item</label>
-                  <select onchange="simState.masteryIndex = Number(this.value); saveSimState(); renderDiceSimulatorView();" class="sheet-input w-full">
-                    <option value="-1">Nenhuma (+0)</option>
-                    ${s.masteries.map((m, idx) => {
-                      const mb = getMasteryBonusFromLevel(m.level);
-                      return `<option value="${idx}" ${simState.masteryIndex === idx ? 'selected' : ''}>${esc(m.name)} (Nv ${m.level} → ${formatMod(mb)})</option>`;
-                    }).join('')}
-                  </select>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Condição de Rolagem</label>
-                  <select onchange="simState.advantageMode = this.value; saveSimState();" class="sheet-input w-full">
-                    <option value="normal" ${simState.advantageMode === 'normal' ? 'selected' : ''}>Normal (3d6)</option>
-                    <option value="advantage" ${simState.advantageMode === 'advantage' ? 'selected' : ''}>Vantagem (2x 3d6, maior)</option>
-                    <option value="disadvantage" ${simState.advantageMode === 'disadvantage' ? 'selected' : ''}>Desvantagem (2x 3d6, menor)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Bônus / Penalidade Extra</label>
-                  <input type="number" value="${simState.bonusMisc}" oninput="simState.bonusMisc = Number(this.value); saveSimState();" class="sheet-input w-full font-mono" />
-                </div>
-                <div class="flex flex-col justify-center gap-1 pt-3">
-                  <label class="flex items-center gap-1.5 cursor-pointer">
-                    <input type="checkbox" ${simState.useHeroPoint ? 'checked' : ''} onchange="simState.useHeroPoint = this.checked; saveSimState(); renderDiceSimulatorView();" />
-                    <span class="text-amber-300 font-semibold">👑 Ponto Heroico (3d6 = 6, 6, 5)</span>
-                  </label>
-                  <label class="flex items-center gap-1.5 cursor-pointer">
-                    <input type="checkbox" ${simState.arautoCritico ? 'checked' : ''} onchange="simState.arautoCritico = this.checked; saveSimState();" />
-                    <span class="text-rose-300 font-semibold">⚔️ Arauto do Crítico (17–18)</span>
-                  </label>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Cálculo de Dano & Modificadores Elementais -->
-          <div class="mmo-window-rose overflow-hidden">
-            <div class="px-4 py-2.5 mmo-titlebar-rose flex items-center justify-between">
-              <span class="font-display font-bold text-xs sm:text-sm text-rose-200 uppercase">💥 Calculadora de Dano, Surpresa &amp; Resistência Elemental</span>
-            </div>
-            <div class="p-4 space-y-3 text-xs">
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div>
-                  <label class="block text-[10px] font-mono uppercase text-rose-300 mb-1">Dados de Dano</label>
-                  <input type="text" value="${esc(simState.damageDice)}" oninput="simState.damageDice = this.value; saveSimState();" placeholder="Ex: 2d8+2" class="sheet-input w-full font-mono font-bold text-rose-200" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-mono uppercase text-amber-300 mb-1">Atributo no Dano</label>
-                  <select onchange="simState.damageAttrKey = this.value; saveSimState();" class="sheet-input w-full font-mono">
-                    ${['FOR','DES','INT','MEN','VIT','AGI','CON','SOR'].map(k => `<option value="${k}" ${simState.damageAttrKey === k ? 'selected' : ''}>${k} (${formatMod(calcBitsWorldModifier(s.attributes[k] ?? 5))})</option>`).join('')}
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[10px] font-mono uppercase text-cyan-300 mb-1">Elemento do Golpe</label>
-                  <select onchange="simState.damageElement = this.value; saveSimState(); renderDiceSimulatorView();" class="sheet-input w-full">
-                    <option value="Físico / Neutro" ${simState.damageElement === 'Físico / Neutro' ? 'selected' : ''}>Físico / Neutro</option>
-                    ${BASE_ELEMENTS_LIST.map(el => `<option value="${el.name}" ${simState.damageElement === el.name ? 'selected' : ''}>${el.icon} ${el.name}</option>`).join('')}
-                    ${superiorOpts.map(sup => `<option value="${esc(sup.name)}" ${simState.damageElement === sup.name ? 'selected' : ''}>${esc(iconText(sup.icon, '💠'))} ${esc(sup.name)} (Sup. ${formatMod(Number(sup.control) || 0)})</option>`).join('')}
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[10px] font-mono uppercase text-purple-300 mb-1">Afinidade do Alvo</label>
-                  <select onchange="simState.targetAffinity = this.value; saveSimState();" class="sheet-input w-full font-bold">
-                    <option value="Fraqueza" ${simState.targetAffinity === 'Fraqueza' ? 'selected' : ''}>Fraqueza (1.5x)</option>
-                    <option value="Neutro" ${simState.targetAffinity === 'Neutro' ? 'selected' : ''}>Neutro (1.0x)</option>
-                    <option value="Meia-Resistência" ${simState.targetAffinity === 'Meia-Resistência' ? 'selected' : ''}>Meia-Resist. (0.75x)</option>
-                    <option value="Resistência (Re)" ${simState.targetAffinity === 'Resistência (Re)' ? 'selected' : ''}>Resistência (0.5x)</option>
-                    <option value="Resistência Superior (Rs)" ${simState.targetAffinity === 'Resistência Superior (Rs)' ? 'selected' : ''}>Resist. Sup. (0.25x)</option>
-                    <option value="Nulificação (Nl)" ${simState.targetAffinity === 'Nulificação (Nl)' ? 'selected' : ''}>Nulificação (0x)</option>
-                    <option value="Absorção (Ab)" ${simState.targetAffinity === 'Absorção (Ab)' ? 'selected' : ''}>Absorção (Cura)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap gap-4 pt-1 text-[11px]">
-                <label class="flex items-center gap-1.5 cursor-pointer">
-                  <input type="checkbox" ${simState.isSurpriseMelee ? 'checked' : ''} onchange="simState.isSurpriseMelee = this.checked; saveSimState();" />
-                  <span class="text-amber-300">🗡️ Surpresa Corpo-a-Corpo (1.5x)</span>
-                </label>
-                <label class="flex items-center gap-1.5 cursor-pointer">
-                  <input type="checkbox" ${simState.isSurpriseRanged ? 'checked' : ''} onchange="simState.isSurpriseRanged = this.checked; saveSimState();" />
-                  <span class="text-cyan-300">🏹 Surpresa à Distância (1.25x)</span>
-                </label>
-                <label class="flex items-center gap-1.5 cursor-pointer" title="Vantagem de Luta. Soma no dano antes dos multiplicadores. Vale só no primeiro golpe: desmarca sozinho depois da rolagem.">
-                  <input type="checkbox" ${simState.isAtaquePoderoso ? 'checked' : ''} onchange="simState.isAtaquePoderoso = this.checked; saveSimState();" />
-                  <span class="text-rose-300">💪 Ataque Poderoso (+${(Number(s.info.level) || 1) >= 5 ? 8 : 5} dano / −2 acerto • só no 1º golpe)</span>
-                </label>
-                <label class="flex items-center gap-1.5" title="Buff que multiplica o dano total (aplicado no valor final). Vale também para a Ação Montada.">
-                  <span class="text-amber-200">✖️ Multiplicador extra</span>
-                  <input type="number" value="${Number(simState.damageMultPct) || 0}" onchange="simState.damageMultPct = Number(this.value) || 0; saveSimState(); renderDiceSimulatorView();" class="sheet-input w-16 text-center font-mono" />
-                  <span class="text-slate-400">%</span>
-                </label>
-                <label class="flex items-center gap-1.5 cursor-pointer">
-                  <input type="checkbox" ${simState.isEcalATP ? 'checked' : ''} onchange="simState.isEcalATP = this.checked; saveSimState(); renderDiceSimulatorView();" />
-                  <span class="text-emerald-300">🧬 ATP E-Cal (+3 dano final • 2–3 ATP)</span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Calculadora Automática de Custos de PA, MP & ATP -->
-          <div class="mmo-window overflow-hidden">
-            <div class="px-4 py-2.5 mmo-titlebar flex items-center justify-between">
-              <span class="font-display font-bold text-xs sm:text-sm text-cyan-300 uppercase">⚡ Calculadora Automática de Custos (PA / MP / ATP)</span>
-              <span class="font-mono text-xs font-bold text-amber-300">Total: ${costs.finalPA} PA • ${costs.finalMP} MP${costs.finalATP ? ` • ${costs.finalATP} ATP` : ''}</span>
-            </div>
-            <div class="p-4 space-y-3 text-xs">
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono">
-                <div>
-                  <label class="block text-[10px] text-amber-300 mb-1">Custo Base PA</label>
-                  <input type="number" min="0" value="${simState.basePA}" oninput="simState.basePA = Number(this.value); saveSimState();" onchange="renderDiceSimulatorView()" class="sheet-input w-full text-center font-bold" />
-                </div>
-                <div>
-                  <label class="block text-[10px] text-cyan-300 mb-1">Custo Base MP</label>
-                  <input type="number" min="0" value="${simState.baseMP}" oninput="simState.baseMP = Number(this.value); saveSimState();" onchange="renderDiceSimulatorView()" class="sheet-input w-full text-center font-bold" />
-                </div>
-                <div>
-                  <label class="block text-[10px] text-slate-400 mb-1">Repetições na Rodada</label>
-                  <input type="number" min="0" max="10" value="${simState.repeatCount}" oninput="simState.repeatCount = Number(this.value); saveSimState();" onchange="renderDiceSimulatorView()" class="sheet-input w-full text-center" />
-                </div>
-                <div>
-                  <label class="block text-[10px] text-slate-400 mb-1">Nº da Reação</label>
-                  <input type="number" min="1" max="10" value="${simState.reactionCount}" oninput="simState.isReaction = true; simState.reactionCount = Number(this.value); saveSimState();" onchange="renderDiceSimulatorView()" class="sheet-input w-full text-center" />
-                </div>
-              </div>
-
-              <div class="flex flex-wrap gap-4 text-[11px]">
-                <label class="flex items-center gap-1.5 cursor-pointer">
-                  <input type="checkbox" ${simState.isReaction ? 'checked' : ''} onchange="simState.isReaction = this.checked; saveSimState(); renderDiceSimulatorView();" />
-                  <span>🛡️ É uma Reação</span>
-                </label>
-                <label class="flex items-center gap-1.5 cursor-pointer">
-                  <input type="checkbox" ${simState.aproveitamentoFraqueza ? 'checked' : ''} onchange="simState.aproveitamentoFraqueza = this.checked; saveSimState(); renderDiceSimulatorView();" />
-                  <span class="text-emerald-300">🎯 Aproveitamento de Fraquezas (-1 PA)</span>
-                </label>
-                <label class="flex items-center gap-1.5 cursor-pointer">
-                  <input type="checkbox" ${simState.comboLinkActive ? 'checked' : ''} onchange="simState.comboLinkActive = this.checked; saveSimState(); renderDiceSimulatorView();" />
-                  <span class="text-purple-300">🔗 Combo Link (-1 PA)</span>
-                </label>
-              </div>
-
-              ${costs.notes.length > 0 ? `
-                <div class="p-2 rounded bg-grimoire-950 border border-slate-800 text-[11px] font-mono text-emerald-300">
-                  Regras aplicadas: ${costs.notes.join(' | ')}
-                </div>
-              ` : ''}
-
-              <div class="flex flex-wrap gap-2 pt-1">
-                <button type="button" onclick="execute3d6Simulation()" class="flex-1 py-2.5 px-4 rounded mmo-btn-gold font-display font-bold text-sm tracking-wider cursor-pointer shadow-lg">
-                  🎲 ROLAR 3D6 + CALCULAR DANO
-                </button>
-                <button type="button" onclick="applyCalculatedCostsToSheet()" class="py-2.5 px-4 rounded mmo-btn text-cyan-200 font-bold text-xs cursor-pointer">
-                  ⚡ Descontar ${costs.finalPA} PA, ${costs.finalMP} MP${costs.finalATP ? `, ${costs.finalATP} ATP` : ''}${simState.useHeroPoint ? ', 1 Heroico' : ''} da Ficha
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- COLUNA DIREITA: RESULTADO EM DESTAQUE & HISTÓRICO DE ROLAGENS -->
-        <div class="lg:col-span-5 space-y-4 bw-sim-sticky">
-          ${(() => {
-            const hasAct = typeof computeSimAction === 'function' && computeSimAction();
-            return `
-          <div class="bw-sim-quickbar" title="Botões de rolagem sempre à mão: a coluna acompanha a rolagem da página">
-            ${hasAct ? `<button type="button" onclick="executeSimAction()" class="mmo-btn-gold bw-roll-btn">🎲 Rolar Ação Montada</button>` : `<span class="bw-sim-quickbar-hint">🎯 Escolha uma ação no Arsenal (botão "Usar")</span>`}
-            <button type="button" onclick="execute3d6Simulation()" class="mmo-btn text-amber-200">🎲 Rolagem livre</button>
-            <button type="button" onclick="applyCalculatedCostsToSheet()" class="mmo-btn text-cyan-200" title="Descontar da ficha os custos calculados">⚡ −${costs.finalPA} PA • −${costs.finalMP} MP</button>
-            <button type="button" onclick="advanceSimulatorRound()" class="mmo-btn text-emerald-300">⏭️ Rodada</button>
-          </div>`;
-          })()}
-          <div class="mmo-window-gold overflow-hidden">
-            <div class="px-4 py-2.5 mmo-titlebar-gold flex items-center justify-between">
-              <span class="font-display font-bold text-xs sm:text-sm text-amber-300 uppercase">🏆 Resultado da Rolagem</span>
-              <span class="font-mono text-[10px] text-amber-200/75">BIT'S WORLD ENGINE</span>
-            </div>
-            <div class="p-4">
-              ${!latest ? `
-                <div class="text-center py-10 space-y-2">
-                  <div class="text-4xl">🎲</div>
-                  <p class="font-display font-bold text-amber-300">Pronto para Rolar</p>
-                  <p class="text-xs text-slate-400">Clique em "Rolar 3d6 + Calcular Dano" ou clique no ícone 🎲 ao lado de qualquer atributo, perícia ou magia da sua ficha.</p>
-                </div>
-              ` : `
-                <div class="p-4 rounded-lg bg-grimoire-950 border-2 ${latest.isCritSuccess ? 'border-emerald-400' : latest.isCritFail ? 'border-rose-500' : 'border-grimoire-gold'} space-y-3 text-center">
-                  <div class="text-xs font-mono text-slate-400">${esc(latest.label)} • ${latest.time}</div>
-                  <div class="bw-dice-tray" id="sim-dice-test">
-                    ${latest.dice.map(d => BW.ui.dados.html(6, d, { estado: anim ? 'rolando' : 'parado' })).join('')}
-                  </div>
-                  ${(latest.dmgFaces || []).length ? `
-                    <div class="text-[10px] font-mono text-rose-300 uppercase">Dados de dano</div>
-                    <div class="bw-dice-tray is-small" id="sim-dice-dmg">
-                      ${latest.dmgFaces.map(f => BW.ui.dados.html(f.s, f.v, { estado: anim ? 'rolando' : 'parado', tom: 'dano', tamanho: 'p', negativo: f.neg })).join('')}
-                    </div>` : ''}
-                  <div id="sim-result-details" class="space-y-3 ${anim ? 'bw-sim-hidden' : ''}">
-                  ${latest.isCritSuccess ? `<div class="px-3 py-1 rounded bg-emerald-950 border border-emerald-400 text-emerald-300 font-display font-bold text-xs uppercase tracking-widest">✨ ACERTO CRÍTICO! (Dano 1.5x)</div>` : ''}
-                  ${latest.isCritFail ? `<div class="px-3 py-1 rounded bg-rose-950 border border-rose-500 text-rose-300 font-display font-bold text-xs uppercase tracking-widest">💀 FALHA CRÍTICA!</div>` : ''}
-                  ${latest.altInfo ? `<div class="text-[11px] font-mono text-cyan-300">${esc(latest.altInfo)}</div>` : ''}
-                  <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800">
-                    <div class="p-2.5 rounded bg-grimoire-900 border border-cyan-500/40">
-                      <span class="block text-[10px] font-mono text-cyan-300 uppercase">Resultado do Teste</span>
-                      <span class="font-mono font-bold text-2xl text-white">${latest.totalTest}</span>
-                    </div>
-                    <div class="p-2.5 rounded bg-grimoire-900 border ${latest.mode === 'cura' ? 'border-emerald-500/50' : latest.mode === 'escudo' ? 'border-sky-500/50' : 'border-rose-500/40'}">
-                      <span class="block text-[10px] font-mono ${latest.mode === 'cura' ? 'text-emerald-300' : latest.mode === 'escudo' ? 'text-cyan-300' : 'text-rose-300'} uppercase">${latest.mode === 'cura' ? 'Cura' : latest.mode === 'escudo' ? 'Escudo' : latest.mode === 'teste' ? 'Sem dano' : `Dano Final (${esc(latest.targetAffinity)})`}</span>
-                      <span class="font-mono font-bold text-2xl ${latest.mode === 'cura' || latest.finalDamage < 0 ? 'text-emerald-400' : latest.mode === 'escudo' ? 'text-cyan-300' : 'text-rose-300'}">
-                        ${latest.mode === 'teste' ? '—' : latest.mode === 'cura' ? `+${latest.finalDamage}` : latest.mode === 'escudo' ? `🛡️ ${latest.finalDamage}` : latest.finalDamage < 0 ? `Cura ${Math.abs(latest.finalDamage)}` : latest.finalDamage}
-                      </span>
-                    </div>
-                  </div>
-                  ${(latest.dmgParts || []).length > 1 ? `
-                    <div class="bw-sim-parts">
-                      ${latest.dmgParts.map(p => `<div><span>${p.icon} ${esc(p.element.split(' ')[0])}${p.affinity !== 'Neutro' ? ` <em>${esc(p.affinity)}</em>` : ''}</span><strong>${p.final}</strong></div>`).join('')}
-                    </div>` : ''}
-                  ${latest.testBreakdown ? `<div class="text-[11px] font-mono text-cyan-200/80">Teste: ${esc(latest.testBreakdown)}</div>` : ''}
-                  <div class="text-[11px] font-mono text-slate-400">
-                    Detalhe Dano: ${esc(latest.dmgBreakdown)} | Custo: ${latest.costs.finalPA} PA, ${latest.costs.finalMP} MP${latest.costs.finalATP ? `, ${latest.costs.finalATP} ATP` : ''}
-                  </div>
-                  </div>
-                </div>
-              `}
-            </div>
-          </div>
-
-          <!-- Histórico -->
-          <div class="mmo-window overflow-hidden">
-            <div class="px-4 py-2 mmo-titlebar flex items-center justify-between">
-              <span class="font-display font-bold text-xs text-slate-300 uppercase">📜 Histórico da Sessão (${simState.history.length})</span>
-              ${simState.history.length > 0 ? `<button onclick="simState.history = []; saveSimState(); renderDiceSimulatorView();" class="text-[10px] font-mono text-red-400 hover:underline cursor-pointer">Limpar</button>` : ''}
-            </div>
-            <div class="p-3 space-y-2 max-h-72 overflow-y-auto text-xs font-mono">
-              ${simState.history.length === 0
-                ? `<p class="text-slate-500 italic text-center py-3">Nenhuma rolagem registrada nesta sessão.</p>`
-                : simState.history.map(h => `
-                  <div class="p-2 rounded bg-grimoire-950 border border-slate-800 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <div class="text-amber-200 truncate font-sans font-semibold">${esc(h.label)}</div>
-                      <div class="text-[10px] text-slate-400">[${h.dice.join('+')}] • Dano: ${h.finalDamage}</div>
-                    </div>
-                    <div class="text-right shrink-0">
-                      <span class="px-2 py-0.5 rounded bg-grimoire-900 border border-cyan-500/40 text-cyan-300 font-bold">${h.totalTest}</span>
-                    </div>
-                  </div>
-                `).join('')
-              }
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-  if (anim) animateSimulatorDice();
+  BW.telas.simulador.render();
 }
 
 let simAnimatePending = false;
@@ -24670,7 +25206,7 @@ let simAnimatePending = false;
 function animateSimulatorDice() {
   const details = document.getElementById('sim-result-details');
   BW.ui.dados.animar(document.querySelectorAll('#sim-dice-test .dado, #sim-dice-dmg .dado'), {
-    aoFim: () => { if (details) details.classList.remove('bw-sim-hidden'); }
+    aoFim: () => { if (details) details.classList.remove('is-escondido'); }
   });
 }
 
@@ -25270,194 +25806,9 @@ function simProfileSummary(src, pr) {
   return bits.map(b => esc(b)).join('  ·  ') || '<span class="italic">sem perfil — clique em ✏️</span>';
 }
 
+// Editor "por dentro" de uma arma/habilidade: screens/simulador.js (o Multiplayer usa este nome)
 function renderSimSourceEditor(src, pr, sources) {
-  const s = playerSheet;
-  const u = src.uid;
-  const chips = (field) => SIM_ATTRS.map(k => `<button type="button" onclick="toggleRollAttr('${u}', '${field}', '${k}')" class="bw-sim-chip ${pr[field].includes(k) ? 'is-on' : ''}">${k}<small>${formatMod(calcBitsWorldModifier(s.attributes[k] ?? 5))}</small></button>`).join('');
-  const others = sources.filter(x => x.uid !== u);
-  const text = src.group === 'weapons' ? (src.obj.notes || '') : (src.obj.desc || '');
-  return `
-    <div class="bw-sim-editor">
-      <div class="bw-sim-ed-row">
-        <label class="bw-sim-ed-field grow"><span>Nome</span><input type="text" value="${esc(src.obj.name)}" onchange="setSimSourceText('${u}', 'name', this.value); simRerender();" class="sheet-input w-full" /></label>
-        <label class="bw-sim-ed-field"><span>Tipo de uso</span>
-          <select onchange="setRollField('${u}', 'mode', this.value)" class="sheet-input">
-            ${Object.entries(SIM_MODES).map(([k, m]) => `<option value="${k}" ${pr.mode === k ? 'selected' : ''} title="${esc(m.hint)}">${m.icon} ${m.label}</option>`).join('')}
-          </select>
-        </label>
-      </div>
-
-      <fieldset class="bw-sim-ed-box">
-        <legend>🎯 Acerto (3d6 + ...)</legend>
-        <div class="bw-sim-chips">${chips('hitAttrs')}</div>
-        <div class="bw-sim-ed-row">
-          <label class="bw-sim-ed-field grow"><span>Competência</span>
-            <select onchange="setRollField('${u}', 'hitComp', this.value)" class="sheet-input w-full">
-              <option value="">Nenhuma</option>
-              ${(s.competencies || []).map(c => `<option value="${esc(c.name)}" ${pr.hitComp === c.name ? 'selected' : ''}>${esc(c.name)} (${formatMod(Number(c.level) || 0)})</option>`).join('')}
-            </select>
-          </label>
-          <label class="bw-sim-ed-field grow"><span>Maestria</span>
-            <select onchange="setRollField('${u}', 'hitMastery', this.value)" class="sheet-input w-full">
-              <option value="">Nenhuma</option>
-              ${(s.masteries || []).map(m => `<option value="${esc(m.name)}" ${pr.hitMastery === m.name ? 'selected' : ''}>${esc(m.name)} (${formatMod(getMasteryBonusFromLevel(m.level))})</option>`).join('')}
-            </select>
-          </label>
-          <label class="bw-sim-ed-field"><span>Bônus</span><input type="number" value="${pr.hitBonus}" onchange="setRollField('${u}', 'hitBonus', this.value)" class="sheet-input w-14 text-center" /></label>
-        </div>
-      </fieldset>
-
-      <fieldset class="bw-sim-ed-box is-dmg">
-        <legend>💥 Dano / Cura</legend>
-        <div class="bw-sim-ed-row">
-          <label class="bw-sim-ed-field"><span>Dados</span><input type="text" value="${esc(pr.dmgDice)}" onchange="setRollField('${u}', 'dmgDice', this.value)" placeholder="2d6+1" class="sheet-input w-24 font-mono font-bold text-rose-200" /></label>
-          <label class="bw-sim-ed-field"><span>Bônus</span><input type="number" value="${pr.dmgBonus}" onchange="setRollField('${u}', 'dmgBonus', this.value)" class="sheet-input w-14 text-center" /></label>
-          <label class="bw-sim-ed-field grow"><span>Elemento</span><select onchange="setRollField('${u}', 'element', this.value)" class="sheet-input w-full">${simElementOptions(pr.element)}</select></label>
-        </div>
-        <div class="bw-sim-chips">${chips('dmgAttrs')}</div>
-        ${(() => {
-          const phys = !pr.element || pr.element === SIM_PHYSICAL;
-          const ctrl = phys ? 0 : getElementControlBonus(pr.element);
-          const tip = phys ? 'Elemento físico não tem Controle Elemental' : `Controle Elemental de ${pr.element}: ${formatMod(ctrl)}`;
-          return `
-        <div class="bw-sim-ed-row bw-sim-ctrl ${phys ? 'is-off' : ''}" title="${esc(tip)}">
-          <span class="bw-sim-ctrl-label">🔮 Controle Elemental ${phys ? '(físico: sem controle)' : `(${esc(pr.element.split(' ')[0])} ${formatMod(ctrl)})`}</span>
-          <label class="bw-sim-ed-check"><input type="checkbox" ${pr.ctrlHit && !phys ? 'checked' : ''} ${phys ? 'disabled' : ''} onchange="setRollField('${u}', 'ctrlHit', this.checked)" /> Soma no acerto</label>
-          <label class="bw-sim-ed-check"><input type="checkbox" ${pr.ctrlDmg && !phys ? 'checked' : ''} ${phys ? 'disabled' : ''} onchange="setRollField('${u}', 'ctrlDmg', this.checked)" /> Soma no dano / efeito / cura / escudo</label>
-        </div>`;
-        })()}
-        <div class="bw-sim-ed-row">
-          <label class="bw-sim-ed-field"><span>Multiplica o dano total (+%)</span><input type="number" value="${pr.dmgMultPct}" onchange="setRollField('${u}', 'dmgMultPct', this.value)" placeholder="50" class="sheet-input w-20 text-center" /></label>
-          <small class="text-[9px] text-slate-500 self-center">Para buffs: aplicado no valor final, depois de somar dados e modificadores de toda a ação.</small>
-        </div>
-      </fieldset>
-
-      <div class="bw-sim-ed-row">
-        <label class="bw-sim-ed-field"><span>Custo PA</span><input type="number" min="0" value="${pr.costPA}" onchange="setRollField('${u}', 'costPA', this.value)" class="sheet-input w-14 text-center" /></label>
-        <label class="bw-sim-ed-field"><span>Custo MP</span><input type="number" min="0" value="${pr.costMP}" onchange="setRollField('${u}', 'costMP', this.value)" class="sheet-input w-14 text-center" /></label>
-        <label class="bw-sim-ed-check"><input type="checkbox" ${pr.chargeWhenLinked ? 'checked' : ''} onchange="setRollField('${u}', 'chargeWhenLinked', this.checked)" /> Cobrar o custo quando entrar como complemento</label>
-      </div>
-
-      ${others.length ? `
-      <fieldset class="bw-sim-ed-box is-link">
-        <legend>🔗 Sempre usar junto com</legend>
-        <div class="bw-sim-chips">
-          ${others.map(o => `<button type="button" onclick="toggleRollLink('${u}', '${o.uid}')" class="bw-sim-chip is-wide ${pr.links.includes(o.uid) ? 'is-on' : ''}">${esc(o.obj.name)}</button>`).join('')}
-        </div>
-        <small>Ao clicar em "Usar", estes entram juntos na ação (ex.: a espada e o encantamento dela).</small>
-      </fieldset>` : ''}
-
-      <label class="bw-sim-ed-field grow"><span>${src.group === 'weapons' ? 'Notas do item' : 'Descrição'}</span>
-        <textarea rows="3" onchange="setSimSourceText('${u}', 'desc', this.value)" class="sheet-input w-full text-[11px]">${esc(text)}</textarea>
-      </label>
-      <div class="flex justify-between items-center">
-        <button type="button" onclick="resetRollProfile('${u}')" class="text-[10px] font-mono text-slate-400 hover:text-amber-300 cursor-pointer">↺ Voltar ao perfil automático</button>
-        <button type="button" onclick="toggleSimEditor('${u}')" class="px-2.5 py-1 rounded mmo-btn-gold text-[11px] font-bold cursor-pointer">✓ Pronto</button>
-      </div>
-    </div>`;
-}
-
-function renderSimArsenalHTML() {
-  const sources = getSimSources();
-  const a = getSimAction();
-  if (!sources.length) {
-    return `<div class="mmo-window p-4 text-xs text-slate-400 italic">Nenhuma arma, técnica, magia ou habilidade na ficha ainda. Cadastre na Ficha e elas aparecem aqui automaticamente.</div>`;
-  }
-  return `
-    <div class="mmo-window overflow-hidden">
-      <div class="px-4 py-2.5 mmo-titlebar flex flex-wrap items-center justify-between gap-2">
-        <span class="font-display font-bold text-xs sm:text-sm text-amber-300 uppercase">📚 Arsenal do Personagem (${sources.length})</span>
-        <input type="search" oninput="filterSimSources(this.value)" placeholder="🔍 filtrar..." class="sheet-input text-[11px] w-40" />
-      </div>
-      <div class="bw-sim-arsenal">
-        ${SIM_GROUPS.map(g => {
-          const list = sources.filter(x => x.group === g.key);
-          if (!list.length) return '';
-          return `
-            <div class="bw-sim-group">
-              <div class="bw-sim-group-title">${g.icon} ${g.label} <span>${list.length}</span></div>
-              ${list.map(src => {
-                const pr = getRollProfile(src);
-                const isMain = a.main === src.uid;
-                const isLinked = a.links.includes(src.uid);
-                const open = simEditingUid === src.uid;
-                const descOpen = simOpenDescUid === src.uid;
-                const text = src.group === 'weapons' ? (src.obj.notes || '') : (src.obj.desc || '');
-                return `
-                  <div class="bw-sim-src ${isMain ? 'is-main' : isLinked ? 'is-linked' : ''}" data-sim-src="${esc(String(src.obj.name).toLowerCase())}">
-                    <div class="bw-sim-src-head">
-                      <span class="bw-sim-src-icon">${renderIconHTML(src.obj.icon, g.icon, 22)}</span>
-                      <div class="min-w-0 flex-1">
-                        <div class="bw-sim-src-name">${esc(src.obj.name)}${src.obj.rank ? ` <em>${esc(src.obj.rank)}</em>` : ''}${isMain ? ' <b class="bw-sim-tag">PRINCIPAL</b>' : isLinked ? ' <b class="bw-sim-tag is-link">JUNTO</b>' : ''}</div>
-                        <div class="bw-sim-src-sum">${SIM_MODES[pr.mode].icon} ${simProfileSummary(src, pr)}</div>
-                      </div>
-                      <div class="bw-sim-src-btns">
-                        <button type="button" onclick="simUseAsMain('${src.uid}')" class="bw-sim-btn is-use" title="Usar como ação principal">🎯 Usar</button>
-                        <button type="button" onclick="simToggleActionLink('${src.uid}')" class="bw-sim-btn ${isLinked ? 'is-on' : ''}" title="Juntar à ação atual">＋🔗</button>
-                        <button type="button" onclick="toggleSimEditor('${src.uid}')" class="bw-sim-btn ${open ? 'is-on' : ''}" title="Editar por dentro">✏️</button>
-                        ${text ? `<button type="button" onclick="toggleSimDesc('${src.uid}')" class="bw-sim-btn ${descOpen ? 'is-on' : ''}" title="Ver descrição">📖</button>` : ''}
-                      </div>
-                    </div>
-                    ${descOpen && !open ? `<div class="bw-sim-src-desc">${esc(text)}</div>` : ''}
-                    ${open ? renderSimSourceEditor(src, pr, sources) : ''}
-                  </div>`;
-              }).join('')}
-            </div>`;
-        }).join('')}
-      </div>
-    </div>`;
-}
-
-function renderSimActionHTML() {
-  const act = computeSimAction();
-  const a = getSimAction();
-  if (!act) {
-    return `
-      <div class="mmo-window-gold overflow-hidden">
-        <div class="px-4 py-2.5 mmo-titlebar-gold"><span class="font-display font-bold text-xs sm:text-sm text-amber-300 uppercase">⚔️ Ação Montada</span></div>
-        <div class="p-4 text-xs text-slate-300">Clique em <strong class="text-amber-200">🎯 Usar</strong> numa arma ou habilidade do Arsenal. Use <strong class="text-cyan-200">＋🔗</strong> para juntar outras (ex.: técnica + espada + encantamento da espada).</div>
-      </div>`;
-  }
-  const affOpts = (sel) => Object.keys(SIM_AFFINITY_MULT).map(k => `<option value="${esc(k)}" ${sel === k ? 'selected' : ''}>${esc(k)} (${SIM_AFFINITY_MULT[k] === -1 ? 'cura' : SIM_AFFINITY_MULT[k] + 'x'})</option>`).join('');
-  return `
-    <div class="mmo-window-gold overflow-hidden">
-      <div class="px-4 py-2.5 mmo-titlebar-gold flex items-center justify-between gap-2">
-        <span class="font-display font-bold text-xs sm:text-sm text-amber-300 uppercase">⚔️ Ação Montada • ${SIM_MODES[act.mode].icon} ${SIM_MODES[act.mode].label}</span>
-        <button type="button" onclick="simClearAction()" class="text-[10px] font-mono text-red-400 hover:underline cursor-pointer">Limpar</button>
-      </div>
-      <div class="p-4 space-y-3 text-xs">
-        <div class="bw-sim-combo">
-          ${act.parts.map((p, i) => `
-            <span class="bw-sim-combo-part ${i === 0 ? 'is-main' : ''}">
-              ${i === 0 ? '🎯' : '🔗'} ${esc(p.obj.name)}
-              ${i > 0 ? `<button type="button" onclick="simToggleActionLink('${p.uid}')" title="Tirar da ação">✕</button>` : ''}
-            </span>${i < act.parts.length - 1 ? '<span class="bw-sim-plus">+</span>' : ''}`).join('')}
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono text-[11px]">
-          <div class="p-2.5 rounded bg-grimoire-950 border border-cyan-500/40">
-            <div class="text-cyan-300 font-bold mb-1">🎯 Acerto: 3d6 ${formatMod(act.hitMod)}</div>
-            <div class="text-slate-400">${act.hitTerms.length ? act.hitTerms.map(t => `${formatMod(t.v)} ${esc(t.label)}`).join(' • ') : 'sem modificadores'}</div>
-          </div>
-          <div class="p-2.5 rounded bg-grimoire-950 border border-rose-500/40">
-            <div class="text-rose-300 font-bold mb-1">${act.mode === 'cura' ? '💚 Cura' : act.mode === 'escudo' ? '🛡️ Escudo' : act.mode === 'teste' ? '🎯 Só teste' : '💥 Dano'}</div>
-            <div class="text-slate-400">${act.mode === 'teste' ? '—' : act.dmgComps.map(d => `${simElementIcon(d.element)} ${esc(d.src.obj.name)}: ${esc(d.dice || '0')}${d.flat ? ` ${formatMod(d.flat)}` : ''}`).join('<br>') || 'sem dados de dano'}</div>
-            ${act.mode !== 'teste' && act.buffMults.length ? `<div class="text-amber-300 mt-1">${act.buffMults.map(b => `×${+b.mult.toFixed(3)} ${esc(b.label)}`).join(' • ')} <span class="text-slate-500">(no total)</span></div>` : ''}
-          </div>
-        </div>
-        ${act.mode === 'ataque' && act.elements.length ? `
-          <div class="flex flex-wrap gap-2 items-center">
-            <span class="text-[10px] font-mono uppercase text-purple-300">Afinidade do alvo:</span>
-            ${act.elements.map(el => `
-              <label class="flex items-center gap-1 text-[11px]">${simElementIcon(el)} ${esc(el.split(' ')[0])}
-                <select onchange="simSetAffinity('${escJs(el)}', this.value)" class="sheet-input text-[11px]">${affOpts(a.aff[el] || 'Neutro')}</select>
-              </label>`).join('')}
-          </div>` : ''}
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-mono text-amber-300 font-bold">⚡ Custo base: ${act.pa} PA • ${act.mpc} MP <span class="text-slate-400 font-normal">(repetição, reação e vantagens na calculadora abaixo)</span></span>
-          <button type="button" onclick="executeSimAction()" class="py-2 px-5 rounded mmo-btn-gold font-display font-bold text-sm tracking-wider cursor-pointer shadow-lg bw-roll-btn">🎲 ROLAR AÇÃO</button>
-        </div>
-      </div>
-    </div>`;
+  return String(BW.telas.simulador.editorFonte(src, pr, sources));
 }
 
 </script>
@@ -28452,20 +28803,6 @@ function r20BuildWithRaw(m, prefix) {
 }
 
 // ---------- prévia no estilo do chat do Roll20 ----------
-function r20PreviewHTML(m) {
-  const seg = x => {
-    if (x.t === 'raw') return (x.preview || []).map(seg).join(' ');
-    if (x.t === 'roll') return `<span class="bw-r20-roll" title="${esc(x.hint || x.expr)}">${esc(r20FakeRoll(x))}</span>`;
-    if (x.t === 'btn') return `<span class="bw-r20-btn">${esc(r20Label(x.label))}</span>`;
-    return esc(x.s);
-  };
-  return `
-    <div class="bw-r20-tpl">
-      <div class="bw-r20-head">${esc(m.title)}</div>
-      ${m.rows.filter(r => r.v.length).map(r => `<div class="bw-r20-row"><b>${esc(r.k)}</b><span>${r.v.map(seg).join(' ')}</span></div>`).join('')}
-    </div>`;
-}
-
 // Um número de exemplo para a prévia (só visual)
 function r20FakeRoll(x) {
   const hint = String(x.hint || '');
@@ -28483,7 +28820,10 @@ function openRoll20Export() {
     m = document.createElement('div');
     m.id = 'bw-r20-modal';
     m.setAttribute('data-runtime-ui', '1');
-    m.className = 'bw-shop-modal no-print';
+    m.className = 'modal no-print';
+    m.setAttribute('role', 'dialog');
+    m.setAttribute('aria-modal', 'true');
+    m.setAttribute('aria-labelledby', 'r20-titulo');
     m.addEventListener('mousedown', e => { if (e.target === m) closeRoll20Export(); });
     document.body.appendChild(m);
   }
@@ -28543,97 +28883,9 @@ function r20DownloadAll() {
   showToast('💾 Arquivo com todas as macros baixado.', 'success');
 }
 
+// A janela é desenhada por screens/roll20.js; este nome continua valendo.
 function renderRoll20Export() {
-  const m = document.getElementById('bw-r20-modal');
-  if (!m) return;
-  const V = ['bio', 'attrs', 'macros'].includes(r20State.view) ? r20State.view : 'bio';
-  const scroller = m.querySelector('.bw-r20-body');
-  const keepScroll = scroller && m.dataset.view === V ? scroller.scrollTop : 0;
-  m.dataset.view = V;
-  const viewTabs = `<div class="bw-r20-views">${[['bio', '📄 Ficha (Bio & Info)'], ['attrs', '🔢 Atributos'], ['macros', '🎲 Macros']].map(([k, l]) => `<button type="button" class="${V === k ? 'is-on' : ''}" onclick="r20SetOpt('view', '${k}')">${l}</button>`).join('')}</div>`;
-  if (V !== 'macros') {
-    m.innerHTML = `
-    <div class="bw-shop-card mmo-window-gold bw-r20-card">
-      <header class="mmo-titlebar-gold">
-        <span class="font-display font-bold text-amber-300 uppercase text-sm">🎲 Exportar para o Roll20</span>
-        <span class="text-[10px] text-slate-300 font-mono">${esc(playerSheet.info.name || 'Sem nome')}</span>
-        <button type="button" onclick="closeRoll20Export()" class="bw-fx-x">✕</button>
-      </header>
-      <div class="bw-r20-body">
-        ${viewTabs}
-        ${V === 'bio' ? renderRoll20BioView() : renderRoll20AttrView()}
-      </div>
-    </div>`;
-    const sc = m.querySelector('.bw-r20-body');
-    if (sc && keepScroll) sc.scrollTop = keepScroll;
-    return;
-  }
-  r20Cache = r20BuildAll();
-  const F = r20State.filter;
-  const sections = [
-    ['all', 'Tudo'], ['menu', '📜 Menu'], ['card', '🧙 Ficha'], ['action', `⚔️ Ações (${r20Cache.filter(x => x.kind === 'action').length})`], ['test', '🎯 Testes']
-  ];
-  const ref = r20Ref();
-  const chk = (key, label, tip) => `<label class="bw-r20-opt" title="${esc(tip)}"><input type="checkbox" ${r20State[key] ? 'checked' : ''} onchange="r20SetOpt('${key}', this.checked)" /> ${label}</label>`;
-  m.innerHTML = `
-    <div class="bw-shop-card mmo-window-gold bw-r20-card">
-      <header class="mmo-titlebar-gold">
-        <span class="font-display font-bold text-amber-300 uppercase text-sm">🎲 Exportar para o Roll20</span>
-        <span class="text-[10px] text-slate-300 font-mono">${esc(playerSheet.info.name || 'Sem nome')} · ${r20Cache.length} macros</span>
-        <button type="button" onclick="closeRoll20Export()" class="bw-fx-x">✕</button>
-      </header>
-      <div class="bw-r20-body">
-        ${viewTabs}
-        <div class="bw-r20-opts">
-          <label class="bw-r20-field">Nome do personagem no Roll20
-            <input type="text" value="${esc(r20State.charName)}" onchange="r20SetOpt('charName', this.value)" class="sheet-input text-xs" placeholder="${esc(playerSheet.info.name || '')}" />
-          </label>
-          <label class="bw-r20-field">Botões do menu chamam
-            <select onchange="r20SetOpt('refMode', this.value)" class="sheet-input text-xs">
-              <option value="auto" ${r20State.refMode === 'auto' ? 'selected' : ''}>Automático (${ref === 'selected' ? 'token selecionado' : 'pelo nome'})</option>
-              <option value="name" ${r20State.refMode === 'name' ? 'selected' : ''}>Pelo nome do personagem</option>
-              <option value="selected" ${r20State.refMode === 'selected' ? 'selected' : ''}>O token selecionado</option>
-            </select>
-          </label>
-          <div class="bw-r20-checks">
-            ${chk('askAdv', '🎲 Perguntar vantagem/desvantagem', 'Abre uma caixa: Normal, Vantagem ({3d6,3d6} guarda o maior) ou Desvantagem')}
-            ${chk('askBonus', '➕ Perguntar bônus no acerto', 'Abre uma caixa para somar um bônus/penalidade da hora')}
-            ${chk('desc', '📖 Incluir descrição', 'Mostra o texto da habilidade na caixa')}
-            ${chk('whisper', '🤫 Rolar escondido (só o Mestre vê)', 'Coloca /w gm na frente das rolagens')}
-          </div>
-        </div>
-        <details class="bw-r20-how">
-          <summary>❓ Como colocar no Roll20 (1 minuto)</summary>
-          <ol>
-            <li>No Roll20, abra a ficha do personagem (o nome precisa ser <b>${esc(r20CharName())}</b>) → aba <b>Attributes &amp; Abilities</b>.</li>
-            <li>Em <b>Abilities</b>, clique <b>+ Add</b>, dê o nome indicado em cada caixa (ex.: <code>BW-Menu</code>) e cole a macro com o botão 📋.</li>
-            <li>Marque <b>Show as Token Action</b> no <code>BW-Menu</code>: com o token selecionado, aparece um botão que abre o menu com todas as ações.</li>
-            <li>Mudou a ficha ou subiu de nível? Exporte de novo e substitua: os números ficam fixos na macro.</li>
-          </ol>
-          <p>Funciona em conta grátis (usa o template padrão do Roll20). Os dados com borda verde/vermelha no chat indicam 18 (crítico) e 3 (falha crítica).${ref === 'selected' ? ' Como o nome tem espaço, os botões do menu usam o <b>token selecionado</b>.' : ''}</p>
-        </details>
-        <div class="bw-r20-toolbar">
-          <div class="bw-r20-tabs">${sections.map(([k, l]) => `<button type="button" class="${F === k ? 'is-on' : ''}" onclick="r20SetOpt('filter', '${k}')">${l}</button>`).join('')}</div>
-          <div class="flex gap-1.5">
-            <button type="button" onclick="r20Copy(r20AllText(), '📋 Todas as macros copiadas!')" class="bw-mp-tool">📋 Copiar tudo</button>
-            <button type="button" onclick="r20DownloadAll()" class="bw-mp-tool is-gold">💾 Baixar .txt</button>
-          </div>
-        </div>
-        <div class="bw-r20-list">
-          ${r20Cache.map((mm, i) => (F === 'all' || F === mm.kind) ? `
-            <div class="bw-r20-item">
-              ${r20PreviewHTML(mm)}
-              <div class="bw-r20-code">
-                <div class="bw-r20-code-head">
-                  <span>Ability: <b>${esc(mm.ability)}</b>${mm.kind === 'menu' ? ' <em>← marque "Token Action"</em>' : ''}</span>
-                  <button type="button" onclick="r20CopyOne(${i})" class="bw-mp-tool is-gold">📋 Copiar</button>
-                </div>
-                <textarea readonly rows="4" class="sheet-input bw-r20-ta" onclick="this.select()">${esc(mm.code)}</textarea>
-              </div>
-            </div>` : '').join('') || '<p class="text-xs text-slate-400 p-4">Nada aqui.</p>'}
-        </div>
-      </div>
-    </div>`;
+  BW.telas.roll20.render();
 }
 
 </script>
@@ -29088,9 +29340,6 @@ function r20CopyBio(part, asCode) {
 function r20FrameDoc(html) {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff;}body{padding:14px;}</style></head><body>${html}</body></html>`;
 }
-function r20PreviewFrame(id, html) {
-  return `<iframe id="${id}" class="bw-r20-frame" sandbox="allow-same-origin" srcdoc="${esc(r20FrameDoc(html))}" onload="r20FitFrame(this)"></iframe>`;
-}
 // Acompanha a altura do conteúdo (imagens que chegam depois, largura da janela)
 function r20FitFrame(f) {
   try {
@@ -29143,66 +29392,6 @@ function r20OnSheetSwitch() {
   if (!document.getElementById('bw-r20-modal')) return;
   r20State.charName = playerSheet.info.name || '';
   renderRoll20Export();
-}
-
-function renderRoll20BioView() {
-  const s = playerSheet;
-  r20BuildBioCache();
-  const warn = r20IssuesText(r20BioCache.issues);
-  const chk = (key, label, tip) => `<label class="bw-r20-opt" title="${esc(tip)}"><input type="checkbox" ${r20State[key] ? 'checked' : ''} onchange="r20SetBioOpt('${key}', this.checked)" /> ${label}</label>`;
-  const part = (id, key, label) => `
-      <div class="bw-r20-bio-part">
-        <div class="bw-r20-code-head"><span>${label}</span>
-          <span class="flex gap-1.5"><button type="button" onclick="r20CopyBio('${key}', true)" class="bw-mp-tool">&lt;/&gt; Código HTML</button><button type="button" onclick="r20CopyBio('${key}')" class="bw-mp-tool is-gold">📋 Copiar</button></span></div>
-        ${r20PreviewFrame(id, r20BioCache[key])}
-      </div>`;
-  return `
-    <div class="bw-r20-opts bw-r20-opts-bio">
-      <label class="bw-r20-field">Peso
-        <input type="text" value="${esc(s.info.weight || '')}" onchange="r20SetSheetField('weight', this.value)" class="sheet-input text-xs" placeholder="Ex: 79kg" />
-      </label>
-      <label class="bw-r20-field">Locais
-        <input type="text" value="${esc(s.info.places || '')}" onchange="r20SetSheetField('places', this.value)" class="sheet-input text-xs" placeholder="Ex: Paraíso, ilhas desconhecidas" />
-      </label>
-      <label class="bw-r20-field">Link do retrato (opcional)
-        <input type="text" value="${esc(s.r20?.portraitUrl || '')}" onchange="r20SetSheetField('portraitUrl', this.value)" class="sheet-input text-xs" placeholder="https://i.imgur.com/....png" />
-      </label>
-      <div class="bw-r20-checks">
-        ${chk('skillIcons', '🖼️ Incluir ícones das habilidades', 'Adiciona uma coluna com o ícone de cada habilidade (link direto de imagem ou emoji)')}
-        ${chk('portrait', '🧙 Incluir retrato no topo', 'Mostra o retrato ao lado de "Informações Básicas", como no molde preenchido')}
-      </div>
-    </div>
-    <div id="bw-r20-bio-warn" class="bw-r20-warn" ${warn.length ? '' : 'hidden'}>${warn.map(esc).join('<br>')}</div>
-    <details class="bw-r20-how">
-      <summary>❓ Como colocar no Roll20</summary>
-      <ol>
-        <li>No Roll20, abra a ficha → aba <b>Bio &amp; Info</b> → <b>Edit</b>.</li>
-        <li>Clique em <b>📋 Copiar</b> na parte 1 e cole (Ctrl+V) no campo <b>Bio &amp; Info</b>. Faça o mesmo com a parte 2 no lugar onde você guarda inventário e skills.</li>
-        <li>Se o Roll20 colar sem formatação, use <b>&lt;/&gt; Código HTML</b> (para editores que aceitam HTML).</li>
-        <li>Os números da aba <b>Attributes &amp; Abilities</b> estão na aba <b>🔢 Atributos</b> desta janela (lá é preciso digitar).</li>
-      </ol>
-      <p>Imagens: só links diretos https (ex.: <code>https://i.imgur.com/abc123.png</code>). Fontes: os nomes dos elementos usam a gótica "Old English Text MT" (vem com o Office); quem não tem vê uma serifada clássica.</p>
-    </details>
-    <div class="bw-r20-bio">
-      ${part('bw-r20-bio-frame', 'bio', 'Parte 1 · <b>Bio &amp; Info</b>')}
-      ${part('bw-r20-extras-frame', 'extras', 'Parte 2 · <b>Inventário &amp; Skills</b>')}
-    </div>`;
-}
-
-function renderRoll20AttrView() {
-  const { rows, warnings } = r20AttrRows();
-  const cell = v => {
-    const t = String(v ?? '');
-    return t ? `<button type="button" class="bw-r20-val" onclick="r20Copy(this.dataset.v, '📋 Copiado: ' + this.dataset.v)" data-v="${esc(t)}" title="Clique para copiar">${esc(t)}</button>` : '';
-  };
-  return `
-    <p class="text-[11px] text-slate-300">A aba <b>Attributes &amp; Abilities</b> do Roll20 não aceita colar tudo de uma vez: digite estes valores (clique num valor para copiar). Os nomes à esquerda são os mesmos que as suas macros usam, como <code class="text-amber-200">@{FOR}</code>.</p>
-    ${warnings.length ? `<div class="bw-r20-warn">${warnings.map(w => `⚠️ ${esc(w)}`).join('<br>')}</div>` : ''}
-    <table class="bw-r20-attrs">
-      <tr><th>Name</th><th>Current</th><th>Max</th></tr>
-      ${rows.map(([n, c, m]) => `<tr><td>${esc(n)}</td><td>${cell(c)}</td><td>${cell(m)}</td></tr>`).join('')}
-    </table>
-    <p class="text-[10px] text-slate-400">ESQ, DEF e PP: Current = base (classe/raça + atributo, sem equipamento nem habilidades), Max = total da ficha. PA = PA atual / PA máximo (barra do token). FOR…SOR: Current = modificador, Max = valor. EXP: atual / 100 para subir. Base_DL = deslocamento base da raça.</p>`;
 }
 
 </script>

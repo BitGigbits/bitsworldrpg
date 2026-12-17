@@ -142,8 +142,8 @@ check('texto puro tem quebras de linha', r.plainLines > 20, r.plainLines);
 const ui = await ev(`(async () => {
   r20State.view = 'bio'; openRoll20Export();
   await new Promise(r => setTimeout(r, 800));
-  const inp = document.querySelector('input[onchange^="r20SetSheetField(\\'weight\\'"]');
-  inp.focus(); inp.value = '80kg'; inp.dispatchEvent(new Event('change'));
+  const inp = document.querySelector('#bw-r20-modal input[data-acao-mudar="r20.campoFicha"][data-arg="weight"]');
+  inp.focus(); inp.value = '80kg'; inp.dispatchEvent(new Event('change', { bubbles: true }));
   await new Promise(r => setTimeout(r, 500));
   const stillFocused = document.activeElement === inp;
   const frame = document.getElementById('bw-r20-bio-frame');
@@ -166,9 +166,9 @@ const ui = await ev(`(async () => {
   const scrollNarrow = frame.contentDocument.documentElement.scrollHeight;
   frame.style.width = '';
   r20SetOpt('view', 'attrs'); await new Promise(r => setTimeout(r, 200));
-  const attrsOk = !!document.querySelector('.bw-r20-attrs');
+  const attrsOk = !!document.querySelector('#bw-r20-modal .r20-atributos');
   r20SetOpt('view', 'macros'); await new Promise(r => setTimeout(r, 400));
-  const macrosOk = document.querySelectorAll('.bw-r20-item').length > 0;
+  const macrosOk = document.querySelectorAll('#bw-r20-modal .r20-macro').length > 0;
   r20SetOpt('view', 'bio');
   return { stillFocused, hasNew, h, scroll, hNarrow, scrollNarrow, attrsOk, macrosOk };
 })()`);

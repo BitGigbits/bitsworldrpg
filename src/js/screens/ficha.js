@@ -201,7 +201,7 @@
         </div>
         ${(v.extraBars || []).map(barraExtra)}
         <div id="sheet-death-door" class="ficha-morte">${cru(bwDeathBoxInner(s))}</div>
-        ${typeof renderSheetEffectsHTML === 'function' ? cru(renderSheetEffectsHTML(s)) : ''}
+        ${BW.ui.efeitos.bloco(s)}
       </div>
     </section>`;
   }

@@ -64,6 +64,13 @@ tests/                  testes (navegador sem janela) e a foto das regras
 - **Janelas:** use o padrão `.modal` (`components/modal.css`). Ela aparece tirando `.hidden`; não ponha a classe `flex` nela.
 - **Lista com busca** (escolher efeito, item, vantagem…): `BW.ui.seletor.html(id, opcoes, aoEscolher, { dica })` em `js/ui/seletor.js`. O nome antigo `renderSearchPicker` repassa para lá.
 - **Wizard e Gerador:** o desenho está em `js/screens/wizard.js` e `js/screens/gerador.js` (CSS em `styles/screens/criacao.css`); regras, rascunho e navegação continuam em `legacy/wizard.js`, `legacy/generator.js` e `legacy/charbuild.js`. Um campo do Wizard grava pelo caminho no estado: `data-acao-mudar="wiz.valor" data-arg="caminho|num|campos,que,zeram"` (ex.: `allocations.FOR|num`, `selectedComps.2.idx|num`, `raceId||subraceIdx,selectedRaceChoiceSkillIdx`). Texto livre usa `wiz.texto`; caixas de marcar, `wiz.marca`.
+- **Dados:** `BW.ui.dados.html(lados, valor, { estado, tom, tamanho, negativo })` desenha d2, d4, d6, d8, d10, d12, d20 e d100, cada um com o seu formato e o número no centro (outros lados viram círculo). Para animar, use `BW.ui.dados.animar(elementos, { duracao, aoFim })`; o valor final vai em `data-final`.
+- **Rolagem feita na Ficha:** aparece no aviso flutuante `BW.ui.rolagem.mostrar(entrada)` (`js/ui/rolagem.js`), que recebe uma entrada do histórico do Simulador. O Simulador só abre pelo botão "Abrir no Simulador" do aviso.
+- **Efeitos & Condições:** `BW.ui.efeitos` (`js/ui/efeitos.js`). `bloco(ficha)` desenha o bloco inteiro, o mesmo na Ficha e no Simulador; `chips(ficha)` desenha só os selos; `editor()` abre a janela de um efeito. As regras dos efeitos continuam em `legacy/effects.js`.
+- **Simulador:** o desenho está em `js/screens/simulador.js`; as regras e o estado (`simState`), em `legacy/simulator.js` e `legacy/simskills.js`. Um campo grava pelo nome em `simState`: `data-acao-mudar="sim.campo" data-arg="campo|num|1"`. O último "1" pede para redesenhar. O editor de uma fonte é `BW.telas.simulador.editorFonte`, e o Multiplayer o usa pelo nome antigo `renderSimSourceEditor`.
+- **Roll20:** a janela é `js/screens/roll20.js` (`#bw-r20-modal`). A montagem da Bio e das macros continua em `legacy/roll20.js` e `legacy/roll20bio.js`.
+- **Habilidades recolhíveis:** `janela(..., chave)` em `ficha-blocos.js`. O que está fechado fica guardado em `localStorage` (`bw_ficha_recolhidas_v1`).
+- **Ordem da Linha do Tempo:** fica em `appData.timeline.order`, uma lista de ids, e entra no backup. Um evento que não está na lista é encaixado pela data. Só o Mestre arrasta (`js/screens/linha-do-tempo.js`). "Ordem por data" apaga a lista.
 - **Mudar onde um capítulo aparece** (Livro, Compêndio ou Grimório): no Modo Mestre, edite o capítulo e use o campo "Aparece em". Sem escolha, vale o mapa em `js/shell/shell.js` (`LAYOUT_PADRAO`).
 
 ## Compatibilidade
@@ -80,6 +87,6 @@ As chaves do `localStorage` não mudaram (`bits_world_rpg_custom_v44`, `bits_wor
 | F2b | Perícias, Habilidades, Slots, Inventário, Progressão, Ataques e galeria da História no visual novo; Modo Mesa novo; fórmulas da ficha em `BW.core` (foto das regras ampliada) | feita |
 | F3 | Livro, Compêndio, Grimório (cartões, busca, leitura), janelas do Mestre (senha, capítulo, confirmar, mover), editor do Mestre, seletor com busca como componente; moldes Geral / Raça / Classe no editor e na leitura | feita |
 | F4 | Wizard (6 passos, trilha de passos clicável, rascunho) e Gerador no visual novo, sem handlers inline | feita |
-| F5 | Simulador e Roll20 (inclui o bloco "Efeitos & Condições", que a Ficha e o Simulador dividem) | próxima |
-| F6 | Linha do tempo, Treino, Menu; remoção do CSS e do JS antigos (menos o que o Multiplayer ainda usa) | |
+| F5 | Simulador e Roll20 (inclui o bloco "Efeitos & Condições", que a Ficha e o Simulador dividem); dados com formato próprio, rolagem da Ficha em aviso flutuante | feita |
+| F6 | Linha do tempo, Treino, Menu; remoção do CSS e do JS antigos (menos o que o Multiplayer ainda usa) | próxima |
 | F7 | Multiplayer (Sala) refeito do zero, por último. O jeito atual não agradou: a tela e o fluxo serão reorganizados do começo | |

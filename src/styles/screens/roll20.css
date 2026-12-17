@@ -1,0 +1,62 @@
+/* =========================================================================
+   JANELA: EXPORTAR PARA O ROLL20 (js/screens/roll20.js)
+   .r20 (caixa) · __corpo · .r20-abas (Bio / Atributos / Macros)
+   .r20-opcoes .r20-grade .r20-marcas   campos e opções da exportação
+   .r20-aviso .r20-texto .r20-nota .r20-como   avisos, textos e "como colocar"
+   .r20-partes / .r20-parte __topo / .r20-quadro   prévias da Bio (iframes)
+   .r20-atributos .r20-valor             tabela de Attributes (clique copia)
+   .r20-barra .r20-filtros .r20-acoes    filtros e "copiar tudo"
+   .r20-macros / .r20-macro / .r20-codigo __texto   cada Ability
+   .r20-previa __titulo __linha __rolagem __botao   como aparece no chat do Roll20
+   ========================================================================= */
+.r20 { width: min(100%, 1040px); height: min(94vh, 980px); }
+.r20-abas { display: flex; flex-wrap: wrap; gap: var(--e-1); padding: var(--e-2) var(--e-4); background: var(--roxo-950); border-bottom: 2px solid var(--roxo-linha); }
+.r20__corpo { gap: var(--e-3); }
+.r20-opcoes { display: grid; gap: var(--e-3); padding: var(--e-3); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); }
+.r20-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--e-3); }
+.r20-marcas { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); }
+.r20-aviso { margin: 0; padding: var(--e-2) var(--e-3); border: 1px solid var(--ouro-500); border-left-width: 4px; border-radius: var(--r-2); background: rgba(255, 213, 79, .08); font: 600 var(--t-sm)/1.5 var(--f-hud); color: var(--ouro-300); }
+.r20-texto { margin: 0; font: 400 var(--t-sm)/1.55 var(--f-hud); color: var(--tinta-2); }
+.r20-texto code, .r20-como code { color: var(--ouro-300); }
+.r20-nota { margin: 0; font: 400 var(--t-xs)/1.5 var(--f-hud); color: var(--tinta-3); }
+.r20-como { padding: var(--e-2) var(--e-3); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); font: 400 var(--t-sm)/1.55 var(--f-hud); color: var(--tinta-2); }
+.r20-como summary { cursor: pointer; font-weight: 700; color: var(--bonus); }
+.r20-como ol { margin: var(--e-2) 0; padding-left: var(--e-5); }
+.r20-como p { margin: 0; }
+
+.r20-partes { display: grid; gap: var(--e-3); }
+.r20-parte { display: grid; gap: var(--e-2); }
+.r20-parte__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); font: 600 var(--t-sm)/1.3 var(--f-hud); color: var(--tinta-2); }
+.r20-parte__topo b { color: var(--ouro-300); }
+.r20-parte__topo em { font-style: normal; color: var(--bonus); }
+.r20-acoes { display: inline-flex; flex-wrap: wrap; gap: var(--e-1); }
+.r20-quadro { display: block; width: 100%; min-height: 120px; border: 2px solid var(--latao); border-radius: var(--r-2); background: #fff; }
+
+.r20-atributos { width: 100%; border-collapse: collapse; font: 600 var(--t-sm)/1.2 var(--f-hud); }
+.r20-atributos th, .r20-atributos td { padding: 4px var(--e-2); border-bottom: 1px solid var(--roxo-linha); text-align: left; }
+.r20-atributos thead th { color: var(--ouro-400); text-transform: uppercase; font-size: var(--t-xs); }
+.r20-atributos tbody th { color: var(--tinta-2); font-weight: 700; }
+.r20-valor { min-height: 32px; padding: 2px var(--e-2); border: 1px solid var(--roxo-500); border-radius: var(--r-1); background: var(--roxo-800); color: var(--tinta); font: inherit; font-variant-numeric: tabular-nums; cursor: copy; }
+.r20-valor:hover { border-color: var(--ouro-400); color: var(--ouro-300); }
+
+.r20-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
+.r20-filtros { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.r20-macros { display: grid; gap: var(--e-3); }
+.r20-macro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--e-3); padding: var(--e-3); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-800); }
+.r20-codigo { display: grid; gap: var(--e-2); align-content: start; }
+.r20 .r20-codigo__texto { min-height: 96px; font: 400 var(--t-xs)/1.45 ui-monospace, Consolas, monospace; color: var(--tinta-2); }
+
+/* prévia no estilo do template padrão do Roll20 (fundo claro do chat) */
+.r20-previa { align-self: start; overflow: hidden; border: 1px solid #b7a27a; border-radius: 4px; background: #fff; color: #222; font: 400 12px/1.4 Arial, sans-serif; }
+.r20-previa__titulo { padding: 5px 8px; background: #5b2a86; color: #fff; font-weight: 700; }
+.r20-previa__linha { display: grid; grid-template-columns: 34% 1fr; border-top: 1px solid #e3d9c4; }
+.r20-previa__linha:nth-child(odd) { background: #f6f1e7; }
+.r20-previa__linha b { padding: 4px 8px; }
+.r20-previa__linha span { padding: 4px 8px; overflow-wrap: anywhere; }
+.r20-previa__rolagem { display: inline-block; min-width: 24px; padding: 0 4px; border: 2px solid #d9c27a; border-radius: 3px; background: #fef6d6; font-weight: 700; text-align: center; }
+.r20-previa__botao { display: inline-block; margin: 1px 0; padding: 1px 6px; border-radius: 3px; background: #ce0f69; color: #fff; font-weight: 700; }
+
+@media (max-width: 760px) {
+  .r20 { height: 96vh; }
+  .r20-macro { grid-template-columns: minmax(0, 1fr); }
+}

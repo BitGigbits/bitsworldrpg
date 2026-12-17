@@ -236,20 +236,6 @@ function r20BuildWithRaw(m, prefix) {
 }
 
 // ---------- prévia no estilo do chat do Roll20 ----------
-function r20PreviewHTML(m) {
-  const seg = x => {
-    if (x.t === 'raw') return (x.preview || []).map(seg).join(' ');
-    if (x.t === 'roll') return `<span class="bw-r20-roll" title="${esc(x.hint || x.expr)}">${esc(r20FakeRoll(x))}</span>`;
-    if (x.t === 'btn') return `<span class="bw-r20-btn">${esc(r20Label(x.label))}</span>`;
-    return esc(x.s);
-  };
-  return `
-    <div class="bw-r20-tpl">
-      <div class="bw-r20-head">${esc(m.title)}</div>
-      ${m.rows.filter(r => r.v.length).map(r => `<div class="bw-r20-row"><b>${esc(r.k)}</b><span>${r.v.map(seg).join(' ')}</span></div>`).join('')}
-    </div>`;
-}
-
 // Um número de exemplo para a prévia (só visual)
 function r20FakeRoll(x) {
   const hint = String(x.hint || '');
@@ -267,7 +253,10 @@ function openRoll20Export() {
     m = document.createElement('div');
     m.id = 'bw-r20-modal';
     m.setAttribute('data-runtime-ui', '1');
-    m.className = 'bw-shop-modal no-print';
+    m.className = 'modal no-print';
+    m.setAttribute('role', 'dialog');
+    m.setAttribute('aria-modal', 'true');
+    m.setAttribute('aria-labelledby', 'r20-titulo');
     m.addEventListener('mousedown', e => { if (e.target === m) closeRoll20Export(); });
     document.body.appendChild(m);
   }
@@ -327,95 +316,7 @@ function r20DownloadAll() {
   showToast('💾 Arquivo com todas as macros baixado.', 'success');
 }
 
+// A janela é desenhada por screens/roll20.js; este nome continua valendo.
 function renderRoll20Export() {
-  const m = document.getElementById('bw-r20-modal');
-  if (!m) return;
-  const V = ['bio', 'attrs', 'macros'].includes(r20State.view) ? r20State.view : 'bio';
-  const scroller = m.querySelector('.bw-r20-body');
-  const keepScroll = scroller && m.dataset.view === V ? scroller.scrollTop : 0;
-  m.dataset.view = V;
-  const viewTabs = `<div class="bw-r20-views">${[['bio', '📄 Ficha (Bio & Info)'], ['attrs', '🔢 Atributos'], ['macros', '🎲 Macros']].map(([k, l]) => `<button type="button" class="${V === k ? 'is-on' : ''}" onclick="r20SetOpt('view', '${k}')">${l}</button>`).join('')}</div>`;
-  if (V !== 'macros') {
-    m.innerHTML = `
-    <div class="bw-shop-card mmo-window-gold bw-r20-card">
-      <header class="mmo-titlebar-gold">
-        <span class="font-display font-bold text-amber-300 uppercase text-sm">🎲 Exportar para o Roll20</span>
-        <span class="text-[10px] text-slate-300 font-mono">${esc(playerSheet.info.name || 'Sem nome')}</span>
-        <button type="button" onclick="closeRoll20Export()" class="bw-fx-x">✕</button>
-      </header>
-      <div class="bw-r20-body">
-        ${viewTabs}
-        ${V === 'bio' ? renderRoll20BioView() : renderRoll20AttrView()}
-      </div>
-    </div>`;
-    const sc = m.querySelector('.bw-r20-body');
-    if (sc && keepScroll) sc.scrollTop = keepScroll;
-    return;
-  }
-  r20Cache = r20BuildAll();
-  const F = r20State.filter;
-  const sections = [
-    ['all', 'Tudo'], ['menu', '📜 Menu'], ['card', '🧙 Ficha'], ['action', `⚔️ Ações (${r20Cache.filter(x => x.kind === 'action').length})`], ['test', '🎯 Testes']
-  ];
-  const ref = r20Ref();
-  const chk = (key, label, tip) => `<label class="bw-r20-opt" title="${esc(tip)}"><input type="checkbox" ${r20State[key] ? 'checked' : ''} onchange="r20SetOpt('${key}', this.checked)" /> ${label}</label>`;
-  m.innerHTML = `
-    <div class="bw-shop-card mmo-window-gold bw-r20-card">
-      <header class="mmo-titlebar-gold">
-        <span class="font-display font-bold text-amber-300 uppercase text-sm">🎲 Exportar para o Roll20</span>
-        <span class="text-[10px] text-slate-300 font-mono">${esc(playerSheet.info.name || 'Sem nome')} · ${r20Cache.length} macros</span>
-        <button type="button" onclick="closeRoll20Export()" class="bw-fx-x">✕</button>
-      </header>
-      <div class="bw-r20-body">
-        ${viewTabs}
-        <div class="bw-r20-opts">
-          <label class="bw-r20-field">Nome do personagem no Roll20
-            <input type="text" value="${esc(r20State.charName)}" onchange="r20SetOpt('charName', this.value)" class="sheet-input text-xs" placeholder="${esc(playerSheet.info.name || '')}" />
-          </label>
-          <label class="bw-r20-field">Botões do menu chamam
-            <select onchange="r20SetOpt('refMode', this.value)" class="sheet-input text-xs">
-              <option value="auto" ${r20State.refMode === 'auto' ? 'selected' : ''}>Automático (${ref === 'selected' ? 'token selecionado' : 'pelo nome'})</option>
-              <option value="name" ${r20State.refMode === 'name' ? 'selected' : ''}>Pelo nome do personagem</option>
-              <option value="selected" ${r20State.refMode === 'selected' ? 'selected' : ''}>O token selecionado</option>
-            </select>
-          </label>
-          <div class="bw-r20-checks">
-            ${chk('askAdv', '🎲 Perguntar vantagem/desvantagem', 'Abre uma caixa: Normal, Vantagem ({3d6,3d6} guarda o maior) ou Desvantagem')}
-            ${chk('askBonus', '➕ Perguntar bônus no acerto', 'Abre uma caixa para somar um bônus/penalidade da hora')}
-            ${chk('desc', '📖 Incluir descrição', 'Mostra o texto da habilidade na caixa')}
-            ${chk('whisper', '🤫 Rolar escondido (só o Mestre vê)', 'Coloca /w gm na frente das rolagens')}
-          </div>
-        </div>
-        <details class="bw-r20-how">
-          <summary>❓ Como colocar no Roll20 (1 minuto)</summary>
-          <ol>
-            <li>No Roll20, abra a ficha do personagem (o nome precisa ser <b>${esc(r20CharName())}</b>) → aba <b>Attributes &amp; Abilities</b>.</li>
-            <li>Em <b>Abilities</b>, clique <b>+ Add</b>, dê o nome indicado em cada caixa (ex.: <code>BW-Menu</code>) e cole a macro com o botão 📋.</li>
-            <li>Marque <b>Show as Token Action</b> no <code>BW-Menu</code>: com o token selecionado, aparece um botão que abre o menu com todas as ações.</li>
-            <li>Mudou a ficha ou subiu de nível? Exporte de novo e substitua: os números ficam fixos na macro.</li>
-          </ol>
-          <p>Funciona em conta grátis (usa o template padrão do Roll20). Os dados com borda verde/vermelha no chat indicam 18 (crítico) e 3 (falha crítica).${ref === 'selected' ? ' Como o nome tem espaço, os botões do menu usam o <b>token selecionado</b>.' : ''}</p>
-        </details>
-        <div class="bw-r20-toolbar">
-          <div class="bw-r20-tabs">${sections.map(([k, l]) => `<button type="button" class="${F === k ? 'is-on' : ''}" onclick="r20SetOpt('filter', '${k}')">${l}</button>`).join('')}</div>
-          <div class="flex gap-1.5">
-            <button type="button" onclick="r20Copy(r20AllText(), '📋 Todas as macros copiadas!')" class="bw-mp-tool">📋 Copiar tudo</button>
-            <button type="button" onclick="r20DownloadAll()" class="bw-mp-tool is-gold">💾 Baixar .txt</button>
-          </div>
-        </div>
-        <div class="bw-r20-list">
-          ${r20Cache.map((mm, i) => (F === 'all' || F === mm.kind) ? `
-            <div class="bw-r20-item">
-              ${r20PreviewHTML(mm)}
-              <div class="bw-r20-code">
-                <div class="bw-r20-code-head">
-                  <span>Ability: <b>${esc(mm.ability)}</b>${mm.kind === 'menu' ? ' <em>← marque "Token Action"</em>' : ''}</span>
-                  <button type="button" onclick="r20CopyOne(${i})" class="bw-mp-tool is-gold">📋 Copiar</button>
-                </div>
-                <textarea readonly rows="4" class="sheet-input bw-r20-ta" onclick="this.select()">${esc(mm.code)}</textarea>
-              </div>
-            </div>` : '').join('') || '<p class="text-xs text-slate-400 p-4">Nada aqui.</p>'}
-        </div>
-      </div>
-    </div>`;
+  BW.telas.roll20.render();
 }

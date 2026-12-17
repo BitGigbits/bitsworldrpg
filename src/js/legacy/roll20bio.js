@@ -446,9 +446,6 @@ function r20CopyBio(part, asCode) {
 function r20FrameDoc(html) {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff;}body{padding:14px;}</style></head><body>${html}</body></html>`;
 }
-function r20PreviewFrame(id, html) {
-  return `<iframe id="${id}" class="bw-r20-frame" sandbox="allow-same-origin" srcdoc="${esc(r20FrameDoc(html))}" onload="r20FitFrame(this)"></iframe>`;
-}
 // Acompanha a altura do conteúdo (imagens que chegam depois, largura da janela)
 function r20FitFrame(f) {
   try {
@@ -501,64 +498,4 @@ function r20OnSheetSwitch() {
   if (!document.getElementById('bw-r20-modal')) return;
   r20State.charName = playerSheet.info.name || '';
   renderRoll20Export();
-}
-
-function renderRoll20BioView() {
-  const s = playerSheet;
-  r20BuildBioCache();
-  const warn = r20IssuesText(r20BioCache.issues);
-  const chk = (key, label, tip) => `<label class="bw-r20-opt" title="${esc(tip)}"><input type="checkbox" ${r20State[key] ? 'checked' : ''} onchange="r20SetBioOpt('${key}', this.checked)" /> ${label}</label>`;
-  const part = (id, key, label) => `
-      <div class="bw-r20-bio-part">
-        <div class="bw-r20-code-head"><span>${label}</span>
-          <span class="flex gap-1.5"><button type="button" onclick="r20CopyBio('${key}', true)" class="bw-mp-tool">&lt;/&gt; Código HTML</button><button type="button" onclick="r20CopyBio('${key}')" class="bw-mp-tool is-gold">📋 Copiar</button></span></div>
-        ${r20PreviewFrame(id, r20BioCache[key])}
-      </div>`;
-  return `
-    <div class="bw-r20-opts bw-r20-opts-bio">
-      <label class="bw-r20-field">Peso
-        <input type="text" value="${esc(s.info.weight || '')}" onchange="r20SetSheetField('weight', this.value)" class="sheet-input text-xs" placeholder="Ex: 79kg" />
-      </label>
-      <label class="bw-r20-field">Locais
-        <input type="text" value="${esc(s.info.places || '')}" onchange="r20SetSheetField('places', this.value)" class="sheet-input text-xs" placeholder="Ex: Paraíso, ilhas desconhecidas" />
-      </label>
-      <label class="bw-r20-field">Link do retrato (opcional)
-        <input type="text" value="${esc(s.r20?.portraitUrl || '')}" onchange="r20SetSheetField('portraitUrl', this.value)" class="sheet-input text-xs" placeholder="https://i.imgur.com/....png" />
-      </label>
-      <div class="bw-r20-checks">
-        ${chk('skillIcons', '🖼️ Incluir ícones das habilidades', 'Adiciona uma coluna com o ícone de cada habilidade (link direto de imagem ou emoji)')}
-        ${chk('portrait', '🧙 Incluir retrato no topo', 'Mostra o retrato ao lado de "Informações Básicas", como no molde preenchido')}
-      </div>
-    </div>
-    <div id="bw-r20-bio-warn" class="bw-r20-warn" ${warn.length ? '' : 'hidden'}>${warn.map(esc).join('<br>')}</div>
-    <details class="bw-r20-how">
-      <summary>❓ Como colocar no Roll20</summary>
-      <ol>
-        <li>No Roll20, abra a ficha → aba <b>Bio &amp; Info</b> → <b>Edit</b>.</li>
-        <li>Clique em <b>📋 Copiar</b> na parte 1 e cole (Ctrl+V) no campo <b>Bio &amp; Info</b>. Faça o mesmo com a parte 2 no lugar onde você guarda inventário e skills.</li>
-        <li>Se o Roll20 colar sem formatação, use <b>&lt;/&gt; Código HTML</b> (para editores que aceitam HTML).</li>
-        <li>Os números da aba <b>Attributes &amp; Abilities</b> estão na aba <b>🔢 Atributos</b> desta janela (lá é preciso digitar).</li>
-      </ol>
-      <p>Imagens: só links diretos https (ex.: <code>https://i.imgur.com/abc123.png</code>). Fontes: os nomes dos elementos usam a gótica "Old English Text MT" (vem com o Office); quem não tem vê uma serifada clássica.</p>
-    </details>
-    <div class="bw-r20-bio">
-      ${part('bw-r20-bio-frame', 'bio', 'Parte 1 · <b>Bio &amp; Info</b>')}
-      ${part('bw-r20-extras-frame', 'extras', 'Parte 2 · <b>Inventário &amp; Skills</b>')}
-    </div>`;
-}
-
-function renderRoll20AttrView() {
-  const { rows, warnings } = r20AttrRows();
-  const cell = v => {
-    const t = String(v ?? '');
-    return t ? `<button type="button" class="bw-r20-val" onclick="r20Copy(this.dataset.v, '📋 Copiado: ' + this.dataset.v)" data-v="${esc(t)}" title="Clique para copiar">${esc(t)}</button>` : '';
-  };
-  return `
-    <p class="text-[11px] text-slate-300">A aba <b>Attributes &amp; Abilities</b> do Roll20 não aceita colar tudo de uma vez: digite estes valores (clique num valor para copiar). Os nomes à esquerda são os mesmos que as suas macros usam, como <code class="text-amber-200">@{FOR}</code>.</p>
-    ${warnings.length ? `<div class="bw-r20-warn">${warnings.map(w => `⚠️ ${esc(w)}`).join('<br>')}</div>` : ''}
-    <table class="bw-r20-attrs">
-      <tr><th>Name</th><th>Current</th><th>Max</th></tr>
-      ${rows.map(([n, c, m]) => `<tr><td>${esc(n)}</td><td>${cell(c)}</td><td>${cell(m)}</td></tr>`).join('')}
-    </table>
-    <p class="text-[10px] text-slate-400">ESQ, DEF e PP: Current = base (classe/raça + atributo, sem equipamento nem habilidades), Max = total da ficha. PA = PA atual / PA máximo (barra do token). FOR…SOR: Current = modificador, Max = valor. EXP: atual / 100 para subir. Base_DL = deslocamento base da raça.</p>`;
 }

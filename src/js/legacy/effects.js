@@ -329,20 +329,13 @@ function publicEffectsOf(sheet) {
 }
 
 // =========================================================================
-// UI NA FICHA (compacta: só chips; o texto completo abre ao clicar)
+// UI NA FICHA E NO SIMULADOR: desenho em js/ui/efeitos.js; aqui, o estado e as ações
 // =========================================================================
 let fxAddRounds = '';
 
-function renderEffectChipsHTML(sheet, { editable = true, onClickFn = 'openEffectEditor' } = {}) {
-  const act = resolveActiveEffects(sheet);
-  if (!act.length) return '<span class="bw-fx-empty">Nenhum efeito ativo</span>';
-  return act.map(({ a, def }) => {
-    const g = EFFECT_GROUPS[def.group] || EFFECT_GROUPS.fisico;
-    const tip = `${def.name}${def.mech?.hint ? ' — ' + def.mech.hint : ''}${a.note ? ' • ' + a.note : ''}${a.source ? ' • fonte: ' + a.source : ''}`;
-    return `<button type="button" class="bw-fx-chip" style="--fx:${g.color}" ${editable ? `onclick="${onClickFn}('${escJs(a.uid)}')"` : ''} title="${esc(tip)}">
-      <span class="bw-fx-ic">${renderIconHTML(def.icon, '✨', 16)}</span><span>${esc(effectLabel(a, def))}</span><b>${effectRoundsText(a)}</b>
-    </button>`;
-  }).join('');
+// Desenho: js/ui/efeitos.js (BW.ui.efeitos). Estes nomes continuam valendo.
+function renderEffectChipsHTML(sheet, { editable = true } = {}) {
+  return String(BW.ui.efeitos.chips(sheet, { editavel: editable }));
 }
 
 function effectPickerOptions(sheet) {
@@ -354,23 +347,7 @@ function effectPickerOptions(sheet) {
 }
 
 function renderSheetEffectsHTML(s) {
-  const n = ensureSheetEffects(s).length;
-  return `
-    <div class="bw-fx-box" id="sheet-effects-box">
-      <div class="bw-fx-head">
-        <span>✨ Efeitos &amp; Condições ${n ? `<em>${n}</em>` : ''}</span>
-        <span class="flex items-center gap-1 no-print">
-          <button type="button" onclick="tickActiveSheetEffects()" title="Passar 1 rodada: diminui a duração de todos os efeitos">⏭️ −1 rodada</button>
-          <button type="button" onclick="openEffectsChapter()" title="Ver todos os efeitos no grimório">📖</button>
-        </span>
-      </div>
-      <div class="bw-fx-chips">${renderEffectChipsHTML(s)}</div>
-      <div class="bw-fx-add no-print">
-        <div class="flex-1 min-w-0">${renderSearchPicker('sheet-effect', effectPickerOptions(s), (id) => addEffectFromPicker(id), { placeholder: '＋ Aplicar efeito', inputCls: 'text-emerald-200' })}</div>
-        <input type="number" min="0" value="${esc(fxAddRounds)}" oninput="fxAddRounds = this.value" placeholder="∞" title="Duração em rodadas (vazio = até remover)" class="sheet-input w-14 text-center font-mono text-[11px]" />
-        <span class="text-[9px] font-mono text-slate-500">rod.</span>
-      </div>
-    </div>`;
+  return String(BW.ui.efeitos.bloco(s));
 }
 
 function refreshEffectsUI() {
@@ -435,60 +412,7 @@ function closeEffectEditor() {
 }
 
 function renderEffectEditor() {
-  const sheet = fxEditorSheet();
-  const found = resolveActiveEffects(sheet).find(x => x.a.uid === fxEditorUid);
-  if (!found) { closeEffectEditor(); return; }
-  const { a, def } = found;
-  const g = EFFECT_GROUPS[def.group] || EFFECT_GROUPS.fisico;
-  let m = document.getElementById('bw-fx-modal');
-  if (!m) {
-    m = document.createElement('div');
-    m.id = 'bw-fx-modal';
-    m.setAttribute('data-runtime-ui', '1');
-    m.className = 'bw-fx-modal no-print';
-    m.addEventListener('mousedown', e => { if (e.target === m) closeEffectEditor(); });
-    document.body.appendChild(m);
-  }
-  const it = def.mech?.intensity;
-  m.innerHTML = `
-    <div class="bw-fx-card" style="--fx:${g.color}">
-      <header>
-        <span class="bw-fx-big">${renderIconHTML(def.icon, '✨', 30)}</span>
-        <div class="min-w-0 flex-1"><b>${esc(def.name)}</b><small>${esc(g.label)}${def.mech?.hint ? ' • ' + esc(def.mech.hint) : ''}</small></div>
-        <button type="button" onclick="closeEffectEditor()" class="bw-fx-x">✕</button>
-      </header>
-      <p class="bw-fx-text">${esc(def.text || 'Sem descrição.').replace(/\n/g, '<br>')}</p>
-      <div class="bw-fx-row">
-        <span>⏳ Duração</span>
-        <button type="button" onclick="fxEditorRounds(-1)">−</button>
-        <b>${a.rounds === null || a.rounds === undefined ? '∞ até remover' : `${a.rounds} rodada(s)`}</b>
-        <button type="button" onclick="fxEditorRounds(1)">＋</button>
-        <button type="button" onclick="fxEditorRounds(null)" title="Sem duração (até remover)">∞</button>
-      </div>
-      ${it ? `
-        <div class="bw-fx-row">
-          <span>📶 ${esc(it.label)}</span>
-          <input type="range" min="${it.min}" max="${it.max}" step="1" value="${Number(a.intensity ?? it.def)}" oninput="fxEditorIntensity(this.value)" />
-          <b id="fx-int-val">${formatMod(Number(a.intensity ?? it.def))}</b>
-        </div>` : ''}
-      <div class="bw-fx-row">
-        <span>📝</span>
-        <input type="text" value="${esc(a.note || '')}" oninput="fxEditorField('note', this.value)" placeholder="Nota (ex.: dif. 14, −2 FOR, 1d4 por rodada...)" class="sheet-input flex-1 text-[11px]" />
-      </div>
-      <div class="bw-fx-row">
-        <span>🎯</span>
-        <input type="text" value="${esc(a.source || '')}" oninput="fxEditorField('source', this.value)" placeholder="Fonte (quem/qual habilidade causou)" class="sheet-input flex-1 text-[11px]" />
-      </div>
-      ${def.mech?.confusion ? `
-        <div class="bw-fx-row">
-          <button type="button" class="bw-fx-roll" onclick="rollConfusionTable()">🎲 Rolar 1d4 da Confusão</button>
-          <span id="fx-confusion-out" class="text-[11px] text-amber-200"></span>
-        </div>` : ''}
-      <footer>
-        ${def.itemId ? `<button type="button" onclick="closeEffectEditor(); openDetailModal('${escJs(def.sectionId)}', '${escJs(def.itemId)}')">📖 Grimório</button>` : '<span></span>'}
-        <button type="button" class="is-danger" onclick="fxEditorRemove()">🗑️ Remover efeito</button>
-      </footer>
-    </div>`;
+  BW.ui.efeitos.editor();
 }
 
 function fxEditorEntry() {

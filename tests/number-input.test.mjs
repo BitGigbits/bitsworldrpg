@@ -48,7 +48,7 @@ const g = await ev(`(async () => {
     duplos: [...document.querySelectorAll('.bw-num-step')].filter(w => w.parentNode.querySelectorAll(':scope > button').length > 0 && /[−+]1|^[-+]$/.test([...w.parentNode.querySelectorAll(':scope > button')].map(b => b.textContent.trim()).join(' '))).length
   };
   renderDiceSimulatorView(); await wait();
-  r.simulador = [...document.querySelectorAll('#content-area input[type=number]')].filter(i => i.getAttribute('onchange')).map(i => !!i.closest('.bw-num-step'));
+  r.simulador = [...document.querySelectorAll('#content-area input[type=number]')].filter(i => i.getAttribute('onchange') || i.hasAttribute('data-acao-mudar')).map(i => !!i.closest('.bw-num-step'));
   // clique no + do nível da maestria funciona e redesenha sem duplicar
   renderCharacterSheetView(); await wait();
   const inp = [...document.querySelectorAll('input[type=number]')].find(i => /ficha\\.maestria:0\\|level/.test(faz(i)));

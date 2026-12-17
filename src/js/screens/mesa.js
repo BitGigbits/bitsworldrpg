@@ -99,7 +99,7 @@
       <section class="janela">
         <h3 class="janela__titulo">Efeitos</h3>
         <div class="janela__corpo mesa-efeitos">
-          <div class="mesa-efeitos__lista">${cru(renderEffectChipsHTML(s))}</div>
+          <div class="mesa-efeitos__lista">${BW.ui.efeitos.chips(s)}</div>
           <div class="no-print">${cru(renderSearchPicker('tbl-effect-table', effectPickerOptions(s), id => addEffectFromPicker(id), { placeholder: '＋ efeito', inputCls: 'text-emerald-200' }))}</div>
         </div>
       </section>

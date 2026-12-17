@@ -37,6 +37,7 @@ const jsOrder = [
   'ui/seletor.js',      // seletor com busca (lista pesquisável)
   'ui/dados.js',        // dados com formato próprio (d2…d100) e animação
   'ui/rolagem.js',      // painel de resultado de rolagem sobre a tela (Ficha)
+  'ui/efeitos.js',      // Efeitos & Condições: selos, bloco e janela (Ficha, Simulador, Mesa)
   'shell/shell.js',     // trilho, gaveta, atalhos e rotas
   'screens/estilo.js',  // guia de estilo (#estilo)
   'screens/ficha.js',   // ficha de personagem (#ficha)
@@ -49,6 +50,8 @@ const jsOrder = [
   'screens/wizard.js',  // Wizard de criação: os 6 passos
   'screens/gerador.js', // Gerador de personagem / NPC: opções
   'screens/linha-do-tempo.js', // Linha do Tempo: ordem manual e arrastar
+  'screens/simulador.js', // Simulador de rolagens, dano e custos
+  'screens/roll20.js',  // janela de exportação para o Roll20
   // ---- código antigo, migrado tela a tela nas fases F2–F6 ----
   'legacy/a11y.js',     // acessibilidade: observa a página desde o início
   'legacy/storage.js',
