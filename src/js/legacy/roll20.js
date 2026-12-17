@@ -3,8 +3,9 @@
 // Gera macros prontas (Abilities) no template padrão do Roll20, que funciona
 // em qualquer mesa e em conta grátis: caixa com título, linhas e rolagens.
 // Cada ação usa as mesmas regras do Simulador (acerto, dano por elemento,
-// Controle Elemental, custos e ações combinadas). Os números ficam "fotografados":
-// depois de subir de nível ou mudar a ficha, é só exportar de novo.
+// Controle Elemental, custos e ações combinadas). Os modificadores de atributo
+// (FOR…SOR) e os sociais vão como referência @{FOR}, @{Lábia}…: seguem o valor da
+// aba Attributes do Roll20. O resto (dados, competências, bônus) fica fixo na macro.
 // =========================================================================
 const R20_KEY = 'bits_world_roll20_opts_v1';
 const r20State = Object.assign({ charName: '', refMode: 'auto', askAdv: true, askBonus: true, whisper: false, desc: true, filter: 'all', view: 'bio', skillIcons: false, portrait: true }, (() => {
@@ -39,6 +40,11 @@ function r20Slug(name, used) {
   used.add(slug);
   return slug;
 }
+// Referência a um atributo da aba Attributes (o Current é o modificador, número puro)
+function r20AttrRef(k) { return ` + @{${k}}[${r20Label(k)}]`; }
+// Valor vivo de um atributo num texto, com o número atual só para a prévia
+function r20Live(ref, now) { return { t: 'raw', s: ref, preview: [{ t: 'text', s: String(now) }] }; }
+const R20_SOCIAL = [['Lábia', 'Labia'], ['Enganação', 'Enganacao'], ['Intimidação', 'Intimidacao'], ['Aparência', 'Aparencia'], ['Psique', 'Psique']];
 function r20CharName() { return r20Clean(r20State.charName || playerSheet.info.name || 'Personagem', 60); }
 function r20Ref() {
   const mode = r20State.refMode === 'auto' ? (/\s/.test(r20CharName()) ? 'selected' : 'name') : r20State.refMode;
@@ -88,7 +94,7 @@ function r20ActionModel(src, ability) {
   rows.push({ k: `🧙 ${r20CharName()}`, v: [{ t: 'text', s: `${groupLabel}${src.obj.rank ? ` · Rank ${String(src.obj.rank).toUpperCase()}` : ''}${act.parts.length > 1 ? ` · com ${act.parts.slice(1).map(p => p.obj.name).join(' + ')}` : ''}` }] });
 
   // Acerto
-  const hitExpr = `${r20Base3d6()}${act.hitTerms.map(t => r20Term(t.v, t.label)).join('')}${r20State.askBonus ? ' + ?{Bônus no acerto|0}[Bônus]' : ''}`;
+  const hitExpr = `${r20Base3d6()}${act.hitTerms.map(t => t.attr ? r20AttrRef(t.attr) : r20Term(t.v, t.label)).join('')}${r20State.askBonus ? ' + ?{Bônus no acerto|0}[Bônus]' : ''}`;
   rows.push({ k: act.mode === 'teste' ? '🎯 Teste' : '🎯 Acerto', v: [{ t: 'roll', expr: hitExpr, hint: `3d6${act.hitTerms.map(t => ` ${formatMod(t.v)} ${t.label}`).join('')}` }] });
 
   // Dano / cura / escudo por elemento (dados + atributos + bônus + Controle), multiplicadores no fim
@@ -99,7 +105,7 @@ function r20ActionModel(src, ability) {
       if (d.pr.ctrlDmg) g.ctrl = true;
       const dice = r20Dice(d.dice);
       if (dice) { g.parts.push(` + ${dice}`); g.hint.push(dice); }
-      d.attrs.forEach(k => { const v = calcBitsWorldModifier(s.attributes[k] ?? 5); g.parts.push(r20Term(v, k)); if (v) g.hint.push(`${formatMod(v)} ${k}`); });
+      d.attrs.forEach(k => { const v = calcBitsWorldModifier(s.attributes[k] ?? 5); g.parts.push(r20AttrRef(k)); if (v) g.hint.push(`${formatMod(v)} ${k}`); });
       if (d.pr.dmgBonus) { g.parts.push(r20Term(d.pr.dmgBonus, 'Bônus')); g.hint.push(`${formatMod(d.pr.dmgBonus)} bônus`); }
     });
     const mult = act.buffMults.reduce((t, m) => t * m.mult, 1);
@@ -130,7 +136,9 @@ function r20ActionModel(src, ability) {
 function r20CardModel(ability) {
   const s = playerSheet;
   const v = s.vitals;
-  const mod = k => formatMod(calcBitsWorldModifier(s.attributes[k] ?? 5));
+  const at = k => s.attributes[k] ?? 5;
+  const mod = k => calcBitsWorldModifier(at(k));
+  const attrs = ks => ks.flatMap((k, i) => [{ t: 'text', s: `${i ? '· ' : ''}${k}` }, r20Live(`@{${k}|max}`, at(k)), r20Live(`(@{${k}})`, `(${formatMod(mod(k))})`)]);
   const resist = [{ id: 'fisico', name: 'Físico', icon: '🗡️' }, ...BASE_ELEMENTS_LIST]
     .map(el => ({ el, aff: s.elements?.[el.id]?.affinity || 'Neutro' })).filter(x => x.aff !== 'Neutro')
     .map(x => `${x.el.icon} ${x.el.name.split(' ')[0]}: ${x.aff.replace(/ \(.*\)/, '')}`).join(' · ');
@@ -138,12 +146,13 @@ function r20CardModel(ability) {
     kind: 'card', ability, title: `🧙 ${r20CharName()} · Nv ${s.info.level}`,
     rows: [
       { k: '🧬 Origem', v: [{ t: 'text', s: [s.info.race, s.info.mainClass, s.info.subclasses].filter(Boolean).join(' · ') || '—' }] },
-      { k: '❤️ HP', v: [{ t: 'text', s: `${v.hpCur} / ${v.hpMax}` }] },
-      { k: '💧 MP', v: [{ t: 'text', s: `${v.mpCur} / ${v.mpMax}` }] },
-      { k: '⚡ PA', v: [{ t: 'text', s: `Máx ${v.paMax} · Inicial ${v.paInit} · Regen +${v.paRegen}` }] },
-      { k: '🛡️ Defesas', v: [{ t: 'text', s: `DEF ${v.def} · ESQ ${v.esq} · PP ${v.pp}` }] },
-      { k: '💪 Físicos', v: [{ t: 'text', s: `FOR ${s.attributes.FOR} (${mod('FOR')}) · VIT ${s.attributes.VIT} (${mod('VIT')}) · AGI ${s.attributes.AGI} (${mod('AGI')}) · DES ${s.attributes.DES} (${mod('DES')})` }] },
-      { k: '🧠 Mentais', v: [{ t: 'text', s: `INT ${s.attributes.INT} (${mod('INT')}) · MEN ${s.attributes.MEN} (${mod('MEN')}) · CON ${s.attributes.CON} (${mod('CON')}) · SOR ${s.attributes.SOR} (${mod('SOR')})` }] },
+      { k: '❤️ HP', v: [r20Live('@{HP}', v.hpCur), { t: 'text', s: '/' }, r20Live('@{HP|max}', v.hpMax)] },
+      { k: '💧 MP', v: [r20Live('@{MP}', v.mpCur), { t: 'text', s: '/' }, r20Live('@{MP|max}', v.mpMax)] },
+      { k: '⚡ PA', v: [r20Live('@{PA}', v.paCur), { t: 'text', s: '/' }, r20Live('@{PA|max}', v.paMax), { t: 'text', s: `· Inicial ${v.paInit} · Regen +${v.paRegen}` }] },
+      { k: '🛡️ Defesas', v: [{ t: 'text', s: 'DEF' }, r20Live('@{DEF|max}', v.def), { t: 'text', s: '· ESQ' }, r20Live('@{ESQ|max}', v.esq), { t: 'text', s: '· PP' }, r20Live('@{PP|max}', v.pp)] },
+      { k: '💪 Físicos', v: attrs(['FOR', 'VIT', 'AGI', 'DES']) },
+      { k: '🧠 Mentais', v: attrs(['INT', 'MEN', 'CON', 'SOR']) },
+      { k: '💬 Sociais', v: R20_SOCIAL.flatMap(([l, key], i) => [{ t: 'text', s: `${i ? '· ' : ''}${l}` }, r20Live(`@{${l}}`, formatMod(Number(s.social?.[key]) || 0))]) },
       { k: '🌀 Afinidades', v: resist ? [{ t: 'text', s: resist }] : [] },
       { k: '👑 Heroico', v: Number(v.heroPoints) ? [{ t: 'text', s: `${v.heroPoints} ponto(s)` }] : [] }
     ]
@@ -154,7 +163,7 @@ function r20AttrTestModel(ability) {
   const s = playerSheet;
   const opts = SIM_ATTRS.map(k => {
     const m = calcBitsWorldModifier(s.attributes[k] ?? 5);
-    return `${k} (${formatMod(m)}),${k}: [[3d6cs18cf3${r20Term(m, k)}]]`;
+    return `${k} (${formatMod(m)}),${k}: [[3d6cs18cf3${r20AttrRef(k)}]]`;
   }).join('|');
   return {
     kind: 'test', ability, title: `🎯 Teste de Atributo · ${r20CharName()}`,
@@ -170,11 +179,22 @@ function r20CompTestModel(ability) {
   const opts = comps.map(c => {
     const m = calcBitsWorldModifier(s.attributes[c.attr] ?? 5);
     const lv = Number(c.level) || 0;
-    return `${r20OptText(c.name)} (${formatMod(m + lv)}),${r20OptText(c.name)}: [[3d6cs18cf3${r20Term(m, c.attr)}${r20Term(lv, r20OptText(c.name))}]]`;
+    return `${r20OptText(c.name)} (${formatMod(m + lv)}),${r20OptText(c.name)}: [[3d6cs18cf3${SIM_ATTRS.includes(c.attr) ? r20AttrRef(c.attr) : r20Term(m, c.attr)}${r20Term(lv, r20OptText(c.name))}]]`;
   }).join('|');
   return {
     kind: 'test', ability, title: `📚 Competência · ${r20CharName()}`,
     rows: [{ k: '🎲 Resultado', v: [{ t: 'raw', s: `?{Competência|${opts}}`, preview: [{ t: 'text', s: `${comps[0].name}:` }, { t: 'roll', expr: '3d6cs18cf3', hint: '3d6 + atributo + nível' }] }] }]
+  };
+}
+
+// Teste Social: 3d6 + o Atributo Social e mais nada (regra do livro)
+function r20SocialTestModel(ability) {
+  const s = playerSheet;
+  const opts = R20_SOCIAL.map(([l, key]) => `${l} (${formatMod(Number(s.social?.[key]) || 0)}),${l}: [[3d6cs18cf3${r20AttrRef(l)}]]`).join('|');
+  return {
+    kind: 'test', ability, title: `💬 Teste Social · ${r20CharName()}`,
+    rows: [{ k: '🎲 Resultado', v: [{ t: 'raw', s: `?{Atributo Social|${opts}}`, preview: [{ t: 'text', s: 'Lábia:' }, { t: 'roll', expr: '3d6cs18cf3', hint: '3d6 + social' }] }] },
+      { k: '✨ Lembrete', v: [{ t: 'text', s: '3d6 + social, sem atributo nem competência' }] }]
   };
 }
 
@@ -187,7 +207,7 @@ function r20InitModel(ability) {
   return {
     kind: 'test', ability, title: `🏁 Iniciativa · ${r20CharName()}`,
     rows: [
-      { k: '🏁 Iniciativa', v: [{ t: 'roll', expr: `3d6${r20Term(agi, 'AGI')}${r20Term(rb, 'Reflexos')}${r20Term(cb, 'Classe')} &{tracker}`, hint: `3d6 ${formatMod(agi)} AGI${rb ? ` +${rb} Reflexos` : ''}${cb ? ` ${formatMod(cb)} classe` : ''}` }] },
+      { k: '🏁 Iniciativa', v: [{ t: 'roll', expr: `3d6${r20AttrRef('AGI')}${r20Term(rb, 'Reflexos')}${r20Term(cb, 'Classe')} &{tracker}`, hint: `3d6 ${formatMod(agi)} AGI${rb ? ` +${rb} Reflexos` : ''}${cb ? ` ${formatMod(cb)} classe` : ''}` }] },
       { k: '📌 Dica', v: [{ t: 'text', s: 'Selecione o token antes: o resultado entra na ordem de turnos.' }] },
       { k: '⚡ PA Inicial', v: [{ t: 'text', s: `${playerSheet.vitals.paInit} PA (Regen +${playerSheet.vitals.paRegen} a partir da 2ª rodada)` }] }
     ]
@@ -212,14 +232,16 @@ function r20BuildAll() {
   const initAb = r20Slug('Iniciativa', used);
   const attrAb = r20Slug('Teste', used);
   const compAb = r20Slug('Competencia', used);
+  const socialAb = r20Slug('Social', used);
   const actions = getSimSources().map(src => r20ActionModel(src, r20Slug(src.obj.name, used))).filter(Boolean);
   const comp = r20CompTestModel(compAb);
-  const extras = [{ label: '🎯 Atributo', ability: attrAb }, ...(comp ? [{ label: '📚 Competência', ability: compAb }] : []), { label: '🏁 Iniciativa', ability: initAb }, { label: '🧙 Ficha', ability: cardAb }];
+  const extras = [{ label: '🎯 Atributo', ability: attrAb }, ...(comp ? [{ label: '📚 Competência', ability: compAb }] : []), { label: '💬 Social', ability: socialAb }, { label: '🏁 Iniciativa', ability: initAb }, { label: '🧙 Ficha', ability: cardAb }];
   out.push(r20MenuModel(menuAb, actions, extras));
   out.push(r20CardModel(cardAb));
   out.push(...actions);
   out.push(r20AttrTestModel(attrAb));
   if (comp) out.push(comp);
+  out.push(r20SocialTestModel(socialAb));
   out.push(r20InitModel(initAb));
   out.forEach(m => {
     const prefix = m.kind === 'menu' ? `/w "${r20CharName()}" ` : r20Prefix();

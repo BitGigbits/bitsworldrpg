@@ -70,7 +70,14 @@
       </div>
       <div class="ficha-barra__grupo">
         <button type="button" class="btn btn--pequeno" data-acao="ficha.mesa" title="Ficha enxuta para jogar pelo celular">📱 Mesa</button>
-        <button type="button" class="btn btn--pequeno" data-acao="ficha.imprimir" title="Ficha em A4 para imprimir ou salvar em PDF">🖨️ Imprimir</button>
+        <details class="ficha-mais">
+          <summary class="btn btn--pequeno" title="Ficha em A4 para imprimir ou salvar em PDF">🖨️ Imprimir</summary>
+          <div class="ficha-mais__menu">
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="cheia" title="Tudo como está na ficha agora">📄 Ficha completa</button>
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="maximos" title="Máximos, atributos e listas preenchidos; HP/MP/PA atuais, EXP e anotações em branco para o lápis">✏️ Mesa: só valores máximos</button>
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="branca" title="Estrutura completa e vazia, para preencher à mão">⬜ Ficha em branco</button>
+          </div>
+        </details>
         <button type="button" class="btn btn--pequeno" data-acao="ficha.roll20" title="Macros prontas para o Roll20">🎲 Roll20</button>
         <details class="ficha-mais">
           <summary class="btn btn--pequeno">☰ Mais</summary>
@@ -78,7 +85,6 @@
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.wizard">🧙 Wizard de Criação</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.gerar">🎲 Gerar Personagem</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.simular">🎯 Simular Rolagens &amp; Dano</button>
-            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimirBranca">🖨️ Imprimir ficha em branco</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.exportar">📤 Exportar (.json)</button>
             <label class="btn btn--pequeno btn--bloco">📥 Importar (.json)<input type="file" accept=".json" hidden data-acao-mudar="ficha.importar"></label>
             <button type="button" class="btn btn--pequeno btn--bloco btn--perigo" data-acao="ficha.limpar">↺ Limpar ficha</button>
@@ -511,8 +517,10 @@
   A('ficha.trocar', (_, el) => switchSheetSlot(el.value));
   A('ficha.fichas', () => openSheetsManagerModal());
   A('ficha.mesa', () => openTableModeView());
-  A('ficha.imprimir', () => printCharacterSheetPretty());
-  A('ficha.imprimirBranca', () => printCharacterSheetPretty({ branca: true }));
+  A('ficha.imprimir', (modo, el) => {
+    el.closest('details')?.removeAttribute('open');
+    printCharacterSheetPretty(modo === 'branca' ? { branca: true } : modo === 'maximos' ? { maximos: true } : {});
+  });
   A('ficha.roll20', () => openRoll20Export());
   A('ficha.wizard', () => openWizardModal());
   A('ficha.gerar', () => openGeneratorModal());

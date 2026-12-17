@@ -124,7 +124,7 @@ check('skill sem nome não começa com " |E|"', !r.ex.includes('> |E|') && r.ex.
 check('raça sem nome mostra só o rank', r.bio.includes('>E</td><td') , '');
 check('emoji vira ícone; texto "fogo" fica de fora com aviso', r.ex.includes('🔥') && r.issues.notlink.includes('Habilidade sem nome'), r.issues.notlink);
 check('ícone embutido gera aviso', r.issues.embedded.includes('Embutida'), r.issues.embedded);
-check('rank em minúscula vira maiúscula', r.ex.includes('Com emoji |D|'), '');
+check('rank em minúscula vira maiúscula, só na coluna Rank (sem repetir no nome)', /">D<\/td>/.test(r.ex) && r.ex.includes('Com emoji') && !r.ex.includes('Com emoji |D|'), '');
 check('competência com nível "?"', r.bio.includes('Estranha ? - Nível ?') && r.bio.includes('Medicina 4 - Nível Avançado'), '');
 check('treino Skill mostra rank; treino de arma mostra nível e bônus', r.bio.includes('Righteous Deed |E|') && r.bio.includes('Espada 2') && r.bio.includes('+1/+1'), '');
 check('DEF: base / total', r.base.def !== null && r.DEF[1] === r.base.def && r.DEF[2] === r.base.def + 3, [r.DEF, r.base]);

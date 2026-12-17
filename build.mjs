@@ -394,7 +394,11 @@ const scriptsTag = jsContents.map(j => `<script>\n// === ${j.file} ===\n${j.code
 // Funções de substituição: evitam que "$'" / "$&" dentro do código/dados sejam interpretados
 // "<\/" impede que um texto contendo "</script>" feche a tag do banco embutido
 const safeDatabaseJson = databaseJson.replace(/<\//g, '<\\/');
+// Ícone BW: o mesmo SVG serve de favicon e de marca no trilho (lido do <link rel=icon>)
+const iconSvg = fs.readFileSync(path.join(SRC_DIR, 'marca.svg'), 'utf8').trim();
+const iconTag = `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(iconSvg).replace(/'/g, '%27')}" />`;
 let finalHtml = indexHtml
+  .replace('<!-- BUILD_ICON_PLACEHOLDER -->', () => iconTag)
   .replace('<!-- BUILD_STYLES_PLACEHOLDER -->', () => styleTag)
   .replace('<!-- BUILD_DATABASE_PLACEHOLDER -->', () => safeDatabaseJson)
   .replace('<!-- BUILD_SCRIPTS_PLACEHOLDER -->', () => scriptsTag);

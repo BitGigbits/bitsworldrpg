@@ -6,6 +6,7 @@
        .medalhao__nome   etiqueta sobreposta ao pé do disco
      .medalhao.is-ativo  tela atual (disco amarelo)
      .trilho__sep        espaço que empurra os itens de baixo
+     .trilho__emblema    ícone BW (o mesmo do favicon) acima do nome
    ========================================================================= */
 .trilho {
   position: fixed;
@@ -36,6 +37,7 @@
   letter-spacing: .06em;
 }
 .trilho__marca b { font-size: 15px; letter-spacing: .02em; }
+.trilho__emblema { display: block; width: 40px; height: 40px; margin-bottom: 4px; filter: drop-shadow(0 2px 0 var(--roxo-sombra)); }
 .trilho__sep { flex: 1; min-height: var(--e-2); }
 
 .medalhao {

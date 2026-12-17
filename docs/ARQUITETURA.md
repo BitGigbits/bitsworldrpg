@@ -71,6 +71,10 @@ tests/                  testes (navegador sem janela) e a foto das regras
 - **Roll20:** a janela é `js/screens/roll20.js` (`#bw-r20-modal`). A montagem da Bio e das macros continua em `legacy/roll20.js` e `legacy/roll20bio.js`.
 - **Habilidades recolhíveis:** `janela(..., chave)` em `ficha-blocos.js`. O que está fechado fica guardado em `localStorage` (`bw_ficha_recolhidas_v1`).
 - **Ordem da Linha do Tempo:** fica em `appData.timeline.order`, uma lista de ids, e entra no backup. Um evento que não está na lista é encaixado pela data. Só o Mestre arrasta (`js/screens/linha-do-tempo.js`). "Ordem por data" apaga a lista.
+- **Ícone BW:** `src/marca.svg`. O build embute o arquivo como favicon (`<link rel="icon">`, em data URI, então funciona offline e no GitHub Pages), e o trilho mostra o mesmo desenho lendo esse link.
+- **Ficha impressa:** `BW.telas.fichaImpressa.html(ficha, { branca, maximos })`. `maximos` é o modo para a mesa presencial: preenche só o que é fixo, e o que muda na sessão sai como linha para o lápis (`.lapis`). Os dois modos de mesa usam o CSS econômico (`CSS_ECONOMICO`). A ação é `ficha.imprimir` com `data-arg` = `cheia`, `maximos` ou `branca`.
+- **Teste Social:** `quickRollSocial` (`legacy/simulator.js`) rola 3d6 + o social e mais nada: só entram efeitos com `testMod` (que valem em todo teste 3d6), Vantagem/Desvantagem e Ponto Heroico. Não mexe no `simState`.
+- **Macros do Roll20:** os modificadores de atributo e os sociais vão como `@{FOR}` e `@{Lábia}`, e a vida e os recursos do cartão como `@{HP}` e `@{HP|max}`. Os nomes têm de existir na aba Atributos (`r20AttrRows`), onde o Current dos modificadores é número puro. O teste `mesa-roll20` confere isso.
 - **Mudar onde um capítulo aparece** (Livro, Compêndio ou Grimório): no Modo Mestre, edite o capítulo e use o campo "Aparece em". Sem escolha, vale o mapa em `js/shell/shell.js` (`LAYOUT_PADRAO`).
 
 ## Compatibilidade

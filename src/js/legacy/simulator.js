@@ -12,11 +12,57 @@ function quickRollAttribute(attrKey) {
   execute3d6Simulation(`Teste de ${attrKey}`);
 }
 
+// Teste Social: 3d6 + [Atributo Social], isolado. Não soma atributo, competência,
+// maestria nem o bônus extra do Simulador; só efeitos que valem para todo teste 3d6
+// (ex.: Motivado), Vantagem/Desvantagem e Ponto Heroico. Não mexe no estado do Simulador.
 function quickRollSocial(label, val) {
-  simState.rollType = 'custom';
-  simState.bonusMisc = val;
+  const social = Number(val) || 0;
+  const fx = typeof effectRollContext === 'function'
+    ? effectRollContext(playerSheet, 'test', { attrs: [] })
+    : { flat: 0, terms: [], forceDisadv: false, warnings: [] };
+  fx.warnings.forEach(w => showToast(`⚠️ ${w}`, 'warning'));
+  const advMode = fx.forceDisadv ? 'disadvantage' : simState.advantageMode;
+  const rollSet = () => [1, 2, 3].map(() => Math.floor(Math.random() * 6) + 1);
+  const soma = d => d.reduce((a, b) => a + b, 0);
+  let dice;
+  let altInfo = '';
+  if (simState.useHeroPoint) {
+    dice = [6, 6, 5];
+    altInfo = 'Ponto Heroico ativo: 3d6 garantido como [6, 6, 5] (17)';
+  } else {
+    dice = rollSet();
+    if (advMode !== 'normal') {
+      const b = rollSet();
+      const vant = advMode === 'advantage';
+      const a = dice;
+      dice = vant ? (soma(b) > soma(a) ? b : a) : (soma(b) < soma(a) ? b : a);
+      altInfo = `${vant ? 'Vantagem' : 'Desvantagem'}: [${a.join(',')}] (${soma(a)}) vs [${b.join(',')}] (${soma(b)})`;
+    }
+  }
+  const raw = soma(dice);
+  const arauto = simState.arautoCritico || (playerSheet.advantages || []).some(a => (a.name || '').toLowerCase().includes('arauto do crítico'));
+  simState.history.unshift({
+    time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+    label: `Teste Social: ${label}`,
+    mode: 'teste',
+    social: true,
+    dice,
+    dmgFaces: [],
+    rawDiceSum: raw,
+    totalTest: raw + social + fx.flat,
+    testBreakdown: `${raw} (${simState.useHeroPoint ? 'Heroico: 6,6,5' : '3d6'}) ${formatMod(social)} (${label})${fx.terms.map(t => ` ${formatMod(t.v)} (${t.label})`).join('')}`,
+    isCritSuccess: !simState.useHeroPoint && (raw === 18 || (arauto && raw >= 17)),
+    isCritFail: raw === 3,
+    altInfo,
+    finalDamage: 0,
+    dmgBreakdown: '',
+    costs: { finalPA: 0, finalMP: 0, finalATP: 0 }
+  });
+  if (simState.history.length > 15) simState.history.pop();
   saveSimState();
-  execute3d6Simulation(`Teste Social: ${label}`);
+  simAnimatePending = true;
+  if (typeof mpOnLocalRoll === 'function') mpOnLocalRoll(simState.history[0]);
+  simAfterChange();
 }
 
 function quickRollCompetency(compIdx) {

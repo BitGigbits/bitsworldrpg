@@ -76,7 +76,7 @@
         <thead><tr><th scope="col">Name</th><th scope="col">Current</th><th scope="col">Max</th></tr></thead>
         <tbody>${rows.map(([n, c, m]) => html`<tr><th scope="row">${n}</th><td>${celula(c)}</td><td>${celula(m)}</td></tr>`)}</tbody>
       </table>
-      <p class="r20-nota">ESQ, DEF e PP: Current = base (classe/raça + atributo, sem equipamento nem habilidades), Max = total da ficha. PA = PA atual / PA máximo (barra do token). FOR…SOR: Current = modificador, Max = valor. EXP: atual / 100 para subir. Base_DL = deslocamento base da raça.</p>`;
+      <p class="r20-nota">ESQ, DEF e PP: Current = base (classe/raça + atributo, sem equipamento nem habilidades), Max = total da ficha. PA = PA atual / PA máximo (barra do token). FOR…SOR e sociais: Current = modificador como número puro (2, 0, −1; sem o sinal "+", que o Roll20 não soma), Max = valor. EXP: atual / 100 para subir. Base_DL = deslocamento base da raça.</p>`;
   }
 
   // ------------------------------------------------------------------ Macros
@@ -123,7 +123,7 @@
           <li>No Roll20, abra a ficha do personagem (o nome precisa ser <b>${r20CharName()}</b>) → aba <b>Attributes &amp; Abilities</b>.</li>
           <li>Em <b>Abilities</b>, clique <b>+ Add</b>, dê o nome indicado em cada caixa (ex.: <code>BW-Menu</code>) e cole a macro com o botão 📋.</li>
           <li>Marque <b>Show as Token Action</b> no <code>BW-Menu</code>: com o token selecionado, aparece um botão que abre o menu com todas as ações.</li>
-          <li>Mudou a ficha ou subiu de nível? Exporte de novo e substitua: os números ficam fixos na macro.</li>
+          <li>As macros leem os atributos e os sociais da aba <b>Attributes</b> (<code>@{FOR}</code>, <code>@{Lábia}</code>…): mudou um deles, basta atualizar o valor lá. Dados, competências e bônus ficam fixos: mudou isso, exporte de novo.</li>
         </ol>
         <p>Funciona em conta grátis (usa o template padrão do Roll20). Os dados com borda verde/vermelha no chat indicam 18 (crítico) e 3 (falha crítica).${ref === 'selected' ? html` Como o nome tem espaço, os botões do menu usam o <b>token selecionado</b>.` : ''}</p>
       </details>

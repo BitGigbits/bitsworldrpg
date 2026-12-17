@@ -51,7 +51,8 @@
         title="${(it.titulo || it.nome) + (i !== undefined && i < 9 ? ` (tecla ${i + 1})` : '')}">
         <span class="medalhao__disco">${icone(it.icone)}</span><span class="medalhao__nome">${it.nome}</span>
       </button>`;
-    $('trilho').innerHTML = html`<div class="trilho__marca"><b>BIT'S</b>WORLD</div>
+    const emblema = document.querySelector('link[rel="icon"]')?.getAttribute('href') || '';
+    $('trilho').innerHTML = html`<div class="trilho__marca">${emblema ? html`<img class="trilho__emblema" src="${emblema}" alt="" width="40" height="40">` : ''}<b>BIT'S</b>WORLD</div>
       ${ITENS.map((it, i) => med(it, i))}
       <span class="trilho__sep"></span>
       ${BAIXO.map(it => med(it))}`.toString();

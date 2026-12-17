@@ -3,8 +3,13 @@
 // salvar em PDF. Usada pelo botão 🖨️ da ficha (num iframe escondido) e pelo
 // Mestre na Sala (iframe com sandbox, sem scripts: aqui não há JavaScript).
 //
-//   BW.telas.fichaImpressa.html(ficha, { branca })
-//     branca: true → mesma ficha, sem os valores, para preencher à mão.
+//   BW.telas.fichaImpressa.html(ficha, { branca, maximos })
+//     branca: true   → mesma ficha, sem os valores, para preencher à mão.
+//     maximos: true  → para a mesa presencial: só o que é fixo (máximos, atributos,
+//                      afinidades, listas); o que muda na sessão (HP/MP/PA atuais,
+//                      EXP, Heroico, Porta da Morte, quantidades, anotações) fica
+//                      em branco para o lápis.
+//   Os dois modos de mesa usam o estilo econômico (sem fundos, títulos só em contorno).
 //
 // Tema claro (papel), molduras roxas e destaques dourados; Chakra Petch nos
 // títulos e números, Libre Baskerville nos textos (fontes copiadas do app,
@@ -89,16 +94,31 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
 .morte i.ok { background: #6fbf3a; } .morte i.x { background: #d93a4e; }
 .fx { display: inline-block; border: 1px solid var(--roxo-2); border-radius: 10px; padding: 0 6px; margin: 1px; font: 600 8.5px/1.5 'Chakra Petch', sans-serif; }
 .vazio-item { color: #b4a8cf; }
+.lapis { display: inline-block; min-width: 30px; height: 14px; border-bottom: 1px solid var(--tinta-2); vertical-align: bottom; }
 .rodape { text-align: right; font: 600 7px/1 'Chakra Petch', sans-serif; color: var(--tinta-2); letter-spacing: .1em; }
+`;
+
+  // Mesa presencial: sem fundos cheios nem faixas roxas, para gastar pouca tinta
+  const CSS_ECONOMICO = `
+.cab, .retrato, .token, .caixa, .atr { background: none; }
+.nivel { background: #fff; }
+h2 { background: none; color: var(--roxo); border-radius: 0; border-bottom: 1.5px solid var(--roxo); padding: 0 2px 1px; }
+h2 span { color: var(--ouro); }
+.atr i { background: none; color: var(--roxo); border: 1px solid var(--roxo); }
+.caixa--hp, .caixa--mp, .caixa--pa, .caixa--heroi { border-top-width: 2px; }
 `;
 
   // Cores das afinidades no papel (mais claras que na tela, para economizar tinta)
   const COR_AFF = { fraqueza: '#f6a3ad', neutro: '#ffffff', meia: '#c8f3c9', res: '#7fdc9a', sup: '#2e9e57', nul: '#ffe14d', abs: '#7ff0ff' };
   const COR_CTRL = { '-2': '#9b111e', '-1': '#e0294a', 0: '#bdb5cf', 1: '#f5d76e', 2: '#eebc2f', 3: '#d99a00', 4: '#a87400' };
 
-  FI.html = (s, { branca = false } = {}) => {
+  FI.html = (s, { branca = false, maximos = false } = {}) => {
     // Em branco: rótulos e estrutura ficam, os valores somem
     const v = x => (branca ? '' : x ?? '');
+    // Valores que mudam durante a sessão: somem também no modo "só máximos"
+    const semAtuais = branca || maximos;
+    const atual = x => (semAtuais ? '' : x ?? '');
+    const lapis = x => (semAtuais ? html`<span class="lapis"></span>` : (x ?? ''));
     const lista = (arr, n) => (branca ? Array.from({ length: n }, () => null) : (arr || []).filter(x => x && String(x.name || '').trim()));
     const vt = s.vitals || {};
     const info = s.info || {};
@@ -141,8 +161,8 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
       ? itens.map(x => html`<tr><td>${x ? html`<b>${x.name}</b>${extra(x)}` : ''}</td></tr>`)
       : html`<tr><td class="vazio-item">—</td></tr>`;
     // Texto livre; vazio vira pauta (na ficha em branco, com a altura pedida para escrever à mão)
-    const textoLivre = (t, alturaBranca = 70) => (branca || !String(t || '').trim()
-      ? html`<div class="texto vazio" style="min-height:${branca ? alturaBranca : 70}px"></div>`
+    const textoLivre = (t, alturaBranca = 70, pauta = branca) => (pauta || !String(t || '').trim()
+      ? html`<div class="texto vazio" style="min-height:${pauta ? alturaBranca : 70}px"></div>`
       : html`<div class="texto">${t}</div>`);
 
     const magias = (itens, comElemento) => linhasTabela(itens, x => html`
@@ -154,10 +174,10 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
       ...(inv.freeItems || []).map(it => ({ ...it, onde: 'Livre' })),
       ...(inv.extraBags || []).flatMap(b => (b.items || []).map(it => ({ ...it, onde: b.name || 'Mochila' })))
     ].filter(it => String(it.name || '').trim());
-    const efeitos = !branca && typeof resolveActiveEffects === 'function' ? resolveActiveEffects(s) : [];
+    const efeitos = !semAtuais && typeof resolveActiveEffects === 'function' ? resolveActiveEffects(s) : [];
     const energia = getEnergyStateInfo(Number(vt.energy ?? 3));
     const humor = getMoodStateInfo(Number(vt.mood ?? 3));
-    const bolinhas = (n, classe) => html`<span>${[0, 1, 2, 3, 4].map(i => html`<i class="${!branca && i < (Number(n) || 0) ? classe : ''}"></i>`)}</span>`;
+    const bolinhas = (n, classe) => html`<span>${[0, 1, 2, 3, 4].map(i => html`<i class="${!semAtuais && i < (Number(n) || 0) ? classe : ''}"></i>`)}</span>`;
 
     const corpo = html`<div class="folha">
       <section class="cab">
@@ -167,7 +187,7 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
             <span class="nivel"><b>${v(info.level)}</b></span>
             <div>
               <h1>${branca ? html`&nbsp;` : (info.name || 'Personagem sem nome')}</h1>
-              <div class="sub">BIT'S WORLD RPG · NÍVEL ${v(info.level) || '___'} · EXP ${branca ? '____' : (info.exp || 0)} / ${EXP_PER_LEVEL}</div>
+              <div class="sub">BIT'S WORLD RPG · NÍVEL ${v(info.level) || '___'} · EXP ${semAtuais ? '____' : (info.exp || 0)} / ${EXP_PER_LEVEL}</div>
             </div>
           </div>
           <div class="campos">
@@ -188,14 +208,14 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
       </section>
 
       <section class="vitais">
-        <div class="caixa caixa--hp"><small>HP</small><div class="n">${v(vt.hpCur)} <em>/ ${v(vt.hpMax)}</em></div></div>
-        <div class="caixa caixa--mp"><small>MP</small><div class="n">${v(vt.mpCur)} <em>/ ${v(vt.mpMax)}</em></div></div>
-        <div class="caixa caixa--pa"><small>PA · Inicial ${v(vt.paInit)} · Regen ${v(vt.paRegen)}</small><div class="n">${v(vt.paCur)} <em>/ ${v(vt.paMax)}</em></div></div>
+        <div class="caixa caixa--hp"><small>HP</small><div class="n">${lapis(vt.hpCur)} <em>/ ${v(vt.hpMax)}</em></div></div>
+        <div class="caixa caixa--mp"><small>MP</small><div class="n">${lapis(vt.mpCur)} <em>/ ${v(vt.mpMax)}</em></div></div>
+        <div class="caixa caixa--pa"><small>PA · Inicial ${v(vt.paInit)} · Regen ${v(vt.paRegen)}</small><div class="n">${lapis(vt.paCur)} <em>/ ${v(vt.paMax)}</em></div></div>
         <div class="caixa"><small>DEF</small><div class="n">${v(vt.def)}</div></div>
         <div class="caixa"><small>ESQ</small><div class="n">${v(vt.esq)}</div></div>
         <div class="caixa"><small>PP</small><div class="n">${v(vt.pp)}</div></div>
         <div class="caixa"><small>Desloc.</small><div class="n">${v(vt.speed)}</div></div>
-        <div class="caixa caixa--heroi"><small>Heroico</small><div class="n">${v(vt.heroPoints)}</div></div>
+        <div class="caixa caixa--heroi"><small>Heroico</small><div class="n">${atual(vt.heroPoints)}</div></div>
       </section>
 
       <section>
@@ -216,11 +236,11 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
         </div>
         <div class="bloco"><h2>Maestrias</h2>
           <table><tr><th>Maestria</th><th>Nv</th><th>Bônus</th><th>EXP</th></tr>
-          ${linhasTabela(lista(s.masteries, LINHAS_BRANCAS.maestrias), m => html`<td>${m.name}</td><td class="c">${m.level}</td><td class="c">${formatMod(getMasteryBonusFromLevel(m.level))}</td><td class="c">${m.exp || 0}</td>`, 4)}</table>
+          ${linhasTabela(lista(s.masteries, LINHAS_BRANCAS.maestrias), m => html`<td>${m.name}</td><td class="c">${m.level}</td><td class="c">${formatMod(getMasteryBonusFromLevel(m.level))}</td><td class="c">${atual(m.exp || 0)}</td>`, 4)}</table>
           <h2 style="margin-top:6px">Estado</h2>
           <div class="morte">Porta da Morte: sucessos ${bolinhas(vt.deathSuccess, 'ok')} falhas ${bolinhas(vt.deathFail, 'x')}</div>
-          <div class="morte" style="margin-top:5px">Energia: ${branca ? '____' : `${energia.label} (${vt.energy ?? 3})`} · Humor: ${branca ? '____' : `${humor.label} (${vt.mood ?? 3})`}</div>
-          ${(vt.extraBars || []).length && !branca ? html`<div class="morte" style="margin-top:5px">${vt.extraBars.map(b => html`<span>${b.name || 'Barra'}: ${b.cur}/${b.max}</span>`)}</div>` : ''}
+          <div class="morte" style="margin-top:5px">Energia: ${semAtuais ? '____' : `${energia.label} (${vt.energy ?? 3})`} · Humor: ${semAtuais ? '____' : `${humor.label} (${vt.mood ?? 3})`}</div>
+          ${(vt.extraBars || []).length && !branca ? html`<div class="morte" style="margin-top:5px">${vt.extraBars.map(b => html`<span>${b.name || 'Barra'}: ${lapis(b.cur)}/${b.max}</span>`)}</div>` : ''}
           ${efeitos.length ? html`<div style="margin-top:4px">${efeitos.map(({ a, def }) => html`<span class="fx">${isImageIcon(def.icon) ? '' : def.icon} ${effectLabel(a, def)} ${effectRoundsText(a)}</span>`)}</div>` : ''}
         </div>
       </section>
@@ -241,23 +261,23 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
           <table><tr><th>Ataque</th><th>Dano</th></tr>
           ${linhasTabela(lista(s.basicAttacks, LINHAS_BRANCAS.ataques), x => html`<td><b>${x.name}</b></td><td class="c">${x.roll ? `${x.roll.dmgDice || ''} ${(x.roll.dmgAttrs || []).join('+')}` : ''}</td>`, 2)}</table>
         </div>
-        <div class="bloco"><h2>Inventário <span>💰 ${branca ? '' : (inv.coins || '—')}</span></h2>
+        <div class="bloco"><h2>Inventário <span>💰 ${semAtuais ? '' : (inv.coins || '—')}</span></h2>
           <table><tr><th>Item</th><th>Qtd</th><th>Durab.</th><th>Onde</th></tr>
-          ${linhasTabela(itensInv, it => html`<td>${it.name}${it.notes ? html`<div class="d">${it.notes}</div>` : ''}</td><td class="c">${it.qty}</td><td class="c">${it.durability || ''}</td><td class="c">${it.onde}</td>`, 4)}</table>
+          ${linhasTabela(itensInv, it => html`<td>${it.name}${it.notes ? html`<div class="d">${it.notes}</div>` : ''}</td><td class="c">${atual(it.qty)}</td><td class="c">${atual(it.durability || '')}</td><td class="c">${it.onde}</td>`, 4)}</table>
         </div>
       </section>
 
       <section class="g2">
         <div class="bloco flui"><h2>Personalidade</h2>${textoLivre(info.personality, 160)}</div>
-        <div class="bloco flui"><h2>Anotações</h2>${textoLivre(s.notes, 160)}</div>
+        <div class="bloco flui"><h2>Anotações</h2>${textoLivre(maximos ? '' : s.notes, 160, semAtuais)}</div>
       </section>
       <section class="bloco flui"><h2>História</h2>${textoLivre(s.background, 400)}</section>
-      <div class="rodape">BIT'S WORLD RPG · v${BW.VERSAO}</div>
+      <div class="rodape">BIT'S WORLD RPG · v${BW.VERSAO}${branca ? ' · FICHA EM BRANCO' : maximos ? ' · FICHA PARA A MESA (atuais a lápis)' : ''}</div>
     </div>`;
 
-    const titulo = branca ? 'Ficha em branco' : (info.name || 'Ficha');
+    const titulo = branca ? 'Ficha em branco' : `${info.name || 'Ficha'}${maximos ? ' (mesa)' : ''}`;
     return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${BW.ui.escapar(titulo)} — Bit's World RPG</title>
-<style>${fontes()}\n${CSS}</style></head><body>${corpo}</body></html>`;
+<style>${fontes()}\n${CSS}${semAtuais ? CSS_ECONOMICO : ''}</style></head><body>${corpo}</body></html>`;
   };
 
 })();

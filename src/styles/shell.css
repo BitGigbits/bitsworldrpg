@@ -35,7 +35,7 @@
 
 /* Impressão pelo navegador: só o conteúdo (a ficha A4 de verdade é o botão 🖨️ da Ficha) */
 @media print {
-  .trilho, .gaveta, .gaveta-fundo, .atalhos, .topo, .avisos, .no-print { display: none !important; }
+  .trilho, .gaveta, .gaveta-fundo, .atalhos, .topo, .avisos, .rolagem, .no-print { display: none !important; }
   .casca { padding: 0; background: #fff; }
   .conteudo { max-width: none; padding: 0; }
 }

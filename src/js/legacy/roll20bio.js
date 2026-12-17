@@ -43,8 +43,10 @@ function r20NameRank(x) {
   const name = String(x?.name || '').trim();
   const rk = r20Rank(x);
   if (!name) return esc(rk);
-  return `${esc(name)}${rk ? ` |${esc(rk)}|` : ''}`;
+  return `${esc(name)}${rk && !r20HasRankTag(name) ? ` |${esc(rk)}|` : ''}`;
 }
+// O nome já traz o rank ("Golpeador |F|", "Kan (Rank F)")? Então não repete.
+function r20HasRankTag(name) { return /\|\s*[A-Z+\-]{1,3}\s*\|\s*$|\(\s*rank\s+[A-Z+\-]{1,3}\s*\)\s*$/i.test(String(name || '')); }
 
 function r20AffAbbr(aff) {
   const a = String(aff || 'Neutro');
@@ -320,7 +322,7 @@ function r20BuildExtras(s = playerSheet, issues = r20NewIssues()) {
     const has = v => v !== undefined && v !== null && String(v).trim() !== '';
     const costs = [has(x.costMP) ? `Custo de MP: ${esc(x.costMP)}` : '', has(x.costPA) ? `Custo de PA: ${esc(x.costPA)}` : ''].filter(Boolean).join(' &nbsp;');
     const elem = isSpell && x.element && x.element !== 'Neutro' ? ` <i>(${esc(x.element)})</i>` : '';
-    const title = String(x.name || '').trim() ? `${r20NameRank(x)}${elem}<br><br>` : (elem ? `${elem}<br><br>` : '');
+    const title = String(x.name || '').trim() ? `${esc(String(x.name).trim())}${elem}<br><br>` : (elem ? `${elem}<br><br>` : '');
     return {
       icon: x.icon, who: x.name,
       left: esc(r20Rank(x)),
@@ -340,7 +342,7 @@ function r20BuildExtras(s = playerSheet, issues = r20NewIssues()) {
   out.push(src.length
     ? src.map(x => {
       const ic = r20State.skillIcons ? r20SkillIcon(x.icon, issues, x.name || 'Fonte sem nome') : '';
-      const name = String(x.name || '').trim() ? `${esc(x.name)} |${esc(r20Rank(x) || 'F')}| - ` : '';
+      const name = String(x.name || '').trim() ? `${r20NameRank({ name: x.name, rank: r20Rank(x) || 'F' })} - ` : '';
       return `<p style="${R20S.text}margin:8px 0;">${ic ? `${ic} ` : ''}${name}${r20Html(x.desc)}</p>`;
     }).join('')
     : `<p style="${R20S.text}">&nbsp;</p>`);
@@ -364,9 +366,9 @@ function r20AttrRows(s = playerSheet) {
       ['ESQ', base.esq ?? v.esq, v.esq], ['DEF', base.def ?? v.def, v.def],
       ['Deslocamento', speed ?? (v.speed || ''), 'metros'], ['PP', base.pp ?? v.pp, v.pp],
       ['PA', v.paCur, v.paMax], ['PA MAX', v.paMax, v.paMax], ['PA Regen', v.paRegen, v.paRegen], ['PA Inicial', v.paInit, v.paInit],
-      ...['FOR', 'VIT', 'AGI', 'DES', 'INT', 'MEN', 'CON', 'SOR'].map(k => [k, r20Mod(calcBitsWorldModifier(s.attributes[k] ?? 5)), s.attributes[k] ?? 5]),
+      ...['FOR', 'VIT', 'AGI', 'DES', 'INT', 'MEN', 'CON', 'SOR'].map(k => [k, calcBitsWorldModifier(s.attributes[k] ?? 5), s.attributes[k] ?? 5]),
       sep,
-      ...[['Lábia', 'Labia'], ['Enganação', 'Enganacao'], ['Intimidação', 'Intimidacao'], ['Aparência', 'Aparencia'], ['Psique', 'Psique']].map(([l, k]) => [l, r20Mod(s.social?.[k]), '']),
+      ...R20_SOCIAL.map(([l, k]) => [l, Number(s.social?.[k]) || 0, '']),
       sep,
       ['Base_DL', dl.value, '']
     ],

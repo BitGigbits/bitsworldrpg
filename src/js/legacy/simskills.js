@@ -369,7 +369,7 @@ function computeSimAction() {
   const mp = profs[0].pr;
 
   const hitTerms = [];
-  mp.hitAttrs.forEach(k => hitTerms.push({ label: k, v: calcBitsWorldModifier(s.attributes[k] ?? 5) }));
+  mp.hitAttrs.forEach(k => hitTerms.push({ label: k, attr: k, v: calcBitsWorldModifier(s.attributes[k] ?? 5) }));
   if (mp.hitComp) {
     const c = (s.competencies || []).find(x => x.name === mp.hitComp);
     if (c) hitTerms.push({ label: c.name, v: Number(c.level) || 0 });

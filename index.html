@@ -6,6 +6,9 @@
   <meta name="version" content="1.0" />
   <meta name="description" content="Bit's World RPG v1.0: ficha de personagem, livro de regras, compêndio, grimório, simulador de dados 3d6 e multiplayer." />
   <title>Bit's World RPG v1.0</title>
+  <!-- Ícone BW (src/marca.svg), embutido pelo build -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctitle%3EBit%27s%20World%3C%2Ftitle%3E%3Cpath%20d%3D%22M12%201H52L63%2012V52L52%2063H12L1%2052V12Z%22%20fill%3D%22%230a0318%22%2F%3E%3Cpath%20d%3D%22M12%203.5H52L60.5%2012V52L52%2060.5H12L3.5%2052V12Z%22%20fill%3D%22%231f1140%22%20stroke%3D%22%23ffd23f%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M13%208H51L56%2013%22%20fill%3D%22none%22%20stroke%3D%22%236e52b0%22%20stroke-width%3D%221.5%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%225.5%22%20stroke-linejoin%3D%22miter%22%20stroke-miterlimit%3D%223%22%20stroke-linecap%3D%22square%22%3E%3Cg%20stroke%3D%22%230a0318%22%20transform%3D%22translate(0%202.5)%22%3E%3Cpath%20d%3D%22M12%2017H24L28%2021V27L25%2031L29%2035V43L25%2047H12ZM12%2031H24%22%2F%3E%3Cpath%20d%3D%22M33.5%2017L38%2046L44%2029L50%2046L54.5%2017%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23ffd23f%22%3E%3Cpath%20d%3D%22M12%2017H24L28%2021V27L25%2031L29%2035V43L25%2047H12ZM12%2031H24%22%2F%3E%3Cpath%20d%3D%22M33.5%2017L38%2046L44%2029L50%2046L54.5%2017%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
+  <meta name="theme-color" content="#1f1140" />
   <!-- Fontes Chakra Petch e Libre Baskerville: baixadas do Google Fonts (tools/fetch-fonts.mjs) e embutidas pelo build -->
   <style>
 /* Fontes: Chakra Petch e Libre Baskerville — SIL Open Font License 1.1 (scripts.sil.org/OFL) */
@@ -2877,6 +2880,7 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
        .medalhao__nome   etiqueta sobreposta ao pé do disco
      .medalhao.is-ativo  tela atual (disco amarelo)
      .trilho__sep        espaço que empurra os itens de baixo
+     .trilho__emblema    ícone BW (o mesmo do favicon) acima do nome
    ========================================================================= */
 .trilho {
   position: fixed;
@@ -2907,6 +2911,7 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
   letter-spacing: .06em;
 }
 .trilho__marca b { font-size: 15px; letter-spacing: .02em; }
+.trilho__emblema { display: block; width: 40px; height: 40px; margin-bottom: 4px; filter: drop-shadow(0 2px 0 var(--roxo-sombra)); }
 .trilho__sep { flex: 1; min-height: var(--e-2); }
 
 .medalhao {
@@ -3249,7 +3254,7 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
 
 /* Impressão pelo navegador: só o conteúdo (a ficha A4 de verdade é o botão 🖨️ da Ficha) */
 @media print {
-  .trilho, .gaveta, .gaveta-fundo, .atalhos, .topo, .avisos, .no-print { display: none !important; }
+  .trilho, .gaveta, .gaveta-fundo, .atalhos, .topo, .avisos, .rolagem, .no-print { display: none !important; }
   .casca { padding: 0; background: #fff; }
   .conteudo { max-width: none; padding: 0; }
 }
@@ -5530,7 +5535,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           "image": "",
           "summary": "Fórmulas de cálculo da ficha e os 5 atributos sociais que substituem Carisma (Lábia, Enganação, Intimidação, Aparência e Psique).",
           "lore": "Em Bit's World não existe Carisma único: a interação social é dividida em 5 pilares distintos que refletem personalidade e presença.",
-          "stats": "• HP (Pontos de Vida): [Valor da Classe + Base da Raça + VIT]\n• MP (Pontos de Mana): [Valor da Classe + Base da Raça + MEN]\n• Esquiva (ESQ): [Base da Classe + Bônus da Raça + AGI]\n• Defesa (DEF): [Base da Classe + Bônus da Raça + VIT]\n• Percepção Passiva (PP): [Base da Raça + MEN + (0.5 por nível em Percepção)]\n• Deslocamento: [Base da Raça + (1m a cada 6 de FOR) + (1m a cada 5 de AGI)]\n• PA Máximo: Base 8 + 1 a cada 3 de VIT + 1 a cada 5 de MEN (Mínimo 8, Máximo 20)\n• PA Inicial: (DES + CON) / 2 arredondado para baixo (Mínimo 6, nunca acima do PA Máximo)\n• PA Regeneração: (AGI + INT) / 3 arredondado para baixo (Mínimo 4, a partir da 2ª rodada)\n• Atributos Sociais (Lábia, Enganação, Intimidação, Aparência, Psique): Começam em 0. Na criação role 1d4-2 para dois e 1d4+1 para três (pode rerrolar 1 dado; máx. inicial +6).",
+          "stats": "• HP (Pontos de Vida): [Valor da Classe + Base da Raça + VIT]\n• MP (Pontos de Mana): [Valor da Classe + Base da Raça + MEN]\n• Esquiva (ESQ): [Base da Classe + Bônus da Raça + AGI]\n• Defesa (DEF): [Base da Classe + Bônus da Raça + VIT]\n• Percepção Passiva (PP): [Base da Raça + MEN + (0.5 por nível em Percepção)]\n• Deslocamento: [Base da Raça + (1m a cada 6 de FOR) + (1m a cada 5 de AGI)]\n• PA Máximo: Base 8 + 1 a cada 3 de VIT + 1 a cada 5 de MEN (Mínimo 8, Máximo 20)\n• PA Inicial: (DES + CON) / 2 arredondado para baixo (Mínimo 6, nunca acima do PA Máximo)\n• PA Regeneração: (AGI + INT) / 3 arredondado para baixo (Mínimo 4, a partir da 2ª rodada)\n• Atributos Sociais (Lábia, Enganação, Intimidação, Aparência, Psique): Começam em 0. Na criação role 1d4-2 para dois e 1d4+1 para três (pode rerrolar 1 dado; máx. inicial +6).\n• Teste Social: 3d6 + [Atributo Social]. O Atributo Social é um modificador isolado: não soma atributo (FOR, VIT, AGI, DES, INT, MEN, CON, SOR), competência, maestria nem outro bônus, a menos que uma habilidade ou efeito diga explicitamente que vale para esse teste (ex.: Motivado, que soma em todas as rolagens 3d6).",
           "skillChoiceNote": "",
           "attributesTable": [],
           "skills": [],
@@ -9267,7 +9272,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
   },
   "layoutV53": true,
   "effectsV54": true,
-  "bookRevision": 6
+  "bookRevision": 7
 }
   </script>
 
@@ -10613,7 +10618,8 @@ window.BW = {
         title="${(it.titulo || it.nome) + (i !== undefined && i < 9 ? ` (tecla ${i + 1})` : '')}">
         <span class="medalhao__disco">${icone(it.icone)}</span><span class="medalhao__nome">${it.nome}</span>
       </button>`;
-    $('trilho').innerHTML = html`<div class="trilho__marca"><b>BIT'S</b>WORLD</div>
+    const emblema = document.querySelector('link[rel="icon"]')?.getAttribute('href') || '';
+    $('trilho').innerHTML = html`<div class="trilho__marca">${emblema ? html`<img class="trilho__emblema" src="${emblema}" alt="" width="40" height="40">` : ''}<b>BIT'S</b>WORLD</div>
       ${ITENS.map((it, i) => med(it, i))}
       <span class="trilho__sep"></span>
       ${BAIXO.map(it => med(it))}`.toString();
@@ -10967,7 +10973,14 @@ window.BW = {
       </div>
       <div class="ficha-barra__grupo">
         <button type="button" class="btn btn--pequeno" data-acao="ficha.mesa" title="Ficha enxuta para jogar pelo celular">📱 Mesa</button>
-        <button type="button" class="btn btn--pequeno" data-acao="ficha.imprimir" title="Ficha em A4 para imprimir ou salvar em PDF">🖨️ Imprimir</button>
+        <details class="ficha-mais">
+          <summary class="btn btn--pequeno" title="Ficha em A4 para imprimir ou salvar em PDF">🖨️ Imprimir</summary>
+          <div class="ficha-mais__menu">
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="cheia" title="Tudo como está na ficha agora">📄 Ficha completa</button>
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="maximos" title="Máximos, atributos e listas preenchidos; HP/MP/PA atuais, EXP e anotações em branco para o lápis">✏️ Mesa: só valores máximos</button>
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="branca" title="Estrutura completa e vazia, para preencher à mão">⬜ Ficha em branco</button>
+          </div>
+        </details>
         <button type="button" class="btn btn--pequeno" data-acao="ficha.roll20" title="Macros prontas para o Roll20">🎲 Roll20</button>
         <details class="ficha-mais">
           <summary class="btn btn--pequeno">☰ Mais</summary>
@@ -10975,7 +10988,6 @@ window.BW = {
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.wizard">🧙 Wizard de Criação</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.gerar">🎲 Gerar Personagem</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.simular">🎯 Simular Rolagens &amp; Dano</button>
-            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimirBranca">🖨️ Imprimir ficha em branco</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.exportar">📤 Exportar (.json)</button>
             <label class="btn btn--pequeno btn--bloco">📥 Importar (.json)<input type="file" accept=".json" hidden data-acao-mudar="ficha.importar"></label>
             <button type="button" class="btn btn--pequeno btn--bloco btn--perigo" data-acao="ficha.limpar">↺ Limpar ficha</button>
@@ -11408,8 +11420,10 @@ window.BW = {
   A('ficha.trocar', (_, el) => switchSheetSlot(el.value));
   A('ficha.fichas', () => openSheetsManagerModal());
   A('ficha.mesa', () => openTableModeView());
-  A('ficha.imprimir', () => printCharacterSheetPretty());
-  A('ficha.imprimirBranca', () => printCharacterSheetPretty({ branca: true }));
+  A('ficha.imprimir', (modo, el) => {
+    el.closest('details')?.removeAttribute('open');
+    printCharacterSheetPretty(modo === 'branca' ? { branca: true } : modo === 'maximos' ? { maximos: true } : {});
+  });
   A('ficha.roll20', () => openRoll20Export());
   A('ficha.wizard', () => openWizardModal());
   A('ficha.gerar', () => openGeneratorModal());
@@ -12385,8 +12399,13 @@ window.BW = {
 // salvar em PDF. Usada pelo botão 🖨️ da ficha (num iframe escondido) e pelo
 // Mestre na Sala (iframe com sandbox, sem scripts: aqui não há JavaScript).
 //
-//   BW.telas.fichaImpressa.html(ficha, { branca })
-//     branca: true → mesma ficha, sem os valores, para preencher à mão.
+//   BW.telas.fichaImpressa.html(ficha, { branca, maximos })
+//     branca: true   → mesma ficha, sem os valores, para preencher à mão.
+//     maximos: true  → para a mesa presencial: só o que é fixo (máximos, atributos,
+//                      afinidades, listas); o que muda na sessão (HP/MP/PA atuais,
+//                      EXP, Heroico, Porta da Morte, quantidades, anotações) fica
+//                      em branco para o lápis.
+//   Os dois modos de mesa usam o estilo econômico (sem fundos, títulos só em contorno).
 //
 // Tema claro (papel), molduras roxas e destaques dourados; Chakra Petch nos
 // títulos e números, Libre Baskerville nos textos (fontes copiadas do app,
@@ -12471,16 +12490,31 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
 .morte i.ok { background: #6fbf3a; } .morte i.x { background: #d93a4e; }
 .fx { display: inline-block; border: 1px solid var(--roxo-2); border-radius: 10px; padding: 0 6px; margin: 1px; font: 600 8.5px/1.5 'Chakra Petch', sans-serif; }
 .vazio-item { color: #b4a8cf; }
+.lapis { display: inline-block; min-width: 30px; height: 14px; border-bottom: 1px solid var(--tinta-2); vertical-align: bottom; }
 .rodape { text-align: right; font: 600 7px/1 'Chakra Petch', sans-serif; color: var(--tinta-2); letter-spacing: .1em; }
+`;
+
+  // Mesa presencial: sem fundos cheios nem faixas roxas, para gastar pouca tinta
+  const CSS_ECONOMICO = `
+.cab, .retrato, .token, .caixa, .atr { background: none; }
+.nivel { background: #fff; }
+h2 { background: none; color: var(--roxo); border-radius: 0; border-bottom: 1.5px solid var(--roxo); padding: 0 2px 1px; }
+h2 span { color: var(--ouro); }
+.atr i { background: none; color: var(--roxo); border: 1px solid var(--roxo); }
+.caixa--hp, .caixa--mp, .caixa--pa, .caixa--heroi { border-top-width: 2px; }
 `;
 
   // Cores das afinidades no papel (mais claras que na tela, para economizar tinta)
   const COR_AFF = { fraqueza: '#f6a3ad', neutro: '#ffffff', meia: '#c8f3c9', res: '#7fdc9a', sup: '#2e9e57', nul: '#ffe14d', abs: '#7ff0ff' };
   const COR_CTRL = { '-2': '#9b111e', '-1': '#e0294a', 0: '#bdb5cf', 1: '#f5d76e', 2: '#eebc2f', 3: '#d99a00', 4: '#a87400' };
 
-  FI.html = (s, { branca = false } = {}) => {
+  FI.html = (s, { branca = false, maximos = false } = {}) => {
     // Em branco: rótulos e estrutura ficam, os valores somem
     const v = x => (branca ? '' : x ?? '');
+    // Valores que mudam durante a sessão: somem também no modo "só máximos"
+    const semAtuais = branca || maximos;
+    const atual = x => (semAtuais ? '' : x ?? '');
+    const lapis = x => (semAtuais ? html`<span class="lapis"></span>` : (x ?? ''));
     const lista = (arr, n) => (branca ? Array.from({ length: n }, () => null) : (arr || []).filter(x => x && String(x.name || '').trim()));
     const vt = s.vitals || {};
     const info = s.info || {};
@@ -12523,8 +12557,8 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
       ? itens.map(x => html`<tr><td>${x ? html`<b>${x.name}</b>${extra(x)}` : ''}</td></tr>`)
       : html`<tr><td class="vazio-item">—</td></tr>`;
     // Texto livre; vazio vira pauta (na ficha em branco, com a altura pedida para escrever à mão)
-    const textoLivre = (t, alturaBranca = 70) => (branca || !String(t || '').trim()
-      ? html`<div class="texto vazio" style="min-height:${branca ? alturaBranca : 70}px"></div>`
+    const textoLivre = (t, alturaBranca = 70, pauta = branca) => (pauta || !String(t || '').trim()
+      ? html`<div class="texto vazio" style="min-height:${pauta ? alturaBranca : 70}px"></div>`
       : html`<div class="texto">${t}</div>`);
 
     const magias = (itens, comElemento) => linhasTabela(itens, x => html`
@@ -12536,10 +12570,10 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
       ...(inv.freeItems || []).map(it => ({ ...it, onde: 'Livre' })),
       ...(inv.extraBags || []).flatMap(b => (b.items || []).map(it => ({ ...it, onde: b.name || 'Mochila' })))
     ].filter(it => String(it.name || '').trim());
-    const efeitos = !branca && typeof resolveActiveEffects === 'function' ? resolveActiveEffects(s) : [];
+    const efeitos = !semAtuais && typeof resolveActiveEffects === 'function' ? resolveActiveEffects(s) : [];
     const energia = getEnergyStateInfo(Number(vt.energy ?? 3));
     const humor = getMoodStateInfo(Number(vt.mood ?? 3));
-    const bolinhas = (n, classe) => html`<span>${[0, 1, 2, 3, 4].map(i => html`<i class="${!branca && i < (Number(n) || 0) ? classe : ''}"></i>`)}</span>`;
+    const bolinhas = (n, classe) => html`<span>${[0, 1, 2, 3, 4].map(i => html`<i class="${!semAtuais && i < (Number(n) || 0) ? classe : ''}"></i>`)}</span>`;
 
     const corpo = html`<div class="folha">
       <section class="cab">
@@ -12549,7 +12583,7 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
             <span class="nivel"><b>${v(info.level)}</b></span>
             <div>
               <h1>${branca ? html`&nbsp;` : (info.name || 'Personagem sem nome')}</h1>
-              <div class="sub">BIT'S WORLD RPG · NÍVEL ${v(info.level) || '___'} · EXP ${branca ? '____' : (info.exp || 0)} / ${EXP_PER_LEVEL}</div>
+              <div class="sub">BIT'S WORLD RPG · NÍVEL ${v(info.level) || '___'} · EXP ${semAtuais ? '____' : (info.exp || 0)} / ${EXP_PER_LEVEL}</div>
             </div>
           </div>
           <div class="campos">
@@ -12570,14 +12604,14 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
       </section>
 
       <section class="vitais">
-        <div class="caixa caixa--hp"><small>HP</small><div class="n">${v(vt.hpCur)} <em>/ ${v(vt.hpMax)}</em></div></div>
-        <div class="caixa caixa--mp"><small>MP</small><div class="n">${v(vt.mpCur)} <em>/ ${v(vt.mpMax)}</em></div></div>
-        <div class="caixa caixa--pa"><small>PA · Inicial ${v(vt.paInit)} · Regen ${v(vt.paRegen)}</small><div class="n">${v(vt.paCur)} <em>/ ${v(vt.paMax)}</em></div></div>
+        <div class="caixa caixa--hp"><small>HP</small><div class="n">${lapis(vt.hpCur)} <em>/ ${v(vt.hpMax)}</em></div></div>
+        <div class="caixa caixa--mp"><small>MP</small><div class="n">${lapis(vt.mpCur)} <em>/ ${v(vt.mpMax)}</em></div></div>
+        <div class="caixa caixa--pa"><small>PA · Inicial ${v(vt.paInit)} · Regen ${v(vt.paRegen)}</small><div class="n">${lapis(vt.paCur)} <em>/ ${v(vt.paMax)}</em></div></div>
         <div class="caixa"><small>DEF</small><div class="n">${v(vt.def)}</div></div>
         <div class="caixa"><small>ESQ</small><div class="n">${v(vt.esq)}</div></div>
         <div class="caixa"><small>PP</small><div class="n">${v(vt.pp)}</div></div>
         <div class="caixa"><small>Desloc.</small><div class="n">${v(vt.speed)}</div></div>
-        <div class="caixa caixa--heroi"><small>Heroico</small><div class="n">${v(vt.heroPoints)}</div></div>
+        <div class="caixa caixa--heroi"><small>Heroico</small><div class="n">${atual(vt.heroPoints)}</div></div>
       </section>
 
       <section>
@@ -12598,11 +12632,11 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
         </div>
         <div class="bloco"><h2>Maestrias</h2>
           <table><tr><th>Maestria</th><th>Nv</th><th>Bônus</th><th>EXP</th></tr>
-          ${linhasTabela(lista(s.masteries, LINHAS_BRANCAS.maestrias), m => html`<td>${m.name}</td><td class="c">${m.level}</td><td class="c">${formatMod(getMasteryBonusFromLevel(m.level))}</td><td class="c">${m.exp || 0}</td>`, 4)}</table>
+          ${linhasTabela(lista(s.masteries, LINHAS_BRANCAS.maestrias), m => html`<td>${m.name}</td><td class="c">${m.level}</td><td class="c">${formatMod(getMasteryBonusFromLevel(m.level))}</td><td class="c">${atual(m.exp || 0)}</td>`, 4)}</table>
           <h2 style="margin-top:6px">Estado</h2>
           <div class="morte">Porta da Morte: sucessos ${bolinhas(vt.deathSuccess, 'ok')} falhas ${bolinhas(vt.deathFail, 'x')}</div>
-          <div class="morte" style="margin-top:5px">Energia: ${branca ? '____' : `${energia.label} (${vt.energy ?? 3})`} · Humor: ${branca ? '____' : `${humor.label} (${vt.mood ?? 3})`}</div>
-          ${(vt.extraBars || []).length && !branca ? html`<div class="morte" style="margin-top:5px">${vt.extraBars.map(b => html`<span>${b.name || 'Barra'}: ${b.cur}/${b.max}</span>`)}</div>` : ''}
+          <div class="morte" style="margin-top:5px">Energia: ${semAtuais ? '____' : `${energia.label} (${vt.energy ?? 3})`} · Humor: ${semAtuais ? '____' : `${humor.label} (${vt.mood ?? 3})`}</div>
+          ${(vt.extraBars || []).length && !branca ? html`<div class="morte" style="margin-top:5px">${vt.extraBars.map(b => html`<span>${b.name || 'Barra'}: ${lapis(b.cur)}/${b.max}</span>`)}</div>` : ''}
           ${efeitos.length ? html`<div style="margin-top:4px">${efeitos.map(({ a, def }) => html`<span class="fx">${isImageIcon(def.icon) ? '' : def.icon} ${effectLabel(a, def)} ${effectRoundsText(a)}</span>`)}</div>` : ''}
         </div>
       </section>
@@ -12623,23 +12657,23 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
           <table><tr><th>Ataque</th><th>Dano</th></tr>
           ${linhasTabela(lista(s.basicAttacks, LINHAS_BRANCAS.ataques), x => html`<td><b>${x.name}</b></td><td class="c">${x.roll ? `${x.roll.dmgDice || ''} ${(x.roll.dmgAttrs || []).join('+')}` : ''}</td>`, 2)}</table>
         </div>
-        <div class="bloco"><h2>Inventário <span>💰 ${branca ? '' : (inv.coins || '—')}</span></h2>
+        <div class="bloco"><h2>Inventário <span>💰 ${semAtuais ? '' : (inv.coins || '—')}</span></h2>
           <table><tr><th>Item</th><th>Qtd</th><th>Durab.</th><th>Onde</th></tr>
-          ${linhasTabela(itensInv, it => html`<td>${it.name}${it.notes ? html`<div class="d">${it.notes}</div>` : ''}</td><td class="c">${it.qty}</td><td class="c">${it.durability || ''}</td><td class="c">${it.onde}</td>`, 4)}</table>
+          ${linhasTabela(itensInv, it => html`<td>${it.name}${it.notes ? html`<div class="d">${it.notes}</div>` : ''}</td><td class="c">${atual(it.qty)}</td><td class="c">${atual(it.durability || '')}</td><td class="c">${it.onde}</td>`, 4)}</table>
         </div>
       </section>
 
       <section class="g2">
         <div class="bloco flui"><h2>Personalidade</h2>${textoLivre(info.personality, 160)}</div>
-        <div class="bloco flui"><h2>Anotações</h2>${textoLivre(s.notes, 160)}</div>
+        <div class="bloco flui"><h2>Anotações</h2>${textoLivre(maximos ? '' : s.notes, 160, semAtuais)}</div>
       </section>
       <section class="bloco flui"><h2>História</h2>${textoLivre(s.background, 400)}</section>
-      <div class="rodape">BIT'S WORLD RPG · v${BW.VERSAO}</div>
+      <div class="rodape">BIT'S WORLD RPG · v${BW.VERSAO}${branca ? ' · FICHA EM BRANCO' : maximos ? ' · FICHA PARA A MESA (atuais a lápis)' : ''}</div>
     </div>`;
 
-    const titulo = branca ? 'Ficha em branco' : (info.name || 'Ficha');
+    const titulo = branca ? 'Ficha em branco' : `${info.name || 'Ficha'}${maximos ? ' (mesa)' : ''}`;
     return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${BW.ui.escapar(titulo)} — Bit's World RPG</title>
-<style>${fontes()}\n${CSS}</style></head><body>${corpo}</body></html>`;
+<style>${fontes()}\n${CSS}${semAtuais ? CSS_ECONOMICO : ''}</style></head><body>${corpo}</body></html>`;
   };
 
 })();
@@ -14985,7 +15019,7 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
         <thead><tr><th scope="col">Name</th><th scope="col">Current</th><th scope="col">Max</th></tr></thead>
         <tbody>${rows.map(([n, c, m]) => html`<tr><th scope="row">${n}</th><td>${celula(c)}</td><td>${celula(m)}</td></tr>`)}</tbody>
       </table>
-      <p class="r20-nota">ESQ, DEF e PP: Current = base (classe/raça + atributo, sem equipamento nem habilidades), Max = total da ficha. PA = PA atual / PA máximo (barra do token). FOR…SOR: Current = modificador, Max = valor. EXP: atual / 100 para subir. Base_DL = deslocamento base da raça.</p>`;
+      <p class="r20-nota">ESQ, DEF e PP: Current = base (classe/raça + atributo, sem equipamento nem habilidades), Max = total da ficha. PA = PA atual / PA máximo (barra do token). FOR…SOR e sociais: Current = modificador como número puro (2, 0, −1; sem o sinal "+", que o Roll20 não soma), Max = valor. EXP: atual / 100 para subir. Base_DL = deslocamento base da raça.</p>`;
   }
 
   // ------------------------------------------------------------------ Macros
@@ -15032,7 +15066,7 @@ td.c { text-align: center; white-space: nowrap; font-family: 'Chakra Petch', san
           <li>No Roll20, abra a ficha do personagem (o nome precisa ser <b>${r20CharName()}</b>) → aba <b>Attributes &amp; Abilities</b>.</li>
           <li>Em <b>Abilities</b>, clique <b>+ Add</b>, dê o nome indicado em cada caixa (ex.: <code>BW-Menu</code>) e cole a macro com o botão 📋.</li>
           <li>Marque <b>Show as Token Action</b> no <code>BW-Menu</code>: com o token selecionado, aparece um botão que abre o menu com todas as ações.</li>
-          <li>Mudou a ficha ou subiu de nível? Exporte de novo e substitua: os números ficam fixos na macro.</li>
+          <li>As macros leem os atributos e os sociais da aba <b>Attributes</b> (<code>@{FOR}</code>, <code>@{Lábia}</code>…): mudou um deles, basta atualizar o valor lá. Dados, competências e bônus ficam fixos: mudou isso, exporte de novo.</li>
         </ol>
         <p>Funciona em conta grátis (usa o template padrão do Roll20). Os dados com borda verde/vermelha no chat indicam 18 (crítico) e 3 (falha crítica).${ref === 'selected' ? html` Como o nome tem espaço, os botões do menu usam o <b>token selecionado</b>.` : ''}</p>
       </details>
@@ -24915,11 +24949,57 @@ function quickRollAttribute(attrKey) {
   execute3d6Simulation(`Teste de ${attrKey}`);
 }
 
+// Teste Social: 3d6 + [Atributo Social], isolado. Não soma atributo, competência,
+// maestria nem o bônus extra do Simulador; só efeitos que valem para todo teste 3d6
+// (ex.: Motivado), Vantagem/Desvantagem e Ponto Heroico. Não mexe no estado do Simulador.
 function quickRollSocial(label, val) {
-  simState.rollType = 'custom';
-  simState.bonusMisc = val;
+  const social = Number(val) || 0;
+  const fx = typeof effectRollContext === 'function'
+    ? effectRollContext(playerSheet, 'test', { attrs: [] })
+    : { flat: 0, terms: [], forceDisadv: false, warnings: [] };
+  fx.warnings.forEach(w => showToast(`⚠️ ${w}`, 'warning'));
+  const advMode = fx.forceDisadv ? 'disadvantage' : simState.advantageMode;
+  const rollSet = () => [1, 2, 3].map(() => Math.floor(Math.random() * 6) + 1);
+  const soma = d => d.reduce((a, b) => a + b, 0);
+  let dice;
+  let altInfo = '';
+  if (simState.useHeroPoint) {
+    dice = [6, 6, 5];
+    altInfo = 'Ponto Heroico ativo: 3d6 garantido como [6, 6, 5] (17)';
+  } else {
+    dice = rollSet();
+    if (advMode !== 'normal') {
+      const b = rollSet();
+      const vant = advMode === 'advantage';
+      const a = dice;
+      dice = vant ? (soma(b) > soma(a) ? b : a) : (soma(b) < soma(a) ? b : a);
+      altInfo = `${vant ? 'Vantagem' : 'Desvantagem'}: [${a.join(',')}] (${soma(a)}) vs [${b.join(',')}] (${soma(b)})`;
+    }
+  }
+  const raw = soma(dice);
+  const arauto = simState.arautoCritico || (playerSheet.advantages || []).some(a => (a.name || '').toLowerCase().includes('arauto do crítico'));
+  simState.history.unshift({
+    time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+    label: `Teste Social: ${label}`,
+    mode: 'teste',
+    social: true,
+    dice,
+    dmgFaces: [],
+    rawDiceSum: raw,
+    totalTest: raw + social + fx.flat,
+    testBreakdown: `${raw} (${simState.useHeroPoint ? 'Heroico: 6,6,5' : '3d6'}) ${formatMod(social)} (${label})${fx.terms.map(t => ` ${formatMod(t.v)} (${t.label})`).join('')}`,
+    isCritSuccess: !simState.useHeroPoint && (raw === 18 || (arauto && raw >= 17)),
+    isCritFail: raw === 3,
+    altInfo,
+    finalDamage: 0,
+    dmgBreakdown: '',
+    costs: { finalPA: 0, finalMP: 0, finalATP: 0 }
+  });
+  if (simState.history.length > 15) simState.history.pop();
   saveSimState();
-  execute3d6Simulation(`Teste Social: ${label}`);
+  simAnimatePending = true;
+  if (typeof mpOnLocalRoll === 'function') mpOnLocalRoll(simState.history[0]);
+  simAfterChange();
 }
 
 function quickRollCompetency(compIdx) {
@@ -25585,7 +25665,7 @@ function computeSimAction() {
   const mp = profs[0].pr;
 
   const hitTerms = [];
-  mp.hitAttrs.forEach(k => hitTerms.push({ label: k, v: calcBitsWorldModifier(s.attributes[k] ?? 5) }));
+  mp.hitAttrs.forEach(k => hitTerms.push({ label: k, attr: k, v: calcBitsWorldModifier(s.attributes[k] ?? 5) }));
   if (mp.hitComp) {
     const c = (s.competencies || []).find(x => x.name === mp.hitComp);
     if (c) hitTerms.push({ label: c.name, v: Number(c.level) || 0 });
@@ -28570,8 +28650,9 @@ function renderTableModeView() {
 // Gera macros prontas (Abilities) no template padrão do Roll20, que funciona
 // em qualquer mesa e em conta grátis: caixa com título, linhas e rolagens.
 // Cada ação usa as mesmas regras do Simulador (acerto, dano por elemento,
-// Controle Elemental, custos e ações combinadas). Os números ficam "fotografados":
-// depois de subir de nível ou mudar a ficha, é só exportar de novo.
+// Controle Elemental, custos e ações combinadas). Os modificadores de atributo
+// (FOR…SOR) e os sociais vão como referência @{FOR}, @{Lábia}…: seguem o valor da
+// aba Attributes do Roll20. O resto (dados, competências, bônus) fica fixo na macro.
 // =========================================================================
 const R20_KEY = 'bits_world_roll20_opts_v1';
 const r20State = Object.assign({ charName: '', refMode: 'auto', askAdv: true, askBonus: true, whisper: false, desc: true, filter: 'all', view: 'bio', skillIcons: false, portrait: true }, (() => {
@@ -28606,6 +28687,11 @@ function r20Slug(name, used) {
   used.add(slug);
   return slug;
 }
+// Referência a um atributo da aba Attributes (o Current é o modificador, número puro)
+function r20AttrRef(k) { return ` + @{${k}}[${r20Label(k)}]`; }
+// Valor vivo de um atributo num texto, com o número atual só para a prévia
+function r20Live(ref, now) { return { t: 'raw', s: ref, preview: [{ t: 'text', s: String(now) }] }; }
+const R20_SOCIAL = [['Lábia', 'Labia'], ['Enganação', 'Enganacao'], ['Intimidação', 'Intimidacao'], ['Aparência', 'Aparencia'], ['Psique', 'Psique']];
 function r20CharName() { return r20Clean(r20State.charName || playerSheet.info.name || 'Personagem', 60); }
 function r20Ref() {
   const mode = r20State.refMode === 'auto' ? (/\s/.test(r20CharName()) ? 'selected' : 'name') : r20State.refMode;
@@ -28655,7 +28741,7 @@ function r20ActionModel(src, ability) {
   rows.push({ k: `🧙 ${r20CharName()}`, v: [{ t: 'text', s: `${groupLabel}${src.obj.rank ? ` · Rank ${String(src.obj.rank).toUpperCase()}` : ''}${act.parts.length > 1 ? ` · com ${act.parts.slice(1).map(p => p.obj.name).join(' + ')}` : ''}` }] });
 
   // Acerto
-  const hitExpr = `${r20Base3d6()}${act.hitTerms.map(t => r20Term(t.v, t.label)).join('')}${r20State.askBonus ? ' + ?{Bônus no acerto|0}[Bônus]' : ''}`;
+  const hitExpr = `${r20Base3d6()}${act.hitTerms.map(t => t.attr ? r20AttrRef(t.attr) : r20Term(t.v, t.label)).join('')}${r20State.askBonus ? ' + ?{Bônus no acerto|0}[Bônus]' : ''}`;
   rows.push({ k: act.mode === 'teste' ? '🎯 Teste' : '🎯 Acerto', v: [{ t: 'roll', expr: hitExpr, hint: `3d6${act.hitTerms.map(t => ` ${formatMod(t.v)} ${t.label}`).join('')}` }] });
 
   // Dano / cura / escudo por elemento (dados + atributos + bônus + Controle), multiplicadores no fim
@@ -28666,7 +28752,7 @@ function r20ActionModel(src, ability) {
       if (d.pr.ctrlDmg) g.ctrl = true;
       const dice = r20Dice(d.dice);
       if (dice) { g.parts.push(` + ${dice}`); g.hint.push(dice); }
-      d.attrs.forEach(k => { const v = calcBitsWorldModifier(s.attributes[k] ?? 5); g.parts.push(r20Term(v, k)); if (v) g.hint.push(`${formatMod(v)} ${k}`); });
+      d.attrs.forEach(k => { const v = calcBitsWorldModifier(s.attributes[k] ?? 5); g.parts.push(r20AttrRef(k)); if (v) g.hint.push(`${formatMod(v)} ${k}`); });
       if (d.pr.dmgBonus) { g.parts.push(r20Term(d.pr.dmgBonus, 'Bônus')); g.hint.push(`${formatMod(d.pr.dmgBonus)} bônus`); }
     });
     const mult = act.buffMults.reduce((t, m) => t * m.mult, 1);
@@ -28697,7 +28783,9 @@ function r20ActionModel(src, ability) {
 function r20CardModel(ability) {
   const s = playerSheet;
   const v = s.vitals;
-  const mod = k => formatMod(calcBitsWorldModifier(s.attributes[k] ?? 5));
+  const at = k => s.attributes[k] ?? 5;
+  const mod = k => calcBitsWorldModifier(at(k));
+  const attrs = ks => ks.flatMap((k, i) => [{ t: 'text', s: `${i ? '· ' : ''}${k}` }, r20Live(`@{${k}|max}`, at(k)), r20Live(`(@{${k}})`, `(${formatMod(mod(k))})`)]);
   const resist = [{ id: 'fisico', name: 'Físico', icon: '🗡️' }, ...BASE_ELEMENTS_LIST]
     .map(el => ({ el, aff: s.elements?.[el.id]?.affinity || 'Neutro' })).filter(x => x.aff !== 'Neutro')
     .map(x => `${x.el.icon} ${x.el.name.split(' ')[0]}: ${x.aff.replace(/ \(.*\)/, '')}`).join(' · ');
@@ -28705,12 +28793,13 @@ function r20CardModel(ability) {
     kind: 'card', ability, title: `🧙 ${r20CharName()} · Nv ${s.info.level}`,
     rows: [
       { k: '🧬 Origem', v: [{ t: 'text', s: [s.info.race, s.info.mainClass, s.info.subclasses].filter(Boolean).join(' · ') || '—' }] },
-      { k: '❤️ HP', v: [{ t: 'text', s: `${v.hpCur} / ${v.hpMax}` }] },
-      { k: '💧 MP', v: [{ t: 'text', s: `${v.mpCur} / ${v.mpMax}` }] },
-      { k: '⚡ PA', v: [{ t: 'text', s: `Máx ${v.paMax} · Inicial ${v.paInit} · Regen +${v.paRegen}` }] },
-      { k: '🛡️ Defesas', v: [{ t: 'text', s: `DEF ${v.def} · ESQ ${v.esq} · PP ${v.pp}` }] },
-      { k: '💪 Físicos', v: [{ t: 'text', s: `FOR ${s.attributes.FOR} (${mod('FOR')}) · VIT ${s.attributes.VIT} (${mod('VIT')}) · AGI ${s.attributes.AGI} (${mod('AGI')}) · DES ${s.attributes.DES} (${mod('DES')})` }] },
-      { k: '🧠 Mentais', v: [{ t: 'text', s: `INT ${s.attributes.INT} (${mod('INT')}) · MEN ${s.attributes.MEN} (${mod('MEN')}) · CON ${s.attributes.CON} (${mod('CON')}) · SOR ${s.attributes.SOR} (${mod('SOR')})` }] },
+      { k: '❤️ HP', v: [r20Live('@{HP}', v.hpCur), { t: 'text', s: '/' }, r20Live('@{HP|max}', v.hpMax)] },
+      { k: '💧 MP', v: [r20Live('@{MP}', v.mpCur), { t: 'text', s: '/' }, r20Live('@{MP|max}', v.mpMax)] },
+      { k: '⚡ PA', v: [r20Live('@{PA}', v.paCur), { t: 'text', s: '/' }, r20Live('@{PA|max}', v.paMax), { t: 'text', s: `· Inicial ${v.paInit} · Regen +${v.paRegen}` }] },
+      { k: '🛡️ Defesas', v: [{ t: 'text', s: 'DEF' }, r20Live('@{DEF|max}', v.def), { t: 'text', s: '· ESQ' }, r20Live('@{ESQ|max}', v.esq), { t: 'text', s: '· PP' }, r20Live('@{PP|max}', v.pp)] },
+      { k: '💪 Físicos', v: attrs(['FOR', 'VIT', 'AGI', 'DES']) },
+      { k: '🧠 Mentais', v: attrs(['INT', 'MEN', 'CON', 'SOR']) },
+      { k: '💬 Sociais', v: R20_SOCIAL.flatMap(([l, key], i) => [{ t: 'text', s: `${i ? '· ' : ''}${l}` }, r20Live(`@{${l}}`, formatMod(Number(s.social?.[key]) || 0))]) },
       { k: '🌀 Afinidades', v: resist ? [{ t: 'text', s: resist }] : [] },
       { k: '👑 Heroico', v: Number(v.heroPoints) ? [{ t: 'text', s: `${v.heroPoints} ponto(s)` }] : [] }
     ]
@@ -28721,7 +28810,7 @@ function r20AttrTestModel(ability) {
   const s = playerSheet;
   const opts = SIM_ATTRS.map(k => {
     const m = calcBitsWorldModifier(s.attributes[k] ?? 5);
-    return `${k} (${formatMod(m)}),${k}: [[3d6cs18cf3${r20Term(m, k)}]]`;
+    return `${k} (${formatMod(m)}),${k}: [[3d6cs18cf3${r20AttrRef(k)}]]`;
   }).join('|');
   return {
     kind: 'test', ability, title: `🎯 Teste de Atributo · ${r20CharName()}`,
@@ -28737,11 +28826,22 @@ function r20CompTestModel(ability) {
   const opts = comps.map(c => {
     const m = calcBitsWorldModifier(s.attributes[c.attr] ?? 5);
     const lv = Number(c.level) || 0;
-    return `${r20OptText(c.name)} (${formatMod(m + lv)}),${r20OptText(c.name)}: [[3d6cs18cf3${r20Term(m, c.attr)}${r20Term(lv, r20OptText(c.name))}]]`;
+    return `${r20OptText(c.name)} (${formatMod(m + lv)}),${r20OptText(c.name)}: [[3d6cs18cf3${SIM_ATTRS.includes(c.attr) ? r20AttrRef(c.attr) : r20Term(m, c.attr)}${r20Term(lv, r20OptText(c.name))}]]`;
   }).join('|');
   return {
     kind: 'test', ability, title: `📚 Competência · ${r20CharName()}`,
     rows: [{ k: '🎲 Resultado', v: [{ t: 'raw', s: `?{Competência|${opts}}`, preview: [{ t: 'text', s: `${comps[0].name}:` }, { t: 'roll', expr: '3d6cs18cf3', hint: '3d6 + atributo + nível' }] }] }]
+  };
+}
+
+// Teste Social: 3d6 + o Atributo Social e mais nada (regra do livro)
+function r20SocialTestModel(ability) {
+  const s = playerSheet;
+  const opts = R20_SOCIAL.map(([l, key]) => `${l} (${formatMod(Number(s.social?.[key]) || 0)}),${l}: [[3d6cs18cf3${r20AttrRef(l)}]]`).join('|');
+  return {
+    kind: 'test', ability, title: `💬 Teste Social · ${r20CharName()}`,
+    rows: [{ k: '🎲 Resultado', v: [{ t: 'raw', s: `?{Atributo Social|${opts}}`, preview: [{ t: 'text', s: 'Lábia:' }, { t: 'roll', expr: '3d6cs18cf3', hint: '3d6 + social' }] }] },
+      { k: '✨ Lembrete', v: [{ t: 'text', s: '3d6 + social, sem atributo nem competência' }] }]
   };
 }
 
@@ -28754,7 +28854,7 @@ function r20InitModel(ability) {
   return {
     kind: 'test', ability, title: `🏁 Iniciativa · ${r20CharName()}`,
     rows: [
-      { k: '🏁 Iniciativa', v: [{ t: 'roll', expr: `3d6${r20Term(agi, 'AGI')}${r20Term(rb, 'Reflexos')}${r20Term(cb, 'Classe')} &{tracker}`, hint: `3d6 ${formatMod(agi)} AGI${rb ? ` +${rb} Reflexos` : ''}${cb ? ` ${formatMod(cb)} classe` : ''}` }] },
+      { k: '🏁 Iniciativa', v: [{ t: 'roll', expr: `3d6${r20AttrRef('AGI')}${r20Term(rb, 'Reflexos')}${r20Term(cb, 'Classe')} &{tracker}`, hint: `3d6 ${formatMod(agi)} AGI${rb ? ` +${rb} Reflexos` : ''}${cb ? ` ${formatMod(cb)} classe` : ''}` }] },
       { k: '📌 Dica', v: [{ t: 'text', s: 'Selecione o token antes: o resultado entra na ordem de turnos.' }] },
       { k: '⚡ PA Inicial', v: [{ t: 'text', s: `${playerSheet.vitals.paInit} PA (Regen +${playerSheet.vitals.paRegen} a partir da 2ª rodada)` }] }
     ]
@@ -28779,14 +28879,16 @@ function r20BuildAll() {
   const initAb = r20Slug('Iniciativa', used);
   const attrAb = r20Slug('Teste', used);
   const compAb = r20Slug('Competencia', used);
+  const socialAb = r20Slug('Social', used);
   const actions = getSimSources().map(src => r20ActionModel(src, r20Slug(src.obj.name, used))).filter(Boolean);
   const comp = r20CompTestModel(compAb);
-  const extras = [{ label: '🎯 Atributo', ability: attrAb }, ...(comp ? [{ label: '📚 Competência', ability: compAb }] : []), { label: '🏁 Iniciativa', ability: initAb }, { label: '🧙 Ficha', ability: cardAb }];
+  const extras = [{ label: '🎯 Atributo', ability: attrAb }, ...(comp ? [{ label: '📚 Competência', ability: compAb }] : []), { label: '💬 Social', ability: socialAb }, { label: '🏁 Iniciativa', ability: initAb }, { label: '🧙 Ficha', ability: cardAb }];
   out.push(r20MenuModel(menuAb, actions, extras));
   out.push(r20CardModel(cardAb));
   out.push(...actions);
   out.push(r20AttrTestModel(attrAb));
   if (comp) out.push(comp);
+  out.push(r20SocialTestModel(socialAb));
   out.push(r20InitModel(initAb));
   out.forEach(m => {
     const prefix = m.kind === 'menu' ? `/w "${r20CharName()}" ` : r20Prefix();
@@ -28937,8 +29039,10 @@ function r20NameRank(x) {
   const name = String(x?.name || '').trim();
   const rk = r20Rank(x);
   if (!name) return esc(rk);
-  return `${esc(name)}${rk ? ` |${esc(rk)}|` : ''}`;
+  return `${esc(name)}${rk && !r20HasRankTag(name) ? ` |${esc(rk)}|` : ''}`;
 }
+// O nome já traz o rank ("Golpeador |F|", "Kan (Rank F)")? Então não repete.
+function r20HasRankTag(name) { return /\|\s*[A-Z+\-]{1,3}\s*\|\s*$|\(\s*rank\s+[A-Z+\-]{1,3}\s*\)\s*$/i.test(String(name || '')); }
 
 function r20AffAbbr(aff) {
   const a = String(aff || 'Neutro');
@@ -29214,7 +29318,7 @@ function r20BuildExtras(s = playerSheet, issues = r20NewIssues()) {
     const has = v => v !== undefined && v !== null && String(v).trim() !== '';
     const costs = [has(x.costMP) ? `Custo de MP: ${esc(x.costMP)}` : '', has(x.costPA) ? `Custo de PA: ${esc(x.costPA)}` : ''].filter(Boolean).join(' &nbsp;');
     const elem = isSpell && x.element && x.element !== 'Neutro' ? ` <i>(${esc(x.element)})</i>` : '';
-    const title = String(x.name || '').trim() ? `${r20NameRank(x)}${elem}<br><br>` : (elem ? `${elem}<br><br>` : '');
+    const title = String(x.name || '').trim() ? `${esc(String(x.name).trim())}${elem}<br><br>` : (elem ? `${elem}<br><br>` : '');
     return {
       icon: x.icon, who: x.name,
       left: esc(r20Rank(x)),
@@ -29234,7 +29338,7 @@ function r20BuildExtras(s = playerSheet, issues = r20NewIssues()) {
   out.push(src.length
     ? src.map(x => {
       const ic = r20State.skillIcons ? r20SkillIcon(x.icon, issues, x.name || 'Fonte sem nome') : '';
-      const name = String(x.name || '').trim() ? `${esc(x.name)} |${esc(r20Rank(x) || 'F')}| - ` : '';
+      const name = String(x.name || '').trim() ? `${r20NameRank({ name: x.name, rank: r20Rank(x) || 'F' })} - ` : '';
       return `<p style="${R20S.text}margin:8px 0;">${ic ? `${ic} ` : ''}${name}${r20Html(x.desc)}</p>`;
     }).join('')
     : `<p style="${R20S.text}">&nbsp;</p>`);
@@ -29258,9 +29362,9 @@ function r20AttrRows(s = playerSheet) {
       ['ESQ', base.esq ?? v.esq, v.esq], ['DEF', base.def ?? v.def, v.def],
       ['Deslocamento', speed ?? (v.speed || ''), 'metros'], ['PP', base.pp ?? v.pp, v.pp],
       ['PA', v.paCur, v.paMax], ['PA MAX', v.paMax, v.paMax], ['PA Regen', v.paRegen, v.paRegen], ['PA Inicial', v.paInit, v.paInit],
-      ...['FOR', 'VIT', 'AGI', 'DES', 'INT', 'MEN', 'CON', 'SOR'].map(k => [k, r20Mod(calcBitsWorldModifier(s.attributes[k] ?? 5)), s.attributes[k] ?? 5]),
+      ...['FOR', 'VIT', 'AGI', 'DES', 'INT', 'MEN', 'CON', 'SOR'].map(k => [k, calcBitsWorldModifier(s.attributes[k] ?? 5), s.attributes[k] ?? 5]),
       sep,
-      ...[['Lábia', 'Labia'], ['Enganação', 'Enganacao'], ['Intimidação', 'Intimidacao'], ['Aparência', 'Aparencia'], ['Psique', 'Psique']].map(([l, k]) => [l, r20Mod(s.social?.[k]), '']),
+      ...R20_SOCIAL.map(([l, k]) => [l, Number(s.social?.[k]) || 0, '']),
       sep,
       ['Base_DL', dl.value, '']
     ],

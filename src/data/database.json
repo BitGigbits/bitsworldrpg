@@ -155,7 +155,7 @@
           "image": "",
           "summary": "Fórmulas de cálculo da ficha e os 5 atributos sociais que substituem Carisma (Lábia, Enganação, Intimidação, Aparência e Psique).",
           "lore": "Em Bit's World não existe Carisma único: a interação social é dividida em 5 pilares distintos que refletem personalidade e presença.",
-          "stats": "• HP (Pontos de Vida): [Valor da Classe + Base da Raça + VIT]\n• MP (Pontos de Mana): [Valor da Classe + Base da Raça + MEN]\n• Esquiva (ESQ): [Base da Classe + Bônus da Raça + AGI]\n• Defesa (DEF): [Base da Classe + Bônus da Raça + VIT]\n• Percepção Passiva (PP): [Base da Raça + MEN + (0.5 por nível em Percepção)]\n• Deslocamento: [Base da Raça + (1m a cada 6 de FOR) + (1m a cada 5 de AGI)]\n• PA Máximo: Base 8 + 1 a cada 3 de VIT + 1 a cada 5 de MEN (Mínimo 8, Máximo 20)\n• PA Inicial: (DES + CON) / 2 arredondado para baixo (Mínimo 6, nunca acima do PA Máximo)\n• PA Regeneração: (AGI + INT) / 3 arredondado para baixo (Mínimo 4, a partir da 2ª rodada)\n• Atributos Sociais (Lábia, Enganação, Intimidação, Aparência, Psique): Começam em 0. Na criação role 1d4-2 para dois e 1d4+1 para três (pode rerrolar 1 dado; máx. inicial +6).",
+          "stats": "• HP (Pontos de Vida): [Valor da Classe + Base da Raça + VIT]\n• MP (Pontos de Mana): [Valor da Classe + Base da Raça + MEN]\n• Esquiva (ESQ): [Base da Classe + Bônus da Raça + AGI]\n• Defesa (DEF): [Base da Classe + Bônus da Raça + VIT]\n• Percepção Passiva (PP): [Base da Raça + MEN + (0.5 por nível em Percepção)]\n• Deslocamento: [Base da Raça + (1m a cada 6 de FOR) + (1m a cada 5 de AGI)]\n• PA Máximo: Base 8 + 1 a cada 3 de VIT + 1 a cada 5 de MEN (Mínimo 8, Máximo 20)\n• PA Inicial: (DES + CON) / 2 arredondado para baixo (Mínimo 6, nunca acima do PA Máximo)\n• PA Regeneração: (AGI + INT) / 3 arredondado para baixo (Mínimo 4, a partir da 2ª rodada)\n• Atributos Sociais (Lábia, Enganação, Intimidação, Aparência, Psique): Começam em 0. Na criação role 1d4-2 para dois e 1d4+1 para três (pode rerrolar 1 dado; máx. inicial +6).\n• Teste Social: 3d6 + [Atributo Social]. O Atributo Social é um modificador isolado: não soma atributo (FOR, VIT, AGI, DES, INT, MEN, CON, SOR), competência, maestria nem outro bônus, a menos que uma habilidade ou efeito diga explicitamente que vale para esse teste (ex.: Motivado, que soma em todas as rolagens 3d6).",
           "skillChoiceNote": "",
           "attributesTable": [],
           "skills": [],
@@ -3892,5 +3892,5 @@
   },
   "layoutV53": true,
   "effectsV54": true,
-  "bookRevision": 6
+  "bookRevision": 7
 }
