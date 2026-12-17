@@ -3,7 +3,8 @@
    .topo                 faixa fixa no alto da área principal
      .topo__icone        ícone da tela/capítulo
      .topo__titulo       nome da tela
-     .topo__sub          subtítulo
+     .topo__sub          subtítulo (só leitor de tela + dica do título)
+     .topo__ajuda        botão "?" (janela de atalhos)
      .topo__acoes        busca e botões à direita
    .abas                 fileira de abas (subcategorias, abas da ficha)
      .aba / .aba.is-ativa
@@ -12,7 +13,7 @@
   position: sticky;
   z-index: var(--z-topbar);
   top: 0;
-  padding: var(--e-3) var(--e-4);
+  padding: var(--e-2) var(--e-4);
   background: linear-gradient(var(--roxo-800), var(--roxo-900));
   border-bottom: 1px solid var(--moldura);
   box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
@@ -30,22 +31,23 @@
 .topo__icone {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   flex: none;
   border-radius: 50%;
   background: var(--roxo-950);
   border: 2px solid var(--latao);
-  font-size: 22px;
+  font-size: 18px;
   overflow: hidden;
 }
 .topo__icone img { width: 100%; height: 100%; object-fit: cover; }
 .topo__titulo {
-  font: 700 var(--t-xl)/1.1 var(--f-hud);
+  font: 700 var(--t-lg)/1.1 var(--f-hud);
   color: var(--ouro-400);
   text-shadow: var(--contorno-texto);
 }
-.topo__sub { font-size: var(--t-sm); color: var(--tinta-2); }
+.topo__sub { font-size: var(--t-sm); color: var(--tinta-2); } /* só para leitor de tela; o texto vira a dica do título */
+.topo__ajuda { flex: none; order: 99; }
 .topo__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); flex: 1 1 320px; max-width: 520px; }
 .topo__acoes .busca { flex: 1; min-width: 120px; }
 .topo__acoes > .btn { flex: none; }

@@ -131,8 +131,8 @@ img,video{max-width:100%;height:auto}
 
   /* ---- Texto ---- */
   --tinta: #f4efff;
-  --tinta-2: #cbbfe6;
-  --tinta-3: #9a8cc0;      /* só para texto auxiliar ≥ 13px */
+  --tinta-2: #ddd4f2;      /* texto secundário (1.10: mais claro para mesa com pouca luz) */
+  --tinta-3: #b2a6d4;      /* só para texto auxiliar ≥ 13px */
 
   /* ---- Fontes ---- */
   --f-hud: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;     /* títulos, números, botões, rótulos */
@@ -174,8 +174,8 @@ img,video{max-width:100%;height:auto}
   /* ---- Medidas da casca ---- */
   --rail-w: 92px;
   --drawer-w: 320px;
-  --topbar-h: 64px;
-  --hint-h: 40px;
+  --topbar-h: 56px;
+  --hint-h: 0px;        /* rodapé de atalhos saiu (virou a janela do "?") */
   --alvo: 44px;            /* alvo mínimo de toque */
 
   /* ---- Camadas ---- */
@@ -1101,40 +1101,43 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 
 /* === styles/components/hintbar.css === */
 /* =========================================================================
-   PADRÃO: BARRA DE ATALHOS (rodapé fixo, como os comandos do controle)
-   .atalhos              faixa escura no pé da tela
-     .atalhos__item      tecla(s) + descrição
-     .atalhos__estado    estado à direita (Modo Mestre, versão)
+   PADRÃO: JANELA DE ATALHOS (abre com o "?" do topo ou a tecla ?)
+   Substitui o antigo rodapé fixo de atalhos (--hint-h = 0).
+   .atalhos-grupo          título de um grupo (Em qualquer tela, Ficha…)
+   .atalhos-lista          lista tecla(s) → o que faz (dl: dt = teclas, dd = descrição)
+   .atalhos-estado         Modo Mestre e versão, no pé da janela
+     __mestre[data-ativo="1"]  Modo Mestre ativo (dourado)
+     __versao
    ========================================================================= */
-.atalhos {
-  position: fixed;
-  z-index: var(--z-rail);
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--hint-h);
-  display: flex;
-  align-items: center;
-  gap: var(--e-4);
-  padding: 0 var(--e-4);
-  background: #0b0418;
-  border-top: 1px solid var(--moldura);
-  font: 600 var(--t-xs)/1 var(--f-hud);
+.atalhos-grupo {
+  margin: var(--e-3) 0 var(--e-2);
+  font: 700 var(--t-xs)/1.2 var(--f-hud);
   color: var(--tinta-2);
-  white-space: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
+  text-transform: uppercase;
+  letter-spacing: .04em;
 }
-.atalhos::-webkit-scrollbar { display: none; }
-.atalhos__item { display: inline-flex; align-items: center; gap: 6px; }
-.atalhos__estado { margin-left: auto; display: inline-flex; align-items: center; gap: var(--e-3); }
-.atalhos__mestre { color: var(--tinta-2); }
-.atalhos__mestre[data-ativo="1"] { color: var(--ouro-300); }
-.atalhos__versao { color: var(--tinta-3); }
-
-@media (max-width: 760px) {
-  .atalhos { display: none; }
+.atalhos-grupo:first-child { margin-top: 0; }
+.atalhos-lista {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--e-2) var(--e-3);
+  align-items: center;
+  margin: 0;
 }
+.atalhos-lista dt { display: inline-flex; align-items: center; gap: 4px; color: var(--tinta-2); }
+.atalhos-lista dd { margin: 0; font: 600 var(--t-sm)/1.3 var(--f-hud); color: var(--tinta); }
+.atalhos-estado {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--e-3);
+  margin: var(--e-4) 0 0;
+  padding-top: var(--e-2);
+  border-top: 1px solid var(--roxo-linha);
+  font: 600 var(--t-xs)/1.2 var(--f-hud);
+}
+.atalhos-estado__mestre { color: var(--tinta-2); }
+.atalhos-estado__mestre[data-ativo="1"] { color: var(--ouro-300); }
+.atalhos-estado__versao { color: var(--tinta-3); }
 
 /* === styles/components/icone.css === */
 /* =========================================================================
@@ -1544,11 +1547,13 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 /* === styles/components/rolagem.css === */
 /* =========================================================================
    RESULTADO DE ROLAGEM SOBRE A TELA (js/ui/rolagem.js)
-   .rolagem(.is-entrando)        painel no canto inferior esquerdo (celular: no topo)
+   .rolagem(.is-entrando)        painel no canto superior direito, abaixo do topo: não cobre os Vitais nem os dados dos Atributos (celular: no topo)
      __topo __textos __titulo __hora
      __dados(--dano)             bandejas de dados (teste 3d6 / dano)
      __resultado(.is-escondido)  aparece quando os dados param
-     __selo[data-tom=ouro|perigo]  crítico
+     __julgar                    veredito + campo Dificuldade
+     __veredito[data-tom=sucesso|falha|critico|critico-falha]
+     __dt                        campo Dificuldade (vale para as próximas rolagens)
      __nota                      vantagem/desvantagem
      __totais __total[data-tom=dano|cura|escudo]
      __conta                     a conta completa (abre/fecha)
@@ -1557,8 +1562,8 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
    ========================================================================= */
 .rolagem {
   position: fixed;
-  left: calc(var(--rail-w) + var(--e-4));
-  bottom: calc(var(--hint-h) + var(--e-3));
+  right: var(--e-4);
+  top: calc(var(--topbar-h) + var(--e-3));
   z-index: var(--z-toast);
   width: min(360px, calc(100vw - var(--rail-w) - 2 * var(--e-4)));
   max-height: calc(100vh - var(--topbar-h) - var(--hint-h) - 2 * var(--e-4));
@@ -1566,14 +1571,14 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
   display: grid;
   gap: var(--e-3);
   padding: var(--e-3) var(--e-4) var(--e-4);
-  background: rgba(23, 12, 48, .96);
+  background: #170c30;
   border: 2px solid var(--latao);
   border-radius: var(--r-3);
   box-shadow: var(--sombra-janela), 0 0 0 1px var(--roxo-950);
   color: var(--tinta);
 }
 .rolagem.is-entrando { animation: rolagem-entra .22s ease-out; }
-@keyframes rolagem-entra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes rolagem-entra { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .rolagem.is-entrando { animation: none; } }
 
 .rolagem__topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e-2); }
@@ -1585,14 +1590,29 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 
 .rolagem__resultado { display: grid; gap: var(--e-2); }
 .rolagem__resultado.is-escondido { visibility: hidden; height: 0; overflow: hidden; }
-.rolagem__selo { margin: 0; padding: var(--e-1) var(--e-2); border: 1px solid; border-radius: var(--r-1); font: 700 var(--t-sm)/1.2 var(--f-hud); text-align: center; text-transform: uppercase; letter-spacing: .06em; }
-.rolagem__selo[data-tom="ouro"] { color: var(--ouro-300); border-color: var(--ouro-500); background: rgba(255, 213, 79, .1); }
-.rolagem__selo[data-tom="perigo"] { color: #ffc2c8; border-color: var(--perigo); background: rgba(225, 29, 72, .12); }
+.rolagem__julgar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-2); }
+.rolagem__veredito {
+  margin: 0;
+  padding: var(--e-2);
+  border: 2px solid;
+  border-radius: var(--r-2);
+  font: 700 var(--t-lg)/1 var(--f-hud);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.rolagem__veredito[data-tom="sucesso"] { color: #a7f3c4; border-color: var(--sucesso); background: rgba(95, 224, 160, .12); }
+.rolagem__veredito[data-tom="falha"] { color: #ffc2c8; border-color: var(--perigo); background: rgba(255, 77, 94, .12); }
+.rolagem__veredito[data-tom="critico"] { color: var(--ouro-tinta); border-color: var(--ouro-200); background: linear-gradient(var(--ouro-300), var(--ouro-500)); }
+.rolagem__veredito[data-tom="critico-falha"] { color: #fff; border-color: #ffd6da; background: linear-gradient(var(--perigo), var(--perigo-escuro)); }
+.rolagem__dt { display: grid; justify-items: center; gap: 2px; font: 700 var(--t-xs)/1 var(--f-hud); color: var(--tinta-2); text-transform: uppercase; }
+.rolagem__dt .entrada { width: 64px; min-height: 36px; padding: 2px; font-family: var(--f-hud); font-size: var(--t-num); text-align: center; }
 .rolagem__nota { margin: 0; font: 600 var(--t-xs)/1.4 var(--f-hud); color: var(--bonus); text-align: center; }
 .rolagem__totais { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--e-2); }
 .rolagem__total { display: grid; justify-items: center; gap: 2px; padding: var(--e-2); border: 1px solid var(--bonus); border-radius: var(--r-2); background: var(--roxo-800); }
 .rolagem__total span { font: 700 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-3); text-transform: uppercase; text-align: center; }
 .rolagem__total strong { font: 700 28px/1 var(--f-hud); font-variant-numeric: tabular-nums; color: var(--tinta); }
+.rolagem__total--teste strong { font-size: 44px; }
 .rolagem__total[data-tom="dano"] { border-color: var(--perigo); }
 .rolagem__total[data-tom="dano"] strong { color: #ffc2c8; }
 .rolagem__total[data-tom="cura"] { border-color: var(--sucesso); }
@@ -1609,6 +1629,7 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
   .rolagem .dado--p { --dado-tam: 30px; }
   .rolagem__dados { padding: var(--e-1); }
   .rolagem__total strong { font-size: 22px; }
+  .rolagem__total--teste strong { font-size: 34px; }
 }
 
 /* === styles/components/seletor.css === */
@@ -1704,7 +1725,8 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
    .topo                 faixa fixa no alto da área principal
      .topo__icone        ícone da tela/capítulo
      .topo__titulo       nome da tela
-     .topo__sub          subtítulo
+     .topo__sub          subtítulo (só leitor de tela + dica do título)
+     .topo__ajuda        botão "?" (janela de atalhos)
      .topo__acoes        busca e botões à direita
    .abas                 fileira de abas (subcategorias, abas da ficha)
      .aba / .aba.is-ativa
@@ -1713,7 +1735,7 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
   position: sticky;
   z-index: var(--z-topbar);
   top: 0;
-  padding: var(--e-3) var(--e-4);
+  padding: var(--e-2) var(--e-4);
   background: linear-gradient(var(--roxo-800), var(--roxo-900));
   border-bottom: 1px solid var(--moldura);
   box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
@@ -1731,22 +1753,23 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 .topo__icone {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   flex: none;
   border-radius: 50%;
   background: var(--roxo-950);
   border: 2px solid var(--latao);
-  font-size: 22px;
+  font-size: 18px;
   overflow: hidden;
 }
 .topo__icone img { width: 100%; height: 100%; object-fit: cover; }
 .topo__titulo {
-  font: 700 var(--t-xl)/1.1 var(--f-hud);
+  font: 700 var(--t-lg)/1.1 var(--f-hud);
   color: var(--ouro-400);
   text-shadow: var(--contorno-texto);
 }
-.topo__sub { font-size: var(--t-sm); color: var(--tinta-2); }
+.topo__sub { font-size: var(--t-sm); color: var(--tinta-2); } /* só para leitor de tela; o texto vira a dica do título */
+.topo__ajuda { flex: none; order: 99; }
 .topo__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); flex: 1 1 320px; max-width: 520px; }
 .topo__acoes .busca { flex: 1; min-width: 120px; }
 .topo__acoes > .btn { flex: none; }
@@ -1783,7 +1806,7 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 /* =========================================================================
    CASCA DO APP — onde cada parte fica na tela
    [trilho] [área principal: topo + conteúdo]
-   [barra de atalhos ......................]
+   Losangos só nas margens: a coluna de conteúdo tem fundo liso (com borda em degradê).
    A gaveta (capítulos, Mestre, dados) desliza por cima, ao lado do trilho.
    ========================================================================= */
 .casca {
@@ -1806,6 +1829,7 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
   max-width: 1400px;
   margin: 0 auto;
   padding: var(--e-4);
+  background: linear-gradient(90deg, transparent, var(--roxo-950) var(--e-4), var(--roxo-950) calc(100% - var(--e-4)), transparent);
 }
 .conteudo:focus { outline: none; }
 
@@ -1817,9 +1841,9 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 
 /* Impressão pelo navegador: só o conteúdo (a ficha A4 de verdade é o botão 🖨️ da Ficha) */
 @media print {
-  .trilho, .gaveta, .gaveta-fundo, .atalhos, .topo, .avisos, .rolagem, .no-print { display: none !important; }
+  .trilho, .gaveta, .gaveta-fundo, .topo, .avisos, .rolagem, .no-print { display: none !important; }
   .casca { padding: 0; background: #fff; }
-  .conteudo { max-width: none; padding: 0; }
+  .conteudo { max-width: none; padding: 0; background: none; }
 }
 
 /* === styles/screens/criacao.css === */
@@ -4387,7 +4411,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
             <div class="topo__icone" id="current-section-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/></svg></div>
             <div>
               <h1 id="current-section-title" class="topo__titulo">Introdução &amp; Atributos</h1>
-              <p id="current-section-subtitle" class="topo__sub">Carregando o livro…</p>
+              <p id="current-section-subtitle" class="topo__sub sr-only">Carregando o livro…</p>
             </div>
           </div>
           <div id="header-actions-bar" class="topo__acoes">
@@ -4400,6 +4424,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
             <label id="import-item-btn" class="btn btn--icone hidden" title="Importar registro: traz para este capítulo um registro salvo com o 💾 do cartão"><span aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M4 15v4h16v-4"/></svg></span><input type="file" accept=".json" hidden aria-label="Importar registro para este capítulo" data-acao-mudar="backup.importarRegistro"></label>
             <button id="add-item-btn" type="button" data-acao="livro.novoRegistro" class="btn btn--primario hidden">＋ Novo registro</button>
           </div>
+          <button id="atalhos-btn" type="button" class="btn btn--icone btn--fantasma topo__ajuda" data-acao="casca.atalhos" aria-label="Atalhos do teclado e Modo Mestre" title="Atalhos do teclado ( ? )"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.5"/></svg></button>
         </div>
         <div id="subcategory-tabs" class="abas hidden"></div>
       </header>
@@ -4407,19 +4432,6 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
       <section id="content-area" class="conteudo" tabindex="-1" aria-label="Conteúdo principal"></section>
     </main>
   </div>
-
-  <!-- ============ BARRA DE ATALHOS ============ -->
-  <footer class="atalhos no-print" aria-label="Atalhos do teclado">
-    <span class="atalhos__item"><span class="tecla">1</span>…<span class="tecla">9</span> Telas</span>
-    <span class="atalhos__item"><span class="tecla">/</span> Buscar</span>
-    <span class="atalhos__item"><span class="tecla">Ctrl</span><span class="tecla">Z</span> Desfazer</span>
-    <span class="atalhos__item"><span class="tecla">Ctrl</span><span class="tecla">Y</span> Refazer</span>
-    <span class="atalhos__item"><span class="tecla">Esc</span> Fechar</span>
-    <span class="atalhos__estado">
-      <span id="atalhos-mestre" class="atalhos__mestre">Modo Mestre: trancado</span>
-      <span id="atalhos-versao" class="atalhos__versao">v1.0</span>
-    </span>
-  </footer>
 
   <!-- ============ JANELAS (as que ainda usam o visual antigo migram na sua fase) ============ -->
   <!-- MODAL 1: SENHA DO MODO MESTRE -->
@@ -9942,7 +9954,12 @@ window.BW = {
 // =========================================================================
 // RESULTADO DE ROLAGEM SOBRE A TELA (BW.ui.rolagem)
 // Rolagens feitas na Ficha não abrem o Simulador: os dados giram neste painel,
-// no canto da tela, sem cobrir a ficha nem travar cliques fora dele.
+// no canto superior direito (longe dos Vitais e dos dados dos Atributos), sem travar cliques fora dele.
+//
+// Veredito: com uma Dificuldade digitada no painel, total ≥ Dificuldade = SUCESSO,
+// senão FALHA. O crítico manda: acerto crítico é SUCESSO CRÍTICO e falha crítica é
+// FALHA CRÍTICA, com ou sem Dificuldade. A Dificuldade fica valendo para as
+// próximas rolagens até ser apagada.
 //
 //   BW.ui.rolagem.mostrar(entrada)   entrada = item de simState.history
 //                                    (mesmo formato do Simulador)
@@ -9957,6 +9974,8 @@ window.BW = {
   const R = BW.ui.rolagem = {};
   const TEMPO_ABERTO = 9000;
   let timer = null;
+  let atual = null;      // entrada mostrada agora (para refazer o veredito ao digitar a Dificuldade)
+  let dificuldade = ''; // vale para as próximas rolagens até ser apagada
 
   function painel() {
     let el = document.getElementById('rolagem-hud');
@@ -9983,6 +10002,18 @@ window.BW = {
     timer = setTimeout(R.fechar, TEMPO_ABERTO);
   }
 
+  // { texto, tom } ou null (sem crítico e sem Dificuldade)
+  R.veredito = (e, dt = dificuldade) => {
+    if (e.isCritSuccess) return { texto: 'Sucesso crítico', tom: 'critico' };
+    if (e.isCritFail) return { texto: 'Falha crítica', tom: 'critico-falha' };
+    if (dt === '' || dt === null || dt === undefined || !Number.isFinite(Number(dt))) return null;
+    return Number(e.totalTest) >= Number(dt) ? { texto: 'Sucesso', tom: 'sucesso' } : { texto: 'Falha', tom: 'falha' };
+  };
+  const vereditoHTML = e => {
+    const v = R.veredito(e);
+    return v ? html`<p class="rolagem__veredito" data-tom="${v.tom}">${v.texto}</p>` : '';
+  };
+
   const MODOS = { cura: ['Cura', 'cura'], escudo: ['Escudo', 'escudo'] };
 
   function resultado(e) {
@@ -9992,13 +10023,17 @@ window.BW = {
     const c = e.costs || {};
     const temCusto = !teste && (c.finalPA || c.finalMP || c.finalATP);
     return html`
-      ${e.isCritSuccess ? html`<p class="rolagem__selo" data-tom="ouro">${BW.ui.icone('brilho')} Acerto crítico!</p>` : ''}
-      ${e.isCritFail ? html`<p class="rolagem__selo" data-tom="perigo">${BW.ui.icone('caveira')} Falha crítica!</p>` : ''}
-      ${e.altInfo ? html`<p class="rolagem__nota">${e.altInfo}</p>` : ''}
       <div class="rolagem__totais">
-        <div class="rolagem__total"><span>Teste</span><strong>${e.totalTest}</strong></div>
+        <div class="rolagem__total rolagem__total--teste"><span>Teste</span><strong>${e.totalTest}</strong></div>
         ${teste ? '' : html`<div class="rolagem__total" data-tom="${tomDano}"><span>${rotDano}</span><strong>${valorDano}</strong></div>`}
       </div>
+      <div class="rolagem__julgar">
+        <div data-rolagem-veredito>${vereditoHTML(e)}</div>
+        <label class="rolagem__dt" title="Dificuldade do teste: total igual ou maior = sucesso. Vale para as próximas rolagens até apagar.">Dificuldade
+          <input class="entrada entrada--num bw-no-step" type="number" min="0" inputmode="numeric" value="${dificuldade}" placeholder="—" aria-label="Dificuldade do teste" data-acao-digitar="rolagem.dificuldade">
+        </label>
+      </div>
+      ${e.altInfo ? html`<p class="rolagem__nota">${e.altInfo}</p>` : ''}
       <details class="rolagem__conta">
         <summary>Ver a conta</summary>
         <p>${e.testBreakdown}</p>
@@ -10012,6 +10047,7 @@ window.BW = {
 
   R.mostrar = e => {
     if (!e) return;
+    atual = e;
     const el = painel();
     clearTimeout(timer);
     el.dataset.pronto = '0';
@@ -10047,6 +10083,11 @@ window.BW = {
 
   const A = BW.ui.acao;
   A('rolagem.fechar', () => R.fechar());
+  A('rolagem.dificuldade', (_, el) => {
+    dificuldade = el.value.trim();
+    const alvo = document.querySelector('#rolagem-hud [data-rolagem-veredito]');
+    if (alvo && atual) alvo.innerHTML = String(vereditoHTML(atual));
+  });
   A('rolagem.custo', () => { applyCalculatedCostsToSheet(); R.fechar(); });
   A('rolagem.simulador', () => { R.fechar(); openDiceSimulatorView(); });
   window.addEventListener('keydown', ev => {
@@ -10280,7 +10321,7 @@ window.BW = {
 <script>
 // === shell/shell.js ===
 // =========================================================================
-// CASCA (v1.0): trilho de medalhões, gaveta, topo, barra de atalhos e rotas.
+// CASCA (v1.0): trilho de medalhões, gaveta, topo (com o "?" da janela de atalhos) e rotas.
 //
 // Rotas (endereço depois do #, dá para salvar nos favoritos):
 //   #menu #ficha #livro #compendio #grimorio #simulador #mesa #tempo #treino #estilo
@@ -10402,6 +10443,34 @@ window.BW = {
     if (est) { est.textContent = mestre ? 'Modo Mestre: ativo' : 'Modo Mestre: trancado'; est.dataset.ativo = mestre ? '1' : '0'; }
   };
 
+  // ---- Janela de atalhos ("?" no topo ou a tecla ?) ----
+  // Fica aqui o que antes era o rodapé fixo: teclas, estado do Modo Mestre e versão.
+  const ATALHOS = [
+    ['Em qualquer tela', [[['1', '…', '9'], 'Ir para a tela do medalhão'], [['/'], 'Buscar no livro'], [['Ctrl', 'Z'], 'Desfazer (Ficha)'], [['Ctrl', 'Y'], 'Refazer (Ficha)'], [['Esc'], 'Fechar janela, gaveta ou ajuste'], [['?'], 'Abrir esta janela']]],
+    ['Ficha', [[['Q'], 'Aba anterior'], [['E'], 'Próxima aba']]]
+  ];
+  S.atalhos = () => {
+    const { html } = BW.ui;
+    const mestre = typeof isGMMode !== 'undefined' && isGMMode;
+    const tecla = k => k === '…' ? '…' : html`<kbd class="tecla">${k}</kbd>`;
+    BW.ui.janela.abrir('bw-atalhos-modal', {
+      titulo: 'Atalhos do teclado', icone: '❓', tamanho: 'estreita',
+      corpo: html`${ATALHOS.map(([grupo, itens]) => html`<h4 class="atalhos-grupo">${grupo}</h4>
+        <dl class="atalhos-lista">${itens.map(([teclas, o]) => html`<dt>${teclas.map(tecla)}</dt><dd>${o}</dd>`)}</dl>`)}
+        <p class="atalhos-estado"><span id="atalhos-mestre" class="atalhos-estado__mestre" data-ativo="${mestre ? '1' : '0'}">${mestre ? 'Modo Mestre: ativo' : 'Modo Mestre: trancado'}</span>
+          <span id="atalhos-versao" class="atalhos-estado__versao">v${BW.VERSAO}</span></p>`
+    });
+  };
+  BW.ui.acao('casca.atalhos', () => S.atalhos());
+
+  // O subtítulo da tela saiu da vista (cabeçalho de uma linha): vira a dica do título
+  const sub = $('current-section-subtitle'), tit = $('current-section-title');
+  if (sub && tit) {
+    const copiar = () => { tit.title = sub.textContent.trim(); };
+    new MutationObserver(copiar).observe(sub, { childList: true, characterData: true, subtree: true });
+    copiar();
+  }
+
   // ---- Ir para uma rota ----
   S.ir = rota => {
     rota = String(rota || '').replace(/^#/, '');
@@ -10473,6 +10542,8 @@ window.BW = {
     if (/^[1-9]$/.test(ev.key)) {
       const it = ITENS[Number(ev.key) - 1];
       if (it) { ev.preventDefault(); document.querySelector(`.medalhao[data-rota="${it.id}"]`)?.click(); }
+    } else if (ev.key === '?') {
+      ev.preventDefault(); S.atalhos();
     } else if (ev.key === '/') {
       const busca = $('global-search');
       if (busca && busca.offsetParent) { ev.preventDefault(); busca.focus(); }
@@ -10487,7 +10558,6 @@ window.BW = {
   // ---- Início: chamado pelo código antigo depois de carregar o livro e as fichas ----
   S.iniciar = () => {
     desenharTrilho();
-    $('atalhos-versao').textContent = 'v' + BW.VERSAO;
     const rota = location.hash.slice(1);
     if (!(rota && S.ir(rota))) S.sincronizar();
   };

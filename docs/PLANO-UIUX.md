@@ -20,10 +20,10 @@ Status possíveis: `a fazer`, `em andamento`, `feito`, `feito (com pendência)`.
 | 1.4 | Livro ocupando a largura toda; cartão sem rodapé vazio | feito |
 | 1.5 | Afinidades em faixa compacta; Neutro apagado; detalhe ao tocar | feito |
 | 1.6 | Barra da Ficha enxuta: seletor + Desfazer; o resto no "Mais" | feito |
-| 1.7 | Cabeçalho de uma linha; atalhos de teclado numa janela com "?" | a fazer |
+| 1.7 | Cabeçalho de uma linha; atalhos de teclado numa janela com "?" | feito |
 | 1.8 | Abas da Ficha no topo, presas ao rolar | a fazer |
-| 1.9 | Rolagem diz SUCESSO / FALHA / CRÍTICO e não cobre os vitais | a fazer |
-| 1.10 | Mais contraste no texto secundário; fundo liso atrás do conteúdo | a fazer |
+| 1.9 | Rolagem diz SUCESSO / FALHA / CRÍTICO e não cobre os vitais | feito |
+| 1.10 | Mais contraste no texto secundário; fundo liso atrás do conteúdo | feito |
 
 ### 1.1 Ícones
 - **Problema:** o trilho usa ícones de linha desenhados, mas os botões usam emoji (📁 🖨️ 🎲 ✨ 🛡️ 📖). Emoji muda de cara em cada sistema (Windows, Android, iPhone), então a mesma tela mostra três estilos de ícone, e nenhum combina com a arte do personagem nem com os ícones de elemento.

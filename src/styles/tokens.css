@@ -62,8 +62,8 @@
 
   /* ---- Texto ---- */
   --tinta: #f4efff;
-  --tinta-2: #cbbfe6;
-  --tinta-3: #9a8cc0;      /* só para texto auxiliar ≥ 13px */
+  --tinta-2: #ddd4f2;      /* texto secundário (1.10: mais claro para mesa com pouca luz) */
+  --tinta-3: #b2a6d4;      /* só para texto auxiliar ≥ 13px */
 
   /* ---- Fontes ---- */
   --f-hud: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;     /* títulos, números, botões, rótulos */
@@ -105,8 +105,8 @@
   /* ---- Medidas da casca ---- */
   --rail-w: 92px;
   --drawer-w: 320px;
-  --topbar-h: 64px;
-  --hint-h: 40px;
+  --topbar-h: 56px;
+  --hint-h: 0px;        /* rodapé de atalhos saiu (virou a janela do "?") */
   --alvo: 44px;            /* alvo mínimo de toque */
 
   /* ---- Camadas ---- */

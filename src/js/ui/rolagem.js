@@ -1,7 +1,12 @@
 // =========================================================================
 // RESULTADO DE ROLAGEM SOBRE A TELA (BW.ui.rolagem)
 // Rolagens feitas na Ficha não abrem o Simulador: os dados giram neste painel,
-// no canto da tela, sem cobrir a ficha nem travar cliques fora dele.
+// no canto superior direito (longe dos Vitais e dos dados dos Atributos), sem travar cliques fora dele.
+//
+// Veredito: com uma Dificuldade digitada no painel, total ≥ Dificuldade = SUCESSO,
+// senão FALHA. O crítico manda: acerto crítico é SUCESSO CRÍTICO e falha crítica é
+// FALHA CRÍTICA, com ou sem Dificuldade. A Dificuldade fica valendo para as
+// próximas rolagens até ser apagada.
 //
 //   BW.ui.rolagem.mostrar(entrada)   entrada = item de simState.history
 //                                    (mesmo formato do Simulador)
@@ -16,6 +21,8 @@
   const R = BW.ui.rolagem = {};
   const TEMPO_ABERTO = 9000;
   let timer = null;
+  let atual = null;      // entrada mostrada agora (para refazer o veredito ao digitar a Dificuldade)
+  let dificuldade = ''; // vale para as próximas rolagens até ser apagada
 
   function painel() {
     let el = document.getElementById('rolagem-hud');
@@ -42,6 +49,18 @@
     timer = setTimeout(R.fechar, TEMPO_ABERTO);
   }
 
+  // { texto, tom } ou null (sem crítico e sem Dificuldade)
+  R.veredito = (e, dt = dificuldade) => {
+    if (e.isCritSuccess) return { texto: 'Sucesso crítico', tom: 'critico' };
+    if (e.isCritFail) return { texto: 'Falha crítica', tom: 'critico-falha' };
+    if (dt === '' || dt === null || dt === undefined || !Number.isFinite(Number(dt))) return null;
+    return Number(e.totalTest) >= Number(dt) ? { texto: 'Sucesso', tom: 'sucesso' } : { texto: 'Falha', tom: 'falha' };
+  };
+  const vereditoHTML = e => {
+    const v = R.veredito(e);
+    return v ? html`<p class="rolagem__veredito" data-tom="${v.tom}">${v.texto}</p>` : '';
+  };
+
   const MODOS = { cura: ['Cura', 'cura'], escudo: ['Escudo', 'escudo'] };
 
   function resultado(e) {
@@ -51,13 +70,17 @@
     const c = e.costs || {};
     const temCusto = !teste && (c.finalPA || c.finalMP || c.finalATP);
     return html`
-      ${e.isCritSuccess ? html`<p class="rolagem__selo" data-tom="ouro">${BW.ui.icone('brilho')} Acerto crítico!</p>` : ''}
-      ${e.isCritFail ? html`<p class="rolagem__selo" data-tom="perigo">${BW.ui.icone('caveira')} Falha crítica!</p>` : ''}
-      ${e.altInfo ? html`<p class="rolagem__nota">${e.altInfo}</p>` : ''}
       <div class="rolagem__totais">
-        <div class="rolagem__total"><span>Teste</span><strong>${e.totalTest}</strong></div>
+        <div class="rolagem__total rolagem__total--teste"><span>Teste</span><strong>${e.totalTest}</strong></div>
         ${teste ? '' : html`<div class="rolagem__total" data-tom="${tomDano}"><span>${rotDano}</span><strong>${valorDano}</strong></div>`}
       </div>
+      <div class="rolagem__julgar">
+        <div data-rolagem-veredito>${vereditoHTML(e)}</div>
+        <label class="rolagem__dt" title="Dificuldade do teste: total igual ou maior = sucesso. Vale para as próximas rolagens até apagar.">Dificuldade
+          <input class="entrada entrada--num bw-no-step" type="number" min="0" inputmode="numeric" value="${dificuldade}" placeholder="—" aria-label="Dificuldade do teste" data-acao-digitar="rolagem.dificuldade">
+        </label>
+      </div>
+      ${e.altInfo ? html`<p class="rolagem__nota">${e.altInfo}</p>` : ''}
       <details class="rolagem__conta">
         <summary>Ver a conta</summary>
         <p>${e.testBreakdown}</p>
@@ -71,6 +94,7 @@
 
   R.mostrar = e => {
     if (!e) return;
+    atual = e;
     const el = painel();
     clearTimeout(timer);
     el.dataset.pronto = '0';
@@ -106,6 +130,11 @@
 
   const A = BW.ui.acao;
   A('rolagem.fechar', () => R.fechar());
+  A('rolagem.dificuldade', (_, el) => {
+    dificuldade = el.value.trim();
+    const alvo = document.querySelector('#rolagem-hud [data-rolagem-veredito]');
+    if (alvo && atual) alvo.innerHTML = String(vereditoHTML(atual));
+  });
   A('rolagem.custo', () => { applyCalculatedCostsToSheet(); R.fechar(); });
   A('rolagem.simulador', () => { R.fechar(); openDiceSimulatorView(); });
   window.addEventListener('keydown', ev => {

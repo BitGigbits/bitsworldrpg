@@ -1,5 +1,5 @@
 // =========================================================================
-// CASCA (v1.0): trilho de medalhões, gaveta, topo, barra de atalhos e rotas.
+// CASCA (v1.0): trilho de medalhões, gaveta, topo (com o "?" da janela de atalhos) e rotas.
 //
 // Rotas (endereço depois do #, dá para salvar nos favoritos):
 //   #menu #ficha #livro #compendio #grimorio #simulador #mesa #tempo #treino #estilo
@@ -121,6 +121,34 @@
     if (est) { est.textContent = mestre ? 'Modo Mestre: ativo' : 'Modo Mestre: trancado'; est.dataset.ativo = mestre ? '1' : '0'; }
   };
 
+  // ---- Janela de atalhos ("?" no topo ou a tecla ?) ----
+  // Fica aqui o que antes era o rodapé fixo: teclas, estado do Modo Mestre e versão.
+  const ATALHOS = [
+    ['Em qualquer tela', [[['1', '…', '9'], 'Ir para a tela do medalhão'], [['/'], 'Buscar no livro'], [['Ctrl', 'Z'], 'Desfazer (Ficha)'], [['Ctrl', 'Y'], 'Refazer (Ficha)'], [['Esc'], 'Fechar janela, gaveta ou ajuste'], [['?'], 'Abrir esta janela']]],
+    ['Ficha', [[['Q'], 'Aba anterior'], [['E'], 'Próxima aba']]]
+  ];
+  S.atalhos = () => {
+    const { html } = BW.ui;
+    const mestre = typeof isGMMode !== 'undefined' && isGMMode;
+    const tecla = k => k === '…' ? '…' : html`<kbd class="tecla">${k}</kbd>`;
+    BW.ui.janela.abrir('bw-atalhos-modal', {
+      titulo: 'Atalhos do teclado', icone: '❓', tamanho: 'estreita',
+      corpo: html`${ATALHOS.map(([grupo, itens]) => html`<h4 class="atalhos-grupo">${grupo}</h4>
+        <dl class="atalhos-lista">${itens.map(([teclas, o]) => html`<dt>${teclas.map(tecla)}</dt><dd>${o}</dd>`)}</dl>`)}
+        <p class="atalhos-estado"><span id="atalhos-mestre" class="atalhos-estado__mestre" data-ativo="${mestre ? '1' : '0'}">${mestre ? 'Modo Mestre: ativo' : 'Modo Mestre: trancado'}</span>
+          <span id="atalhos-versao" class="atalhos-estado__versao">v${BW.VERSAO}</span></p>`
+    });
+  };
+  BW.ui.acao('casca.atalhos', () => S.atalhos());
+
+  // O subtítulo da tela saiu da vista (cabeçalho de uma linha): vira a dica do título
+  const sub = $('current-section-subtitle'), tit = $('current-section-title');
+  if (sub && tit) {
+    const copiar = () => { tit.title = sub.textContent.trim(); };
+    new MutationObserver(copiar).observe(sub, { childList: true, characterData: true, subtree: true });
+    copiar();
+  }
+
   // ---- Ir para uma rota ----
   S.ir = rota => {
     rota = String(rota || '').replace(/^#/, '');
@@ -192,6 +220,8 @@
     if (/^[1-9]$/.test(ev.key)) {
       const it = ITENS[Number(ev.key) - 1];
       if (it) { ev.preventDefault(); document.querySelector(`.medalhao[data-rota="${it.id}"]`)?.click(); }
+    } else if (ev.key === '?') {
+      ev.preventDefault(); S.atalhos();
     } else if (ev.key === '/') {
       const busca = $('global-search');
       if (busca && busca.offsetParent) { ev.preventDefault(); busca.focus(); }
@@ -206,7 +236,6 @@
   // ---- Início: chamado pelo código antigo depois de carregar o livro e as fichas ----
   S.iniciar = () => {
     desenharTrilho();
-    $('atalhos-versao').textContent = 'v' + BW.VERSAO;
     const rota = location.hash.slice(1);
     if (!(rota && S.ir(rota))) S.sincronizar();
   };

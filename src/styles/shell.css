@@ -1,7 +1,7 @@
 /* =========================================================================
    CASCA DO APP — onde cada parte fica na tela
    [trilho] [área principal: topo + conteúdo]
-   [barra de atalhos ......................]
+   Losangos só nas margens: a coluna de conteúdo tem fundo liso (com borda em degradê).
    A gaveta (capítulos, Mestre, dados) desliza por cima, ao lado do trilho.
    ========================================================================= */
 .casca {
@@ -24,6 +24,7 @@
   max-width: 1400px;
   margin: 0 auto;
   padding: var(--e-4);
+  background: linear-gradient(90deg, transparent, var(--roxo-950) var(--e-4), var(--roxo-950) calc(100% - var(--e-4)), transparent);
 }
 .conteudo:focus { outline: none; }
 
@@ -35,7 +36,7 @@
 
 /* Impressão pelo navegador: só o conteúdo (a ficha A4 de verdade é o botão 🖨️ da Ficha) */
 @media print {
-  .trilho, .gaveta, .gaveta-fundo, .atalhos, .topo, .avisos, .rolagem, .no-print { display: none !important; }
+  .trilho, .gaveta, .gaveta-fundo, .topo, .avisos, .rolagem, .no-print { display: none !important; }
   .casca { padding: 0; background: #fff; }
-  .conteudo { max-width: none; padding: 0; }
+  .conteudo { max-width: none; padding: 0; background: none; }
 }

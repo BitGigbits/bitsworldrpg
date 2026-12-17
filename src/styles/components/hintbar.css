@@ -1,35 +1,38 @@
 /* =========================================================================
-   PADRÃO: BARRA DE ATALHOS (rodapé fixo, como os comandos do controle)
-   .atalhos              faixa escura no pé da tela
-     .atalhos__item      tecla(s) + descrição
-     .atalhos__estado    estado à direita (Modo Mestre, versão)
+   PADRÃO: JANELA DE ATALHOS (abre com o "?" do topo ou a tecla ?)
+   Substitui o antigo rodapé fixo de atalhos (--hint-h = 0).
+   .atalhos-grupo          título de um grupo (Em qualquer tela, Ficha…)
+   .atalhos-lista          lista tecla(s) → o que faz (dl: dt = teclas, dd = descrição)
+   .atalhos-estado         Modo Mestre e versão, no pé da janela
+     __mestre[data-ativo="1"]  Modo Mestre ativo (dourado)
+     __versao
    ========================================================================= */
-.atalhos {
-  position: fixed;
-  z-index: var(--z-rail);
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--hint-h);
-  display: flex;
-  align-items: center;
-  gap: var(--e-4);
-  padding: 0 var(--e-4);
-  background: #0b0418;
-  border-top: 1px solid var(--moldura);
-  font: 600 var(--t-xs)/1 var(--f-hud);
+.atalhos-grupo {
+  margin: var(--e-3) 0 var(--e-2);
+  font: 700 var(--t-xs)/1.2 var(--f-hud);
   color: var(--tinta-2);
-  white-space: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
+  text-transform: uppercase;
+  letter-spacing: .04em;
 }
-.atalhos::-webkit-scrollbar { display: none; }
-.atalhos__item { display: inline-flex; align-items: center; gap: 6px; }
-.atalhos__estado { margin-left: auto; display: inline-flex; align-items: center; gap: var(--e-3); }
-.atalhos__mestre { color: var(--tinta-2); }
-.atalhos__mestre[data-ativo="1"] { color: var(--ouro-300); }
-.atalhos__versao { color: var(--tinta-3); }
-
-@media (max-width: 760px) {
-  .atalhos { display: none; }
+.atalhos-grupo:first-child { margin-top: 0; }
+.atalhos-lista {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--e-2) var(--e-3);
+  align-items: center;
+  margin: 0;
 }
+.atalhos-lista dt { display: inline-flex; align-items: center; gap: 4px; color: var(--tinta-2); }
+.atalhos-lista dd { margin: 0; font: 600 var(--t-sm)/1.3 var(--f-hud); color: var(--tinta); }
+.atalhos-estado {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--e-3);
+  margin: var(--e-4) 0 0;
+  padding-top: var(--e-2);
+  border-top: 1px solid var(--roxo-linha);
+  font: 600 var(--t-xs)/1.2 var(--f-hud);
+}
+.atalhos-estado__mestre { color: var(--tinta-2); }
+.atalhos-estado__mestre[data-ativo="1"] { color: var(--ouro-300); }
+.atalhos-estado__versao { color: var(--tinta-3); }

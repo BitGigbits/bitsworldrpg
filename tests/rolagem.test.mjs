@@ -46,6 +46,26 @@ await sleep(1300);
 const fim = await ev(`({ n: simState.history.length, total: document.querySelector('#rolagem-hud .rolagem__total strong').textContent, esperado: String(simState.history[0].totalTest), faces: [...document.querySelectorAll('#rolagem-hud .dado__num')].map(b => b.textContent).join(), dice: simState.history[0].dice.join(), aberto: !document.querySelector('#rolagem-hud .rolagem__resultado').classList.contains('is-escondido'), label: simState.history[0].label })`);
 check('dados param nos valores rolados e o total aparece', fim.n === antes + 1 && fim.aberto && fim.total === fim.esperado && fim.faces === fim.dice && fim.label === 'Teste de FOR', fim);
 
+// Veredito: total ≥ Dificuldade = Sucesso; o crítico manda (18 passa e 3 falha, com qualquer Dificuldade)
+const ver = await ev(`(() => {
+  const V = BW.ui.rolagem.veredito, t = (o, dt) => (V(o, dt) || { texto: '' }).texto;
+  const o = {
+    semDt: V({ totalTest: 14 }, ''), igual: t({ totalTest: 12 }, 12), abaixo: t({ totalTest: 11 }, 12),
+    crit: t({ totalTest: 20, isCritSuccess: true }, 99), critFalha: t({ totalTest: 30, isCritFail: true }, 5), critSemDt: t({ isCritSuccess: true }, '')
+  };
+  const total = simState.history[0].totalTest;
+  const i = document.querySelector('#rolagem-hud [data-acao-digitar="rolagem.dificuldade"]');
+  i.value = String(total); i.dispatchEvent(new Event('input', { bubbles: true }));
+  const box = () => document.querySelector('#rolagem-hud [data-rolagem-veredito] .rolagem__veredito');
+  o.tela = simState.history[0].isCritSuccess || simState.history[0].isCritFail ? 'crit' : box()?.dataset.tom;
+  i.value = String(total + 1); i.dispatchEvent(new Event('input', { bubbles: true }));
+  o.tela2 = simState.history[0].isCritSuccess || simState.history[0].isCritFail ? 'crit' : box()?.dataset.tom;
+  i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true }));
+  return o;
+})()`);
+check('veredito: Sucesso/Falha pela Dificuldade e o crítico manda', ver.semDt === null && ver.igual === 'Sucesso' && ver.abaixo === 'Falha' && ver.crit === 'Sucesso crítico' && ver.critFalha === 'Falha crítica' && ver.critSemDt === 'Sucesso crítico'
+  && ['sucesso', 'crit'].includes(ver.tela) && ['falha', 'crit'].includes(ver.tela2), ver);
+
 const atq = await ev(`(() => { const b = document.querySelector('[data-acao="ficha.atqRolar"]'); return b ? b.dataset.arg : ''; })()`);
 if (atq) {
   await ev(`document.querySelector('[data-acao="ficha.atqRolar"]').click()`); await sleep(1500);
