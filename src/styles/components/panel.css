@@ -1,7 +1,7 @@
 /* =========================================================================
    PADRÃO: PAINEL E JANELA
    .janela               caixa com moldura de latão e barra de título
-     .janela__titulo     faixa roxa com título dourado
+     .janela__titulo     faixa roxa com título claro (dourado só no que importa)
      .janela__corpo      conteúdo
      .janela__acoes      botões no lado direito da barra de título
      .janela__dica       texto curto de ajuda na barra de título
@@ -14,7 +14,7 @@
    ========================================================================= */
 .janela {
   background: var(--roxo-900);
-  border: 2px solid var(--latao);
+  border: 1px solid var(--moldura);
   border-radius: var(--r-3);
   box-shadow: var(--sombra-janela);
   overflow: hidden;
@@ -26,13 +26,14 @@
   gap: var(--e-2);
   padding: var(--e-2) var(--e-4);
   background: linear-gradient(var(--roxo-700), var(--roxo-800));
-  border-bottom: 2px solid var(--ouro-700);
+  border-bottom: 1px solid var(--moldura);
   font: 700 var(--t-lg)/1.2 var(--f-hud);
-  color: var(--ouro-400);
+  color: var(--titulo-painel);
   text-shadow: var(--contorno-texto);
 }
 /* o último elemento (dica, contador de ações, botões) vai para a direita; ícone e texto ficam juntos */
 .janela__titulo > :last-child:not(:first-child):not(.ico) { margin-left: auto; }
+.janela__titulo > .janela__acoes, .janela__titulo > .janela__dica:last-child { margin-left: auto; }
 .janela__corpo { padding: var(--e-4); }
 .janela__acoes { display: flex; flex-wrap: wrap; gap: var(--e-1); }
 .janela__conta { display: inline-grid; place-items: center; min-width: 26px; height: 22px; margin-left: 6px; padding: 0 6px; border-radius: var(--r-pill); background: var(--roxo-950); color: var(--tinta-2); font-size: var(--t-xs); text-shadow: none; vertical-align: middle; }
@@ -60,14 +61,10 @@
 .janela.is-recolhida > .janela__titulo { border-bottom-width: 0; }
 @media (prefers-reduced-motion: reduce) { .janela__seta { transition: none; } }
 
+/* sem moldura própria: o painel já está dentro de uma janela */
 .painel {
   display: grid;
   gap: var(--e-1);
-  padding: 6px;
-  background: var(--roxo-800);
-  border: 2px solid var(--roxo-sombra);
-  border-radius: var(--r-2);
-  box-shadow: inset 0 0 0 2px var(--roxo-600);
 }
 .painel__linha {
   display: grid;
@@ -75,14 +72,13 @@
   align-items: center;
   gap: var(--e-3);
   padding: 6px var(--e-3);
-  background: var(--roxo-700);
+  background: var(--roxo-800);
   border-radius: var(--r-1);
-  box-shadow: inset 0 0 0 1px var(--roxo-500);
 }
 
 .rotulo {
   font: 700 var(--t-lg)/1 var(--f-hud);
-  color: var(--ouro-400);
+  color: var(--titulo-painel);
   text-shadow: var(--contorno-texto);
   letter-spacing: .03em;
   text-transform: uppercase;
@@ -96,7 +92,7 @@
   gap: var(--e-2);
   margin: 0 0 var(--e-3);
   font: 700 var(--t-xl)/1.1 var(--f-hud);
-  color: var(--ouro-400);
+  color: var(--titulo-painel);
   text-shadow: var(--contorno-texto);
 }
 

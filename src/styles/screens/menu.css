@@ -13,7 +13,7 @@
 .menu { display: grid; gap: var(--e-4); padding-bottom: var(--e-6); }
 
 /* ---- busca ---- */
-.menu-busca { display: grid; gap: var(--e-2); padding: var(--e-3) var(--e-4); background: var(--roxo-900); border: 2px solid var(--ouro-500); border-radius: var(--r-3); box-shadow: var(--sombra-janela); }
+.menu-busca { display: grid; gap: var(--e-2); padding: var(--e-3) var(--e-4); background: var(--roxo-900); border: 1px solid var(--moldura); border-radius: var(--r-3); box-shadow: var(--sombra-janela); }
 .menu-busca__linha { display: flex; gap: var(--e-2); }
 .menu-busca__linha .entrada { flex: 1; min-width: 0; font-size: var(--t-md); }
 .menu-achados { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--e-1); margin: 0; padding: 0; list-style: none; max-height: 320px; overflow-y: auto; }

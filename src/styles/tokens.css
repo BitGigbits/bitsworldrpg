@@ -25,7 +25,9 @@
   --ouro-500: #f5b800;
   --ouro-700: #a87a00;
   --ouro-tinta: #2a1400;   /* texto sobre amarelo */
-  --latao: #b88a3a;        /* moldura dos medalhões */
+  --latao: #b88a3a;        /* moldura dos medalhões, do retrato e da janela principal */
+  --moldura: #3f2a78;      /* borda discreta de painel (dourado fica para o que importa) */
+  --titulo-painel: var(--lavanda-50);
   --selecao-a: #ff8a1f;    /* item selecionado: laranja → amarelo */
   --selecao-b: #ffc94d;
 

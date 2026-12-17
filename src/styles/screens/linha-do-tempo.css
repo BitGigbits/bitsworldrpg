@@ -71,7 +71,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
 .tl-faixa__botoes { display: flex; flex-wrap: wrap; gap: var(--e-1); }
 
 /* ---- quadro ---- */
-.tl-moldura { padding: var(--e-4); overflow-x: auto; background: var(--roxo-950); border: 2px solid var(--latao); border-radius: var(--r-3); box-shadow: var(--sombra-janela); }
+.tl-moldura { padding: var(--e-4); overflow-x: auto; background: var(--roxo-950); border: 1px solid var(--moldura); border-radius: var(--r-3); box-shadow: var(--sombra-janela); }
 .tl-quadro { position: relative; padding: var(--e-2) 0 var(--e-5); }
 .tl-ligacoes { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .tl-eixo { position: absolute; top: 0; bottom: 0; left: 54px; z-index: 0; width: 3px; border-radius: 2px; background: linear-gradient(var(--ouro-400), var(--roxo-600)); }

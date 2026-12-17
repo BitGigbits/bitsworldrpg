@@ -18,7 +18,7 @@
   display: flex;
   flex-direction: column;
   background: var(--roxo-900);
-  border-right: 2px solid var(--latao);
+  border-right: 1px solid var(--moldura);
   box-shadow: var(--sombra-janela);
   transform: translateX(calc(-100% - var(--rail-w)));
   visibility: hidden;
@@ -37,11 +37,11 @@
   min-height: var(--topbar-h);
   padding: var(--e-2) var(--e-3) var(--e-2) var(--e-4);
   background: linear-gradient(var(--roxo-700), var(--roxo-800));
-  border-bottom: 2px solid var(--ouro-700);
+  border-bottom: 1px solid var(--moldura);
 }
 .gaveta__titulo {
   font: 700 var(--t-lg)/1.1 var(--f-hud);
-  color: var(--ouro-400);
+  color: var(--titulo-painel);
   text-shadow: var(--contorno-texto);
 }
 .gaveta__corpo {

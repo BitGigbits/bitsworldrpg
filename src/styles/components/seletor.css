@@ -20,7 +20,7 @@
   overflow-y: auto;
   padding: var(--e-1);
   background: var(--roxo-950);
-  border: 2px solid var(--latao);
+  border: 1px solid var(--roxo-linha);
   border-radius: var(--r-2);
   box-shadow: var(--sombra-janela);
 }

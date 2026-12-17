@@ -11,7 +11,7 @@
    ========================================================================= */
 .efeitos { display: grid; gap: var(--e-2); padding: var(--e-3); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); }
 .efeitos__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
-.efeitos__titulo { font: 700 var(--t-md)/1.2 var(--f-hud); color: var(--ouro-400); text-shadow: var(--contorno-texto); }
+.efeitos__titulo { font: 700 var(--t-md)/1.2 var(--f-hud); color: var(--titulo-painel); text-shadow: var(--contorno-texto); }
 .efeitos__acoes { display: flex; gap: var(--e-1); }
 .efeitos__lista { display: flex; flex-wrap: wrap; gap: var(--e-1); min-height: 32px; align-items: center; }
 .efeitos__vazio { font: 400 var(--t-sm)/1.3 var(--f-texto); font-style: italic; color: var(--tinta-3); }

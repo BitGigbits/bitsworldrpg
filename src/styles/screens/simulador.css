@@ -16,7 +16,7 @@
    .sim-historico __total
    ========================================================================= */
 .sim { display: grid; gap: var(--e-4); padding-bottom: var(--e-6); }
-.sim-status { display: grid; gap: var(--e-3); padding: var(--e-3) var(--e-4); background: var(--roxo-900); border: 2px solid var(--latao); border-radius: var(--r-3); box-shadow: var(--sombra-janela); }
+.sim-status { display: grid; gap: var(--e-3); padding: var(--e-3) var(--e-4); background: var(--roxo-900); border: 1px solid var(--moldura); border-radius: var(--r-3); box-shadow: var(--sombra-janela); }
 .sim-status__linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-3); }
 .sim-status__nome { display: grid; gap: 2px; }
 .sim-status__nome strong { font: 700 var(--t-lg)/1.1 var(--f-hud); color: var(--ouro-300); }

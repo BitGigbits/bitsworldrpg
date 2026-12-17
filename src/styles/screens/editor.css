@@ -45,7 +45,7 @@
 .editor__previa { position: relative; display: flex; justify-content: center; padding: var(--e-2); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); }
 .editor__previa img { max-height: 160px; max-width: 100%; object-fit: contain; }
 .editor__previa-tirar { position: absolute; top: var(--e-2); right: var(--e-2); }
-.editor__cartao { border: 2px solid var(--latao); border-radius: var(--r-2); }
+.editor__cartao { border: 1px solid var(--moldura); border-radius: var(--r-2); }
 
 .editor .editor__lore { font: italic 400 var(--t-md)/1.7 var(--f-texto); }
 .editor .editor__regras { font: 400 var(--t-sm)/1.6 var(--f-hud); }

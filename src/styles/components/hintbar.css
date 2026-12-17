@@ -16,7 +16,7 @@
   gap: var(--e-4);
   padding: 0 var(--e-4);
   background: #0b0418;
-  border-top: 2px solid var(--ouro-700);
+  border-top: 1px solid var(--moldura);
   font: 600 var(--t-xs)/1 var(--f-hud);
   color: var(--tinta-2);
   white-space: nowrap;

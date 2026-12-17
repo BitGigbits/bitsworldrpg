@@ -14,7 +14,7 @@
 .campo { display: grid; gap: var(--e-1); }
 .campo__rotulo {
   font: 700 var(--t-xs)/1.2 var(--f-hud);
-  color: var(--ouro-300);
+  color: var(--tinta-2);
   letter-spacing: .03em;
 }
 .entrada {

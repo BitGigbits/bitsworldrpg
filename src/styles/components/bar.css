@@ -22,7 +22,7 @@
   left: 0;
   transition: width var(--dur);
 }
-.barra__base { background: linear-gradient(var(--ouro-300), var(--ouro-500) 55%, var(--ouro-700)); }
+.barra__base { background: linear-gradient(var(--lavanda-50), var(--lavanda) 55%, var(--roxo-500)); }
 .barra__bonus { background: linear-gradient(#a6fbff, var(--bonus) 55%, var(--bonus-escuro)); }
 .barra::after {
   content: "";
