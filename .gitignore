@@ -1,15 +1,13 @@
-# Projeto separado (tem o próprio repositório)
-MegaTen/
 # Backups antigos e executável gerado
-history/
+arquivo/historico/
 dist/
 *.exe
 # Saída local do build (o GitHub Pages usa index.html)
 Bits_World_RPG_Atualizado.html
 # Dados pessoais: fichas e backups do navegador
+fichas/
 bits_world_rpg_backup.json
 Ficha_*.json
-Kaien_*.json
 # Ferramentas locais
 .claude/
 node_modules/
