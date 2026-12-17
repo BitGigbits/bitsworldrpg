@@ -12,8 +12,11 @@ await ev(`BW.shell.ir('ficha')`); await sleep(300);
 check('#ficha abre a ficha e acende o medalhão', await ev(`currentView === 'SHEET' && location.hash === '#ficha' && document.querySelector('.medalhao.is-ativo')?.dataset.rota === 'ficha'`));
 
 await ev(`document.querySelector('.medalhao[data-rota="compendio"]').click()`); await sleep(300);
-const comp = await ev(`({ aberta: BW.shell.gavetaAberta(), cap: currentSectionId, itens: [...document.querySelectorAll('#sections-nav .capitulo')].map(e => e.textContent.trim().split(/\\s+/)[0]) })`);
-check('Compêndio abre o 1º capítulo e lista Compêndio + Grimório', comp.aberta && comp.cap === 'classes' && comp.itens.length === 7, comp);
+const comp = await ev(`({ aberta: BW.shell.gavetaAberta(), view: currentView, itens: [...document.querySelectorAll('#sections-nav .capitulo')].map(e => e.textContent.trim().split(/\\s+/)[0]) })`);
+check('Compêndio só abre a gaveta (a Ficha continua no fundo) e lista Compêndio + Grimório', comp.aberta && comp.view === 'SHEET' && comp.itens.length === 7, comp);
+await ev(`document.querySelector('#sections-nav .capitulo[data-arg="classes"]').click()`); await sleep(300);
+check('escolher o tópico na gaveta abre o capítulo e fecha a gaveta', await ev(`currentView === 'GRIMOIRE' && currentSectionId === 'classes' && !BW.shell.gavetaAberta()`));
+await ev(`document.querySelector('.medalhao[data-rota="compendio"]').click()`); await sleep(300);
 
 await ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`); await sleep(200);
 check('Esc fecha a gaveta', !(await ev(`BW.shell.gavetaAberta()`)));

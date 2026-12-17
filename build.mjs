@@ -28,6 +28,7 @@ const jsOrder = [
   'ui/bw.js',           // cria o objeto BW
   'core/ficha.js',      // regras puras da ficha (BW.core)
   'core/moldes.js',     // moldes dos registros do livro (Geral, Raça, Classe)
+  'core/linha-tempo.js', // auto-organizador da Linha do Tempo
   'ui/html.js',         // html`` com escape
   'ui/actions.js',      // cliques por data-acao
   'ui/icons.js',        // ícones da interface
@@ -58,6 +59,7 @@ const jsOrder = [
   'screens/loja.js',           // janela da Loja (regras em legacy/inventory.js)
   'screens/utilidades.js',     // botões Desfazer/Refazer e lembrete de backup
   'screens/janelas-ficha.js',  // Fichas salvas, troca de skills, enquadrar imagem
+  'screens/backups.js',        // backup por partes: Quadro de Avisos e um registro do livro
   // ---- código antigo, migrado tela a tela nas fases F2–F6 ----
   'legacy/a11y.js',     // acessibilidade: observa a página desde o início
   'legacy/storage.js',

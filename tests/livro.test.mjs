@@ -46,7 +46,7 @@ check('✕ fecha a janela da senha', await ev(`document.getElementById('gm-passw
 // Com o Mestre (liberado direto no teste): botões do verbete e janela de mover
 await ev(`isGMMode = true; updateGMUI(); renderSidebar(); selectSection('racas')`); await sleep(300);
 const gm = await ev(`({ botoes: document.querySelectorAll('.verbete__mestre button').length, cartoes: document.querySelectorAll('.verbete').length, novo: !document.getElementById('add-item-btn').classList.contains('hidden') })`);
-check('Mestre vê ✏️ 📦 🗑️ em cada verbete e o "Novo registro"', gm.botoes === gm.cartoes * 3 && gm.novo, gm);
+check('Mestre vê ✏️ 💾 📦 🗑️ em cada verbete e o "Novo registro"', gm.botoes === gm.cartoes * 4 && gm.novo, gm);
 await ev(`document.querySelector('.verbete [data-acao="livro.mover"]').click()`); await sleep(200);
 const mover = await ev(`({ aberta: !document.getElementById('move-item-modal').classList.contains('hidden'), opcoes: document.querySelectorAll('#move-item-target option').length, desc: document.getElementById('move-item-desc').textContent })`);
 check('📦 abre a janela de mover com os capítulos', mover.aberta && mover.opcoes > 1 && mover.desc.startsWith('Mover'), mover);

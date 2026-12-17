@@ -105,7 +105,9 @@
       : html`<p class="menu-vazio">Nenhum aviso por enquanto.${isGMMode ? ' Clique em "＋ Novo aviso".' : ''}</p>`, {
       classe: 'menu-quadro',
       acoes: isGMMode
-        ? html`<button type="button" class="btn btn--pequeno" data-acao="menu.avisoNovo">＋ Novo aviso</button>`
+        ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="backup.avisos" title="Baixa só os avisos, sem o livro inteiro">💾 Backup</button>
+          <label class="btn btn--pequeno btn--fantasma" title="Junta os avisos de um backup ao quadro">📥 Importar<input type="file" accept=".json" hidden data-acao-mudar="backup.importarAvisos"></label>
+          <button type="button" class="btn btn--pequeno" data-acao="menu.avisoNovo">＋ Novo aviso</button>`
         : html`<span class="janela__dica">o Mestre escreve aqui</span>`
     });
   }

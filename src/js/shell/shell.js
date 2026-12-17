@@ -148,7 +148,8 @@
     if (visiveis.length) selectSection(visiveis[0].id);
   }
 
-  // Medalhão: telas abrem direto; Livro/Compêndio/Grimório abrem a gaveta de capítulos
+  // Medalhão: telas abrem direto; Livro/Compêndio/Grimório só abrem a gaveta de capítulos
+  // (a tela atual fica; o capítulo abre quando o usuário escolhe um na gaveta)
   BW.ui.acao('casca.medalhao', id => {
     if (id === 'gaveta-mestre' || id === 'gaveta-dados') {
       const modo = id.slice(7);
@@ -159,7 +160,6 @@
     if (!it) return;
     if (it.capitulos) {
       if (S.gavetaAberta() && S.modoGaveta === id) { S.fecharGaveta(); return; }
-      if (medalhaoDaRota(rotaAtual()) !== id) abrirPrimeiroCapitulo(id);
       S.abrirGaveta(id);
       return;
     }

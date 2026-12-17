@@ -62,6 +62,7 @@
         </span>
         ${isGMMode ? html`<span class="verbete__mestre no-print">
           <button type="button" class="btn btn--pequeno btn--icone" data-acao="livro.editar" data-arg="${arg}" title="Editar" aria-label="Editar ${item.title}">✏️</button>
+          <button type="button" class="btn btn--pequeno btn--icone" data-acao="backup.registro" data-arg="${arg}" title="Baixar backup só deste registro" aria-label="Baixar backup de ${item.title}">💾</button>
           <button type="button" class="btn btn--pequeno btn--icone" data-acao="livro.mover" data-arg="${arg}" title="Mover para outro capítulo" aria-label="Mover ${item.title}">📦</button>
           <button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="livro.apagar" data-arg="${arg}" title="Apagar" aria-label="Apagar ${item.title}">🗑️</button>
         </span>` : ''}
@@ -91,6 +92,7 @@
     const area = $('content-area');
     const barra = $('subcategory-tabs');
     const botaoNovo = $('add-item-btn');
+    const botaoImportar = $('import-item-btn');
     $('header-actions-bar').classList.remove('hidden');
 
     // Busca em todos os capítulos
@@ -101,6 +103,7 @@
       barra.innerHTML = '';
       barra.classList.add('hidden');
       botaoNovo.classList.add('hidden');
+      botaoImportar.classList.add('hidden');
       const achados = L.buscar(searchQuery);
       area.innerHTML = String(achados.length
         ? html`<p class="livro-conta">${achados.length} registro${achados.length > 1 ? 's' : ''} encontrado${achados.length > 1 ? 's' : ''}</p>${grade(achados.map(r => verbete(r.sec, r.item, true)))}`
@@ -121,6 +124,7 @@
     $('current-section-title').textContent = sec.title;
     $('current-section-subtitle').textContent = sec.subtitle || '';
     botaoNovo.classList.toggle('hidden', !isGMMode);
+    botaoImportar.classList.toggle('hidden', !isGMMode);
 
     const categorias = [...new Set(sec.items.map(categoria))];
     abasCategorias(sec, categorias);

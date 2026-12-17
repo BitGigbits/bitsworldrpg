@@ -46,8 +46,9 @@
   text-shadow: var(--contorno-texto);
 }
 .topo__sub { font-size: var(--t-sm); color: var(--tinta-2); }
-.topo__acoes { display: flex; align-items: center; gap: var(--e-2); flex: 1 1 320px; max-width: 520px; }
-.topo__acoes .busca { flex: 1; }
+.topo__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); flex: 1 1 320px; max-width: 520px; }
+.topo__acoes .busca { flex: 1; min-width: 120px; }
+.topo__acoes > .btn { flex: none; }
 
 .abas {
   display: flex;

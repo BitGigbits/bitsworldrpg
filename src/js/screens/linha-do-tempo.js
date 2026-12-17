@@ -5,6 +5,7 @@
 //   BW.telas.linhaTempo.conexoesEditor(id) lista de conexões do editor (Modo Mestre)
 //   BW.telas.linhaTempo.ordenar(entradas)  ordem de exibição
 //   BW.telas.linhaTempo.ligar(quadro)      liga o arrastar no #timeline-board
+//   BW.telas.linhaTempo.autoOrganizar()    ordem automática (core/linha-tempo.js)
 //
 // Ordem: sem ordem manual, por data (ano, mês, dia) e nome. Com ordem manual
 // (appData.timeline.order = [ids]), vale essa lista; campanha que não está nela
@@ -47,6 +48,35 @@
     saveDataToLocal();
     renderTimelineView();
     showToast('⏳ Linha do Tempo de volta à ordem por data.', 'info');
+  };
+
+  // Auto-organizar: cada ano fica no lugar; dentro do ano, a ordem que deixa as
+  // conexões curtas e sem cruzar. Vira a ordem manual (o Mestre ainda pode arrastar).
+  T.autoOrganizar = () => {
+    const tl = getTimelineData();
+    const atual = T.ordenar(tl.entries);
+    const ids = BW.core.linhaTempo.organizar(tl.entries);
+    const porId = new Map(tl.entries.map(e => [e.id, e]));
+    const antes = BW.core.linhaTempo.medir(atual);
+    const depois = BW.core.linhaTempo.medir(ids.map(id => porId.get(id)));
+    if (ids.join('|') === atual.map(e => e.id).join('|')) {
+      showToast('✨ A Linha do Tempo já está organizada.', 'info');
+      return;
+    }
+    const aplicar = () => {
+      tl.order = ids;
+      saveDataToLocal();
+      renderTimelineView();
+      showToast(`✨ Linha do Tempo organizada: cruzamentos ${antes.cruzamentos} → ${depois.cruzamentos}.`, 'success');
+    };
+    if (Array.isArray(tl.order) && tl.order.length) {
+      showConfirmModal({
+        title: '✨ Auto-organizar a Linha do Tempo',
+        message: 'A ordem arrastada à mão será trocada pela automática (os anos não mudam de lugar). Continuar?',
+        confirmText: 'Organizar',
+        onConfirm: aplicar
+      });
+    } else aplicar();
   };
 
   // ------------------------------------------------------------------ desenho
@@ -124,6 +154,7 @@
           ${isGMMode && entradas.length > 1 && !timelineLinkMode ? html`<span class="tl-barra__dica">✋ Arraste as campanhas para mudar a ordem</span>` : ''}
         </div>
         ${isGMMode ? html`<div class="tl-barra__botoes">
+          ${entradas.length > 1 ? html`<button type="button" class="btn btn--pequeno" data-acao="tempo.organizar" title="Dentro de cada ano, põe as campanhas na ordem que deixa as conexões curtas e sem cruzar">✨ Auto-organizar</button>` : ''}
           ${manual ? html`<button type="button" class="btn btn--pequeno" data-acao="tempo.porData" title="Desfaz a ordem arrastada e volta a ordenar por data">↺ Ordem por data</button>` : ''}
           <button type="button" class="btn btn--pequeno" data-acao="tempo.trancar" title="Trancar ou destrancar a Linha do Tempo para jogadores">${tl.restricted ? '🔓 Destrancar' : '🔒 Trancar'}</button>
           <button type="button" class="btn btn--pequeno btn--primario" data-acao="tempo.nova">＋ Nova campanha</button>
@@ -202,6 +233,7 @@
   A('tempo.tipoLigacao', k => setTimelineLinkType(k));
   A('tempo.cancelarLigar', () => cancelTimelineLink());
   A('tempo.porData', () => T.porData());
+  A('tempo.organizar', () => T.autoOrganizar());
   A('tempo.trancar', () => toggleTimelineLock());
   A('tempo.nova', () => openTimelineModal());
   A('tempo.fecharEditor', () => closeTimelineModal());

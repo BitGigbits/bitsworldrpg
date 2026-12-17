@@ -664,7 +664,7 @@ function exportUpdatedAppHTML(forPlayers = false) {
     }
     const authBtn = docClone.querySelector('#gm-auth-btn');
     if (authBtn) authBtn.textContent = '🔑 Desbloquear';
-    ['#gm-extra-actions', '#set-default-book-btn', '#export-html-btn', '#reset-db-btn', '#add-item-btn', '#subcategory-tabs'].forEach(sel => {
+    ['#gm-extra-actions', '#set-default-book-btn', '#export-html-btn', '#reset-db-btn', '#add-item-btn', '#import-item-btn', '#subcategory-tabs'].forEach(sel => {
       const el = docClone.querySelector(sel);
       if (el) el.classList.add('hidden');
     });
