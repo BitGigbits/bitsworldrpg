@@ -9,7 +9,7 @@
   const U = BW.telas.utilidades = {};
 
   U.desfazer = () => html`<span class="util-desfazer">
-    <button type="button" class="btn btn--pequeno" data-undo-btn="undo" data-acao="util.desfazer" ${undoState.stack.length ? '' : 'disabled'} title="Desfazer a última alteração da ficha (Ctrl+Z)">↶ Desfazer <em>${undoState.stack.length || ''}</em></button>
+    <button type="button" class="btn btn--pequeno" data-undo-btn="undo" data-acao="util.desfazer" ${undoState.stack.length ? '' : 'disabled'} title="Desfazer a última alteração da ficha (Ctrl+Z)">↶ <span class="util-desfazer__texto">Desfazer</span> <em>${undoState.stack.length || ''}</em></button>
     <button type="button" class="btn btn--pequeno" data-undo-btn="redo" data-acao="util.refazer" ${undoState.redo.length ? '' : 'disabled'} title="Refazer (Ctrl+Y)" aria-label="Refazer">↷ <em>${undoState.redo.length || ''}</em></button>
   </span>`;
 

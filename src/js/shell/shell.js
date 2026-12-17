@@ -145,6 +145,7 @@
   S.sincronizar = () => {
     sincronizarTrilho();
     const rota = rotaAtual();
+    document.body.dataset.rota = rota || ''; // CSS do celular: no Jogar, o "Rolar" vira botão flutuante
     if (rota && location.hash.slice(1) !== rota) {
       try { history.replaceState(null, '', '#' + rota); } catch { /* file:// em alguns navegadores */ }
     }
@@ -231,8 +232,7 @@
   // Celular: "Rolar" abre o Jogar já nos testes
   BW.ui.acao('casca.rolar', () => {
     S.ir('jogar');
-    const t = document.querySelector('.jogo-testes');
-    if (t) t.scrollIntoView({ block: 'start' });
+    BW.telas.fichaJogar.irAba('testes', false);
   });
   BW.ui.acao('casca.capitulos', () => S.abrirGaveta('codex'));
   // Botões fixos da gaveta (Mestre, livro, exportar) e do topo do livro

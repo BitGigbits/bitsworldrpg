@@ -99,7 +99,7 @@ Status possíveis: `a fazer`, `em andamento`, `feito`, `feito (com pendência)`.
 | 2.3 | Códex: busca única (Ctrl+K), leitura em painel lateral, tudo com link | feito |
 | 2.4 | Identidade: uma moldura forte por tela, arte grande, tipografia com papéis | feito |
 | 2.5 | Rolagem como momento (faixa central de 1 s, depois o histórico) | feito |
-| 2.6 | Celular primeiro: faixa fixa de vitais, abas deslizantes, botão "Rolar" | a fazer |
+| 2.6 | Celular primeiro: faixa fixa de vitais, abas deslizantes, botão "Rolar" | feito |
 
 ### 2.1 Uma ficha só
 - **Problema:** Ficha, Simulador e Modo Mesa mexem em HP, PA e Efeitos e os três rolam dados. O Modo Mesa existe porque a Ficha não é jogável. O Simulador tem conceitos difíceis de entender de primeira ("Ação Montada", "+🔗").

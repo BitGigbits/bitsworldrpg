@@ -502,6 +502,7 @@
     if (jogar) {
       $('content-area').innerHTML = String(html`<div class="ficha ficha--jogar">${barraFerramentas(s)}${BW.telas.fichaJogar.html(s)}</div>`);
       syncStickyHeaderOffset();
+      BW.telas.fichaJogar.depois();
       return;
     }
     $('content-area').innerHTML = String(html`<div class="ficha">

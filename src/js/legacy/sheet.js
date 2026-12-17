@@ -453,6 +453,7 @@ function refreshVitalBarsDOM() {
     const ebLbl = document.getElementById(`vital-label-extra-${idx}`);
     if (ebLbl) ebLbl.textContent = `${Number(bar.cur) || 0}/${Number(bar.max) || 0}`;
   });
+  if (BW.telas.fichaJogar) BW.telas.fichaJogar.atualizarFaixa(); // faixa do celular (2.6)
 }
 
 function adjustSheetVital(kind, delta) {

@@ -1617,6 +1617,7 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
   .trilho { gap: 0; padding: var(--e-2) 2px; }
   .medalhao { width: auto; flex: 1 1 0; min-width: 50px; }
   .medalhao--rolar { display: grid; }
+  body[data-rota="jogar"] .medalhao--rolar { display: none; } /* no Jogar o "Rolar" é o botão flutuante */
   .medalhao--rolar .medalhao__disco { background: radial-gradient(circle at 40% 35%, var(--ouro-300), var(--ouro-500) 60%, var(--ouro-700)); border-color: var(--ouro-200); }
   .medalhao--rolar svg { stroke: var(--ouro-tinta); }
   .medalhao__disco { width: 42px; height: 42px; }
@@ -1943,6 +1944,7 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
   .topo__acoes { order: 2; }
   .subnav { order: 98; width: 100%; overflow-x: auto; }
   .subnav__item { flex: 1; justify-content: center; }
+  body[data-rota="jogar"] .topo { position: static; } /* no Jogar a faixa de vitais é que fica presa */
 }
 .topo__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); flex: 1 1 320px; max-width: 520px; }
 .topo__acoes .busca { flex: 1; min-width: 120px; }
@@ -2781,13 +2783,107 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
   .jogo-colunas { grid-template-columns: minmax(0, 1fr); }
   .jogo-historico { position: static; max-height: none; }
 }
+/* Itens: o inventário à mão */
+.jogo-itens__corpo { display: grid; gap: var(--e-2); justify-items: start; }
+.jogo-itens__lista { display: grid; gap: var(--e-1); width: 100%; margin: 0; padding: 0; list-style: none; }
+.jogo-item { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: var(--e-2); padding: var(--e-2); border-radius: var(--r-1); background: var(--roxo-800); }
+.jogo-item__icone { font-size: 20px; text-align: center; }
+.jogo-item__textos { display: grid; gap: 2px; min-width: 0; }
+.jogo-item__textos b { font: 700 var(--t-rotulo)/1.25 var(--f-hud); overflow-wrap: anywhere; }
+.jogo-item__qtd, .jogo-item__equip { font-size: var(--t-rotulo); }
+.jogo-item__qtd { color: var(--ouro-300); }
+.jogo-item__equip { padding: 0 6px; border-radius: var(--r-pill); background: var(--roxo-600); color: var(--tinta-2); font-weight: 600; }
+.jogo-item__nota { font: 400 var(--t-rotulo)/1.35 var(--f-texto); color: var(--tinta-2); }
+
+/* Celular (2.6): só aparecem lá */
+.jogo-fixo, .jogo-rolar { display: none; }
+
 @media (max-width: 760px) {
-  .jogo-cabeca { grid-template-columns: minmax(0, 1fr); }
+  .jogo { gap: var(--e-3); }
+  .jogo-cabeca { grid-template-columns: minmax(0, 1fr); padding: var(--e-2) var(--e-3); }
   .jogo-cabeca__nome { font-size: var(--t-titulo); }
-  .jogo-palco { grid-template-columns: minmax(0, 1fr); }
-  .jogo-arte { order: -1; min-height: 0; height: 220px; }
   .jogo-cabeca__chips { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--e-1); }
   .jogo-chip { min-width: 0; }
+  /* a arte grande fica no computador; aqui vira o retrato da faixa */
+  .jogo-arte { display: none; }
+
+  /* Faixa fixa no topo: retrato, HP/MP/PA e efeitos; as abas logo abaixo */
+  .jogo-fixo {
+    display: grid;
+    position: sticky;
+    top: 0;
+    z-index: calc(var(--z-topbar) - 1);
+    margin-inline: calc(-1 * var(--e-3));
+    padding: var(--e-2) var(--e-3) 0;
+    background: var(--roxo-900);
+    border-bottom: 1px solid var(--moldura);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, .35);
+  }
+  .jogo-faixa { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: var(--e-2); }
+  .jogo-faixa__retrato { display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; border: 2px solid var(--latao); border-radius: 50%; background: var(--roxo-950); color: var(--tinta-3); }
+  .jogo-faixa__retrato img { width: 100%; height: 100%; object-fit: cover; }
+  .jogo-faixa__barras { display: grid; gap: 3px; min-width: 0; }
+  .jogo-mini { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: var(--e-1); min-height: 18px; padding: 0; border: 0; background: none; color: var(--tinta); cursor: pointer; }
+  .jogo-mini__rotulo { font: 700 var(--t-rotulo)/1 var(--f-hud); }
+  .jogo-mini__barra { height: 8px; overflow: hidden; border-radius: var(--r-pill); background: var(--roxo-950); box-shadow: inset 0 0 0 1px var(--roxo-sombra); }
+  .jogo-mini__barra i { display: block; height: 100%; border-radius: inherit; transition: width .25s ease; }
+  .jogo-mini[data-tipo="hp"] i { background: linear-gradient(90deg, #c81e3a, #ff4d5e); }
+  .jogo-mini[data-tipo="mp"] i { background: linear-gradient(90deg, #1f5fd1, #4ea2ff); }
+  .jogo-mini[data-tipo="pa"] i { background: linear-gradient(90deg, #3c9a3c, #9be36d); }
+  .jogo-mini__valor { min-width: 52px; font: 700 var(--t-rotulo)/1 var(--f-hud); text-align: right; }
+  .jogo-faixa__efeitos { display: flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 var(--e-1); border: 1px solid var(--roxo-linha); border-radius: var(--r-1); background: var(--roxo-800); color: var(--tinta-2); cursor: pointer; }
+  .jogo-faixa__efeitos small { font: 700 var(--t-rotulo)/1 var(--f-hud); }
+
+  .jogo-abas { display: flex; gap: 2px; margin-top: var(--e-2); overflow-x: auto; scrollbar-width: none; }
+  .jogo-abas::-webkit-scrollbar { display: none; }
+  .jogo-abas__aba { display: inline-flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 4px; min-height: 40px; padding: 0 var(--e-2); border: 0; border-bottom: 3px solid transparent; background: none; color: var(--tinta-2); font: 700 var(--t-rotulo)/1 var(--f-hud); cursor: pointer; }
+  .jogo-abas__aba .ico { width: 16px; height: 16px; }
+  @media (max-width: 420px) { .jogo-abas__aba .ico { display: none; } }
+  .jogo-abas__aba[aria-selected="true"] { border-bottom-color: var(--ouro-400); color: var(--ouro-300); }
+
+  /* Abas deslizantes: as partes ficam lado a lado e o dedo troca */
+  .jogo-colunas {
+    display: flex;
+    position: relative;
+    align-items: flex-start;
+    gap: var(--e-3);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .jogo-colunas::-webkit-scrollbar { display: none; }
+  .jogo-principal, .jogo-palco { display: contents; }
+  .jogo-colunas [data-jogo-aba] { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  .jogo-acoes { order: 1; }
+  .jogo-testes { order: 2; }
+  .jogo-itens { order: 3; }
+  .jogo-vitais { order: 4; }
+  .jogo-historico { order: 5; }
+
+  /* Botão flutuante "Rolar", ao alcance do polegar (acima da barra de baixo) */
+  .jogo-rolar {
+    display: grid;
+    position: fixed;
+    right: var(--e-3);
+    bottom: calc(78px + var(--e-3));
+    z-index: calc(var(--z-topbar) + 1);
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border: 2px solid var(--ouro-200);
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, var(--ouro-300), var(--ouro-500) 60%, var(--ouro-700));
+    box-shadow: 0 4px 0 var(--roxo-sombra), 0 8px 18px rgba(0, 0, 0, .5);
+    color: var(--ouro-tinta);
+    font: 700 var(--t-rotulo)/1 var(--f-hud);
+    cursor: pointer;
+  }
+  .jogo-rolar .ico { width: 24px; height: 24px; stroke: var(--ouro-tinta); }
+  .jogo-rolar span { margin-top: -10px; }
+  .jogo { padding-bottom: 72px; } /* o botão não cobre o fim da aba */
 }
 
 /* === styles/screens/ficha.css === */
@@ -3398,6 +3494,19 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 .morte-contas { display: flex; flex-wrap: wrap; gap: var(--e-3); }
 .morte-conta { display: inline-flex; align-items: center; gap: var(--e-1); color: var(--tom); }
 .morte-conta input { width: 56px; text-align: center; }
+
+/* Celular (2.6): barra da ficha numa linha só (ícones; o texto fica para o leitor de tela) */
+@media (max-width: 760px) {
+  .ficha-barra { flex-wrap: nowrap; gap: var(--e-1); }
+  .ficha-barra__grupo { flex-wrap: nowrap; gap: var(--e-1); }
+  .ficha-barra__grupo:first-child { flex: 1 1 0; min-width: 0; }
+  .ficha-barra__grupo:last-child { flex: none; }
+  .ficha-barra__fichas { flex: 1 1 0; min-width: 0; width: 0; }
+  .ficha-barra .util-desfazer__texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ficha-barra .util-desfazer .btn { padding-inline: var(--e-2); }
+  .modo-ficha__botao { font-size: 0; gap: 0; padding-inline: var(--e-2); }
+  .modo-ficha__botao .ico { width: 18px; height: 18px; }
+}
 
 /* === styles/screens/janelas.css === */
 /* =========================================================================
@@ -10859,6 +10968,7 @@ window.BW = {
   S.sincronizar = () => {
     sincronizarTrilho();
     const rota = rotaAtual();
+    document.body.dataset.rota = rota || ''; // CSS do celular: no Jogar, o "Rolar" vira botão flutuante
     if (rota && location.hash.slice(1) !== rota) {
       try { history.replaceState(null, '', '#' + rota); } catch { /* file:// em alguns navegadores */ }
     }
@@ -10945,8 +11055,7 @@ window.BW = {
   // Celular: "Rolar" abre o Jogar já nos testes
   BW.ui.acao('casca.rolar', () => {
     S.ir('jogar');
-    const t = document.querySelector('.jogo-testes');
-    if (t) t.scrollIntoView({ block: 'start' });
+    BW.telas.fichaJogar.irAba('testes', false);
   });
   BW.ui.acao('casca.capitulos', () => S.abrirGaveta('codex'));
   // Botões fixos da gaveta (Mestre, livro, exportar) e do topo do livro
@@ -11625,6 +11734,7 @@ window.BW = {
     if (jogar) {
       $('content-area').innerHTML = String(html`<div class="ficha ficha--jogar">${barraFerramentas(s)}${BW.telas.fichaJogar.html(s)}</div>`);
       syncStickyHeaderOffset();
+      BW.telas.fichaJogar.depois();
       return;
     }
     $('content-area').innerHTML = String(html`<div class="ficha">
@@ -13035,9 +13145,14 @@ h2 span { color: var(--ouro); }
 // FICHA — MODO JOGAR (UI/UX 2.1; substitui o antigo Modo Mesa, #mesa)
 // Tela de sessão: nada é campo de texto. Barras de tocar (Dano / Cura /
 // Definir), efeitos, Porta da Morte, ações como cartas com "Usar" e
-// "Usar com…", testes num toque e o histórico da sessão numa coluna.
+// "Usar com…", testes num toque, itens e o histórico da sessão numa coluna.
+// Celular (2.6): faixa fixa (retrato, HP/MP/PA, efeitos), abas deslizantes
+// (Ações, Perícias, Itens, Status, Histórico) e o botão flutuante "Rolar".
 //
 //   BW.telas.fichaJogar.html(s)   desenhado por BW.telas.ficha.render
+//   BW.telas.fichaJogar.depois()  liga as abas do celular depois de desenhar
+//   BW.telas.fichaJogar.irAba(id) abre uma aba (no computador, rola até a parte)
+//   BW.telas.fichaJogar.atualizarFaixa()  HP/MP/PA da faixa sem redesenhar
 //
 // As regras continuam onde estavam: rollSimSourceInPlace / executeSimAction
 // (simskills.js), quickRollAttribute / quickRollSocial / quickRollCompetency,
@@ -13095,7 +13210,7 @@ h2 span { color: var(--ouro); }
     const P = BW.telas.ficha.partes;
     const custos = computeDynamicCosts();
     const temCusto = custos.finalPA || custos.finalMP || custos.finalATP;
-    return html`<section id="sheet-sec-vitals" class="janela jogo-vitais">
+    return html`<section id="sheet-sec-vitals" class="janela jogo-vitais" data-jogo-aba="status" aria-label="Status">
       <h3 class="janela__titulo">Vitais</h3>
       <div class="janela__corpo jogo-vitais__corpo">
         ${P.vital({ tipo: 'hp', rotulo: 'HP', cur: v.hpCur, max: v.hpMax, chips: [-10, -5, -1, 1, 5, 10], chaveMax: 'vitals.hpMax' })}
@@ -13146,7 +13261,7 @@ h2 span { color: var(--ouro); }
         <div class="cartas">${lista.map(carta)}</div>
       </div>` : '';
     }).filter(Boolean);
-    return html`<section class="janela jogo-acoes">
+    return html`<section class="janela jogo-acoes" data-jogo-aba="acoes" aria-label="Ações">
       <h3 class="janela__titulo">Ações
         <span class="janela__acoes no-print"><button type="button" class="btn btn--pequeno btn--fantasma" data-acao="jogo.simulador" title="Afinidade do alvo, multiplicadores, Combo Link e editar o perfil da rolagem">${BW.ui.icone('engrenagem')} Ajustes avançados</button></span>
       </h3>
@@ -13157,7 +13272,7 @@ h2 span { color: var(--ouro); }
   // ---- Testes num toque ----
   function testes(s) {
     const comps = s.competencies || [];
-    return html`<section class="janela jogo-testes">
+    return html`<section class="janela jogo-testes" data-jogo-aba="testes" aria-label="Perícias e testes">
       <h3 class="janela__titulo">Testes <small class="janela__dica">3d6 + MOD</small></h3>
       <div class="janela__corpo jogo-testes__corpo">
         <div class="jogo-teclas jogo-teclas--atr">
@@ -13175,10 +13290,122 @@ h2 span { color: var(--ouro); }
     </section>`;
   }
 
+  // ---- Itens: o inventário à mão (Usar), sem campos de texto ----
+  const ICONE_TIPO = k => (ITEM_KINDS[k || ''] || ITEM_KINDS['']).icon;
+  function itens(s) {
+    const inv = s.inventoryData || {};
+    const grupos = [
+      ['free', 'Itens leves', inv.freeItems || []],
+      ['weighted', 'Equipamentos', inv.weightedItems || []],
+      ...(inv.extraBags || []).map((b, i) => [`bag:${i}`, `${b.icon || '🎒'} ${b.name || 'Mochila ' + (i + 1)}`, b.items || []])
+    ].filter(([, , lista]) => lista.some(it => it.name));
+    const item = (ref, it, i) => it.name ? html`<li class="jogo-item">
+        <span class="jogo-item__icone" aria-hidden="true">${ICONE_TIPO(it.kind)}</span>
+        <span class="jogo-item__textos"><b>${it.name}${it.qty && Number(it.qty) !== 1 ? html` <small class="jogo-item__qtd">×${it.qty}</small>` : ''}${it.equipped ? html` <small class="jogo-item__equip">equipado</small>` : ''}</b>
+          ${it.notes ? html`<small class="jogo-item__nota">${it.notes}</small>` : ''}</span>
+        ${itemHasUse(it) ? html`<button type="button" class="btn btn--pequeno btn--primario no-print" data-acao="ficha.mecUsar" data-arg="${ref}|${i}" title="Usar: rola e aplica na ficha">${BW.ui.icone('frasco')} Usar</button>` : ''}
+      </li>` : '';
+    return html`<section class="janela jogo-itens" data-jogo-aba="itens" aria-label="Itens">
+      <h3 class="janela__titulo">Itens ${inv.coins ? html`<small class="janela__dica">${BW.ui.icone('moedas')} ${inv.coins}</small>` : ''}</h3>
+      <div class="janela__corpo jogo-itens__corpo">
+        ${grupos.length ? grupos.map(([ref, rotulo, lista]) => html`<h4 class="ficha-subtitulo">${rotulo}</h4>
+          <ul class="jogo-itens__lista">${lista.map((it, i) => item(ref, it, i))}</ul>`) : html`<p class="ficha-vazio">Nenhum item no inventário.</p>`}
+        <button type="button" class="btn btn--pequeno btn--fantasma no-print" data-acao="jogo.inventario">${BW.ui.icone('lapis')} Editar inventário</button>
+      </div>
+    </section>`;
+  }
+
+  // ---- Celular (2.6): faixa fixa (retrato, HP/MP/PA, efeitos) e abas deslizantes ----
+  const ABAS = [['acoes', 'Ações', 'espadas'], ['testes', 'Perícias', 'dados'], ['itens', 'Itens', 'mochila'], ['status', 'Status', 'coracao'], ['historico', 'Histórico', 'lista']];
+  let abaCel = 'acoes';
+  const pct = (a, b) => Math.max(0, Math.min(100, num(b) ? num(a) / num(b) * 100 : 0));
+  const mini = (tipo, rotulo, cur, max) => html`<button type="button" class="jogo-mini" data-tipo="${tipo}" data-acao="jogo.aba" data-arg="status" aria-label="${rotulo} ${num(cur)} de ${num(max)}: abrir Status">
+      <b class="jogo-mini__rotulo">${rotulo}</b><span class="jogo-mini__barra"><i style="width:${pct(cur, max)}%"></i></span><span class="jogo-mini__valor">${num(cur)}/${num(max)}</span>
+    </button>`;
+  function efeitosMini(s) {
+    const ativos = typeof resolveActiveEffects === 'function' ? resolveActiveEffects(s) : [];
+    if (!ativos.length) return '';
+    return html`<button type="button" class="jogo-faixa__efeitos" data-acao="jogo.aba" data-arg="status" aria-label="${ativos.length} efeito(s) ativo(s): abrir Status" title="${ativos.map(({ def }) => def.name).join(', ')}">
+      ${ativos.slice(0, 3).map(({ def }) => cru(renderIconHTML(def.icon, '✨', 18)))}${ativos.length > 3 ? html`<small>+${ativos.length - 3}</small>` : ''}
+    </button>`;
+  }
+  function fixoCelular(s) {
+    const v = s.vitals;
+    const img = sanitizeImageSrc(s.token) || sanitizeImageSrc(s.portrait);
+    return html`<div class="jogo-fixo no-print">
+      <div class="jogo-faixa" aria-label="Resumo do personagem">
+        <span class="jogo-faixa__retrato">${img ? html`<img src="${img}" alt="">` : BW.ui.icone('personagem')}</span>
+        <div class="jogo-faixa__barras">
+          ${mini('hp', 'HP', v.hpCur, v.hpMax)}${mini('mp', 'MP', v.mpCur, v.mpMax)}${mini('pa', 'PA', v.paCur, v.paMax)}
+        </div>
+        ${efeitosMini(s)}
+      </div>
+      <div class="jogo-abas" role="tablist" aria-label="Partes do Jogar">
+        ${ABAS.map(([id, rotulo, icone]) => html`<button type="button" class="jogo-abas__aba" role="tab" data-acao="jogo.aba" data-arg="${id}" aria-selected="${String(id === abaCel)}">${BW.ui.icone(icone)} ${rotulo}</button>`)}
+      </div>
+    </div>`;
+  }
+
+  // Barras da faixa sem redesenhar (refreshVitalBarsDOM chama)
+  J.atualizarFaixa = () => {
+    const v = playerSheet.vitals;
+    const vals = { hp: [v.hpCur, v.hpMax], mp: [v.mpCur, v.mpMax], pa: [v.paCur, v.paMax] };
+    document.querySelectorAll('.jogo-mini[data-tipo]').forEach(b => {
+      const [c, m] = vals[b.dataset.tipo] || [0, 0];
+      b.querySelector('i').style.width = pct(c, m) + '%';
+      b.querySelector('.jogo-mini__valor').textContent = `${num(c)}/${num(m)}`;
+    });
+  };
+
+  const celular = () => window.matchMedia('(max-width: 760px)').matches;
+  const trilho = () => document.querySelector('.jogo .jogo-colunas');
+  const painelDa = id => document.querySelector(`.jogo [data-jogo-aba="${id}"]`);
+  function marcarAba(id) {
+    abaCel = id;
+    document.querySelectorAll('.jogo-abas__aba').forEach(b => b.setAttribute('aria-selected', String(b.dataset.arg === id)));
+    const t = trilho(), p = painelDa(id);
+    if (t && p && celular()) t.style.height = p.offsetHeight + 'px';
+  }
+  // Abre a aba (deslizando, ou na hora depois de redesenhar)
+  J.irAba = (id, suave = true) => {
+    const t = trilho(), p = painelDa(id);
+    if (!t || !p) return;
+    marcarAba(id);
+    if (!celular()) { p.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : 'auto' }); return; }
+    t.scrollTo({ left: p.offsetLeft, behavior: suave ? 'smooth' : 'auto' });
+    const fixo = document.querySelector('.jogo-fixo');
+    if (fixo && fixo.getBoundingClientRect().top < 1) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - fixo.offsetHeight, behavior: 'auto' });
+  };
+  // Chamado por BW.telas.ficha.render depois de desenhar o Jogar
+  let observador = null;
+  J.depois = () => {
+    const t = trilho();
+    if (!t) return;
+    if (observador) observador.disconnect();
+    if (!celular()) { t.style.height = ''; return; }
+    t.scrollLeft = painelDa(abaCel)?.offsetLeft || 0;
+    marcarAba(abaCel);
+    // deslizar com o dedo troca a aba
+    let quadro = 0;
+    t.addEventListener('scroll', () => {
+      cancelAnimationFrame(quadro);
+      quadro = requestAnimationFrame(() => {
+        const perto = [...t.querySelectorAll('[data-jogo-aba]')].reduce((a, p) => Math.abs(p.offsetLeft - t.scrollLeft) < Math.abs(a.offsetLeft - t.scrollLeft) ? p : a);
+        if (perto.dataset.jogoAba !== abaCel) marcarAba(perto.dataset.jogoAba);
+      });
+    }, { passive: true });
+    // a altura acompanha a aba aberta (recolher, abrir detalhes…)
+    if (window.ResizeObserver) {
+      observador = new ResizeObserver(() => { const p = painelDa(abaCel); if (p && celular()) t.style.height = p.offsetHeight + 'px'; });
+      t.querySelectorAll('[data-jogo-aba]').forEach(p => observador.observe(p));
+    }
+  };
+  window.matchMedia('(max-width: 760px)').addEventListener?.('change', () => { if (document.querySelector('.jogo')) J.depois(); });
+
   // ---- Histórico da sessão ----
   function historico() {
     const h = simState.history || [];
-    return html`<aside class="janela jogo-historico" aria-label="Histórico de rolagens">
+    return html`<aside class="janela jogo-historico" data-jogo-aba="historico" aria-label="Histórico de rolagens">
       <h3 class="janela__titulo">Histórico
         ${h.length ? html`<span class="janela__acoes no-print"><button type="button" class="btn btn--pequeno btn--fantasma" data-acao="jogo.limparHistorico">Limpar</button></span>` : ''}
       </h3>
@@ -13196,12 +13423,15 @@ h2 span { color: var(--ouro); }
   }
 
   J.html = s => html`<div class="jogo">
+      ${fixoCelular(s)}
       ${cabeca(s)}
+      <button type="button" class="jogo-rolar no-print" data-acao="jogo.aba" data-arg="testes" aria-label="Rolar: abrir Perícias e testes">${BW.ui.icone('dados')}<span>Rolar</span></button>
       <div class="jogo-colunas">
         <div class="jogo-principal">
           <div class="jogo-palco">${vitais(s)}${arte(s)}</div>
           ${acoes()}
           ${testes(s)}
+          ${itens(s)}
         </div>
         ${historico()}
       </div>
@@ -13245,6 +13475,8 @@ h2 span { color: var(--ouro); }
   A('jogo.iniciativa', () => tableRollInitiative());
   A('jogo.custo', () => applyCalculatedCostsToSheet());
   A('jogo.simulador', () => openDiceSimulatorView());
+  A('jogo.aba', id => J.irAba(id));
+  A('jogo.inventario', () => { BW.telas.ficha.definirModo('editar'); BW.shell.ir('ficha'); BW.telas.ficha.aba('inventario', true); });
   A('jogo.verRolagem', i => { const e = simState.history[Number(i)]; if (e) BW.ui.rolagem.mostrar(e, { momento: false }); });
   A('jogo.limparHistorico', () => { simState.history = []; saveSimState(); renderCharacterSheetView(); });
 })();
@@ -17284,7 +17516,7 @@ h2 span { color: var(--ouro); }
   const U = BW.telas.utilidades = {};
 
   U.desfazer = () => html`<span class="util-desfazer">
-    <button type="button" class="btn btn--pequeno" data-undo-btn="undo" data-acao="util.desfazer" ${undoState.stack.length ? '' : 'disabled'} title="Desfazer a última alteração da ficha (Ctrl+Z)">↶ Desfazer <em>${undoState.stack.length || ''}</em></button>
+    <button type="button" class="btn btn--pequeno" data-undo-btn="undo" data-acao="util.desfazer" ${undoState.stack.length ? '' : 'disabled'} title="Desfazer a última alteração da ficha (Ctrl+Z)">↶ <span class="util-desfazer__texto">Desfazer</span> <em>${undoState.stack.length || ''}</em></button>
     <button type="button" class="btn btn--pequeno" data-undo-btn="redo" data-acao="util.refazer" ${undoState.redo.length ? '' : 'disabled'} title="Refazer (Ctrl+Y)" aria-label="Refazer">↷ <em>${undoState.redo.length || ''}</em></button>
   </span>`;
 
@@ -22070,6 +22302,7 @@ function refreshVitalBarsDOM() {
     const ebLbl = document.getElementById(`vital-label-extra-${idx}`);
     if (ebLbl) ebLbl.textContent = `${Number(bar.cur) || 0}/${Number(bar.max) || 0}`;
   });
+  if (BW.telas.fichaJogar) BW.telas.fichaJogar.atualizarFaixa(); // faixa do celular (2.6)
 }
 
 function adjustSheetVital(kind, delta) {

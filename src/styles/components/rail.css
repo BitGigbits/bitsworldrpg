@@ -124,6 +124,7 @@
   .trilho { gap: 0; padding: var(--e-2) 2px; }
   .medalhao { width: auto; flex: 1 1 0; min-width: 50px; }
   .medalhao--rolar { display: grid; }
+  body[data-rota="jogar"] .medalhao--rolar { display: none; } /* no Jogar o "Rolar" é o botão flutuante */
   .medalhao--rolar .medalhao__disco { background: radial-gradient(circle at 40% 35%, var(--ouro-300), var(--ouro-500) 60%, var(--ouro-700)); border-color: var(--ouro-200); }
   .medalhao--rolar svg { stroke: var(--ouro-tinta); }
   .medalhao__disco { width: 42px; height: 42px; }

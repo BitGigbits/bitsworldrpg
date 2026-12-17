@@ -178,11 +178,105 @@
   .jogo-colunas { grid-template-columns: minmax(0, 1fr); }
   .jogo-historico { position: static; max-height: none; }
 }
+/* Itens: o inventário à mão */
+.jogo-itens__corpo { display: grid; gap: var(--e-2); justify-items: start; }
+.jogo-itens__lista { display: grid; gap: var(--e-1); width: 100%; margin: 0; padding: 0; list-style: none; }
+.jogo-item { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: var(--e-2); padding: var(--e-2); border-radius: var(--r-1); background: var(--roxo-800); }
+.jogo-item__icone { font-size: 20px; text-align: center; }
+.jogo-item__textos { display: grid; gap: 2px; min-width: 0; }
+.jogo-item__textos b { font: 700 var(--t-rotulo)/1.25 var(--f-hud); overflow-wrap: anywhere; }
+.jogo-item__qtd, .jogo-item__equip { font-size: var(--t-rotulo); }
+.jogo-item__qtd { color: var(--ouro-300); }
+.jogo-item__equip { padding: 0 6px; border-radius: var(--r-pill); background: var(--roxo-600); color: var(--tinta-2); font-weight: 600; }
+.jogo-item__nota { font: 400 var(--t-rotulo)/1.35 var(--f-texto); color: var(--tinta-2); }
+
+/* Celular (2.6): só aparecem lá */
+.jogo-fixo, .jogo-rolar { display: none; }
+
 @media (max-width: 760px) {
-  .jogo-cabeca { grid-template-columns: minmax(0, 1fr); }
+  .jogo { gap: var(--e-3); }
+  .jogo-cabeca { grid-template-columns: minmax(0, 1fr); padding: var(--e-2) var(--e-3); }
   .jogo-cabeca__nome { font-size: var(--t-titulo); }
-  .jogo-palco { grid-template-columns: minmax(0, 1fr); }
-  .jogo-arte { order: -1; min-height: 0; height: 220px; }
   .jogo-cabeca__chips { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--e-1); }
   .jogo-chip { min-width: 0; }
+  /* a arte grande fica no computador; aqui vira o retrato da faixa */
+  .jogo-arte { display: none; }
+
+  /* Faixa fixa no topo: retrato, HP/MP/PA e efeitos; as abas logo abaixo */
+  .jogo-fixo {
+    display: grid;
+    position: sticky;
+    top: 0;
+    z-index: calc(var(--z-topbar) - 1);
+    margin-inline: calc(-1 * var(--e-3));
+    padding: var(--e-2) var(--e-3) 0;
+    background: var(--roxo-900);
+    border-bottom: 1px solid var(--moldura);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, .35);
+  }
+  .jogo-faixa { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: var(--e-2); }
+  .jogo-faixa__retrato { display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; border: 2px solid var(--latao); border-radius: 50%; background: var(--roxo-950); color: var(--tinta-3); }
+  .jogo-faixa__retrato img { width: 100%; height: 100%; object-fit: cover; }
+  .jogo-faixa__barras { display: grid; gap: 3px; min-width: 0; }
+  .jogo-mini { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: var(--e-1); min-height: 18px; padding: 0; border: 0; background: none; color: var(--tinta); cursor: pointer; }
+  .jogo-mini__rotulo { font: 700 var(--t-rotulo)/1 var(--f-hud); }
+  .jogo-mini__barra { height: 8px; overflow: hidden; border-radius: var(--r-pill); background: var(--roxo-950); box-shadow: inset 0 0 0 1px var(--roxo-sombra); }
+  .jogo-mini__barra i { display: block; height: 100%; border-radius: inherit; transition: width .25s ease; }
+  .jogo-mini[data-tipo="hp"] i { background: linear-gradient(90deg, #c81e3a, #ff4d5e); }
+  .jogo-mini[data-tipo="mp"] i { background: linear-gradient(90deg, #1f5fd1, #4ea2ff); }
+  .jogo-mini[data-tipo="pa"] i { background: linear-gradient(90deg, #3c9a3c, #9be36d); }
+  .jogo-mini__valor { min-width: 52px; font: 700 var(--t-rotulo)/1 var(--f-hud); text-align: right; }
+  .jogo-faixa__efeitos { display: flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 var(--e-1); border: 1px solid var(--roxo-linha); border-radius: var(--r-1); background: var(--roxo-800); color: var(--tinta-2); cursor: pointer; }
+  .jogo-faixa__efeitos small { font: 700 var(--t-rotulo)/1 var(--f-hud); }
+
+  .jogo-abas { display: flex; gap: 2px; margin-top: var(--e-2); overflow-x: auto; scrollbar-width: none; }
+  .jogo-abas::-webkit-scrollbar { display: none; }
+  .jogo-abas__aba { display: inline-flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 4px; min-height: 40px; padding: 0 var(--e-2); border: 0; border-bottom: 3px solid transparent; background: none; color: var(--tinta-2); font: 700 var(--t-rotulo)/1 var(--f-hud); cursor: pointer; }
+  .jogo-abas__aba .ico { width: 16px; height: 16px; }
+  @media (max-width: 420px) { .jogo-abas__aba .ico { display: none; } }
+  .jogo-abas__aba[aria-selected="true"] { border-bottom-color: var(--ouro-400); color: var(--ouro-300); }
+
+  /* Abas deslizantes: as partes ficam lado a lado e o dedo troca */
+  .jogo-colunas {
+    display: flex;
+    position: relative;
+    align-items: flex-start;
+    gap: var(--e-3);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .jogo-colunas::-webkit-scrollbar { display: none; }
+  .jogo-principal, .jogo-palco { display: contents; }
+  .jogo-colunas [data-jogo-aba] { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  .jogo-acoes { order: 1; }
+  .jogo-testes { order: 2; }
+  .jogo-itens { order: 3; }
+  .jogo-vitais { order: 4; }
+  .jogo-historico { order: 5; }
+
+  /* Botão flutuante "Rolar", ao alcance do polegar (acima da barra de baixo) */
+  .jogo-rolar {
+    display: grid;
+    position: fixed;
+    right: var(--e-3);
+    bottom: calc(78px + var(--e-3));
+    z-index: calc(var(--z-topbar) + 1);
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border: 2px solid var(--ouro-200);
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, var(--ouro-300), var(--ouro-500) 60%, var(--ouro-700));
+    box-shadow: 0 4px 0 var(--roxo-sombra), 0 8px 18px rgba(0, 0, 0, .5);
+    color: var(--ouro-tinta);
+    font: 700 var(--t-rotulo)/1 var(--f-hud);
+    cursor: pointer;
+  }
+  .jogo-rolar .ico { width: 24px; height: 24px; stroke: var(--ouro-tinta); }
+  .jogo-rolar span { margin-top: -10px; }
+  .jogo { padding-bottom: 72px; } /* o botão não cobre o fim da aba */
 }

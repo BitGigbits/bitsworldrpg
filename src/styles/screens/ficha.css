@@ -605,3 +605,16 @@
 .morte-contas { display: flex; flex-wrap: wrap; gap: var(--e-3); }
 .morte-conta { display: inline-flex; align-items: center; gap: var(--e-1); color: var(--tom); }
 .morte-conta input { width: 56px; text-align: center; }
+
+/* Celular (2.6): barra da ficha numa linha só (ícones; o texto fica para o leitor de tela) */
+@media (max-width: 760px) {
+  .ficha-barra { flex-wrap: nowrap; gap: var(--e-1); }
+  .ficha-barra__grupo { flex-wrap: nowrap; gap: var(--e-1); }
+  .ficha-barra__grupo:first-child { flex: 1 1 0; min-width: 0; }
+  .ficha-barra__grupo:last-child { flex: none; }
+  .ficha-barra__fichas { flex: 1 1 0; min-width: 0; width: 0; }
+  .ficha-barra .util-desfazer__texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ficha-barra .util-desfazer .btn { padding-inline: var(--e-2); }
+  .modo-ficha__botao { font-size: 0; gap: 0; padding-inline: var(--e-2); }
+  .modo-ficha__botao .ico { width: 18px; height: 18px; }
+}
