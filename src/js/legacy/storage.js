@@ -425,8 +425,10 @@ function applyRulesPatches(data) {
 
 function loadInitialData() {
   const defaultData = getBookDefaultData();
+  let saved0 = false; // já havia livro salvo neste navegador
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
+    saved0 = !!saved;
     appData = saved ? JSON.parse(saved) : defaultData;
     // Livro novo neste navegador: já nasce "em dia" com o padrão deste arquivo
     if (!saved && typeof markBookAsCurrent === 'function') { const emb = getEmbeddedBookData(); if (emb) markBookAsCurrent(emb); }
@@ -439,6 +441,12 @@ function loadInitialData() {
   if (applyRulesPatches(appData)) saveDataToLocal();
   // Livro salvo antigo: completa a mecânica que falta (efeitos, afinidades...) a partir do padrão, sem apagar nada
   if (typeof fillMissingBookMechanics === 'function' && fillMissingBookMechanics(appData, getEmbeddedBookData())) saveDataToLocal();
+  // Avisos novos do livro padrão entram no quadro (Menu) de quem já tem livro salvo
+  if (typeof syncNoticesFromDefault === 'function') {
+    const av = syncNoticesFromDefault(appData, getEmbeddedBookData());
+    if (av.mudou) saveDataToLocal();
+    if (av.novos && saved0) setTimeout(() => showToast(`📌 ${av.novos === 1 ? '1 aviso novo' : av.novos + ' avisos novos'} no Quadro de Avisos (Menu).`, 'info'), 900);
+  }
   loadSheetsStore();
   loadSimState();
 }

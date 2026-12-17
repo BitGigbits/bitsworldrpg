@@ -17100,8 +17100,10 @@ function applyRulesPatches(data) {
 
 function loadInitialData() {
   const defaultData = getBookDefaultData();
+  let saved0 = false; // já havia livro salvo neste navegador
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
+    saved0 = !!saved;
     appData = saved ? JSON.parse(saved) : defaultData;
     // Livro novo neste navegador: já nasce "em dia" com o padrão deste arquivo
     if (!saved && typeof markBookAsCurrent === 'function') { const emb = getEmbeddedBookData(); if (emb) markBookAsCurrent(emb); }
@@ -17114,6 +17116,12 @@ function loadInitialData() {
   if (applyRulesPatches(appData)) saveDataToLocal();
   // Livro salvo antigo: completa a mecânica que falta (efeitos, afinidades...) a partir do padrão, sem apagar nada
   if (typeof fillMissingBookMechanics === 'function' && fillMissingBookMechanics(appData, getEmbeddedBookData())) saveDataToLocal();
+  // Avisos novos do livro padrão entram no quadro (Menu) de quem já tem livro salvo
+  if (typeof syncNoticesFromDefault === 'function') {
+    const av = syncNoticesFromDefault(appData, getEmbeddedBookData());
+    if (av.mudou) saveDataToLocal();
+    if (av.novos && saved0) setTimeout(() => showToast(`📌 ${av.novos === 1 ? '1 aviso novo' : av.novos + ' avisos novos'} no Quadro de Avisos (Menu).`, 'info'), 900);
+  }
   loadSheetsStore();
   loadSimState();
 }
@@ -19657,6 +19665,40 @@ function snoozeBookUpdate() {
 function ignoreBookUpdate() {
   if (bookUpdateState) bookUpdateState.changes.forEach(c => { c.checked = false; });
   applyBookUpdate();
+}
+
+// =========================================================================
+// AVISOS DO LIVRO PADRÃO: chegam sozinhos a quem já tem um livro salvo
+// (jogador não edita aviso, então não há o que perguntar). appData.noticesBase
+// guarda a impressão digital de cada aviso recebido do padrão:
+//   • aviso novo no padrão           → entra no topo do quadro
+//   • padrão mudou e ninguém mexeu   → atualiza
+//   • padrão tirou e ninguém mexeu   → sai
+//   • apagado neste navegador        → não volta
+// Avisos escritos aqui (que não vieram do padrão) nunca são tocados.
+// =========================================================================
+function syncNoticesFromDefault(book, def) {
+  if (!book || !def || !Array.isArray(def.notices)) return { novos: 0, mudou: false };
+  if (!Array.isArray(book.notices)) book.notices = [];
+  const hash = n => bwHashString(bwStableString(n));
+  const base = book.noticesBase && typeof book.noticesBase === 'object' ? book.noticesBase : {};
+  const doPadrao = def.notices.filter(n => n && n.id);
+  const novaBase = Object.fromEntries(doPadrao.map(n => [n.id, hash(n)]));
+  const clone = o => JSON.parse(JSON.stringify(o));
+  let novos = 0, mudou = false;
+  // atualiza ou tira o que veio do padrão antes
+  book.notices = book.notices.map(n => {
+    if (!n || !base[n.id] || hash(n) !== base[n.id]) return n; // escrito aqui ou editado aqui
+    const d = doPadrao.find(x => x.id === n.id);
+    if (!d) { mudou = true; return null; }
+    if (novaBase[n.id] !== base[n.id]) { mudou = true; return clone(d); }
+    return n;
+  }).filter(n => n !== null);
+  // novos: no topo, na ordem do padrão
+  const entrar = doPadrao.filter(d => !base[d.id] && !book.notices.some(n => n && n.id === d.id));
+  if (entrar.length) { book.notices.unshift(...entrar.map(clone)); novos = entrar.length; mudou = true; }
+  if (bwStableString(base) !== bwStableString(novaBase)) { book.noticesBase = novaBase; mudou = true; }
+  return { novos, mudou };
 }
 
 </script>

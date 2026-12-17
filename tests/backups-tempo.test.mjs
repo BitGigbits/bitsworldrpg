@@ -103,4 +103,42 @@ check('confirmado: aplica a ordem automática', await ev(`getTimelineData().orde
 await ev(`isGMMode = false; updateGMUI(); renderTimelineView()`); await sleep(150);
 check('jogador não vê o Auto-organizar', await ev(`!document.querySelector('[data-acao="tempo.organizar"]')`));
 
+// ---- Avisos do livro padrão chegam a quem já tem livro salvo
+const sync = await ev(`(() => {
+  const n = (id, title) => ({ id, title, text: '', date: '', pinned: false, color: 'gold' });
+  const out = {};
+  // 1ª vez (livro salvo antigo, sem base): os do padrão entram no topo; o escrito aqui fica
+  let b = { notices: [n('meu', 'Meu aviso')] };
+  let def = { notices: [n('p1', 'Padrão 1'), n('p2', 'Padrão 2')] };
+  out.r1 = syncNoticesFromDefault(b, def); out.l1 = b.notices.map(x => x.id).join();
+  // de novo, sem mudança: nada acontece
+  out.r2 = syncNoticesFromDefault(b, def);
+  // padrão edita p1 e tira p2; aqui ninguém mexeu → atualiza e tira
+  def = { notices: [{ ...n('p1', 'Padrão 1 (nova data)') }] };
+  out.r3 = syncNoticesFromDefault(b, def); out.l3 = b.notices.map(x => x.id + ':' + x.title).join();
+  // Mestre apagou p1 aqui e editou outro: padrão muda p1 → não volta
+  b.notices = b.notices.filter(x => x.id !== 'p1');
+  def = { notices: [n('p1', 'Padrão 1 (outra)'), n('p3', 'Padrão 3')] };
+  out.r4 = syncNoticesFromDefault(b, def); out.l4 = b.notices.map(x => x.id).join();
+  // editado aqui: padrão muda o mesmo aviso → fica a versão daqui
+  b.notices.find(x => x.id === 'p3').title = 'Meu p3';
+  def = { notices: [n('p1', 'Padrão 1 (outra)'), n('p3', 'Padrão 3 (mudou)')] };
+  syncNoticesFromDefault(b, def); out.l5 = b.notices.find(x => x.id === 'p3').title;
+  // mesmo id já no quadro (Mestre importou antes): não duplica
+  b = { notices: [n('p1', 'já tenho')] }; syncNoticesFromDefault(b, { notices: [n('p1', 'Padrão 1')] }); out.l6 = b.notices.length + ':' + b.notices[0].title;
+  return out;
+})()`);
+check('avisos do padrão: entram no topo e o aviso escrito aqui fica', sync.r1.novos === 2 && sync.l1 === 'p1,p2,meu', sync);
+check('avisos do padrão: sem mudança, nada acontece', sync.r2.novos === 0 && !sync.r2.mudou, sync.r2);
+check('avisos do padrão: mudou → atualiza; saiu do padrão → sai', sync.l3 === 'p1:Padrão 1 (nova data),meu:Meu aviso', sync.l3);
+check('avisos do padrão: apagado aqui não volta; novo entra', sync.l4 === 'p3,meu', sync.l4);
+check('avisos do padrão: editado aqui fica a versão daqui', sync.l5 === 'Meu p3', sync.l5);
+check('avisos do padrão: mesmo id já no quadro não duplica', sync.l6 === '1:já tenho', sync.l6);
+
+// ponta a ponta: livro salvo antigo sem avisos → recarrega → recebe os do livro padrão
+await ev(`(() => { const b = JSON.parse(localStorage.getItem(STORAGE_KEY)); b.notices = []; delete b.noticesBase; localStorage.setItem(STORAGE_KEY, JSON.stringify(b)); location.reload(); })()`).catch(() => {});
+await sleep(2500);
+const recarga = await ev(`({ ids: appData.notices.map(n => n.id), padrao: (getEmbeddedBookData().notices || []).map(n => n.id), salvo: (JSON.parse(localStorage.getItem(STORAGE_KEY)).notices || []).length, aviso: [...document.querySelectorAll('.aviso-rapido')].some(t => /aviso/.test(t.textContent)) })`);
+check('livro salvo antigo recebe os avisos do padrão ao abrir, com aviso na tela', recarga.padrao.length > 0 && recarga.ids.join() === recarga.padrao.join() && recarga.salvo === recarga.padrao.length && recarga.aviso, recarga);
+
 await app.finish();
