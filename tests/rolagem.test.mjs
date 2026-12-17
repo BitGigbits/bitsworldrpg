@@ -40,11 +40,34 @@ check('máximo e mínimo ganham destaque', grandes.every(d => d.extremo === 'max
 await ev(`BW.shell.ir('ficha')`); await sleep(300);
 const antes = await ev(`simState.history.length`);
 await ev(`document.querySelector('[data-acao="ficha.rolarAtributo"][data-arg="FOR"]').click()`); await sleep(120);
-const rolando = await ev(`({ view: currentView, hud: !document.getElementById('rolagem-hud').classList.contains('hidden'), dados: [...document.querySelectorAll('#rolagem-hud .rolagem__dados .dado')].map(d => d.dataset.lados), girando: document.querySelectorAll('#rolagem-hud .dado.is-rolando').length, escondido: document.querySelector('#rolagem-hud .rolagem__resultado').classList.contains('is-escondido') })`);
-check('teste de atributo rola na própria Ficha (não abre o Simulador)', rolando.view === 'SHEET' && rolando.hud && rolando.dados.join() === '6,6,6' && rolando.girando === 3 && rolando.escondido, rolando);
-await sleep(1300);
-const fim = await ev(`({ n: simState.history.length, total: document.querySelector('#rolagem-hud .rolagem__total strong').textContent, esperado: String(simState.history[0].totalTest), faces: [...document.querySelectorAll('#rolagem-hud .dado__num')].map(b => b.textContent).join(), dice: simState.history[0].dice.join(), aberto: !document.querySelector('#rolagem-hud .rolagem__resultado').classList.contains('is-escondido'), label: simState.history[0].label })`);
-check('dados param nos valores rolados e o total aparece', fim.n === antes + 1 && fim.aberto && fim.total === fim.esperado && fim.faces === fim.dice && fim.label === 'Teste de FOR', fim);
+const rolando = await ev(`(() => { const f = document.getElementById('rolagem-faixa'); return { view: currentView, faixa: !!f && !f.classList.contains('hidden'), dados: [...f.querySelectorAll('.dado')].map(d => d.dataset.lados), girando: f.querySelectorAll('.dado.is-rolando').length, hudFechado: !document.getElementById('rolagem-hud') || document.getElementById('rolagem-hud').classList.contains('hidden') }; })()`);
+check('2.5: o teste rola na Ficha numa faixa no meio da tela (os dados giram ali)', rolando.view === 'SHEET' && rolando.faixa && rolando.dados.join() === '6,6,6' && rolando.girando === 3 && rolando.hudFechado, rolando);
+await sleep(1600);
+const fim = await ev(`({ n: simState.history.length, total: document.querySelector('#rolagem-hud .rolagem__total strong').textContent, esperado: String(simState.history[0].totalTest), faces: [...document.querySelectorAll('#rolagem-hud .dado__num')].map(b => b.textContent).join(), dice: simState.history[0].dice.join(), aberto: !document.getElementById('rolagem-hud').classList.contains('hidden'), faixaSaiu: document.getElementById('rolagem-faixa').classList.contains('hidden'), label: simState.history[0].label })`);
+check('em ~1,5 s a faixa sai e o painel mostra dados parados e o total', fim.n === antes + 1 && fim.aberto && fim.faixaSaiu && fim.total === fim.esperado && fim.faces === fim.dice && fim.label === 'Teste de FOR', fim);
+
+// Faixa: crítico com destaque próprio; clique e Esc pulam; rever do histórico não toca a faixa
+const momento = await ev(`(async () => {
+  const w = ms => new Promise(r => setTimeout(r, ms));
+  const base = { label: 'Teste X', time: '12:00', mode: 'teste', dice: [6, 6, 6], totalTest: 22, testBreakdown: '18 + 4', isCritSuccess: true };
+  const f = () => document.getElementById('rolagem-faixa');
+  BW.ui.rolagem.mostrar(base); await w(1100);
+  const o = { tomCrit: f().dataset.tom, texto: f().querySelector('.faixa-rolagem__veredito').textContent.trim(), total: f().querySelector('.faixa-rolagem__total').textContent };
+  BW.ui.rolagem.mostrar({ ...base, isCritSuccess: false, isCritFail: true, dice: [1, 1, 1], totalTest: 7 }); await w(50);
+  o.tomFalha = f().dataset.tom;
+  f().click(); await w(30);
+  o.cliquePula = f().classList.contains('hidden') && !document.getElementById('rolagem-hud').classList.contains('hidden');
+  BW.ui.rolagem.mostrar(base); await w(50);
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await w(30);
+  o.escPula = f().classList.contains('hidden');
+  BW.ui.rolagem.fechar();
+  BW.ui.rolagem.mostrar(base, { momento: false }); await w(30);
+  o.rever = f().classList.contains('hidden') && !document.getElementById('rolagem-hud').classList.contains('hidden');
+  BW.ui.rolagem.mostrar(simState.history[0], { momento: false }); // o painel volta para a rolagem de verdade
+  return o;
+})()`);
+check('crítico e falha crítica têm destaque próprio na faixa', momento.tomCrit === 'critico' && /cr[ií]tico/i.test(momento.texto) && momento.total === '22' && momento.tomFalha === 'critico-falha', momento);
+check('clique na faixa e Esc pulam para o painel; rever do histórico abre direto', momento.cliquePula && momento.escPula && momento.rever, momento);
 
 // Veredito: total ≥ Dificuldade = Sucesso; o crítico manda (18 passa e 3 falha, com qualquer Dificuldade)
 const ver = await ev(`(() => {

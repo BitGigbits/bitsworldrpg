@@ -212,6 +212,6 @@
   A('jogo.iniciativa', () => tableRollInitiative());
   A('jogo.custo', () => applyCalculatedCostsToSheet());
   A('jogo.simulador', () => openDiceSimulatorView());
-  A('jogo.verRolagem', i => { const e = simState.history[Number(i)]; if (e) BW.ui.rolagem.mostrar(e); });
+  A('jogo.verRolagem', i => { const e = simState.history[Number(i)]; if (e) BW.ui.rolagem.mostrar(e, { momento: false }); });
   A('jogo.limparHistorico', () => { simState.history = []; saveSimState(); renderCharacterSheetView(); });
 })();
