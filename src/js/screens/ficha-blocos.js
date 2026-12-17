@@ -177,6 +177,7 @@
       ? s.advantages.map((v, i) => html`<div class="registro" data-cor="lavanda">
           <div class="registro__linha">
             ${campoItem('advantages', i, 'name', v.name, 'Nome da vantagem', 'registro__nome')}
+            ${lerNoCodex(v.name)}
             <select class="entrada entrada--mini" aria-label="Categoria" data-acao-mudar="ficha.item" data-arg="advantages|${i}|category">
               ${CATEGORIAS_VANTAGEM.map(c => html`<option value="${c}" ${v.category === c ? 'selected' : ''}>${c}</option>`)}
             </select>
@@ -194,6 +195,9 @@
     return html`<div id="sheet-sec-comp" class="ficha-colunas ficha-colunas--pericias">${competencias(s, catalog)}${maestrias(s, catalog)}${vantagens(s, catalog)}</div>`;
   };
 
+  // 📖 ao lado do nome: abre o verbete do Códex com esse nome (raça, classe, habilidade…)
+  const lerNoCodex = nome => { const a = BW.codex.achar(nome); return a ? html`<button type="button" class="btn btn--pequeno btn--fantasma btn--icone no-print" data-acao="codex.abrir" data-arg="${a.sec.id}|${a.item.id}" title="Ler no Códex: ${a.item.title}" aria-label="Ler ${a.item.title} no Códex">${BW.ui.icone('livro')}</button>` : ''; };
+
   // ------------------------------------------------------------------ Habilidades
   // Cartão de habilidade com ícone, nome, rank opcional e descrição
   // Ícone ocupa duas linhas à esquerda (nome em cima; ferramentas do ícone embaixo);
@@ -202,6 +206,7 @@
     ${iconeMoldura(h.icon, reserva)}
     <div class="registro__linha">
       ${campoItem(lista, i, 'name', h.name, dicaNome, 'registro__nome')}
+      ${lerNoCodex(h.name)}
       ${comRank ? seletorRank(lista, i, h.rank) : ''}
       ${mover(lista, i, total)}
       ${remover(lista, i)}
@@ -302,6 +307,7 @@
         <div class="registro__linha">
           <span class="registro__num">#${i + 1}</span>
           ${campoItem(lista, i, 'name', sl.name, magia ? 'Nome da magia criada' : 'Nome da técnica criada', 'registro__nome')}
+          ${lerNoCodex(sl.name)}
           ${seletorRank(lista, i, sl.rank, 'Rank ')}
           <button type="button" class="btn btn--pequeno btn--fantasma btn--icone no-print" data-acao="ficha.rolarSkill" data-arg="${tipoSim}|${i}" title="Rolar esta habilidade aqui (acerto, dano e custo)" aria-label="Rolar habilidade">${BW.ui.icone('dados')}</button>
           ${remover(lista, i, magia ? 'Remover magia' : 'Remover técnica')}

@@ -69,7 +69,8 @@
     </article>`;
   }
 
-  const grade = itens => html`<div class="verbetes">${itens}</div>`;
+  // lista: Compêndio e Grimório viram lista densa (uma linha por registro); o Livro de Regras fica em cartões
+  const grade = (itens, lista = false) => html`<div class="verbetes${lista ? ' verbetes--lista' : ''}">${itens}</div>`;
   const aviso = (icone, titulo, texto) => html`<div class="livro-aviso janela">
     <span class="livro-aviso__icone" aria-hidden="true">${icone}</span>
     <p class="livro-aviso__titulo">${titulo}</p>
@@ -125,6 +126,7 @@
     botaoNovo.classList.toggle('hidden', !isGMMode);
     botaoImportar.classList.toggle('hidden', !isGMMode);
 
+    const denso = BW.shell.layoutDoCapitulo(sec) !== 'livro';
     const categorias = [...new Set(sec.items.map(categoria))];
     abasCategorias(sec, categorias);
     const itens = currentSubcategory === 'ALL' ? sec.items : sec.items.filter(i => categoria(i) === currentSubcategory);
@@ -141,10 +143,10 @@
           const doGrupo = itens.filter(i => categoria(i) === c);
           return html`<section class="livro-grupo" aria-label="${c}">
             <h3 class="livro-grupo__titulo"><span aria-hidden="true">✦</span> ${c} <span class="janela__conta">${doGrupo.length}</span></h3>
-            ${grade(doGrupo.map(i => verbete(sec, i, false)))}
+            ${grade(doGrupo.map(i => verbete(sec, i, false)), denso)}
           </section>`;
         })}`
-      : grade(itens.map(i => verbete(sec, i, false))));
+      : grade(itens.map(i => verbete(sec, i, false)), denso));
   };
 
   // ------------------------------------------------------------------ leitura

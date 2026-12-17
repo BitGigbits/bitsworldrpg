@@ -96,7 +96,7 @@ Status possíveis: `a fazer`, `em andamento`, `feito`, `feito (com pendência)`.
 |---|---|---|
 | 2.1 | Uma ficha só, com "Jogar" e "Editar" (engole Simulador e Modo Mesa) | feito (com pendência) |
 | 2.2 | Navegação por intenção: Jogar / Personagem / Códex / Campanha | feito |
-| 2.3 | Códex: busca única (Ctrl+K), leitura em painel lateral, tudo com link | em andamento |
+| 2.3 | Códex: busca única (Ctrl+K), leitura em painel lateral, tudo com link | feito |
 | 2.4 | Identidade: uma moldura forte por tela, arte grande, tipografia com papéis | em andamento |
 | 2.5 | Rolagem como momento (faixa central de 1 s, depois o histórico) | a fazer |
 | 2.6 | Celular primeiro: faixa fixa de vitais, abas deslizantes, botão "Rolar" | a fazer |

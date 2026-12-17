@@ -46,6 +46,7 @@ const jsOrder = [
   'screens/ficha-impressa.js', // ficha A4 para imprimir / PDF
   'screens/ficha-jogar.js', // modo Jogar da Ficha (antigo Modo Mesa, #mesa)
   'screens/livro.js',   // Livro, Compêndio e Grimório: verbetes e janela de leitura
+  'screens/codex.js',   // Códex: busca única (Ctrl+K) e links para os verbetes
   'screens/editor.js',  // Editor do Mestre: mecânica, atributos, habilidades, sub-raças e efeitos
   'screens/wizard.js',  // Wizard de criação: os 6 passos
   'screens/gerador.js', // Gerador de personagem / NPC: opções

@@ -156,7 +156,7 @@
   // ---- Janela de atalhos ("?" no topo ou a tecla ?) ----
   // Fica aqui o que antes era o rodapé fixo: teclas, estado do Modo Mestre e versão.
   const ATALHOS = [
-    ['Em qualquer tela', [[['1', '…', '4'], 'Jogar, Personagem, Códex, Campanha'], [['/'], 'Buscar no livro'], [['Ctrl', 'Z'], 'Desfazer (Ficha)'], [['Ctrl', 'Y'], 'Refazer (Ficha)'], [['Esc'], 'Fechar janela, gaveta ou ajuste'], [['?'], 'Abrir esta janela']]],
+    ['Em qualquer tela', [[['1', '…', '4'], 'Jogar, Personagem, Códex, Campanha'], [['Ctrl', 'K'], 'Buscar no Códex (regras, efeitos, ficha, telas)'], [['/'], 'Filtrar o capítulo aberto'], [['Ctrl', 'Z'], 'Desfazer (Ficha)'], [['Ctrl', 'Y'], 'Refazer (Ficha)'], [['Esc'], 'Fechar janela, gaveta ou ajuste'], [['?'], 'Abrir esta janela']]],
     ['Ficha', [[['Q'], 'Aba anterior'], [['E'], 'Próxima aba']]]
   ];
   S.atalhos = () => {

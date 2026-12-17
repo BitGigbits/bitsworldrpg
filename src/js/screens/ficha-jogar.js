@@ -80,7 +80,7 @@
       <div class="carta__topo">
         <span class="carta__icone">${src.obj.icon ? cru(renderIconHTML(src.obj.icon, '⚔️', 24)) : BW.ui.rotulo(modo.icon || '🎲')}</span>
         <div class="carta__texto">
-          <b class="carta__nome">${src.obj.name}</b>
+          <b class="carta__nome">${BW.codex.link(src.obj.name)}</b>
           ${det ? html`<small class="carta__info">${det}</small>` : ''}
         </div>
       </div>

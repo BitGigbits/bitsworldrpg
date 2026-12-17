@@ -633,6 +633,57 @@ kbd {
 .btn--pequeno { min-height: 32px; padding: var(--e-1) var(--e-3); font-size: var(--t-xs); }
 .btn--bloco { display: flex; width: 100%; }
 
+/* === styles/components/codex.css === */
+/* =========================================================================
+   CÓDEX (screens/codex.js)
+   .codex-link            nome que abre o verbete (Jogar: nome da carta)
+   .codex-busca           janela da busca única (Ctrl+K)
+     __campo __lista __dica
+   .codex-achado(.is-atual)  um resultado: __icone __textos __tipo
+   ========================================================================= */
+.codex-link {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dashed var(--roxo-linha);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.codex-link:hover { color: var(--ouro-300); border-bottom-color: var(--ouro-400); }
+.codex-link:focus-visible { outline: none; box-shadow: var(--foco); border-radius: 2px; }
+
+.modal__caixa.codex-busca { width: min(100%, 640px); align-self: start; margin-top: 10vh; }
+.codex-busca__campo { padding: var(--e-3) var(--e-4) 0; }
+.codex-busca__campo .entrada { width: 100%; min-height: 44px; font-size: var(--t-md); }
+.codex-busca__dica { margin: 0; color: var(--tinta-2); font-size: var(--t-sm); }
+.codex-busca__lista { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.codex-achado {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e-2);
+  width: 100%;
+  padding: var(--e-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--tinta);
+  text-align: left;
+  cursor: pointer;
+}
+.codex-achado:hover, .codex-achado.is-atual { border-color: var(--roxo-linha); background: var(--roxo-800); }
+.codex-achado.is-atual { border-color: var(--ouro-400); }
+.codex-achado__icone { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--roxo-950); color: var(--lavanda); }
+.codex-achado__textos { display: grid; gap: 2px; min-width: 0; }
+.codex-achado__textos b { font: 700 var(--t-sm)/1.2 var(--f-hud); overflow-wrap: anywhere; }
+.codex-achado__textos small { font: 600 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.codex-achado__tipo { font: 700 var(--t-xs)/1 var(--f-hud); color: var(--tinta-3); text-transform: uppercase; letter-spacing: .04em; }
+.codex-achado[data-tipo="efeito"] .codex-achado__icone { color: var(--heroi); }
+.codex-achado[data-tipo="ficha"] .codex-achado__icone { color: var(--ouro-300); }
+.codex-achado[data-tipo="tela"] .codex-achado__icone { color: var(--bonus); }
+
 /* === styles/components/crystal.css === */
 /* =========================================================================
    PADRÃO: CRISTAL (losango)
@@ -1259,6 +1310,30 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 .modal__caixa--perigo .modal__topo { border-bottom-color: var(--perigo-escuro); }
 .modal__caixa--perigo .modal__titulo { color: #ffc2c8; }
 .modal__texto strong { color: var(--ouro-300); }
+
+/* ---- Leitura do Códex em painel lateral (UI/UX 2.3) ----
+   #detail-modal fica à direita, sem escurecer nem travar a tela: a ficha continua
+   visível e usável ao lado. Fecha pelo ✕ ou Esc; outro link troca o verbete. */
+#detail-modal {
+  place-items: stretch end;
+  padding: 0;
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+#detail-modal > .modal__caixa {
+  pointer-events: auto;
+  width: min(100%, 620px);
+  height: 100vh;
+  max-height: none;
+  border-width: 0 0 0 2px;
+  border-radius: 0;
+  box-shadow: -12px 0 32px rgba(0, 0, 0, .55);
+  animation: leitura-entra .18s ease-out;
+}
+@keyframes leitura-entra { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #detail-modal > .modal__caixa { animation: none; } }
+@media (max-width: 760px) { #detail-modal > .modal__caixa { width: 100%; border-left-width: 0; } }
 
 /* === styles/components/panel.css === */
 /* =========================================================================
@@ -3664,7 +3739,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
 /* === styles/screens/livro.css === */
 /* =========================================================================
    TELA: LIVRO, COMPÊNDIO E GRIMÓRIO (screens/livro.js)
-   .verbetes                 grade de cartões
+   .verbetes                 grade de cartões · --lista: lista densa (Compêndio e Grimório)
    .verbete                  cartão de um registro
      __abrir                 área clicável (abre a leitura)
      __topo __icone __titulo  faixa de título
@@ -3862,6 +3937,25 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
 
 @media (max-width: 760px) {
   .ficha-tecnica__linha { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
+/* ---- Lista densa (Compêndio e Grimório): uma linha por registro ---- */
+.verbetes--lista { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.verbetes--lista > .verbete { max-width: none; flex-direction: row; align-items: stretch; }
+.verbetes--lista .verbete__abrir { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); align-items: center; flex: 1; min-width: 0; }
+.verbetes--lista .verbete__topo { border-bottom: 0; padding-block: var(--e-2); }
+.verbetes--lista .verbete__titulo { overflow-wrap: normal; }
+.verbetes--lista .verbete__imagem { display: none; }
+.verbetes--lista .verbete__texto { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--e-2); padding: var(--e-2) var(--e-3); }
+.verbetes--lista .verbete__sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+.verbetes--lista .verbete__resumo { -webkit-line-clamp: 1; }
+.verbetes--lista .verbete__rodape { flex-wrap: nowrap; border-top: 0; border-left: 1px solid var(--roxo-linha); }
+@media (max-width: 760px) {
+  .verbetes--lista > .verbete { flex-direction: column; }
+  .verbetes--lista .verbete__abrir { grid-template-columns: minmax(0, 1fr); }
+  .verbetes--lista .verbete__texto { grid-template-columns: minmax(0, 1fr); padding-top: 0; }
+  .verbetes--lista .verbete__sub { max-width: none; }
+  .verbetes--lista .verbete__rodape { border-left: 0; border-top: 1px solid var(--roxo-linha); }
 }
 
 /* === styles/screens/menu.css === */
@@ -4535,6 +4629,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
             <button id="add-item-btn" type="button" data-acao="livro.novoRegistro" class="btn btn--primario hidden">＋ Novo registro</button>
           </div>
           <nav id="casca-subnav" class="subnav" aria-label="Telas deste medalhão" hidden></nav>
+          <button id="codex-btn" type="button" class="btn btn--icone btn--fantasma topo__ajuda" data-acao="codex.buscar" aria-label="Buscar no Códex (Ctrl+K)" title="Buscar no Códex: regras, habilidades, efeitos, ficha e telas ( Ctrl+K )"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
           <button id="atalhos-btn" type="button" class="btn btn--icone btn--fantasma topo__ajuda" data-acao="casca.atalhos" aria-label="Atalhos do teclado e Modo Mestre" title="Atalhos do teclado ( ? )"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.5"/></svg></button>
         </div>
         <div id="subcategory-tabs" class="abas hidden"></div>
@@ -10235,8 +10330,10 @@ window.BW = {
       const g = grupo(def);
       const dica = `${def.name}${def.mech?.hint ? ' — ' + def.mech.hint : ''}${a.note ? ' • ' + a.note : ''}${a.source ? ' • fonte: ' + a.source : ''}`;
       const dentro = html`<span class="efeito-chip__icone">${cru(renderIconHTML(def.icon, '✨', 16))}</span><span class="efeito-chip__nome">${effectLabel(a, def)}</span><b class="efeito-chip__rodadas">${effectRoundsText(a)}</b>`;
-      return editavel
-        ? html`<button type="button" class="efeito-chip" style="--fx:${g.color}" data-acao="efeitos.abrir" data-arg="${a.uid}" title="${dica}">${dentro}</button>`
+      if (editavel) return html`<button type="button" class="efeito-chip" style="--fx:${g.color}" data-acao="efeitos.abrir" data-arg="${a.uid}" title="${dica}">${dentro}</button>`;
+      // Só leitura: o selo leva ao verbete do efeito no Códex (painel lateral)
+      return def.itemId
+        ? html`<button type="button" class="efeito-chip" style="--fx:${g.color}" data-acao="codex.abrir" data-arg="${def.sectionId}|${def.itemId}" title="${dica} • ler no Códex">${dentro}</button>`
         : html`<span class="efeito-chip" style="--fx:${g.color}" title="${dica}">${dentro}</span>`;
     })}`;
   };
@@ -10589,7 +10686,7 @@ window.BW = {
   // ---- Janela de atalhos ("?" no topo ou a tecla ?) ----
   // Fica aqui o que antes era o rodapé fixo: teclas, estado do Modo Mestre e versão.
   const ATALHOS = [
-    ['Em qualquer tela', [[['1', '…', '4'], 'Jogar, Personagem, Códex, Campanha'], [['/'], 'Buscar no livro'], [['Ctrl', 'Z'], 'Desfazer (Ficha)'], [['Ctrl', 'Y'], 'Refazer (Ficha)'], [['Esc'], 'Fechar janela, gaveta ou ajuste'], [['?'], 'Abrir esta janela']]],
+    ['Em qualquer tela', [[['1', '…', '4'], 'Jogar, Personagem, Códex, Campanha'], [['Ctrl', 'K'], 'Buscar no Códex (regras, efeitos, ficha, telas)'], [['/'], 'Filtrar o capítulo aberto'], [['Ctrl', 'Z'], 'Desfazer (Ficha)'], [['Ctrl', 'Y'], 'Refazer (Ficha)'], [['Esc'], 'Fechar janela, gaveta ou ajuste'], [['?'], 'Abrir esta janela']]],
     ['Ficha', [[['Q'], 'Aba anterior'], [['E'], 'Próxima aba']]]
   ];
   S.atalhos = () => {
@@ -11770,6 +11867,7 @@ window.BW = {
       ? s.advantages.map((v, i) => html`<div class="registro" data-cor="lavanda">
           <div class="registro__linha">
             ${campoItem('advantages', i, 'name', v.name, 'Nome da vantagem', 'registro__nome')}
+            ${lerNoCodex(v.name)}
             <select class="entrada entrada--mini" aria-label="Categoria" data-acao-mudar="ficha.item" data-arg="advantages|${i}|category">
               ${CATEGORIAS_VANTAGEM.map(c => html`<option value="${c}" ${v.category === c ? 'selected' : ''}>${c}</option>`)}
             </select>
@@ -11787,6 +11885,9 @@ window.BW = {
     return html`<div id="sheet-sec-comp" class="ficha-colunas ficha-colunas--pericias">${competencias(s, catalog)}${maestrias(s, catalog)}${vantagens(s, catalog)}</div>`;
   };
 
+  // 📖 ao lado do nome: abre o verbete do Códex com esse nome (raça, classe, habilidade…)
+  const lerNoCodex = nome => { const a = BW.codex.achar(nome); return a ? html`<button type="button" class="btn btn--pequeno btn--fantasma btn--icone no-print" data-acao="codex.abrir" data-arg="${a.sec.id}|${a.item.id}" title="Ler no Códex: ${a.item.title}" aria-label="Ler ${a.item.title} no Códex">${BW.ui.icone('livro')}</button>` : ''; };
+
   // ------------------------------------------------------------------ Habilidades
   // Cartão de habilidade com ícone, nome, rank opcional e descrição
   // Ícone ocupa duas linhas à esquerda (nome em cima; ferramentas do ícone embaixo);
@@ -11795,6 +11896,7 @@ window.BW = {
     ${iconeMoldura(h.icon, reserva)}
     <div class="registro__linha">
       ${campoItem(lista, i, 'name', h.name, dicaNome, 'registro__nome')}
+      ${lerNoCodex(h.name)}
       ${comRank ? seletorRank(lista, i, h.rank) : ''}
       ${mover(lista, i, total)}
       ${remover(lista, i)}
@@ -11895,6 +11997,7 @@ window.BW = {
         <div class="registro__linha">
           <span class="registro__num">#${i + 1}</span>
           ${campoItem(lista, i, 'name', sl.name, magia ? 'Nome da magia criada' : 'Nome da técnica criada', 'registro__nome')}
+          ${lerNoCodex(sl.name)}
           ${seletorRank(lista, i, sl.rank, 'Rank ')}
           <button type="button" class="btn btn--pequeno btn--fantasma btn--icone no-print" data-acao="ficha.rolarSkill" data-arg="${tipoSim}|${i}" title="Rolar esta habilidade aqui (acerto, dano e custo)" aria-label="Rolar habilidade">${BW.ui.icone('dados')}</button>
           ${remover(lista, i, magia ? 'Remover magia' : 'Remover técnica')}
@@ -12826,7 +12929,7 @@ h2 span { color: var(--ouro); }
       <div class="carta__topo">
         <span class="carta__icone">${src.obj.icon ? cru(renderIconHTML(src.obj.icon, '⚔️', 24)) : BW.ui.rotulo(modo.icon || '🎲')}</span>
         <div class="carta__texto">
-          <b class="carta__nome">${src.obj.name}</b>
+          <b class="carta__nome">${BW.codex.link(src.obj.name)}</b>
           ${det ? html`<small class="carta__info">${det}</small>` : ''}
         </div>
       </div>
@@ -13024,7 +13127,8 @@ h2 span { color: var(--ouro); }
     </article>`;
   }
 
-  const grade = itens => html`<div class="verbetes">${itens}</div>`;
+  // lista: Compêndio e Grimório viram lista densa (uma linha por registro); o Livro de Regras fica em cartões
+  const grade = (itens, lista = false) => html`<div class="verbetes${lista ? ' verbetes--lista' : ''}">${itens}</div>`;
   const aviso = (icone, titulo, texto) => html`<div class="livro-aviso janela">
     <span class="livro-aviso__icone" aria-hidden="true">${icone}</span>
     <p class="livro-aviso__titulo">${titulo}</p>
@@ -13080,6 +13184,7 @@ h2 span { color: var(--ouro); }
     botaoNovo.classList.toggle('hidden', !isGMMode);
     botaoImportar.classList.toggle('hidden', !isGMMode);
 
+    const denso = BW.shell.layoutDoCapitulo(sec) !== 'livro';
     const categorias = [...new Set(sec.items.map(categoria))];
     abasCategorias(sec, categorias);
     const itens = currentSubcategory === 'ALL' ? sec.items : sec.items.filter(i => categoria(i) === currentSubcategory);
@@ -13096,10 +13201,10 @@ h2 span { color: var(--ouro); }
           const doGrupo = itens.filter(i => categoria(i) === c);
           return html`<section class="livro-grupo" aria-label="${c}">
             <h3 class="livro-grupo__titulo"><span aria-hidden="true">✦</span> ${c} <span class="janela__conta">${doGrupo.length}</span></h3>
-            ${grade(doGrupo.map(i => verbete(sec, i, false)))}
+            ${grade(doGrupo.map(i => verbete(sec, i, false)), denso)}
           </section>`;
         })}`
-      : grade(itens.map(i => verbete(sec, i, false))));
+      : grade(itens.map(i => verbete(sec, i, false)), denso));
   };
 
   // ------------------------------------------------------------------ leitura
@@ -13291,6 +13396,171 @@ h2 span { color: var(--ouro); }
   // Fundo escuro fecha a janela de leitura (só o fundo, não a caixa)
   const leitura = $('detail-modal');
   if (leitura) leitura.addEventListener('mousedown', ev => { if (ev.target === leitura) closeDetailModal(); });
+})();
+
+</script>
+
+<script>
+// === screens/codex.js ===
+// =========================================================================
+// CÓDEX (UI/UX 2.3): busca única, links para os verbetes e leitura lateral.
+//
+//   BW.codex.achar(nome)        { sec, item } do verbete com esse título (ou que
+//                               traz uma habilidade com esse nome), ou null
+//   BW.codex.link(nome, rotulo) botão que abre o verbete; sem verbete, só o texto
+//   BW.codex.buscar(q)          resultados da busca única (telas, livro, efeitos, ficha)
+//   BW.codex.abrirBusca()       janela da busca (Ctrl+K ou o botão do topo)
+//
+// A leitura continua sendo BW.telas.livro.abrir (janela #detail-modal), agora
+// num painel lateral que deixa a ficha visível e usável (components/modal.css).
+// Capítulos trancados só aparecem no Modo Mestre.
+// =========================================================================
+(() => {
+  const { html } = BW.ui;
+  const X = BW.codex = {};
+  const ID_BUSCA = 'bw-codex-busca';
+
+  const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  // "Kan |F|", "Fenda de Magma (Rank D)" → "kan", "fenda de magma"
+  const nucleo = s => norm(String(s || '').replace(/\|[^|]*\|/g, '').replace(/\([^)]*\)/g, ''));
+
+  // Índice título → verbete (refeito quando o livro ou o Modo Mestre mudam)
+  let cache = { chave: '', mapa: null };
+  function indice() {
+    const total = (appData.sections || []).reduce((n, s) => n + (s.items || []).length, 0);
+    const chave = `${(appData.sections || []).length}:${total}:${isGMMode ? 1 : 0}`;
+    if (cache.chave === chave && cache.mapa) return cache.mapa;
+    const mapa = new Map();
+    const por = (nome, sec, item) => { const k = nucleo(nome); if (k && !mapa.has(k)) mapa.set(k, { sec, item }); };
+    (appData.sections || []).forEach(sec => {
+      if (sec.restricted && !isGMMode) return;
+      (sec.items || []).forEach(item => por(item.title, sec, item));
+    });
+    // nomes de habilidades levam ao verbete que as traz (raça, classe, fonte…)
+    (appData.sections || []).forEach(sec => {
+      if (sec.restricted && !isGMMode) return;
+      (sec.items || []).forEach(item => (item.skills || []).forEach(sk => por(sk.name, sec, item)));
+    });
+    cache = { chave, mapa };
+    return mapa;
+  }
+  X.achar = nome => indice().get(nucleo(nome)) || null;
+
+  X.link = (nome, rotulo = nome) => {
+    const a = X.achar(nome);
+    return a
+      ? html`<button type="button" class="codex-link" data-acao="codex.abrir" data-arg="${a.sec.id}|${a.item.id}" title="Ler no Códex: ${a.item.title}">${rotulo}</button>`
+      : html`${rotulo}`;
+  };
+
+  // ---- Busca única ----
+  const TELAS = [
+    ['jogar', 'Jogar', 'dados', 'Ficha em modo de jogo'], ['ficha', 'Personagem · Ficha', 'ficha', 'Editar a ficha'],
+    ['treino', 'Personagem · Treino', 'treino', 'Centro de Treinamento'], ['menu', 'Campanha · Quadro de Avisos', 'alfinete', 'Avisos do Mestre'],
+    ['tempo', 'Campanha · Linha do Tempo', 'tempo', 'Campanhas em ordem'], ['simulador', 'Ajustes avançados (Simulador)', 'engrenagem', 'Afinidade do alvo, multiplicadores, Combo Link']
+  ];
+  const ABA_DA_FICHA = { techniques: 'habilidades', spells: 'habilidades', classSkills: 'habilidades', raceSkills: 'habilidades', sourceSkills: 'habilidades', advantages: 'pericias', competencies: 'pericias', masteries: 'pericias', itens: 'inventario' };
+
+  X.buscar = q => {
+    const t = norm(q);
+    if (t.length < 2) return [];
+    const out = [];
+    TELAS.forEach(([rota, nome, icone, sub]) => { if (norm(nome).includes(t)) out.push({ tipo: 'tela', nota: 0, nome, sub, icone, arg: rota }); });
+    (appData.sections || []).forEach(sec => {
+      if (sec.restricted && !isGMMode) return;
+      if (norm(sec.title).includes(t)) out.push({ tipo: 'capitulo', nota: 1, nome: sec.title, sub: 'Capítulo do Códex', icone: 'livro', arg: sec.id });
+      (sec.items || []).forEach(item => {
+        const titulo = norm(item.title);
+        const hab = (item.skills || []).find(sk => norm(sk.name).includes(t));
+        const efeito = /^efeitos?\b/i.test(String(item.category || ''));
+        const texto = norm(`${item.category} ${item.badge} ${item.subtitle} ${item.summary}`);
+        if (titulo.includes(t) || hab || texto.includes(t)) {
+          out.push({
+            tipo: efeito ? 'efeito' : 'verbete', nota: titulo.startsWith(t) ? 0.2 : titulo.includes(t) ? 0.5 : hab ? 1.2 : 2,
+            nome: item.title, sub: hab && !titulo.includes(t) ? `Habilidade: ${hab.name} · ${sec.title}` : `${efeito ? 'Efeito' : sec.title}${item.category ? ' · ' + item.category : ''}`,
+            icone: efeito ? 'brilho' : 'pergaminho', arg: `${sec.id}|${item.id}`
+          });
+        }
+      });
+    });
+    const s = playerSheet;
+    const naFicha = (lista, rotulo, campo) => (s[lista] || []).forEach(x => {
+      if (norm(x.name).includes(t)) out.push({ tipo: 'ficha', nota: 0.8, nome: x.name, sub: `Na sua ficha · ${rotulo}`, icone: 'ficha', arg: campo });
+    });
+    [['techniques', 'Técnica'], ['spells', 'Magia'], ['classSkills', 'Hab. de Classe'], ['raceSkills', 'Hab. de Raça'], ['sourceSkills', 'Fonte'], ['advantages', 'Vantagem'], ['competencies', 'Competência'], ['masteries', 'Maestria']]
+      .forEach(([k, r]) => naFicha(k, r, ABA_DA_FICHA[k]));
+    const inv = s.inventoryData || {};
+    [...(inv.weightedItems || []), ...(inv.freeItems || [])].forEach(x => { if (norm(x.name).includes(t)) out.push({ tipo: 'ficha', nota: 0.8, nome: x.name, sub: 'Na sua ficha · Item', icone: 'mochila', arg: 'inventario' }); });
+    return out.sort((a, b) => a.nota - b.nota || a.nome.localeCompare(b.nome)).slice(0, 40);
+  };
+
+  const ACAO_DO_TIPO = { tela: 'codex.tela', capitulo: 'codex.capitulo', verbete: 'codex.abrir', efeito: 'codex.abrir', ficha: 'codex.ficha' };
+  const ROTULO_DO_TIPO = { tela: 'Tela', capitulo: 'Capítulo', verbete: 'Códex', efeito: 'Efeito', ficha: 'Ficha' };
+  let termo = '';
+
+  function resultadosHTML() {
+    const r = X.buscar(termo);
+    if (norm(termo).length < 2) return html`<p class="codex-busca__dica">Digite 2 letras ou mais: regras, raças, classes, habilidades, efeitos, itens, a sua ficha e as telas.</p>`;
+    if (!r.length) return html`<p class="codex-busca__dica">Nada encontrado para "${termo}".</p>`;
+    return html`<ul class="codex-busca__lista" role="listbox" aria-label="Resultados">${r.map((x, i) => html`<li role="option" aria-selected="${String(i === 0)}">
+      <button type="button" class="codex-achado ${i === 0 ? 'is-atual' : ''}" data-acao="${ACAO_DO_TIPO[x.tipo]}" data-arg="${x.arg}" data-tipo="${x.tipo}">
+        <span class="codex-achado__icone">${BW.ui.icone(x.icone)}</span>
+        <span class="codex-achado__textos"><b>${x.nome}</b><small>${x.sub}</small></span>
+        <span class="codex-achado__tipo">${ROTULO_DO_TIPO[x.tipo]}</span>
+      </button></li>`)}</ul>`;
+  }
+
+  X.abrirBusca = () => {
+    BW.ui.janela.abrir(ID_BUSCA, {
+      titulo: 'Buscar no Códex', icone: '🔍', classe: 'codex-busca',
+      faixa: html`<div class="codex-busca__campo"><input id="codex-busca-campo" type="search" class="entrada" autocomplete="off" value="${termo}"
+        placeholder="Regra, raça, habilidade, efeito, item da ficha, tela…" aria-label="Buscar no Códex" data-acao-digitar="codex.digitar"></div>`,
+      corpo: html`<div id="codex-busca-resultados">${resultadosHTML()}</div>`
+    });
+    const c = document.getElementById('codex-busca-campo');
+    if (c) { c.focus(); c.select(); }
+  };
+  const fecharBusca = () => BW.ui.janela.fechar(ID_BUSCA);
+
+  // ------------------------------------------------------------------ ações
+  const A = BW.ui.acao;
+  A('codex.buscar', () => X.abrirBusca());
+  A('codex.digitar', (_, el) => {
+    termo = el.value;
+    const box = document.getElementById('codex-busca-resultados');
+    if (box) box.innerHTML = String(resultadosHTML());
+  });
+  A('codex.abrir', arg => {
+    const i = String(arg).indexOf('|');
+    fecharBusca();
+    BW.telas.livro.abrir(arg.slice(0, i), arg.slice(i + 1));
+  });
+  A('codex.capitulo', id => { fecharBusca(); BW.shell.fecharGaveta(); selectSection(id); });
+  A('codex.tela', rota => { fecharBusca(); BW.shell.ir(rota); });
+  A('codex.ficha', aba => {
+    fecharBusca();
+    BW.shell.ir('ficha');
+    if (aba && BW.telas.ficha.aba) BW.telas.ficha.aba(aba, true);
+  });
+
+  // Ctrl+K (ou ⌘K) abre a busca em qualquer tela; ↑ ↓ escolhem; Enter abre
+  document.addEventListener('keydown', ev => {
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && ev.key.toLowerCase() === 'k') {
+      ev.preventDefault();
+      if (BW.ui.janela.aberta(ID_BUSCA)) document.getElementById('codex-busca-campo')?.focus();
+      else X.abrirBusca();
+      return;
+    }
+    if (!BW.ui.janela.aberta(ID_BUSCA) || !['ArrowDown', 'ArrowUp', 'Enter'].includes(ev.key)) return;
+    const itens = [...document.querySelectorAll(`#${ID_BUSCA} .codex-achado`)];
+    if (!itens.length) return;
+    let i = itens.findIndex(b => b.classList.contains('is-atual'));
+    if (ev.key === 'Enter') { ev.preventDefault(); (itens[i] || itens[0]).click(); return; }
+    ev.preventDefault();
+    i = (i + (ev.key === 'ArrowDown' ? 1 : -1) + itens.length) % itens.length;
+    itens.forEach((b, k) => { b.classList.toggle('is-atual', k === i); b.parentElement.setAttribute('aria-selected', String(k === i)); });
+    itens[i].scrollIntoView({ block: 'nearest' });
+  });
 })();
 
 </script>

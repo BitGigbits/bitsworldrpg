@@ -22,8 +22,10 @@
       const g = grupo(def);
       const dica = `${def.name}${def.mech?.hint ? ' — ' + def.mech.hint : ''}${a.note ? ' • ' + a.note : ''}${a.source ? ' • fonte: ' + a.source : ''}`;
       const dentro = html`<span class="efeito-chip__icone">${cru(renderIconHTML(def.icon, '✨', 16))}</span><span class="efeito-chip__nome">${effectLabel(a, def)}</span><b class="efeito-chip__rodadas">${effectRoundsText(a)}</b>`;
-      return editavel
-        ? html`<button type="button" class="efeito-chip" style="--fx:${g.color}" data-acao="efeitos.abrir" data-arg="${a.uid}" title="${dica}">${dentro}</button>`
+      if (editavel) return html`<button type="button" class="efeito-chip" style="--fx:${g.color}" data-acao="efeitos.abrir" data-arg="${a.uid}" title="${dica}">${dentro}</button>`;
+      // Só leitura: o selo leva ao verbete do efeito no Códex (painel lateral)
+      return def.itemId
+        ? html`<button type="button" class="efeito-chip" style="--fx:${g.color}" data-acao="codex.abrir" data-arg="${def.sectionId}|${def.itemId}" title="${dica} • ler no Códex">${dentro}</button>`
         : html`<span class="efeito-chip" style="--fx:${g.color}" title="${dica}">${dentro}</span>`;
     })}`;
   };

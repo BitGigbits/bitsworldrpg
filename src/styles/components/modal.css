@@ -97,3 +97,27 @@
 .modal__caixa--perigo .modal__topo { border-bottom-color: var(--perigo-escuro); }
 .modal__caixa--perigo .modal__titulo { color: #ffc2c8; }
 .modal__texto strong { color: var(--ouro-300); }
+
+/* ---- Leitura do Códex em painel lateral (UI/UX 2.3) ----
+   #detail-modal fica à direita, sem escurecer nem travar a tela: a ficha continua
+   visível e usável ao lado. Fecha pelo ✕ ou Esc; outro link troca o verbete. */
+#detail-modal {
+  place-items: stretch end;
+  padding: 0;
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+#detail-modal > .modal__caixa {
+  pointer-events: auto;
+  width: min(100%, 620px);
+  height: 100vh;
+  max-height: none;
+  border-width: 0 0 0 2px;
+  border-radius: 0;
+  box-shadow: -12px 0 32px rgba(0, 0, 0, .55);
+  animation: leitura-entra .18s ease-out;
+}
+@keyframes leitura-entra { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #detail-modal > .modal__caixa { animation: none; } }
+@media (max-width: 760px) { #detail-modal > .modal__caixa { width: 100%; border-left-width: 0; } }

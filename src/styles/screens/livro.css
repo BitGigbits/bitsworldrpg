@@ -1,6 +1,6 @@
 /* =========================================================================
    TELA: LIVRO, COMPÊNDIO E GRIMÓRIO (screens/livro.js)
-   .verbetes                 grade de cartões
+   .verbetes                 grade de cartões · --lista: lista densa (Compêndio e Grimório)
    .verbete                  cartão de um registro
      __abrir                 área clicável (abre a leitura)
      __topo __icone __titulo  faixa de título
@@ -198,4 +198,23 @@
 
 @media (max-width: 760px) {
   .ficha-tecnica__linha { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
+/* ---- Lista densa (Compêndio e Grimório): uma linha por registro ---- */
+.verbetes--lista { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.verbetes--lista > .verbete { max-width: none; flex-direction: row; align-items: stretch; }
+.verbetes--lista .verbete__abrir { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); align-items: center; flex: 1; min-width: 0; }
+.verbetes--lista .verbete__topo { border-bottom: 0; padding-block: var(--e-2); }
+.verbetes--lista .verbete__titulo { overflow-wrap: normal; }
+.verbetes--lista .verbete__imagem { display: none; }
+.verbetes--lista .verbete__texto { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--e-2); padding: var(--e-2) var(--e-3); }
+.verbetes--lista .verbete__sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+.verbetes--lista .verbete__resumo { -webkit-line-clamp: 1; }
+.verbetes--lista .verbete__rodape { flex-wrap: nowrap; border-top: 0; border-left: 1px solid var(--roxo-linha); }
+@media (max-width: 760px) {
+  .verbetes--lista > .verbete { flex-direction: column; }
+  .verbetes--lista .verbete__abrir { grid-template-columns: minmax(0, 1fr); }
+  .verbetes--lista .verbete__texto { grid-template-columns: minmax(0, 1fr); padding-top: 0; }
+  .verbetes--lista .verbete__sub { max-width: none; }
+  .verbetes--lista .verbete__rodape { border-left: 0; border-top: 1px solid var(--roxo-linha); }
 }
