@@ -1,5 +1,6 @@
 // =========================================================================
-// SISTEMA DE TREINAMENTO, ENERGIA, HUMOR, PREVISÃO & LESÕES
+// SISTEMA DE TREINAMENTO, ENERGIA, HUMOR, PREVISÃO & LESÕES (regras e estado)
+// O desenho da tela é de screens/treino.js.
 // =========================================================================
 const TRAINING_CATEGORIES = {
   arma: {
@@ -10,8 +11,7 @@ const TRAINING_CATEGORIES = {
     numDice: 1,
     sides: 8,
     addMod: true,
-    intellectual: false,
-    badgeCls: 'bg-amber-950 border-amber-500 text-amber-200'
+    intellectual: false
   },
   livro: {
     id: 'livro',
@@ -22,8 +22,7 @@ const TRAINING_CATEGORIES = {
     sides: 4,
     addMod: true,
     forceAttr: 'INT',
-    intellectual: true,
-    badgeCls: 'bg-cyan-950 border-cyan-500 text-cyan-200'
+    intellectual: true
   },
   atributo: {
     id: 'atributo',
@@ -33,8 +32,7 @@ const TRAINING_CATEGORIES = {
     numDice: 3,
     sides: 6,
     addMod: false,
-    intellectual: false,
-    badgeCls: 'bg-rose-950 border-rose-500 text-rose-200'
+    intellectual: false
   },
   skill: {
     id: 'skill',
@@ -44,8 +42,7 @@ const TRAINING_CATEGORIES = {
     numDice: 1,
     sides: 4,
     addMod: true,
-    intellectual: false,
-    badgeCls: 'bg-purple-950 border-purple-500 text-purple-200'
+    intellectual: false
   },
   competencia: {
     id: 'competencia',
@@ -55,8 +52,7 @@ const TRAINING_CATEGORIES = {
     numDice: 1,
     sides: 4,
     addMod: true,
-    intellectual: false,
-    badgeCls: 'bg-emerald-950 border-emerald-500 text-emerald-200'
+    intellectual: false
   },
   vantagem: {
     id: 'vantagem',
@@ -66,8 +62,7 @@ const TRAINING_CATEGORIES = {
     numDice: 1,
     sides: 8,
     addMod: true,
-    intellectual: false,
-    badgeCls: 'bg-indigo-950 border-indigo-500 text-indigo-200'
+    intellectual: false
   }
 };
 
@@ -970,468 +965,9 @@ function toggleTrainingAid(id, on) {
   renderTrainingView();
 }
 
-// Campos específicos de cada tipo de treino + a linha da regra aplicada
-function renderTrainingItemFields(it) {
-  const src = it.source;
-  const i = it.index;
-  const upd = (prop, expr) => `updateTrainingItemField('${src}', ${i}, '${prop}', ${expr})`;
-  const attrOpts = (sel) => ['FOR','VIT','AGI','DES','INT','MEN','CON','SOR'].map(k => `<option value="${k}" ${sel === k ? 'selected' : ''}>${k}</option>`).join('');
-  const rankOpts = (sel) => TRAIN_RANKS.map(r => `<option value="${r}" ${sel === r ? 'selected' : ''}>Rank ${r}</option>`).join('');
-  const fields = [];
-  const lab = (txt, inner) => `<label class="bw-train-field"><span>${txt}</span>${inner}</label>`;
-
-  if (it.category === 'competencia') {
-    fields.push(lab('Nível atual', `<input type="number" min="0" max="4" value="${it.level}" onchange="${upd('level', 'Number(this.value)')}" class="sheet-input w-12 text-center" />`));
-    fields.push(lab('Atributo', `<select onchange="${upd('attrRef', 'this.value')}" class="sheet-input">${attrOpts(it.attrRef || 'INT')}</select>`));
-    fields.push(`<label class="bw-train-field is-check"><input type="checkbox" ${it.isLanguage ? 'checked' : ''} onchange="${upd('isLanguage', 'this.checked')}" /><span>Idioma</span></label>`);
-  } else if (it.category === 'livro') {
-    fields.push(lab('Livro', `<select onchange="${upd('bookKind', 'this.value')}" class="sheet-input">
-      <option value="comum" ${it.bookKind === 'comum' ? 'selected' : ''}>Comum</option>
-      <option value="tecnico" ${it.bookKind === 'tecnico' ? 'selected' : ''}>Técnico</option>
-      <option value="tecnico-luta" ${it.bookKind === 'tecnico-luta' ? 'selected' : ''}>Técnico (Técnica de Luta, MEN)</option>
-    </select>`));
-    if (it.bookKind === 'comum') {
-      fields.push(lab('Tamanho', `<select onchange="${upd('bookSize', 'this.value')}" class="sheet-input">${BOOK_SIZES.map(b => `<option value="${b.id}" ${it.bookSize === b.id ? 'selected' : ''}>${b.label}</option>`).join('')}</select>`));
-    } else {
-      fields.push(lab('Rank', `<select onchange="${upd('rank', 'this.value')}" class="sheet-input">${rankOpts(it.rank)}</select>`));
-    }
-  } else if (it.category === 'skill') {
-    fields.push(lab('Rank', `<select onchange="${upd('rank', 'this.value')}" class="sheet-input">${rankOpts(it.rank)}</select>`));
-    fields.push(lab('Atributo', `<select onchange="${upd('attrRef', 'this.value')}" class="sheet-input">${attrOpts(it.attrRef || 'FOR')}</select>`));
-  } else if (it.category === 'atributo') {
-    fields.push(lab('Atributo', `<select onchange="${upd('attrRef', 'this.value')}" class="sheet-input">${['FOR','VIT','AGI','DES','INT','MEN','CON'].map(k => `<option value="${k}" ${(it.attrRef || 'FOR') === k ? 'selected' : ''}>${k}</option>`).join('')}</select>`));
-    fields.push(`<span class="bw-train-field"><span>Valor atual</span><strong class="text-rose-200">${Number(playerSheet.attributes?.[it.attrRef]) || 0}</strong></span>`);
-  } else if (it.category === 'vantagem') {
-    fields.push(lab('Categoria', `<select onchange="${upd('advCategory', 'this.value')}" class="sheet-input">${['Luta','Aventura','Arcano','Devoção'].map(c => `<option value="${c}" ${it.advCategory === c ? 'selected' : ''}>${c}</option>`).join('')}</select>`));
-    const idealSel = typeof it.idealOverride === 'boolean' ? (it.idealOverride ? 'yes' : 'no') : 'auto';
-    fields.push(lab('Classe ideal', `<select onchange="${upd('idealOverride', "this.value === 'auto' ? undefined : this.value === 'yes'")}" class="sheet-input">
-      <option value="auto" ${idealSel === 'auto' ? 'selected' : ''}>Auto (${isIdealClassForAdvantage(it.advCategory, playerSheet) ? 'sim' : 'não'})</option>
-      <option value="yes" ${idealSel === 'yes' ? 'selected' : ''}>Sim</option>
-      <option value="no" ${idealSel === 'no' ? 'selected' : ''}>Não</option>
-    </select>`));
-  }
-
-  const autoIntel = it.rules.autoIntellectual;
-  fields.push(lab('Tipo', `<select onchange="${upd('intelMode', 'this.value')}" class="sheet-input" title="Intelectual: perde 1 Humor a cada falha e a cada 2h. Físico: perde Humor só a partir da 2ª falha do dia.">
-    <option value="auto" ${it.intelMode === 'auto' ? 'selected' : ''}>Auto (${autoIntel ? 'Intelectual' : 'Físico'})</option>
-    <option value="no" ${it.intelMode === 'no' ? 'selected' : ''}>Físico</option>
-    <option value="yes" ${it.intelMode === 'yes' ? 'selected' : ''}>Intelectual</option>
-  </select>`));
-
-  const r = it.rules;
-  return `
-    <div class="bw-train-fields">${fields.join('')}</div>
-    <div class="bw-train-rule ${r.maxed ? 'is-maxed' : ''}">
-      📏 ${esc(r.blocked ? r.why : r.maxed ? 'Nível máximo atingido' : r.why)} • Teste <strong>${esc(r.test.name)} (${r.test.dif})</strong> • Subir: <strong>${it.maxExp} EXP</strong>${it.maxExpManual ? ' (manual)' : ''} • ${it.intellectual ? '🧠 Intelectual' : '💪 Físico'}
-    </div>`;
-}
-
+// A tela é desenhada por screens/treino.js; este nome continua valendo.
 function renderTrainingView() {
-  document.getElementById('current-section-icon').textContent = '🏋️';
-  document.getElementById('current-section-title').textContent = "Centro de Treinamento — Bit's World RPG";
-  document.getElementById('current-section-subtitle').textContent = 'Maestrias, livros, atributos, skills, previsão completa, Energia, Humor e risco de lesão';
-  document.getElementById('subcategory-tabs').classList.add('hidden');
-  document.getElementById('header-actions-bar').classList.add('hidden');
-
-  const s = playerSheet;
-  const enVal = Number(s.vitals.energy ?? 3);
-  const mdVal = Number(s.vitals.mood ?? 3);
-  const enInfo = getEnergyStateInfo(enVal);
-  const mdInfo = getMoodStateInfo(mdVal);
-  const injFails = Number(s.vitals.trainingInjuryFails) || 0;
-  const items = getUnifiedTrainingItems();
-  const target = getSelectedTrainingTarget();
-  const forecast = computeTrainingForecast();
-  const plan = buildTrainingSchedulePlan();
-
-  const contentArea = document.getElementById('content-area');
-  contentArea.innerHTML = `
-    <div class="space-y-6 pb-10">
-
-      <!-- BARRA DE STATUS DO PERSONAGEM NO TREINO (CONECTADA À FICHA) -->
-      <div class="mmo-window-gold p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
-          <div>
-            <span class="text-slate-400 block text-[10px]">PERSONAGEM</span>
-            <strong class="text-amber-300 text-sm">${esc(s.info.name || 'Sem Nome')} (Nv ${s.info.level})</strong>
-          </div>
-
-          <div class="px-3 py-1.5 rounded ${enInfo.bg} border ${enInfo.border} flex items-center gap-2">
-            <div>
-              <span class="block text-[9px] text-slate-400">ENERGIA (${esc(enInfo.label)})</span>
-              <span class="${enInfo.color} font-bold">${enVal} • ${esc(enInfo.effect)}</span>
-            </div>
-            <div class="flex items-center gap-1">
-              <button type="button" onclick="adjustSheetEnergyMood('energy', -1); renderTrainingView();" class="px-1.5 py-0.5 rounded bg-grimoire-950 border border-slate-700 text-slate-200 cursor-pointer">-1</button>
-              <button type="button" onclick="adjustSheetEnergyMood('energy', 1); renderTrainingView();" class="px-1.5 py-0.5 rounded bg-grimoire-950 border border-slate-700 text-slate-200 cursor-pointer">+1</button>
-            </div>
-          </div>
-
-          <div class="px-3 py-1.5 rounded ${mdInfo.bg} border ${mdInfo.border} flex items-center gap-2">
-            <div>
-              <span class="block text-[9px] text-slate-400">HUMOR (${esc(mdInfo.label)})</span>
-              <span class="${mdInfo.color} font-bold">${mdVal} • ${esc(mdInfo.effect)}</span>
-            </div>
-            <div class="flex items-center gap-1">
-              <button type="button" onclick="adjustSheetEnergyMood('mood', -1); renderTrainingView();" class="px-1.5 py-0.5 rounded bg-grimoire-950 border border-slate-700 text-slate-200 cursor-pointer">-1</button>
-              <button type="button" onclick="adjustSheetEnergyMood('mood', 1); renderTrainingView();" class="px-1.5 py-0.5 rounded bg-grimoire-950 border border-slate-700 text-slate-200 cursor-pointer">+1</button>
-            </div>
-          </div>
-
-          <div class="px-3 py-1.5 rounded ${s.vitals.trainingInjured ? 'bg-rose-950 border-rose-500' : 'bg-grimoire-950 border-slate-700'} border flex items-center gap-2">
-            <div>
-              <span class="block text-[9px] text-slate-400">RISCO DE LESÃO</span>
-              <span class="${s.vitals.trainingInjured ? 'text-rose-300' : 'text-amber-200'} font-bold">
-                ${s.vitals.trainingInjured ? '🏥 LESIONADO!' : `${injFails} / 3 falhas`}
-              </span>
-            </div>
-            ${(injFails > 0 || s.vitals.trainingInjured) ? `
-              <button type="button" onclick="healTrainingInjury()" class="px-2 py-0.5 rounded mmo-btn text-[10px] text-emerald-300 cursor-pointer">🩹 Limpar</button>
-            ` : ''}
-          </div>
-
-          <div class="px-3 py-1.5 rounded bg-grimoire-950 border border-slate-700" title="Zera ao dormir (Descanso Longo)">
-            <span class="block text-[9px] text-slate-400">HOJE</span>
-            <span class="text-slate-200 font-bold">☕ Pausas ${Math.min(TRAIN_PAUSE_RECOVERIES_PER_DAY, Number(s.vitals.pauseRecoveriesToday) || 0)}/${TRAIN_PAUSE_RECOVERIES_PER_DAY} • ❌ Falhas ${Number(s.vitals.trainingFailsToday) || 0}</span>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="applyLongRest(); renderTrainingView();" class="px-3 py-1.5 rounded bg-emerald-900 hover:bg-emerald-800 border border-emerald-400 text-white text-xs font-bold cursor-pointer" title="Dormir / Descanso Longo restaura Energia 3, Humor 3 e limpa lesão">
-            🏕️ Dormir (Energia/Humor = 3)
-          </button>
-          <button type="button" onclick="openCharacterSheetView()" class="px-3 py-1.5 rounded mmo-btn text-amber-300 text-xs font-bold cursor-pointer">
-            📜 Ficha
-          </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- COLUNA ESQUERDA: LISTA DE MAESTRIAS & TREINAMENTOS DA FICHA -->
-        <div class="lg:col-span-5 space-y-4">
-          <div class="mmo-window overflow-hidden">
-            <div class="px-4 py-2.5 mmo-titlebar flex flex-wrap items-center justify-between gap-2">
-              <span class="font-display font-bold text-xs sm:text-sm text-cyan-300 uppercase">📚 Maestrias &amp; Treinamentos (${items.length})</span>
-              <button type="button" onclick="addCustomTrainingItem({ category: 'livro' })" class="px-2.5 py-1 rounded mmo-btn text-amber-300 text-[11px] font-bold cursor-pointer">
-                ＋ Novo Treino / Livro
-              </button>
-            </div>
-            <div class="p-3.5 space-y-3 text-xs">
-              <!-- Puxar rápido da Ficha -->
-              <div class="p-2.5 rounded bg-grimoire-950 border border-slate-800 space-y-2">
-                <div class="text-[10px] font-mono uppercase text-slate-400 font-bold">⚡ Puxar Item da Ficha para Treinar:</div>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <select onchange="pullFromSheetToTraining('attribute', this.value); this.value='';" class="sheet-input text-[11px] text-rose-200">
-                    <option value="">+ Atributo (3d6)</option>
-                    ${['FOR','VIT','AGI','DES','INT','MEN','CON'].map(k => `<option value="${k}">${k} (Atual: ${s.attributes[k] ?? 5})</option>`).join('')}
-                  </select>
-                  <select onchange="pullFromSheetToTraining('competency', this.value); this.value='';" class="sheet-input text-[11px] text-emerald-200">
-                    <option value="">+ Competência (1d4+MOD)</option>
-                    ${(s.competencies || []).map((c, idx) => `<option value="${idx}">${esc(c.name)} (+${c.level})</option>`).join('')}
-                  </select>
-                  <select onchange="pullFromSheetToTraining('skill', this.value); this.value='';" class="sheet-input text-[11px] text-purple-200">
-                    <option value="">+ Skill / Magia (1d4+MOD)</option>
-                    ${[
-                      ...(s.techniques || []).map((t, i) => ({ val: `techniques:${i}`, lbl: `Técnica: ${t.name || '#'+(i+1)}` })),
-                      ...(s.spells || []).map((sp, i) => ({ val: `spells:${i}`, lbl: `Magia: ${sp.name || '#'+(i+1)}` })),
-                      ...(s.classSkills || []).map((cl, i) => ({ val: `classSkills:${i}`, lbl: `Classe: ${cl.name}` })),
-                      ...(s.raceSkills || []).map((r, i) => ({ val: `raceSkills:${i}`, lbl: `Raça: ${r.name}` }))
-                    ].filter(x => x.lbl).map(x => `<option value="${esc(x.val)}">${esc(x.lbl)}</option>`).join('')}
-                  </select>
-                  <select onchange="pullFromSheetToTraining('advantage', this.value); this.value='';" class="sheet-input text-[11px] text-indigo-200">
-                    <option value="">+ Aprender Vantagem (1d8+MOD)</option>
-                    ${getGrimoireCatalog().advantages.map((a, idx) => ({ a, idx }))
-                      .filter(({ a }) => !(s.advantages || []).some(x => (x.name || '').toLowerCase() === (a.name || '').toLowerCase()))
-                      .map(({ a, idx }) => `<option value="${idx}">${esc(a.name)} (${esc(a.category || '')})</option>`).join('')}
-                  </select>
-                </div>
-              </div>
-
-              ${items.length === 0
-                ? `<p class="text-slate-400 italic text-center py-4">Nenhuma maestria ou treinamento cadastrado.</p>`
-                : `<div class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
-                    ${items.map(it => {
-                      const cat = TRAINING_CATEGORIES[it.category] || TRAINING_CATEGORIES.arma;
-                      const isSel = target && target.key === it.key;
-                      const pct = Math.min(100, Math.round((it.exp / Math.max(1, it.maxExp)) * 100));
-                      return `
-                        <div class="p-2.5 rounded border-2 ${isSel ? 'bg-cyan-950/35 border-cyan-400' : 'bg-grimoire-950 border-slate-800'} space-y-2">
-                          <div class="flex flex-wrap items-center justify-between gap-1.5">
-                            <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                              <span class="px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold shrink-0 ${cat.badgeCls}">
-                                ${cat.icon} ${cat.label}
-                              </span>
-                              <span class="px-1.5 py-0.5 rounded bg-grimoire-900 border border-slate-700 font-mono text-[10px] text-amber-300 shrink-0">
-                                🎲 ${cat.diceLabel}
-                              </span>
-                            </div>
-                            <div class="flex items-center gap-1">
-                              <button type="button" onclick="selectTrainingTarget('${escJs(it.key)}')" class="px-2 py-0.5 rounded ${isSel ? 'mmo-btn-gold font-bold' : 'mmo-btn text-cyan-200'} text-[10px] cursor-pointer">
-                                ${isSel ? '✓ Treinando' : 'Selecionar'}
-                              </button>
-                              ${it.source === 'training' ? `<button type="button" onclick="removeCustomTrainingItem(${it.index})" class="px-1.5 py-0.5 rounded bg-red-950 text-red-300 text-[10px] cursor-pointer">✕</button>` : ''}
-                            </div>
-                          </div>
-
-                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                            <input type="text" value="${esc(it.name)}" oninput="updateTrainingItemField('${it.source}', ${it.index}, 'name', this.value, false)" onchange="renderTrainingView()" placeholder="Nome do treino / livro..." class="sheet-input w-full font-semibold text-white text-xs" />
-                            ${it.source === 'training' ? `
-                              <select onchange="updateTrainingItemField('training', ${it.index}, 'category', this.value)" class="sheet-input w-full text-[11px]">
-                                ${Object.values(TRAINING_CATEGORIES).map(c => `<option value="${c.id}" ${it.category === c.id ? 'selected' : ''}>${c.icon} ${c.label} (${c.diceLabel})</option>`).join('')}
-                              </select>
-                            ` : `<div class="px-2 py-1 rounded bg-grimoire-900 border border-slate-800 text-[11px] font-mono text-amber-300 flex items-center justify-between"><span>Maestria Ficha</span><strong>Nv ${it.level}</strong></div>`}
-                          </div>
-
-                          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-                            <div class="flex items-center gap-1">
-                              <span class="text-slate-400">EXP:</span>
-                              <input type="number" min="0" value="${it.exp}" oninput="updateTrainingItemField('${it.source}', ${it.index}, 'exp', Number(this.value), false)" onchange="bwRenderWhenIdle(renderTrainingView)" class="sheet-input w-16 text-center text-emerald-300 font-bold" />
-                              <span class="text-slate-500">/</span>
-                              <input type="number" min="1" value="${it.maxExp}" onchange="updateTrainingItemField('${it.source}', ${it.index}, 'maxExp', Number(this.value))" class="sheet-input w-16 text-center text-cyan-300" title="EXP para subir (automática pela regra; editar torna manual)" />
-                              ${it.source === 'training' && it.maxExpManual ? `<button type="button" onclick="resetTrainingMaxExp(${it.index})" class="px-1.5 py-0.5 rounded mmo-btn text-[10px] text-amber-200 cursor-pointer" title="Voltar à EXP automática da regra">↺ auto</button>` : ''}
-                            </div>
-                          </div>
-                          ${renderTrainingItemFields(it)}
-
-                          <div class="vital-bar-track">
-                            <div class="vital-bar-fill bg-cyan-400" style="width:${pct}%"></div>
-                          </div>
-                        </div>
-                      `;
-                    }).join('')}
-                  </div>`
-              }
-            </div>
-          </div>
-        </div>
-
-        <!-- COLUNA DIREITA: CONFIGURADOR, PREVISÃO & EXECUÇÃO DO TREINO -->
-        <div class="lg:col-span-7 space-y-4">
-          <div class="mmo-window-gold overflow-hidden">
-            <div class="px-4 py-2.5 mmo-titlebar-gold flex flex-wrap items-center justify-between gap-2">
-              <span class="font-display font-bold text-xs sm:text-sm text-amber-300 uppercase">⚙️ Configurar Sessão de Treino</span>
-              ${target ? `<span class="font-mono text-xs text-cyan-300 font-bold">${TRAINING_CATEGORIES[target.category]?.icon || ''} ${esc(target.name)}</span>` : ''}
-            </div>
-            <div class="p-4 space-y-3 text-xs">
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div>
-                  <label class="block text-[10px] font-mono uppercase text-amber-300 mb-1">Dificuldade do Teste</label>
-                  <select onchange="trainingSession.difOverride = this.value === '' ? '' : Number(this.value); renderTrainingView();" class="sheet-input w-full font-mono" title="Automática: segue a regra do tipo de treino. Escolha outra só se o Mestre mandar.">
-                    <option value="" ${trainingSession.difOverride === '' ? 'selected' : ''}>${target ? `${esc(target.rules.test.name)} ${target.rules.test.dif} • auto` : 'Automática'}</option>
-                    ${TRAINING_DIFFICULTIES.map(d => `<option value="${d.dif}" ${trainingSession.difOverride !== '' && Number(trainingSession.difOverride) === d.dif ? 'selected' : ''}>Mestre: ${d.name} (${d.dif})</option>`).join('')}
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[10px] font-mono uppercase text-cyan-300 mb-1">Atributo do Teste (3d6)</label>
-                  <select onchange="trainingSession.attrKey = this.value; renderTrainingView();" class="sheet-input w-full font-mono">
-                    ${['FOR','VIT','AGI','DES','INT','MEN','CON','SOR'].map(k => `<option value="${k}" ${trainingSession.attrKey === k ? 'selected' : ''}>${k} (${formatMod(calcBitsWorldModifier(s.attributes[k] ?? 5))})</option>`).join('')}
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[10px] font-mono uppercase text-purple-300 mb-1">Atributo no EXP</label>
-                  <select onchange="trainingSession.expModAttrKey = this.value; renderTrainingView();" class="sheet-input w-full font-mono">
-                    ${['FOR','VIT','AGI','DES','INT','MEN','CON','SOR'].map(k => `<option value="${k}" ${trainingSession.expModAttrKey === k ? 'selected' : ''}>${k} (${formatMod(calcBitsWorldModifier(s.attributes[k] ?? 5))})</option>`).join('')}
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[10px] font-mono uppercase text-emerald-300 mb-1">Bônus Extra (Teste)</label>
-                  <input type="number" value="${trainingSession.bonusExtra}" oninput="trainingSession.bonusExtra = Number(this.value);" onchange="bwRenderWhenIdle(renderTrainingView)" placeholder="0" class="sheet-input w-full text-center font-mono font-bold" />
-                </div>
-              </div>
-
-              <div class="bw-train-aids">
-                <span class="bw-train-aids-title">Apoio ao treino</span>
-                <div class="bw-train-aid bw-train-mentor ${trainingSession.mentorKind ? 'is-on' : ''}">
-                  <span>🧙 Mentor</span>
-                  <span class="flex items-center gap-1">
-                    <select onchange="trainingSession.mentorKind = this.value; renderTrainingView();" class="sheet-input text-[11px]">
-                      ${Object.entries(TRAINING_MENTOR_KINDS).map(([k, m]) => `<option value="${k}" ${(trainingSession.mentorKind || '') === k ? 'selected' : ''}>${m.label}</option>`).join('')}
-                    </select>
-                    ${trainingSession.mentorKind ? `<label class="flex items-center gap-1 text-[10px] text-slate-300" title="Nível de competência/atributo do mentor naquilo que ensina">Nível <input type="number" value="${Number(trainingSession.mentorLevel) || 0}" onchange="trainingSession.mentorLevel = Number(this.value) || 0; bwRenderWhenIdle(renderTrainingView);" class="sheet-input w-12 text-center" /></label>` : ''}
-                  </span>
-                  <small>${trainingSession.mentorKind === 'pro' ? '+50% de EXP e +nível nos testes' : trainingSession.mentorKind === 'amador' ? '+nível nos testes' : 'Profissional: +50% EXP e nível • Amador: só o nível'}</small>
-                </div>
-                ${TRAINING_AIDS.map(a => `
-                  <label class="bw-train-aid ${trainingSession.aids?.[a.id] ? 'is-on' : ''}">
-                    <input type="checkbox" ${trainingSession.aids?.[a.id] ? 'checked' : ''} onchange="toggleTrainingAid('${a.id}', this.checked)" />
-                    <span>${a.icon} ${esc(a.label)}</span><small>${esc(a.hint)}</small>
-                  </label>`).join('')}
-              </div>
-
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 items-end">
-                <div>
-                  <label class="block text-[10px] font-mono uppercase text-slate-300 mb-1">Total de Horas do Plano</label>
-                  <input type="number" min="1" max="24" value="${trainingSession.totalHours}" oninput="trainingSession.totalHours = Math.max(1, Math.min(24, Number(this.value)||1)); trainingSession.manualPauses = {};" onchange="bwRenderWhenIdle(renderTrainingView)" class="sheet-input w-full text-center font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-mono uppercase text-slate-300 mb-1">Pausa automática</label>
-                  <select onchange="trainingSession.pauseEvery = Number(this.value); trainingSession.manualPauses = {}; renderTrainingView();" class="sheet-input w-full font-mono">
-                    <option value="0" ${trainingSession.pauseEvery === 0 ? 'selected' : ''}>Sem pausa automática</option>
-                    <option value="1" ${trainingSession.pauseEvery === 1 ? 'selected' : ''}>1h pausa a cada 1h treino</option>
-                    <option value="2" ${trainingSession.pauseEvery === 2 ? 'selected' : ''}>1h pausa a cada 2h treino</option>
-                    <option value="3" ${trainingSession.pauseEvery === 3 ? 'selected' : ''}>1h pausa a cada 3h treino</option>
-                    <option value="4" ${trainingSession.pauseEvery === 4 ? 'selected' : ''}>1h pausa a cada 4h treino</option>
-                  </select>
-                </div>
-                <div class="text-[10px] font-mono text-slate-400">
-                  Clique em qualquer hora na previsão abaixo para alternar <strong>Treinar ↔ Pausa</strong>.
-                </div>
-              </div>
-
-              <!-- Controles de Execução / Alerta de Falha ou Lesão -->
-              ${trainingSession.status === 'PAUSED_FAIL' ? `
-                <div class="p-3 rounded bg-amber-950/60 border-2 border-amber-400 space-y-2">
-                  <div class="font-display font-bold text-xs text-amber-200">
-                    ⚠️ Treinamento interrompido por FALHA! (Lesão: ${injFails}/3 • Energia: ${enVal} • Humor: ${mdVal})
-                  </div>
-                  <p class="text-[11px] text-slate-200">Deseja continuar treinando na próxima hora com os novos modificadores?</p>
-                  <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="runTrainingSequence(true)" class="px-3.5 py-1.5 rounded mmo-btn-gold text-xs font-bold cursor-pointer">
-                      ▶️ Sim, Continuar Treinando
-                    </button>
-                    <button type="button" onclick="resetTrainingSessionProgress()" class="px-3 py-1.5 rounded bg-red-950 border border-red-600 text-red-200 text-xs font-bold cursor-pointer">
-                      🛑 Parar Treino
-                    </button>
-                  </div>
-                </div>
-              ` : trainingSession.status === 'STOPPED_INJURY' ? `
-                <div class="p-3 rounded bg-rose-950/70 border-2 border-rose-500 space-y-2">
-                  <div class="font-display font-bold text-xs text-rose-200">
-                    🏥 LESÃO RECEBIDA! O treinamento foi encerrado automaticamente (3 falhas acumuladas).
-                  </div>
-                  <button type="button" onclick="healTrainingInjury()" class="px-3 py-1.5 rounded mmo-btn text-emerald-300 text-xs font-bold cursor-pointer">
-                    🩹 Limpar Lesão (Após Descanso/Cura)
-                  </button>
-                </div>
-              ` : `
-                <div class="flex flex-wrap gap-2 pt-1">
-                  <button type="button" onclick="runTrainingSequence(false)" class="flex-1 py-2.5 px-4 rounded mmo-btn-gold font-display font-bold text-xs sm:text-sm tracking-wider cursor-pointer shadow-lg">
-                    🏋️ EXECUTAR TREINAMENTO (${plan.length}h)
-                  </button>
-                  <button type="button" onclick="executeSingleTrainingHour()" class="py-2.5 px-3.5 rounded mmo-btn text-cyan-200 font-bold text-xs cursor-pointer">
-                    ⏭️ +1 Hora
-                  </button>
-                  <button type="button" onclick="resetTrainingSessionProgress()" class="py-2.5 px-3 rounded bg-slate-900 border border-slate-700 text-slate-300 text-xs cursor-pointer">
-                    ↺ Reiniciar Plano
-                  </button>
-                </div>
-              `}
-            </div>
-          </div>
-
-          <!-- PREVISÃO DO TREINAMENTO -->
-          <div class="mmo-window overflow-hidden">
-            <div class="px-4 py-2.5 mmo-titlebar flex flex-wrap items-center justify-between gap-2">
-              <span class="font-display font-bold text-xs sm:text-sm text-cyan-300 uppercase">🔮 Previsão do Treinamento</span>
-              ${target ? `
-                <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold border ${
-                  forecast.willLevelMin ? 'bg-emerald-950 border-emerald-400 text-emerald-300'
-                  : forecast.willLevelAvg ? 'bg-emerald-950/70 border-emerald-500 text-emerald-200'
-                  : forecast.willLevelMax ? 'bg-amber-950 border-amber-500 text-amber-300'
-                  : 'bg-slate-900 border-slate-700 text-slate-300'
-                }">
-                  ${forecast.willLevelMin ? '✨ Sobe de Nível Garantido'
-                    : forecast.willLevelAvg ? '✨ Provável Subir de Nível'
-                    : forecast.willLevelMax ? '🎲 Possível Subir (rolagens altas)'
-                    : `⏳ Não sobe ainda (faltará ~${Math.max(0, target.maxExp - (target.exp + forecast.totalAvgExp))} EXP)`}
-                </span>
-              ` : ''}
-            </div>
-            <div class="p-3.5 space-y-3 text-xs">
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-center">
-                <div class="p-2 rounded bg-grimoire-950 border border-slate-800">
-                  <span class="block text-[9px] text-slate-400">EXP PREVISTO (MÍN–MÁX)</span>
-                  <strong class="text-emerald-300">${forecast.totalMinExp} – ${forecast.totalMaxExp}</strong>
-                </div>
-                <div class="p-2 rounded bg-grimoire-950 border border-slate-800">
-                  <span class="block text-[9px] text-slate-400">EXP MÉDIO ESPERADO</span>
-                  <strong class="text-cyan-300">~${forecast.totalAvgExp} EXP</strong>
-                </div>
-                <div class="p-2 rounded bg-grimoire-950 border border-slate-800">
-                  <span class="block text-[9px] text-slate-400">ENERGIA FINAL PREV.</span>
-                  <strong class="${getEnergyStateInfo(forecast.finalEnergy).color}">${forecast.finalEnergy} (${getEnergyStateInfo(forecast.finalEnergy).label})</strong>
-                </div>
-                <div class="p-2 rounded bg-grimoire-950 border border-slate-800">
-                  <span class="block text-[9px] text-slate-400">HUMOR FINAL PREV.</span>
-                  <strong class="${getMoodStateInfo(forecast.finalMood).color}">${forecast.finalMood} (${getMoodStateInfo(forecast.finalMood).label})</strong>
-                </div>
-              </div>
-
-              <div class="overflow-x-auto">
-                <table class="w-full text-[11px] font-mono border-collapse">
-                  <thead>
-                    <tr class="bg-grimoire-950 text-amber-300 border-b border-grimoire-border">
-                      <th class="py-1.5 px-2 text-left">Etapa</th>
-                      <th class="py-1.5 px-2 text-center">Energia</th>
-                      <th class="py-1.5 px-2 text-center">Humor</th>
-                      <th class="py-1.5 px-2 text-center">Dif.</th>
-                      <th class="py-1.5 px-2 text-center">MOD</th>
-                      <th class="py-1.5 px-2 text-center">Chance</th>
-                      <th class="py-1.5 px-2 text-right">EXP Previsto</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-800/80">
-                    ${forecast.stages.map(st => {
-                      const isDone = st.idx < trainingSession.currentStepIndex;
-                      const isCur = st.idx === trainingSession.currentStepIndex;
-                      return `
-                        <tr class="${isCur ? 'bg-cyan-950/30' : isDone ? 'opacity-60 bg-grimoire-950/40' : ''}">
-                          <td class="py-1.5 px-2">
-                            <button type="button" onclick="toggleTrainingHourPause(${st.idx})" class="px-1.5 py-0.5 rounded border ${st.type === 'pause' ? 'bg-emerald-950 border-emerald-500/60 text-emerald-300' : 'bg-grimoire-900 border-slate-700 text-slate-200'} cursor-pointer" title="Clique para alternar Treinar / Pausa">
-                              ${isDone ? '✓ ' : ''}H${st.hourNum}: ${st.type === 'pause' ? '☕ Pausa' : '🏋️ Treino'}
-                            </button>
-                          </td>
-                          <td class="py-1.5 px-2 text-center ${st.enInfo.color}">${st.enBefore}→${st.enAfter}</td>
-                          <td class="py-1.5 px-2 text-center ${st.mdInfo.color}">${st.mdBefore}→${st.mdAfter}</td>
-                          <td class="py-1.5 px-2 text-center text-amber-300">${st.difEff !== null ? st.difEff : '—'}</td>
-                          <td class="py-1.5 px-2 text-center text-cyan-300">${st.totalMod !== null ? formatMod(st.totalMod) : '—'}</td>
-                          <td class="py-1.5 px-2 text-center font-bold ${st.chancePct === null ? 'text-slate-500' : st.chancePct >= 70 ? 'text-emerald-400' : st.chancePct >= 40 ? 'text-amber-300' : 'text-rose-400'}">
-                            ${st.chancePct !== null ? `${st.chancePct}%` : '—'}
-                          </td>
-                          <td class="py-1.5 px-2 text-right text-emerald-300">
-                            ${st.type === 'pause' ? '0 EXP' : `${st.minExp}–${st.maxExp} (~${st.avgExp})`}
-                          </td>
-                        </tr>
-                      `;
-                    }).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- LOG DO TREINAMENTO EXECUTADO -->
-          <div class="mmo-window overflow-hidden">
-            <div class="px-4 py-2 mmo-titlebar flex items-center justify-between">
-              <span class="font-display font-bold text-xs text-slate-300 uppercase">📜 Registro da Sessão (${trainingSession.logs.length})</span>
-              ${trainingSession.logs.length > 0 ? `<button type="button" onclick="trainingSession.logs = []; renderTrainingView();" class="text-[10px] font-mono text-red-400 hover:underline cursor-pointer">Limpar</button>` : ''}
-            </div>
-            <div class="p-3 space-y-2 max-h-72 overflow-y-auto text-xs font-mono">
-              ${trainingSession.logs.length === 0
-                ? `<p class="text-slate-500 italic text-center py-3">Nenhuma hora de treinamento executada ainda.</p>`
-                : trainingSession.logs.map(l => `
-                  <div class="p-2 rounded border ${
-                    l.outcome === 'SUCCESS' ? 'bg-emerald-950/30 border-emerald-600/50 text-emerald-200'
-                    : l.outcome === 'PAUSE' ? 'bg-cyan-950/30 border-cyan-600/50 text-cyan-200'
-                    : l.outcome === 'INJURY' ? 'bg-rose-950/60 border-rose-500 text-rose-200'
-                    : 'bg-amber-950/40 border-amber-500/60 text-amber-200'
-                  } space-y-1">
-                    <div>${esc(l.summary)}</div>
-                    ${(l.levelMsgs || []).map(msg => `<div class="text-amber-300 font-bold">${esc(msg)}</div>`).join('')}
-                  </div>
-                `).join('')
-              }
-            </div>
-          </div>
-        </div>
-      </div>
-
-      ${renderTrainingGuideHTML()}
-    </div>
-  `;
-  // Botões − / + no lugar das setinhas nativas: a tela é redesenhada a cada mudança e,
-  // com o mouse parado sobre a caixa nova, o Chrome/Edge passava a só diminuir.
-  bwAddNumberSteppers(contentArea);
+  BW.telas.treino.render();
 }
 
 // =========================================================================
@@ -1508,49 +1044,6 @@ let trainingGuideEditing = false;
 
 function getTrainingGuideText() {
   return (appData && typeof appData.trainingGuide === 'string' && appData.trainingGuide.trim()) ? appData.trainingGuide : DEFAULT_TRAINING_GUIDE;
-}
-
-// Formatação simples: "# título", "## subtítulo", "• item", **negrito**
-function formatGuideText(text) {
-  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong class="text-amber-200">$1</strong>');
-  const out = [];
-  let list = [];
-  const flush = () => { if (list.length) { out.push(`<ul class="bw-guide-list">${list.join('')}</ul>`); list = []; } };
-  String(text).split('\n').forEach(raw => {
-    const line = raw.trim();
-    if (!line) { flush(); return; }
-    if (line.startsWith('## ')) { flush(); out.push(`<h4 class="bw-guide-h2">${inline(line.slice(3))}</h4>`); return; }
-    if (line.startsWith('# ')) { flush(); out.push(`<h3 class="bw-guide-h1">${inline(line.slice(2))}</h3>`); return; }
-    if (/^[•\-*]\s/.test(line)) { list.push(`<li>${inline(line.replace(/^[•\-*]\s+/, ''))}</li>`); return; }
-    flush();
-    out.push(`<p>${inline(line)}</p>`);
-  });
-  flush();
-  return out.join('');
-}
-
-function renderTrainingGuideHTML() {
-  const gm = typeof isGMMode !== 'undefined' && isGMMode;
-  const custom = !!(appData && typeof appData.trainingGuide === 'string' && appData.trainingGuide.trim());
-  return `
-    <div id="training-guide" class="mmo-window-gold overflow-hidden">
-      <div class="px-4 py-2.5 mmo-titlebar-gold flex flex-wrap items-center justify-between gap-2">
-        <span class="font-display font-bold text-xs sm:text-sm text-amber-300 uppercase tracking-wider">📘 Guia do Treinamento — leia antes de treinar</span>
-        ${gm && !trainingGuideEditing ? `<button type="button" onclick="startTrainingGuideEdit()" class="px-2.5 py-1 rounded mmo-btn text-amber-200 text-[11px] font-bold cursor-pointer">✏️ Editar (Mestre)</button>` : ''}
-      </div>
-      ${gm && trainingGuideEditing ? `
-        <div class="p-4 space-y-2">
-          <p class="text-[11px] text-slate-400 font-mono">Formatação: "# Título", "## Subtítulo", "• item" e **negrito**. Fica salvo no livro (vai junto no HTML/JSON exportado).</p>
-          <textarea id="training-guide-editor" rows="22" class="sheet-input w-full font-mono text-xs leading-relaxed">${esc(getTrainingGuideText())}</textarea>
-          <div class="flex flex-wrap gap-2 justify-end">
-            ${custom ? `<button type="button" onclick="resetTrainingGuide()" class="px-3 py-1.5 rounded bg-red-950 border border-red-700 text-red-200 text-xs cursor-pointer">↺ Voltar ao texto padrão</button>` : ''}
-            <button type="button" onclick="trainingGuideEditing=false; renderTrainingView()" class="px-3 py-1.5 rounded mmo-btn text-slate-200 text-xs cursor-pointer">Cancelar</button>
-            <button type="button" onclick="saveTrainingGuide()" class="px-3 py-1.5 rounded mmo-btn-gold font-bold text-xs cursor-pointer">💾 Salvar Guia</button>
-          </div>
-        </div>
-      ` : `<div class="p-4 bw-guide">${formatGuideText(getTrainingGuideText())}</div>`}
-    </div>
-  `;
 }
 
 function startTrainingGuideEdit() {

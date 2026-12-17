@@ -53,6 +53,7 @@ const jsOrder = [
   'screens/simulador.js', // Simulador de rolagens, dano e custos
   'screens/roll20.js',  // janela de exportação para o Roll20
   'screens/menu.js',    // Menu: busca, avisos, atalhos e backup
+  'screens/treino.js',  // Centro de Treinamento
   // ---- código antigo, migrado tela a tela nas fases F2–F6 ----
   'legacy/a11y.js',     // acessibilidade: observa a página desde o início
   'legacy/storage.js',

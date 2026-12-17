@@ -6,21 +6,21 @@ const app = await openApp('Caixas numéricas');
 const { ev, check, mouse, sleep } = app;
 await ev('openTrainingView()');
 await sleep(400);
-const SEL = `[...document.querySelectorAll('input[type=number]')].find(i => /totalHours/.test(i.getAttribute('oninput') || ''))`;
+const SEL = `document.querySelector('input[type=number][data-arg="totalHours|horas"]')`;
 const hours = () => ev(`(${SEL}).value + '|' + trainingSession.totalHours`);
-const btn = (which) => ev(`(() => { const i = ${SEL}; i.scrollIntoView({ block: 'center' }); const b = i.parentNode.querySelectorAll('.bw-num-step-btn')[${which}]; if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+const btn = (which) => ev(`(() => { const i = ${SEL}; i.scrollIntoView({ block: 'center', behavior: 'instant' }); const b = i.parentNode.querySelectorAll('.bw-num-step-btn')[${which}]; if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
 
 await ev(`(() => { trainingSession.totalHours = 4; renderTrainingView(); })()`);
 await sleep(200);
 const plus = await btn(1);
 check('a caixa de horas tem botões − e +', !!plus && !!(await btn(0)));
 const seq = [];
-for (let n = 0; n < 5; n++) { await mouse.click(plus.x, plus.y); await sleep(200); seq.push(await hours()); }
+// a posição é medida antes de cada clique: sob carga, o layout ainda pode mudar (fontes)
+for (let n = 0; n < 5; n++) { const p = await btn(1); await mouse.click(p.x, p.y); await sleep(200); seq.push(await hours()); }
 check('5 cliques no + com o mouse parado: 5, 6, 7, 8, 9', JSON.stringify(seq) === JSON.stringify(['5|5', '6|6', '7|7', '8|8', '9|9']), seq);
-const minus = await btn(0);
-for (let n = 0; n < 3; n++) { await mouse.click(minus.x, minus.y); await sleep(200); }
+for (let n = 0; n < 3; n++) { const m = await btn(0); await mouse.click(m.x, m.y); await sleep(200); }
 check('3 cliques no −: volta para 6', (await hours()) === '6|6', await hours());
-for (let n = 0; n < 25; n++) { await mouse.click(plus.x, plus.y); await sleep(60); }
+for (let n = 0; n < 25; n++) { const p = await btn(1); await mouse.click(p.x, p.y); await sleep(60); }
 await sleep(200);
 check('não passa do máximo (24 h)', (await hours()) === '24|24', await hours());
 
