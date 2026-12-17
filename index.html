@@ -64,11 +64,9 @@
 @media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}}
 @media (min-width: 1024px){.lg\:col-span-7{grid-column:span 7 / span 7}}
 @media (min-width: 1024px){.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}
-.max-h-56{max-height:14rem}
 .max-h-72{max-height:18rem}
 .max-h-\[540px\]{max-height:540px}
 .max-h-\[88vh\]{max-height:88vh}
-.max-h-\[92vh\]{max-height:92vh}
 .max-w-2xl{max-width:42rem}
 .max-w-3xl{max-width:48rem}
 .mt-1{margin-top:0.25rem}
@@ -77,19 +75,13 @@
 .my-2\.5{margin-top:0.625rem;margin-bottom:0.625rem}
 .opacity-60{opacity:0.6}
 .p-6{padding:1.5rem}
-.p-8{padding:2rem}
 .pr-1{padding-right:0.25rem}
 .py-4{padding-top:1rem;padding-bottom:1rem}
-.py-6{padding-top:1.5rem;padding-bottom:1.5rem}
-@media (min-width: 640px){.sm\:p-4{padding:1rem}}
-@media (min-width: 640px){.sm\:text-\[17px\]{font-size:17px}}
 .text-2xl{font-size:1.5rem;line-height:2rem}
 .text-\[10px\]{font-size:10px}
 .text-\[11px\]{font-size:11px}
 .text-\[12px\]{font-size:12px}
 .text-\[9px\]{font-size:9px}
-.text-amber-100{color:rgb(254 243 199)}
-.text-cyan-100{color:rgb(207 250 254)}
 .text-indigo-200{color:rgb(199 210 254)}
 .text-right{text-align:right}
 .text-rose-500{color:rgb(244 63 94)}
@@ -4359,13 +4351,22 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
 
 /* === styles/screens/linha-do-tempo.css === */
 /* =========================================================================
-   TELA: LINHA DO TEMPO — arrastar para reordenar (js/screens/linha-do-tempo.js)
+   TELA: LINHA DO TEMPO (js/screens/linha-do-tempo.js)
+   .tl                       a tela
+   .tl-barra __info __botoes __dica __trancada · .tl-legenda[data-tipo=sequencia|relacionada]
+   .tl-faixa __botoes        aviso do modo "ligar campanhas"
+   .tl-moldura / .tl-quadro (#timeline-board) · .tl-eixo · .tl-ligacoes (svg das conexões)
+   .tl-linha · .tl-ano __ponto __rotulo · .tl-cartoes
+   .tl-cartao(.is-origem .is-alvo) __topo __icone __textos __resumo __pe __botoes   (--tl-cor)
+   .tl-aviso                 trancada / vazia
+   .tl-leitura__resumo __conexoes __titulo __lista __vazio · .tl-conexao __icone __nome __tipo
+   .tl-form-datas · .tl-form-par · .tl-form-conexoes · .tl-form-lista · .tl-form-conexao · .tl-form-rodape __fim
+   Arrastar (Modo Mestre):
    .tl-arrastavel            cartão que o Mestre pode arrastar
    .is-arrastando            cartão de origem (fica apagado enquanto arrasta)
    .is-alvo-antes / -depois  onde ele vai cair (barra amarela do lado)
    .tl-fantasma              cópia que segue o mouse/dedo
    body.tl-arrastando        sem seleção de texto durante o arrasto
-   Os cartões em si continuam no CSS antigo (bw-tl-*) até a F6.
    ========================================================================= */
 .tl-arrastavel { cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .tl-arrastavel:focus-visible { outline: 3px solid var(--ouro-300); outline-offset: 3px; }
@@ -4398,6 +4399,94 @@ textarea.entrada { min-height: 96px; resize: vertical; font-family: var(--f-text
   rotate: 2deg;
 }
 body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+
+.tl { display: grid; gap: var(--e-4); padding-bottom: var(--e-6); }
+
+/* ---- barra ---- */
+.tl-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-3); padding: var(--e-3) var(--e-4); background: var(--roxo-900); border: 2px solid var(--latao); border-radius: var(--r-3); box-shadow: var(--sombra-janela); }
+.tl-barra__info { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-4); font: 600 var(--t-sm)/1.3 var(--f-hud); }
+.tl-barra__info strong { color: var(--ouro-300); }
+.tl-barra__botoes { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.tl-barra__dica { color: var(--tinta-3); font: 500 var(--t-xs)/1.3 var(--f-hud); }
+.tl-barra__trancada { color: var(--ouro-300); }
+.tl-legenda { display: inline-flex; align-items: center; gap: 6px; }
+.tl-legenda line { stroke-width: 3; }
+.tl-legenda[data-tipo="sequencia"] { color: var(--ouro-400); }
+.tl-legenda[data-tipo="sequencia"] line { stroke: var(--ouro-400); }
+.tl-legenda[data-tipo="sequencia"] path { fill: var(--ouro-400); }
+.tl-legenda[data-tipo="relacionada"] { color: var(--bonus); }
+.tl-legenda[data-tipo="relacionada"] line { stroke: var(--bonus); stroke-dasharray: 6 5; }
+
+.tl-faixa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2) var(--e-3); padding: var(--e-3) var(--e-4); border: 2px solid var(--bonus); border-radius: var(--r-2); background: rgba(15, 111, 115, .25); }
+.tl-faixa p { margin: 0; font: 500 var(--t-sm)/1.4 var(--f-hud); }
+.tl-faixa strong { color: var(--ouro-300); }
+.tl-faixa__botoes { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+
+/* ---- quadro ---- */
+.tl-moldura { padding: var(--e-4); overflow-x: auto; background: var(--roxo-950); border: 2px solid var(--latao); border-radius: var(--r-3); box-shadow: var(--sombra-janela); }
+.tl-quadro { position: relative; padding: var(--e-2) 0 var(--e-5); }
+.tl-ligacoes { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.tl-eixo { position: absolute; top: 0; bottom: 0; left: 54px; z-index: 0; width: 3px; border-radius: 2px; background: linear-gradient(var(--ouro-400), var(--roxo-600)); }
+.tl-linha { position: relative; display: flex; align-items: flex-start; gap: var(--e-4); margin-bottom: 44px; }
+.tl-ano { position: relative; z-index: 2; flex: none; display: flex; align-items: center; gap: var(--e-2); width: 120px; padding-top: 20px; }
+.tl-ano__ponto { flex: none; width: 15px; height: 15px; margin-left: 48px; border: 3px solid var(--roxo-950); border-radius: 50%; background: var(--ouro-400); box-shadow: 0 0 0 2px var(--ouro-400); }
+.tl-ano__rotulo { font: 700 var(--t-xs)/1 var(--f-hud); color: var(--ouro-300); white-space: nowrap; }
+.tl-cartoes { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 64px; }
+
+/* ---- cartão ---- */
+.tl-cartao { --tl-cor: var(--ouro-400); position: relative; z-index: 2; width: 270px; border: 2px solid var(--tl-cor); border-radius: var(--r-2); background: linear-gradient(var(--roxo-800), var(--roxo-900)); box-shadow: var(--sombra-dura), 0 8px 18px rgba(0, 0, 0, .45); cursor: pointer; transition: transform .12s ease; }
+.tl-cartao:hover { transform: translateY(-2px); }
+.tl-cartao:focus-visible { outline: 3px solid var(--ouro-300); outline-offset: 3px; }
+.tl-cartao.is-origem { box-shadow: 0 0 0 3px var(--bonus), var(--sombra-dura); }
+.tl-cartao.is-alvo:hover { box-shadow: 0 0 0 3px var(--sucesso), var(--sombra-dura); }
+.tl-cartao__topo { display: flex; align-items: center; gap: var(--e-2); padding: var(--e-2) var(--e-3); border-bottom: 1px solid var(--roxo-linha); }
+.tl-cartao__icone { flex: none; display: grid; place-items: center; width: 32px; font-size: 24px; }
+.tl-cartao__textos { flex: 1; min-width: 0; display: grid; }
+.tl-cartao__textos b { font: 700 var(--t-sm)/1.25 var(--f-hud); color: var(--ouro-200); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-cartao__textos small { font: 700 var(--t-xs)/1.3 var(--f-hud); color: var(--tl-cor); }
+.tl-cartao__resumo { display: -webkit-box; margin: 0; padding: var(--e-2) var(--e-3); overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font: 400 var(--t-xs)/1.5 var(--f-texto); color: var(--tinta-2); }
+.tl-cartao__pe { display: flex; align-items: center; justify-content: space-between; gap: var(--e-1); min-height: 36px; padding: 2px var(--e-2) 2px var(--e-3); border-top: 1px solid var(--roxo-linha); font: 500 var(--t-xs)/1 var(--f-hud); color: var(--tinta-3); }
+.tl-cartao__botoes { display: flex; gap: 2px; }
+
+.tl-aviso { display: grid; justify-items: center; gap: var(--e-2); padding: var(--e-6) var(--e-4); text-align: center; }
+.tl-aviso > span { font-size: 36px; }
+.tl-aviso strong { font: 700 var(--t-lg)/1.2 var(--f-hud); color: var(--ouro-300); }
+.tl-aviso p { margin: 0; color: var(--tinta-3); font-size: var(--t-sm); }
+
+/* ---- leitura (janela #detail-modal) ---- */
+.tl-leitura__resumo, .tl-leitura__conexoes { display: grid; gap: var(--e-2); padding: var(--e-3) var(--e-4); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); }
+.tl-leitura__resumo p { margin: 0; white-space: pre-wrap; font: 400 var(--t-md)/1.7 var(--f-texto); color: var(--tinta); }
+.tl-leitura__titulo { margin: 0; font: 700 var(--t-xs)/1.2 var(--f-hud); letter-spacing: .1em; text-transform: uppercase; color: var(--ouro-400); }
+.tl-leitura__lista { display: grid; gap: var(--e-1); margin: 0; padding: 0; list-style: none; }
+.tl-leitura__vazio { margin: 0; font-style: italic; color: var(--tinta-3); font-size: var(--t-sm); }
+.tl-conexao { display: flex; align-items: center; gap: var(--e-2); width: 100%; min-height: var(--alvo); padding: var(--e-1) var(--e-2); border: 1px solid var(--roxo-linha); border-radius: var(--r-1); background: var(--roxo-900); color: var(--tinta); text-align: left; cursor: pointer; }
+.tl-conexao:hover, .tl-conexao:focus-visible { border-color: var(--ouro-400); }
+.tl-conexao__icone { flex: none; display: grid; place-items: center; width: 26px; font-size: 18px; }
+.tl-conexao__nome { flex: 1; min-width: 0; display: grid; }
+.tl-conexao__nome b { font: 700 var(--t-sm)/1.25 var(--f-hud); color: var(--ouro-200); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-conexao__nome small { font: 500 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-3); }
+.tl-conexao__tipo { flex: none; font: 600 var(--t-xs)/1 var(--f-hud); }
+.tl-conexao__tipo[data-tipo="sequencia"] { color: var(--ouro-400); }
+.tl-conexao__tipo[data-tipo="relacionada"] { color: var(--bonus); }
+
+/* ---- editor de campanha (#timeline-modal) ---- */
+.tl-form-datas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-2); }
+.tl-form-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-3); }
+.tl-form-conexoes { display: grid; gap: var(--e-2); margin: 0; padding: var(--e-3); border: 1px solid var(--bonus-escuro); border-radius: var(--r-2); background: var(--roxo-950); }
+.tl-form-lista { display: grid; gap: var(--e-1); max-height: 240px; overflow-y: auto; }
+.tl-form-conexao { display: flex; align-items: center; gap: var(--e-2); padding: var(--e-1) var(--e-2); border: 1px solid var(--roxo-linha); border-radius: var(--r-1); background: var(--roxo-900); }
+.tl-form-conexao .entrada { width: auto; flex: none; }
+.tl-form-rodape { justify-content: space-between; }
+.tl-form-rodape__fim { display: flex; gap: var(--e-2); }
+
+@media (max-width: 640px) {
+  .tl-ano { width: 70px; }
+  .tl-ano__ponto { margin-left: 8px; }
+  .tl-eixo { left: 14px; }
+  .tl-cartao { width: 100%; }
+  .tl-form-datas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tl-form-par { grid-template-columns: 1fr; }
+}
 
 /* === styles/screens/livro.css === */
 /* =========================================================================
@@ -4599,6 +4688,106 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
 
 @media (max-width: 760px) {
   .ficha-tecnica__linha { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
+/* === styles/screens/menu.css === */
+/* =========================================================================
+   TELA: MENU (js/screens/menu.js)
+   .menu                     a tela
+   .menu-busca __linha       busca no livro e na ficha · .menu-achados / .menu-achado __icone __textos
+   .menu-colunas / .menu-coluna   quadro de avisos | personagem, atalhos, backup
+   .menu-janela[data-tom=ouro]    janela da tela · .menu-quadro (avisos)
+   .menu-avisos / .aviso[data-cor=gold|ruby|sky|jade|violet](.is-fixado) __topo __texto __editar __acoes
+   .menu-heroi __retrato __dados __nome __origem · .menu-nivel
+   .menu-atalhos / .menu-atalho __icone · .menu-selo (erros novos do Diagnóstico)
+   .menu-rolagens · .menu-capitulos / .menu-capitulo(.is-trancado) __icone
+   .menu-linha · .menu-texto · .menu-vazio · .menu-lembrete · .menu-atrasado
+   ========================================================================= */
+.menu { display: grid; gap: var(--e-4); padding-bottom: var(--e-6); }
+
+/* ---- busca ---- */
+.menu-busca { display: grid; gap: var(--e-2); padding: var(--e-3) var(--e-4); background: var(--roxo-900); border: 2px solid var(--ouro-500); border-radius: var(--r-3); box-shadow: var(--sombra-janela); }
+.menu-busca__linha { display: flex; gap: var(--e-2); }
+.menu-busca__linha .entrada { flex: 1; min-width: 0; font-size: var(--t-md); }
+.menu-achados { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--e-1); margin: 0; padding: 0; list-style: none; max-height: 320px; overflow-y: auto; }
+.menu-achado { display: flex; align-items: center; gap: var(--e-2); width: 100%; min-height: var(--alvo); padding: var(--e-1) var(--e-2); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); color: var(--tinta); text-align: left; cursor: pointer; }
+.menu-achado:hover, .menu-achado:focus-visible { border-color: var(--ouro-400); background: var(--roxo-850); }
+.menu-achado__icone { flex: none; width: 28px; display: grid; place-items: center; font-size: 20px; }
+.menu-achado__textos { display: grid; min-width: 0; }
+.menu-achado__textos b { font: 700 var(--t-sm)/1.25 var(--f-hud); color: var(--ouro-300); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-achado__textos small { font: 500 var(--t-xs)/1.3 var(--f-hud); color: var(--tinta-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- colunas ---- */
+.menu-colunas { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--e-4); align-items: start; }
+.menu-coluna { display: grid; gap: var(--e-4); min-width: 0; }
+.menu-janela .janela__titulo { font-size: var(--t-md); }
+.menu-janela .janela__corpo { display: grid; gap: var(--e-3); }
+.menu-janela[data-tom="ouro"] { border-color: var(--ouro-500); }
+.menu-quadro { min-height: 100%; }
+.menu-linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+.menu-texto { margin: 0; color: var(--tinta-2); font-size: var(--t-sm); }
+.menu-vazio { margin: 0; padding: var(--e-4) 0; text-align: center; font-style: italic; color: var(--tinta-3); font-size: var(--t-sm); }
+.menu-lembrete { width: auto; }
+.menu-atrasado { color: var(--ouro-300); font-weight: 700; }
+
+/* ---- avisos ---- */
+.menu-avisos { display: grid; gap: var(--e-3); }
+.aviso { --aviso: var(--ouro-500); display: grid; gap: var(--e-2); padding: var(--e-3); border: 1px solid var(--roxo-linha); border-left: 5px solid var(--aviso); border-radius: var(--r-2); background: var(--roxo-950); }
+.aviso[data-cor="ruby"] { --aviso: var(--perigo); }
+.aviso[data-cor="sky"] { --aviso: #38bdf8; }
+.aviso[data-cor="jade"] { --aviso: var(--sucesso); }
+.aviso[data-cor="violet"] { --aviso: #b98cff; }
+.aviso.is-fixado { box-shadow: inset 0 0 0 1px var(--aviso); }
+.aviso__topo { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e-2); }
+.aviso__topo strong { font: 700 var(--t-md)/1.25 var(--f-hud); color: var(--tinta); }
+.aviso__topo small { flex: none; font: 600 var(--t-xs)/1 var(--f-hud); color: var(--tinta-3); }
+.aviso__texto { margin: 0; white-space: pre-wrap; font: 400 var(--t-sm)/1.55 var(--f-texto); color: var(--tinta-2); }
+.aviso__editar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--e-2); }
+.aviso__acoes { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+
+/* ---- personagem ---- */
+.menu-nivel { font: 700 var(--t-sm)/1 var(--f-hud); color: var(--ouro-300); text-transform: uppercase; letter-spacing: .06em; }
+.menu-heroi { display: flex; align-items: center; gap: var(--e-3); }
+.menu-heroi__retrato { flex: none; width: 80px; height: 80px; display: grid; place-items: center; overflow: hidden; border: 3px solid var(--latao); border-radius: 50%; background: var(--roxo-800); font-size: 32px; box-shadow: var(--sombra-dura); }
+.menu-heroi__retrato img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.menu-heroi__dados { flex: 1; min-width: 0; display: grid; gap: var(--e-1); }
+.menu-heroi__nome { font: 700 var(--t-lg)/1.15 var(--f-hud); color: var(--ouro-300); text-shadow: var(--contorno-texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-heroi .painel__linha { grid-template-columns: 44px minmax(0, 1fr); gap: var(--e-2); padding: 4px var(--e-2); }
+.menu-heroi__origem { font: 500 var(--t-xs)/1.3 var(--f-hud); color: var(--tinta-2); }
+
+/* ---- atalhos ---- */
+.menu-atalhos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-2); }
+.menu-atalho { position: relative; display: flex; align-items: center; gap: var(--e-2); min-height: var(--alvo); padding: var(--e-2) var(--e-3); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: linear-gradient(var(--roxo-800), var(--roxo-900)); color: var(--tinta); font: 600 var(--t-sm)/1.2 var(--f-hud); text-align: left; cursor: pointer; box-shadow: var(--sombra-dura); }
+.menu-atalho:hover, .menu-atalho:focus-visible { border-color: var(--ouro-400); color: var(--ouro-200); }
+.menu-atalho__icone { flex: none; font-size: 20px; }
+.menu-selo { margin-left: auto; min-width: 22px; padding: 2px 6px; border-radius: var(--r-pill); background: var(--perigo); color: #fff; font: 700 var(--t-xs)/1.2 var(--f-hud); text-align: center; }
+
+/* ---- rolagens ---- */
+.menu-rolagens { display: grid; gap: var(--e-1); margin: 0; padding: 0; list-style: none; }
+.menu-rolagens li { display: flex; justify-content: space-between; gap: var(--e-2); padding: var(--e-1) 0; border-bottom: 1px dotted var(--roxo-linha); font: 500 var(--t-sm)/1.3 var(--f-hud); }
+.menu-rolagens span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tinta-2); }
+.menu-rolagens b { flex: none; color: var(--ouro-300); }
+.menu-rolagens em { font-style: normal; color: #ffc2c8; }
+
+/* ---- capítulos ---- */
+.menu-capitulos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--e-2); }
+.menu-capitulo { display: grid; justify-items: start; gap: 2px; min-height: 84px; padding: var(--e-2) var(--e-3); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); color: var(--tinta); text-align: left; cursor: pointer; }
+.menu-capitulo:hover, .menu-capitulo:focus-visible { border-color: var(--ouro-400); background: var(--roxo-850); }
+.menu-capitulo__icone { font-size: 22px; }
+.menu-capitulo b { font: 700 var(--t-sm)/1.2 var(--f-hud); color: var(--ouro-300); }
+.menu-capitulo small { font: 500 var(--t-xs)/1.2 var(--f-hud); color: var(--tinta-3); }
+.menu-capitulo.is-trancado { opacity: .6; }
+
+@media (max-width: 1000px) {
+  .menu-colunas { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .menu-busca__linha .btn { display: none; }
+  .menu-heroi__retrato { width: 60px; height: 60px; font-size: 24px; }
+  .menu-atalho { padding: var(--e-2); font-size: var(--t-xs); }
+}
+@media (max-width: 340px) {
+  .menu-atalhos { grid-template-columns: 1fr; }
 }
 
 /* === styles/screens/mesa.css === */
@@ -5297,80 +5486,56 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
   </div>
 
   <!-- MODAL 10: EDITOR DE CAMPANHA DA LINHA DO TEMPO -->
-  <div id="timeline-modal" class="fixed inset-0 z-50 items-center justify-center p-2 sm:p-5 bg-black/85 hidden no-print">
-    <div class="mmo-window-purple max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-4 py-3 mmo-titlebar-purple flex items-center justify-between">
-        <h3 id="timeline-modal-title" class="font-display font-bold text-sm sm:text-base text-purple-200">⏳ Nova Campanha</h3>
-        <button type="button" onclick="closeTimelineModal()" class="w-7 h-7 rounded mmo-btn text-slate-200 text-xs cursor-pointer">✕</button>
+  <div id="timeline-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="timeline-modal-title">
+    <div class="modal__caixa">
+      <div class="modal__topo">
+        <div class="modal__textos"><h3 id="timeline-modal-title" class="modal__titulo">⏳ Nova Campanha</h3></div>
+        <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="tempo.fecharEditor" aria-label="Fechar">✕</button>
       </div>
-      <form id="timeline-form" onsubmit="submitTimelineEntry(event)" class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs sm:text-sm bg-grimoire-900">
+      <form id="timeline-form" class="modal__corpo">
         <input type="hidden" id="tl-edit-id" />
-        <div>
-          <label for="tl-name" class="block text-[11px] font-mono uppercase text-purple-300 mb-1">Nome da Campanha *</label>
-          <input type="text" id="tl-name" required class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white" placeholder="Ex: A Queda de Valdrak" />
+        <label class="campo"><span class="campo__rotulo">Nome da campanha *</span>
+          <input type="text" id="tl-name" required class="entrada" placeholder="Ex: A Queda de Valdrak" /></label>
+        <div class="tl-form-datas">
+          <label class="campo"><span class="campo__rotulo">Ano início *</span><input type="number" id="tl-year" required class="entrada" placeholder="200" /></label>
+          <label class="campo"><span class="campo__rotulo">Mês (opc.)</span><input type="number" id="tl-month" min="1" max="12" class="entrada" /></label>
+          <label class="campo"><span class="campo__rotulo">Dia (opc.)</span><input type="number" id="tl-day" min="1" max="31" class="entrada" /></label>
+          <label class="campo"><span class="campo__rotulo">Ano fim (opc.)</span><input type="number" id="tl-end-year" class="entrada" /></label>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div>
-            <label for="tl-year" class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Ano Início *</label>
-            <input type="number" id="tl-year" required class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white font-mono" placeholder="200" />
-          </div>
-          <div>
-            <label for="tl-month" class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Mês (opc.)</label>
-            <input type="number" id="tl-month" min="1" max="12" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white font-mono" />
-          </div>
-          <div>
-            <label for="tl-day" class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Dia (opc.)</label>
-            <input type="number" id="tl-day" min="1" max="31" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white font-mono" />
-          </div>
-          <div>
-            <label for="tl-end-year" class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Ano Fim (opc.)</label>
-            <input type="number" id="tl-end-year" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white font-mono" />
-          </div>
-        </div>
-        <div>
-          <label for="tl-date-label" class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Texto da data (opcional — ex: "Era das Cinzas, Ano 200")</label>
-          <input type="text" id="tl-date-label" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11px] font-mono uppercase text-purple-300 mb-1">Ícone (Emoji ou Imagem)</label>
-            <div class="flex items-center gap-1.5">
-              <div id="tl-icon-preview" class="bw-icon-field-preview">📜</div>
-              <input type="text" id="tl-icon" oninput="refreshIconFieldPreview('tl-icon', 'tl-icon-preview')" class="flex-1 min-w-0 px-2 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white text-center" value="📜" />
-              <button type="button" onclick="iconFieldUpload('tl-icon', 'tl-icon-preview')" class="px-2 py-2 rounded mmo-btn text-[11px] text-cyan-200 cursor-pointer" title="Enviar imagem">🖼️</button>
-              <button type="button" onclick="iconFieldClear('tl-icon', 'tl-icon-preview')" class="px-2 py-2 rounded bg-red-950 border border-red-700 text-[11px] text-red-300 cursor-pointer" title="Voltar para emoji">✕</button>
+        <label class="campo"><span class="campo__rotulo">Texto da data <span class="editor__dica">opcional, ex.: "Era das Cinzas, Ano 200"</span></span>
+          <input type="text" id="tl-date-label" class="entrada" /></label>
+        <div class="tl-form-par">
+          <div class="campo"><span class="campo__rotulo">Ícone (emoji ou imagem)</span>
+            <div class="campo-icone">
+              <div id="tl-icon-preview" class="campo-icone__previa">📜</div>
+              <input type="text" id="tl-icon" class="entrada campo-icone__texto" value="📜" aria-label="Ícone da campanha" data-acao-digitar="icone.previa" data-arg="tl-icon|tl-icon-preview|📜" />
+              <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enviar" data-arg="tl-icon|tl-icon-preview|📜" title="Enviar imagem como ícone" aria-label="Enviar imagem como ícone">🖼️</button>
+              <button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="icone.limpar" data-arg="tl-icon|tl-icon-preview|📜" title="Voltar para emoji" aria-label="Voltar para emoji">✕</button>
             </div>
           </div>
-          <div>
-            <label for="tl-color" class="block text-[11px] font-mono uppercase text-purple-300 mb-1">Cor da Campanha</label>
-            <select id="tl-color" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white">
+          <label class="campo"><span class="campo__rotulo">Cor da campanha</span>
+            <select id="tl-color" class="entrada">
               <option value="#d4af37">🟡 Dourado</option>
               <option value="#22d3ee">🔵 Ciano</option>
               <option value="#34d399">🟢 Esmeralda</option>
               <option value="#f43f5e">🔴 Rubi</option>
               <option value="#a855f7">🟣 Púrpura</option>
               <option value="#94a3b8">⚪ Prata</option>
-            </select>
-          </div>
+            </select></label>
         </div>
-        <div>
-          <label for="tl-summary" class="block text-[11px] font-mono uppercase text-purple-300 mb-1">Resumo da Campanha</label>
-          <textarea id="tl-summary" rows="4" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-slate-100 font-lore text-base"></textarea>
-        </div>
-        <div class="p-3 rounded bg-grimoire-950 border border-cyan-500/40 space-y-2">
-          <div class="text-[11px] font-mono uppercase text-cyan-300 font-bold">🔗 Conexões com outras campanhas</div>
-          <div id="tl-links-editor" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
-        </div>
-        <div class="flex items-center gap-2 p-2.5 rounded bg-grimoire-950 border border-rose-500/40">
-          <input type="checkbox" id="tl-hidden" />
-          <label for="tl-hidden" class="text-xs text-slate-300">🔒 Secreta: visível só no Modo Mestre (não vai na versão dos jogadores)</label>
-        </div>
-        <div class="pt-3 border-t border-grimoire-border flex justify-between gap-2">
-          <button type="button" id="tl-delete-btn" onclick="deleteTimelineEntryFromModal()" class="px-3.5 py-2 rounded bg-red-950 border border-red-600 text-red-300 text-xs font-bold cursor-pointer">🗑️ Excluir</button>
-          <div class="flex gap-2">
-            <button type="button" onclick="closeTimelineModal()" class="px-4 py-2 rounded mmo-btn text-slate-300 cursor-pointer">Cancelar</button>
-            <button type="submit" class="px-5 py-2 rounded mmo-btn-gold font-bold cursor-pointer">💾 Salvar Campanha</button>
-          </div>
+        <label class="campo"><span class="campo__rotulo">Resumo da campanha</span>
+          <textarea id="tl-summary" rows="4" class="entrada entrada--texto"></textarea></label>
+        <fieldset class="tl-form-conexoes">
+          <legend class="campo__rotulo">🔗 Conexões com outras campanhas</legend>
+          <div id="tl-links-editor" class="tl-form-lista"></div>
+        </fieldset>
+        <label class="marca"><input type="checkbox" id="tl-hidden" /> 🔒 Secreta: só o Modo Mestre vê (não vai na versão dos jogadores)</label>
+        <div class="modal__rodape modal__rodape--solto tl-form-rodape">
+          <button type="button" id="tl-delete-btn" class="btn btn--perigo" data-acao="tempo.excluir">🗑️ Excluir</button>
+          <span class="tl-form-rodape__fim">
+            <button type="button" class="btn" data-acao="tempo.fecharEditor">Cancelar</button>
+            <button type="submit" class="btn btn--primario">💾 Salvar campanha</button>
+          </span>
         </div>
       </form>
     </div>
@@ -14369,7 +14534,10 @@ h2 span { color: var(--ouro); }
 <script>
 // === screens/linha-do-tempo.js ===
 // =========================================================================
-// LINHA DO TEMPO: ordem manual e arrastar para reordenar
+// TELA: LINHA DO TEMPO DAS CAMPANHAS
+//   BW.telas.linhaTempo.render()           desenha a tela (renderTimelineView repassa)
+//   BW.telas.linhaTempo.leitura(id)        corpo da janela de leitura de uma campanha
+//   BW.telas.linhaTempo.conexoesEditor(id) lista de conexões do editor (Modo Mestre)
 //   BW.telas.linhaTempo.ordenar(entradas)  ordem de exibição
 //   BW.telas.linhaTempo.ligar(quadro)      liga o arrastar no #timeline-board
 //
@@ -14377,10 +14545,13 @@ h2 span { color: var(--ouro); }
 // (appData.timeline.order = [ids]), vale essa lista; campanha que não está nela
 // (nova, importada) entra pela data, antes da primeira campanha mais nova.
 // Arrastar e as setas (Alt+↑/↓) só no Modo Mestre, como as outras edições.
-// O desenho dos cartões e das conexões continua em legacy/timeline.js.
+// Dados e regras (campanhas, conexões, trancar, salvar): legacy/timeline.js.
 // =========================================================================
 (() => {
+  const { html, cru } = BW.ui;
+  const $ = id => document.getElementById(id);
   const T = BW.telas.linhaTempo = {};
+  const icone = (ic, tam) => cru(renderIconHTML(ic, '📜', tam));
   const porData = (a, b) => timelineSortKey(a) - timelineSortKey(b) || String(a.name).localeCompare(String(b.name));
 
   T.ordenar = entradas => {
@@ -14413,12 +14584,176 @@ h2 span { color: var(--ouro); }
     showToast('⏳ Linha do Tempo de volta à ordem por data.', 'info');
   };
 
+  // ------------------------------------------------------------------ desenho
+  const LEGENDA = html`<span class="tl-legenda" data-tipo="sequencia"><svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="26" y2="5"/><path d="M26,1 L34,5 L26,9 z"/></svg> Sequência</span>
+    <span class="tl-legenda" data-tipo="relacionada"><svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5"/></svg> Relacionada</span>`;
+
+  function cartao(e, conexoes) {
+    const cor = safeTimelineColor(e.color);
+    const origem = timelineLinkMode && timelineLinkMode.from === e.id;
+    const alvo = timelineLinkMode && !origem;
+    const n = countTimelineConnections(e.id, conexoes);
+    return html`<div class="tl-cartao ${origem ? 'is-origem' : ''} ${alvo ? 'is-alvo' : ''}" data-tl-id="${e.id}" style="--tl-cor:${cor}"
+      role="button" tabindex="0" data-acao="tempo.cartao" data-arg="${e.id}" aria-label="${e.name}, ${formatTimelineDate(e)}">
+      <div class="tl-cartao__topo">
+        <span class="tl-cartao__icone">${icone(e.icon, 30)}</span>
+        <span class="tl-cartao__textos"><b>${e.name}</b><small>${formatTimelineDate(e)}</small></span>
+        ${e.hidden ? html`<span title="Secreta: só o Mestre vê" aria-label="Secreta">🔒</span>` : ''}
+      </div>
+      ${e.summary ? html`<p class="tl-cartao__resumo">${e.summary}</p>` : ''}
+      <div class="tl-cartao__pe">
+        <span>${n > 0 ? `🔗 ${n} ${n === 1 ? 'conexão' : 'conexões'}` : 'Sem conexões'}</span>
+        ${isGMMode ? html`<span class="tl-cartao__botoes">
+          <button type="button" class="btn btn--pequeno btn--icone btn--fantasma" data-acao="tempo.ligar" data-arg="${e.id}" title="Ligar a outra campanha" aria-label="Ligar ${e.name} a outra campanha">🔗</button>
+          <button type="button" class="btn btn--pequeno btn--icone btn--fantasma" data-acao="tempo.editar" data-arg="${e.id}" title="Editar" aria-label="Editar ${e.name}">✏️</button>
+        </span>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function faixaLigar(entradas) {
+    if (!timelineLinkMode) return '';
+    const de = entradas.find(e => e.id === timelineLinkMode.from);
+    return html`<div class="tl-faixa" role="status">
+      <p>🔗 Ligando <strong>${de?.name || '?'}</strong>: clique em outra campanha para criar (ou remover) a conexão.</p>
+      <div class="tl-faixa__botoes">
+        ${Object.entries(TIMELINE_LINK_TYPES).map(([k, x]) => html`<button type="button" class="btn btn--pequeno ${timelineLinkMode.type === k ? 'btn--primario' : ''}" aria-pressed="${timelineLinkMode.type === k ? 'true' : 'false'}" data-acao="tempo.tipoLigacao" data-arg="${k}">${x.icon} ${x.label}</button>`)}
+        <button type="button" class="btn btn--pequeno btn--perigo" data-acao="tempo.cancelarLigar">Cancelar</button>
+      </div>
+    </div>`;
+  }
+
+  T.render = () => {
+    const tl = getTimelineData();
+    const manual = Array.isArray(tl.order) && tl.order.length > 0;
+    setHeaderIcon('⏳');
+    $('current-section-title').textContent = 'Linha do Tempo das Campanhas';
+    $('current-section-subtitle').textContent = manual
+      ? 'Na ordem escolhida pelo Mestre. Campanhas vizinhas do mesmo ano ficam lado a lado.'
+      : 'Da campanha mais antiga (topo) à mais recente (base). Campanhas do mesmo ano ficam lado a lado.';
+    $('subcategory-tabs').classList.add('hidden');
+    $('header-actions-bar').classList.add('hidden');
+
+    if (tl.restricted && !isGMMode) {
+      $('content-area').innerHTML = String(html`<div class="tl"><div class="tl-aviso"><span aria-hidden="true">🔒</span><strong>Linha do Tempo trancada pelo Mestre</strong><p>Desbloqueie o Modo Mestre para ver.</p></div></div>`);
+      return;
+    }
+
+    const entradas = T.ordenar(getVisibleTimelineEntries());
+    const conexoes = getTimelineConnections(entradas);
+    // Mesmo ano de início em sequência = lado a lado
+    const linhas = [];
+    entradas.forEach(e => {
+      const ano = Number(e.year) || 0;
+      const ult = linhas[linhas.length - 1];
+      if (ult && ult.ano === ano) ult.itens.push(e);
+      else linhas.push({ ano, itens: [e] });
+    });
+
+    $('content-area').innerHTML = String(html`<div class="tl">
+      <div class="tl-barra">
+        <div class="tl-barra__info">
+          <strong>⏳ ${entradas.length} ${entradas.length === 1 ? 'campanha' : 'campanhas'}</strong>
+          ${LEGENDA}
+          ${tl.restricted ? html`<span class="tl-barra__trancada">🔒 Trancada para jogadores</span>` : ''}
+          ${isGMMode && entradas.length > 1 && !timelineLinkMode ? html`<span class="tl-barra__dica">✋ Arraste as campanhas para mudar a ordem</span>` : ''}
+        </div>
+        ${isGMMode ? html`<div class="tl-barra__botoes">
+          ${manual ? html`<button type="button" class="btn btn--pequeno" data-acao="tempo.porData" title="Desfaz a ordem arrastada e volta a ordenar por data">↺ Ordem por data</button>` : ''}
+          <button type="button" class="btn btn--pequeno" data-acao="tempo.trancar" title="Trancar ou destrancar a Linha do Tempo para jogadores">${tl.restricted ? '🔓 Destrancar' : '🔒 Trancar'}</button>
+          <button type="button" class="btn btn--pequeno btn--primario" data-acao="tempo.nova">＋ Nova campanha</button>
+        </div>` : html`<span class="tl-barra__dica">Desbloqueie o Modo Mestre para editar.</span>`}
+      </div>
+      ${faixaLigar(entradas)}
+      <div class="tl-moldura">
+        ${entradas.length ? html`<div id="timeline-board" class="tl-quadro">
+          <div class="tl-eixo" aria-hidden="true"></div>
+          <svg id="timeline-links" class="tl-ligacoes" aria-hidden="true"></svg>
+          ${linhas.map(l => html`<div class="tl-linha">
+            <div class="tl-ano"><span class="tl-ano__ponto"></span><span class="tl-ano__rotulo">Ano ${l.ano}</span></div>
+            <div class="tl-cartoes">${l.itens.map(e => cartao(e, conexoes))}</div>
+          </div>`)}
+        </div>` : html`<div class="tl-aviso"><span aria-hidden="true">⏳</span><strong>Nenhuma campanha na Linha do Tempo</strong>
+          <p>${isGMMode ? 'Clique em "＋ Nova campanha" para começar.' : 'O Mestre ainda não registrou campanhas.'}</p></div>`}
+      </div>
+    </div>`);
+
+    T.ligar($('timeline-board'));
+    requestAnimationFrame(drawTimelineLinks);
+    setTimeout(drawTimelineLinks, 350);
+  };
+
+  // Corpo da janela de leitura (#detail-modal)
+  T.leitura = id => {
+    const entradas = getVisibleTimelineEntries();
+    const e = entradas.find(x => x.id === id);
+    if (!e) return html``;
+    const conexoes = getTimelineConnections(entradas).filter(c => c.from === id || c.to === id);
+    const porId = Object.fromEntries(entradas.map(x => [x.id, x]));
+    return html`
+      <section class="tl-leitura__resumo">
+        <h4 class="tl-leitura__titulo">📜 Resumo da campanha</h4>
+        ${e.summary ? html`<p>${e.summary}</p>` : html`<p class="tl-leitura__vazio">Sem resumo registrado.</p>`}
+      </section>
+      <section class="tl-leitura__conexoes">
+        <h4 class="tl-leitura__titulo">🔗 Conexões (${conexoes.length})</h4>
+        ${conexoes.length ? html`<ul class="tl-leitura__lista">${conexoes.map(c => {
+          const outroId = c.from === id ? c.to : c.from;
+          const o = porId[outroId];
+          const x = TIMELINE_LINK_TYPES[c.type];
+          return html`<li><button type="button" class="tl-conexao" data-acao="tempo.abrir" data-arg="${outroId}">
+            <span class="tl-conexao__icone">${icone(o.icon, 20)}</span>
+            <span class="tl-conexao__nome"><b>${o.name}</b><small>${formatTimelineDate(o)}</small></span>
+            <span class="tl-conexao__tipo" data-tipo="${c.type}">${x.icon} ${x.label}</span>
+          </button></li>`;
+        })}</ul>` : html`<p class="tl-leitura__vazio">Nenhuma conexão com outras campanhas.</p>`}
+      </section>`;
+  };
+
+  // Conexões no editor: uma linha por campanha existente
+  T.conexoesEditor = id => {
+    const outras = getTimelineData().entries.filter(x => x.id !== id).sort((a, b) => timelineSortKey(a) - timelineSortKey(b));
+    if (!outras.length) return html`<p class="tl-leitura__vazio">Crie outras campanhas para poder conectá-las.</p>`;
+    return html`${outras.map(o => {
+      const tipo = id ? (findTimelineLink(id, o.id)?.link.type || '') : '';
+      return html`<div class="tl-form-conexao">
+        <span class="tl-conexao__icone">${icone(o.icon, 18)}</span>
+        <span class="tl-conexao__nome"><b>${o.name}</b><small>${formatTimelineDate(o)}</small></span>
+        <select class="entrada entrada--mini" data-tl-link-to="${o.id}" aria-label="Conexão com ${o.name}">
+          <option value="" ${tipo === '' ? 'selected' : ''}>— Sem conexão —</option>
+          <option value="sequencia" ${tipo === 'sequencia' ? 'selected' : ''}>➡️ Sequência</option>
+          <option value="relacionada" ${tipo === 'relacionada' ? 'selected' : ''}>🔗 Relacionada</option>
+        </select>
+      </div>`;
+    })}`;
+  };
+
+  // ------------------------------------------------------------------ ações
+  const A = BW.ui.acao;
+  A('tempo.cartao', id => handleTimelineCardClick(id));
+  A('tempo.abrir', id => openTimelineEntryDetail(id));
+  A('tempo.ligar', id => startTimelineLink(id));
+  A('tempo.editar', id => openTimelineModal(id));
+  A('tempo.tipoLigacao', k => setTimelineLinkType(k));
+  A('tempo.cancelarLigar', () => cancelTimelineLink());
+  A('tempo.porData', () => T.porData());
+  A('tempo.trancar', () => toggleTimelineLock());
+  A('tempo.nova', () => openTimelineModal());
+  A('tempo.fecharEditor', () => closeTimelineModal());
+  A('tempo.excluir', () => deleteTimelineEntryFromModal());
+  document.addEventListener('submit', ev => { if (ev.target.id === 'timeline-form') submitTimelineEntry(ev); });
+  // Cartão com foco: Enter ou espaço abre (para todos; o Alt+setas é só do Mestre)
+  document.addEventListener('keydown', ev => {
+    const c = ev.target;
+    if ((ev.key === 'Enter' || ev.key === ' ') && !ev.altKey && c?.classList?.contains('tl-cartao')) { ev.preventDefault(); c.click(); }
+  });
+
   // ------------------------------------------------------------------ arrastar
   const LIMIAR = 6;          // px antes de virar arrasto (abaixo disso é clique)
   const SEGURAR_TOQUE = 320; // ms segurando o dedo para arrastar no celular
   let a = null;              // arrasto em curso
 
-  const cartoes = quadro => [...quadro.querySelectorAll('.bw-tl-card')];
+  const cartoes = quadro => [...quadro.querySelectorAll('.tl-cartao')];
   const idsNaTela = quadro => cartoes(quadro).map(c => c.dataset.tlId);
 
   function alvoEm(quadro, x, y) {
@@ -14448,7 +14783,7 @@ h2 span { color: var(--ouro); }
     a.dy = a.y0 - r.top;
     a.fantasma = a.cartao.cloneNode(true);
     a.fantasma.removeAttribute('data-tl-id');
-    a.fantasma.removeAttribute('onclick');
+    a.fantasma.removeAttribute('data-acao');
     a.fantasma.removeAttribute('tabindex');
     a.fantasma.classList.add('tl-fantasma');
     a.fantasma.style.width = `${r.width}px`;
@@ -14511,7 +14846,7 @@ h2 span { color: var(--ouro); }
 
   function aoApertar(ev) {
     if (a || ev.button !== 0 || !isGMMode || timelineLinkMode) return;
-    const cartao = ev.target.closest('.bw-tl-card');
+    const cartao = ev.target.closest('.tl-cartao');
     if (!cartao || ev.target.closest('button, a, input, select, textarea')) return;
     a = { id: ev.pointerId, cartao, quadro: ev.currentTarget, x0: ev.clientX, y0: ev.clientY, toque: ev.pointerType === 'touch', ativo: false };
     if (a.toque) a.timer = setTimeout(() => { if (a && !a.ativo) { comecar(); navigator.vibrate?.(15); } }, SEGURAR_TOQUE);
@@ -14522,9 +14857,8 @@ h2 span { color: var(--ouro); }
 
   // Teclado: Alt+↑/← sobe, Alt+↓/→ desce
   function aoTeclar(ev) {
-    const cartao = ev.target.closest?.('.bw-tl-card');
-    if (!cartao || !isGMMode) return;
-    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); cartao.click(); return; }
+    const cartao = ev.target.closest?.('.tl-cartao');
+    if (!cartao || !isGMMode || ev.target !== cartao) return;
     if (!ev.altKey) return;
     const d = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[ev.key];
     if (!d) return;
@@ -15133,6 +15467,238 @@ h2 span { color: var(--ouro); }
   A('r20.baixar', () => r20DownloadAll());
   A('r20.copiarUma', i => r20CopyOne(Number(i)));
   A('r20.selecionar', (_, el) => el.select());
+})();
+
+</script>
+
+<script>
+// === screens/menu.js ===
+// =========================================================================
+// TELA: MENU (início) — busca rápida, Quadro de Avisos, personagem ativo,
+// atalhos, backup, últimas rolagens e capítulos.
+//   BW.telas.menu.render()      desenha a tela (renderMenuView repassa)
+//   BW.telas.menu.achados()     só a lista da busca (redesenha ao digitar)
+//
+// Regras e dados: legacy/menu.js (avisos em appData.notices, busca
+// menuSearchResults) e legacy/qol.js (backup completo).
+// =========================================================================
+(() => {
+  const { html, cru } = BW.ui;
+  const C = BW.ui.c;
+  const $ = id => document.getElementById(id);
+  const T = BW.telas.menu = {};
+
+  // Cores dos avisos: o nome fica no aviso salvo (gold, ruby, sky, jade, violet)
+  const CORES = [['gold', 'Dourado'], ['ruby', 'Urgente'], ['sky', 'Informação'], ['jade', 'Sessão'], ['violet', 'Lore']];
+
+  // Atalhos: [chave, ícone, rótulo, abrir]
+  const ATALHOS = () => {
+    const lvl = Number(playerSheet.info?.level) || 1;
+    const pend = typeof bookUpdatePendingCount === 'function' ? bookUpdatePendingCount() : 0;
+    return [
+      ['ficha', '📜', 'Ficha', () => openCharacterSheetView()],
+      ['simulador', '🎲', 'Simulador', () => openDiceSimulatorView()],
+      ['treino', '🏋️', 'Treinamento', () => openTrainingView()],
+      ['tempo', '⏳', 'Linha do Tempo', () => openTimelineView()],
+      ['wizard', '🧙', 'Wizard de Criação', () => openWizardModal()],
+      ['gerador', '🎰', 'Gerador de NPC', () => openGeneratorModal()],
+      ['fichas', '🗂️', 'Fichas Salvas', () => openSheetsManagerModal()],
+      ['sala', '🌐', 'Multiplayer', () => openMultiplayerView()],
+      ['mesa', '📱', 'Modo Mesa', () => openTableModeView()],
+      ['validar', '🩺', 'Validar Ficha', () => openSheetValidator()],
+      ['loja', '🏪', 'Loja', () => openShopModal()],
+      ['levelup', '⬆️', `Level Up (Nv ${Math.min(MAX_CHAR_LEVEL, lvl + 1)})`, () => { openCharacterSheetView(); openLevelUpModal(); }],
+      ['livro', '📚', `Atualização do Livro${pend ? ` (${pend})` : ''}`, () => openBookUpdateModal()],
+      ['mecanicas', '🔎', 'Verificar Mecânicas', () => openBookMechanicsCheck()],
+      ['diag', '🛠️', 'Diagnóstico', () => openDiagnosticsPanel()],
+      ['a11y', '♿', 'Acessibilidade', () => openA11yPanel()]
+    ];
+  };
+
+  const janela = (titulo, corpo, { acoes = '', classe = '', tom = '' } = {}) => html`<section class="janela menu-janela ${classe}" ${tom ? html`data-tom="${tom}"` : ''}>
+    <h3 class="janela__titulo"><span>${titulo}</span>${acoes ? html`<span class="janela__acoes">${acoes}</span>` : ''}</h3>
+    <div class="janela__corpo">${corpo}</div>
+  </section>`;
+
+  // ------------------------------------------------------------------ busca
+  T.achados = () => {
+    const q = String(menuSearchQuery || '').trim();
+    if (!q) return html``;
+    if (q.length < 2) return html`<p class="menu-vazio">Digite pelo menos 2 letras.</p>`;
+    const res = menuSearchResults(q);
+    if (!res.length) return html`<p class="menu-vazio">Nada encontrado para "${q}".</p>`;
+    return html`<ul class="menu-achados">${res.map(r => r.kind === 'grim'
+      ? html`<li><button type="button" class="menu-achado" data-acao="menu.abrirItem" data-arg="${r.sec.id}|${r.item.id}">
+          <span class="menu-achado__icone">${cru(renderIconHTML(r.item.icon || r.sec.icon, '📜', 20))}</span>
+          <span class="menu-achado__textos"><b>${r.item.title}</b><small>${r.sec.title}${r.item.category ? ` · ${r.item.category}` : ''}${r.extra ? ` · ${r.extra}` : ''}</small></span>
+        </button></li>`
+      : html`<li><button type="button" class="menu-achado" data-acao="menu.atalho" data-arg="ficha">
+          <span class="menu-achado__icone">📜</span>
+          <span class="menu-achado__textos"><b>${r.name}</b><small>Na ficha · ${r.label}</small></span>
+        </button></li>`)}</ul>`;
+  };
+
+  function busca() {
+    return html`<section class="menu-busca" role="search">
+      <div class="menu-busca__linha">
+        <input id="menu-search" type="search" class="entrada" value="${menuSearchQuery}" autocomplete="off"
+          placeholder="Buscar no livro e na sua ficha: raça, classe, skill, vantagem, item…" aria-label="Buscar no livro e na ficha"
+          data-acao-digitar="menu.buscar">
+        <button type="button" class="btn" data-acao="menu.buscaCompleta" title="Abrir a busca completa do livro (Enter)">Livro ➜</button>
+      </div>
+      <div id="menu-search-results" aria-live="polite">${T.achados()}</div>
+    </section>`;
+  }
+
+  // ------------------------------------------------------------------ avisos
+  function aviso(n) {
+    const editando = isGMMode && menuEditingNoticeId === n.id;
+    const cor = CORES.some(([k]) => k === n.color) ? n.color : 'gold';
+    return html`<article class="aviso ${n.pinned ? 'is-fixado' : ''}" data-cor="${cor}">
+      ${editando ? html`
+        <div class="aviso__editar">
+          <input type="text" class="entrada" value="${n.title}" placeholder="Título" aria-label="Título do aviso" data-acao-digitar="menu.aviso" data-arg="${n.id}|title">
+          <select class="entrada" aria-label="Cor do aviso" data-acao-mudar="menu.avisoCor" data-arg="${n.id}">
+            ${CORES.map(([k, l]) => html`<option value="${k}" ${cor === k ? 'selected' : ''}>${l}</option>`)}
+          </select>
+        </div>
+        <textarea class="entrada entrada--texto" rows="4" placeholder="Texto do aviso (data da sessão, regra nova, recado…)" aria-label="Texto do aviso" data-acao-digitar="menu.aviso" data-arg="${n.id}|text">${n.text}</textarea>`
+      : html`
+        <header class="aviso__topo"><strong>${n.pinned ? '📌 ' : ''}${n.title || 'Aviso'}</strong><small>${n.date || ''}</small></header>
+        ${n.text ? html`<p class="aviso__texto">${n.text}</p>` : ''}`}
+      ${isGMMode ? html`<div class="aviso__acoes no-print">
+        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="menu.avisoEditar" data-arg="${n.id}">${editando ? '✓ Pronto' : '✏️ Editar'}</button>
+        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="menu.avisoFixar" data-arg="${n.id}" aria-pressed="${n.pinned ? 'true' : 'false'}">${n.pinned ? 'Desafixar' : '📌 Fixar'}</button>
+        <button type="button" class="btn btn--pequeno btn--perigo" data-acao="menu.avisoApagar" data-arg="${n.id}" aria-label="Apagar aviso">🗑️</button>
+      </div>` : ''}
+    </article>`;
+  }
+
+  function quadro() {
+    const lista = getNotices().slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    return janela('📌 Quadro de Avisos', lista.length
+      ? html`<div class="menu-avisos">${lista.map(aviso)}</div>`
+      : html`<p class="menu-vazio">Nenhum aviso por enquanto.${isGMMode ? ' Clique em "＋ Novo aviso".' : ''}</p>`, {
+      classe: 'menu-quadro',
+      acoes: isGMMode
+        ? html`<button type="button" class="btn btn--pequeno" data-acao="menu.avisoNovo">＋ Novo aviso</button>`
+        : html`<span class="janela__dica">o Mestre escreve aqui</span>`
+    });
+  }
+
+  // ------------------------------------------------------------------ personagem
+  function personagem(s) {
+    const v = s.vitals || {};
+    const lvl = Number(s.info?.level) || 1;
+    const exp = Number(s.info?.exp) || 0;
+    const img = sanitizeImageSrc(s.token) || sanitizeImageSrc(s.portrait);
+    const medidor = (rotulo, atual, max, tipo) => C.Medidor({ rotulo, atual: Number(atual) || 0, max: Number(max) || 0, tipo });
+    return janela('🧝 Personagem ativo', html`
+      <div class="menu-heroi">
+        <div class="menu-heroi__retrato">${img ? html`<img src="${img}" alt="">` : '🧙'}</div>
+        <div class="menu-heroi__dados">
+          <strong class="menu-heroi__nome">${s.info?.name || 'Sem nome'}</strong>
+          <span class="menu-heroi__origem">${[s.info?.race, s.info?.mainClass, s.info?.subclasses].filter(Boolean).join(' · ') || 'Crie sua ficha no Wizard'}</span>
+          ${medidor('HP', v.hpCur, v.hpMax, 'hp')}
+          ${medidor('MP', v.mpCur, v.mpMax, 'mp')}
+          ${medidor('EXP', exp, EXP_PER_LEVEL, 'exp')}
+        </div>
+      </div>
+      <div class="menu-linha">
+        <button type="button" class="btn btn--pequeno" data-acao="menu.descanso">🏕️ Descanso Longo</button>
+        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="menu.atalho" data-arg="fichas">🗂️ Trocar ficha</button>
+      </div>`, { tom: 'ouro', acoes: html`<span class="menu-nivel">Nível ${lvl}</span>` });
+  }
+
+  function atalhos() {
+    const erros = typeof bwDiagUnseenErrors === 'function' ? bwDiagUnseenErrors() : 0;
+    return janela('🧭 Atalhos', html`<div class="menu-atalhos">${ATALHOS().map(([k, ic, rot]) => html`
+      <button type="button" class="menu-atalho" data-acao="menu.atalho" data-arg="${k}">
+        <span class="menu-atalho__icone" aria-hidden="true">${ic}</span><span>${rot}</span>
+        ${k === 'diag' ? html`<b class="menu-selo ${erros ? '' : 'hidden'}" data-diag-badge aria-label="erros novos">${erros || ''}</b>` : ''}
+      </button>`)}</div>`);
+  }
+
+  function backup() {
+    const st = backupStatus();
+    const ultimo = st.lastBackupAt ? `${new Date(st.lastBackupAt).toLocaleDateString('pt-BR')} (${st.days === 0 ? 'hoje' : `há ${st.days} dia(s)`})` : 'nunca';
+    return janela('💾 Backup completo', html`
+      <p class="menu-texto">Todas as fichas, o livro (com as suas edições) e o simulador num arquivo só.</p>
+      <div class="menu-linha">
+        <button type="button" class="btn btn--pequeno btn--primario" data-acao="menu.backup">💾 Baixar backup</button>
+        <label class="btn btn--pequeno">♻️ Restaurar<input type="file" accept=".json" hidden data-acao-mudar="menu.restaurar"></label>
+        <select class="entrada entrada--mini menu-lembrete" aria-label="Lembrete de backup" data-acao-mudar="menu.lembrete">
+          ${[[0, '🔕 Sem lembrete'], [3, '🔔 A cada 3 dias'], [7, '🔔 A cada 7 dias'], [14, '🔔 A cada 14 dias'], [30, '🔔 A cada 30 dias']].map(([d, l]) => html`<option value="${d}" ${st.intervalDays === d ? 'selected' : ''}>${l}</option>`)}
+        </select>
+      </div>`, { acoes: html`<span class="janela__dica ${st.due ? 'menu-atrasado' : ''}">último: ${ultimo}</span>` });
+  }
+
+  function rolagens() {
+    const ultimas = (simState?.history || []).slice(0, 3);
+    if (!ultimas.length) return '';
+    return janela('🎲 Últimas rolagens', html`<ul class="menu-rolagens">${ultimas.map(h => html`
+      <li><span>${h.label}</span><b>${h.totalTest}${h.mode !== 'teste' ? html` <em>· ${h.finalDamage}</em>` : ''}</b></li>`)}</ul>`);
+  }
+
+  function capitulos() {
+    return janela('📚 Capítulos do livro', html`<div class="menu-capitulos">${appData.sections.map(sec => {
+      const trancado = sec.restricted && !isGMMode;
+      return html`<button type="button" class="menu-capitulo ${trancado ? 'is-trancado' : ''}" data-acao="menu.capitulo" data-arg="${sec.id}">
+        <span class="menu-capitulo__icone">${cru(renderIconHTML(sec.icon, '📜', 24))}</span>
+        <b>${sec.title}</b><small>${trancado ? '🔒 trancado' : `${sec.items.length} ${sec.items.length === 1 ? 'item' : 'itens'}`}</small>
+      </button>`;
+    })}</div>`);
+  }
+
+  // ------------------------------------------------------------------ tela
+  T.render = () => {
+    setHeaderIcon('🏰');
+    $('current-section-title').textContent = "Menu — Bit's World";
+    $('current-section-subtitle').textContent = 'Quadro de avisos, busca rápida e atalhos para todas as telas';
+    $('subcategory-tabs').classList.add('hidden');
+    $('header-actions-bar').classList.add('hidden');
+    const s = playerSheet;
+    $('content-area').innerHTML = String(html`<div class="menu">
+      ${busca()}
+      <div class="menu-colunas">
+        ${quadro()}
+        <div class="menu-coluna">
+          ${personagem(s)}
+          ${atalhos()}
+          ${backup()}
+          ${rolagens()}
+        </div>
+      </div>
+      ${capitulos()}
+    </div>`);
+  };
+
+  // ------------------------------------------------------------------ ações
+  const A = BW.ui.acao;
+  A('menu.buscar', (_, el) => {
+    menuSearchQuery = el.value;
+    const box = $('menu-search-results');
+    if (box) box.innerHTML = String(T.achados());
+  });
+  A('menu.buscaCompleta', () => menuSearchInGrimoire());
+  A('menu.abrirItem', a => { const [sec, item] = String(a).split('|'); openDetailModal(sec, item); });
+  A('menu.atalho', k => { const at = ATALHOS().find(x => x[0] === k); if (at) at[3](); });
+  A('menu.capitulo', id => selectSection(id));
+  A('menu.descanso', () => { applyLongRest(); T.render(); });
+  A('menu.backup', () => downloadFullBackup());
+  A('menu.restaurar', (_, el, ev) => importFullBackup(ev));
+  A('menu.lembrete', (_, el) => setBackupInterval(el.value));
+  A('menu.avisoNovo', () => addNotice());
+  A('menu.aviso', (a, el) => { const [id, campo] = String(a).split('|'); updateNotice(id, campo, el.value); });
+  A('menu.avisoCor', (id, el) => { updateNotice(id, 'color', el.value); T.render(); });
+  A('menu.avisoEditar', id => toggleNoticeEdit(id));
+  A('menu.avisoFixar', id => toggleNoticePin(id));
+  A('menu.avisoApagar', id => deleteNotice(id));
+
+  // Enter na busca abre a busca completa do livro
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target?.id === 'menu-search') { e.preventDefault(); menuSearchInGrimoire(); }
+  });
 })();
 
 </script>
@@ -27487,12 +28053,14 @@ function resetTrainingGuide() {
 // === legacy/timeline.js ===
 // =========================================================================
 // LINHA DO TEMPO DAS CAMPANHAS (de cima para baixo, conexões entre campanhas)
+// Dados, conexões e editor. O desenho da tela, da leitura e da lista de
+// conexões do editor é de screens/linha-do-tempo.js.
 // =========================================================================
 let timelineLinkMode = null; // { from: id, type: 'sequencia' | 'relacionada' }
 
 const TIMELINE_LINK_TYPES = {
-  sequencia: { label: 'Sequência', icon: '➡️', color: '#d4af37', dash: '' },
-  relacionada: { label: 'Relacionada', icon: '🔗', color: '#22d3ee', dash: '6 5' }
+  sequencia: { label: 'Sequência', icon: '➡️', color: '#ffd23f', dash: '' },
+  relacionada: { label: 'Relacionada', icon: '🔗', color: '#2fd0d6', dash: '6 5' }
 };
 
 function getTimelineData() {
@@ -27546,141 +28114,9 @@ function countTimelineConnections(id, connections) {
   return connections.filter(c => c.from === id || c.to === id).length;
 }
 
+// A tela é desenhada por screens/linha-do-tempo.js; este nome continua valendo.
 function renderTimelineView() {
-  setHeaderIcon('⏳');
-  document.getElementById('current-section-title').textContent = 'Linha do Tempo das Campanhas';
-  document.getElementById('current-section-subtitle').textContent = Array.isArray(getTimelineData().order) && getTimelineData().order.length
-    ? 'Na ordem escolhida pelo Mestre. Campanhas vizinhas do mesmo ano ficam lado a lado.'
-    : 'Da campanha mais antiga (topo) à mais recente (base). Campanhas do mesmo ano ficam lado a lado.';
-  document.getElementById('subcategory-tabs').classList.add('hidden');
-  document.getElementById('header-actions-bar').classList.add('hidden');
-
-  const tl = getTimelineData();
-  const contentArea = document.getElementById('content-area');
-
-  if (tl.restricted && !isGMMode) {
-    contentArea.innerHTML = `
-      <div class="mmo-window p-8 text-center space-y-2">
-        <div class="text-3xl">🔒</div>
-        <p class="font-display font-bold text-amber-300">Linha do Tempo trancada pelo Mestre</p>
-        <p class="text-xs text-slate-400">Desbloqueie o Modo Mestre para visualizar.</p>
-      </div>
-    `;
-    return;
-  }
-
-  // Por data, ou na ordem que o Mestre arrastou (screens/linha-do-tempo.js)
-  const entries = BW.telas.linhaTempo.ordenar(getVisibleTimelineEntries());
-  const manual = Array.isArray(tl.order) && tl.order.length > 0;
-  const connections = getTimelineConnections(entries);
-
-  // Agrupa por ano de início: mesmo ano = lado a lado
-  const rows = [];
-  entries.forEach(e => {
-    const y = Number(e.year) || 0;
-    const last = rows[rows.length - 1];
-    if (last && last.year === y) last.items.push(e);
-    else rows.push({ year: y, items: [e] });
-  });
-
-  const linkBanner = timelineLinkMode ? (() => {
-    const from = entries.find(e => e.id === timelineLinkMode.from);
-    return `
-      <div class="p-3 rounded bg-cyan-950 border-2 border-cyan-400 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="text-cyan-100">
-          🔗 Ligando <strong class="text-amber-300">${esc(from?.name || '?')}</strong>: clique em outra campanha para criar (ou remover) a conexão.
-        </div>
-        <div class="flex items-center gap-1.5">
-          ${Object.entries(TIMELINE_LINK_TYPES).map(([k, t]) => `
-            <button type="button" onclick="setTimelineLinkType('${k}')" class="px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${timelineLinkMode.type === k ? 'mmo-btn-gold' : 'mmo-btn text-slate-200'}">${t.icon} ${t.label}</button>
-          `).join('')}
-          <button type="button" onclick="cancelTimelineLink()" class="px-2.5 py-1 rounded bg-red-950 border border-red-600 text-red-200 text-[11px] font-bold cursor-pointer">Cancelar</button>
-        </div>
-      </div>
-    `;
-  })() : '';
-
-  contentArea.innerHTML = `
-    <div class="space-y-4 pb-10">
-      <div class="mmo-window-purple p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div class="flex flex-wrap items-center gap-3 font-mono">
-          <span class="text-purple-200 font-bold">⏳ ${entries.length} campanha(s)</span>
-          <span class="flex items-center gap-1 text-amber-300"><svg width="34" height="10"><line x1="0" y1="5" x2="26" y2="5" stroke="#d4af37" stroke-width="3"/><path d="M26,1 L34,5 L26,9 z" fill="#d4af37"/></svg> Sequência</span>
-          <span class="flex items-center gap-1 text-cyan-300"><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#22d3ee" stroke-width="3" stroke-dasharray="6 5"/></svg> Relacionada</span>
-          ${tl.restricted ? '<span class="text-amber-300">🔒 Trancada para jogadores</span>' : ''}
-          ${isGMMode && entries.length > 1 && !timelineLinkMode ? '<span class="text-slate-300">✋ Arraste as campanhas para mudar a ordem</span>' : ''}
-        </div>
-        ${isGMMode ? `
-          <div class="flex flex-wrap items-center gap-1.5">
-            ${manual ? '<button type="button" onclick="BW.telas.linhaTempo.porData()" class="px-3 py-1.5 rounded mmo-btn text-slate-200 font-bold cursor-pointer" title="Desfaz a ordem arrastada e volta a ordenar por data">↺ Ordem por data</button>' : ''}
-            <button type="button" onclick="toggleTimelineLock()" class="px-3 py-1.5 rounded mmo-btn text-amber-300 font-bold cursor-pointer" title="Trancar/destrancar a Linha do Tempo para jogadores">${tl.restricted ? '🔓 Destrancar' : '🔒 Trancar'}</button>
-            <button type="button" onclick="openTimelineModal()" class="px-3.5 py-1.5 rounded mmo-btn-gold font-bold cursor-pointer">＋ Nova Campanha</button>
-          </div>
-        ` : `<span class="text-[11px] font-mono text-slate-400">Desbloqueie o Modo Mestre para editar.</span>`}
-      </div>
-
-      ${linkBanner}
-
-      <div class="mmo-window p-3 sm:p-4 overflow-x-auto">
-        ${entries.length === 0 ? `
-          <div class="p-8 text-center space-y-2">
-            <div class="text-3xl">⏳</div>
-            <p class="font-display font-bold text-amber-300">Nenhuma campanha na Linha do Tempo</p>
-            <p class="text-xs text-slate-400">${isGMMode ? 'Clique em "+ Nova Campanha" para começar.' : 'O Mestre ainda não registrou campanhas.'}</p>
-          </div>
-        ` : `
-          <div id="timeline-board" class="bw-tl-board">
-            <div class="bw-tl-axis"></div>
-            <svg id="timeline-links" class="bw-tl-svg"></svg>
-            ${rows.map(row => `
-              <div class="bw-tl-row">
-                <div class="bw-tl-year">
-                  <span class="bw-tl-dot"></span>
-                  <span class="bw-tl-year-label">Ano ${esc(row.year)}</span>
-                </div>
-                <div class="bw-tl-cards">
-                  ${row.items.map(e => renderTimelineCard(e, connections)).join('')}
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        `}
-      </div>
-    </div>
-  `;
-
-  BW.telas.linhaTempo.ligar(document.getElementById('timeline-board'));
-  requestAnimationFrame(drawTimelineLinks);
-  setTimeout(drawTimelineLinks, 350);
-}
-
-function renderTimelineCard(e, connections) {
-  const color = safeTimelineColor(e.color);
-  const isSource = timelineLinkMode && timelineLinkMode.from === e.id;
-  const isTarget = timelineLinkMode && !isSource;
-  const nConn = countTimelineConnections(e.id, connections);
-  return `
-    <div class="bw-tl-card ${isSource ? 'is-link-source' : ''} ${isTarget ? 'is-link-target' : ''}" data-tl-id="${esc(e.id)}" style="--tl-color:${color}" onclick="handleTimelineCardClick('${escJs(e.id)}')">
-      <div class="bw-tl-card-head">
-        <span class="flex items-center text-xl">${renderIconHTML(e.icon, '📜', 30)}</span>
-        <div class="min-w-0 flex-1">
-          <div class="font-display font-bold text-sm text-amber-200 truncate">${esc(e.name)}</div>
-          <div class="text-[10px] font-mono font-bold" style="color:${color}">${esc(formatTimelineDate(e))}</div>
-        </div>
-        ${e.hidden ? '<span class="text-xs" title="Secreta: só o Mestre vê">🔒</span>' : ''}
-      </div>
-      ${e.summary ? `<div class="bw-tl-card-summary">${esc(e.summary)}</div>` : ''}
-      <div class="bw-tl-card-foot">
-        <span>${nConn > 0 ? `🔗 ${nConn} conexão(ões)` : 'Sem conexões'}</span>
-        ${isGMMode ? `
-          <span class="flex items-center gap-1" onclick="event.stopPropagation()">
-            <button type="button" onclick="startTimelineLink('${escJs(e.id)}')" class="px-1.5 py-0.5 rounded mmo-btn text-cyan-200 cursor-pointer" title="Ligar a outra campanha">🔗</button>
-            <button type="button" onclick="openTimelineModal('${escJs(e.id)}')" class="px-1.5 py-0.5 rounded mmo-btn text-amber-300 cursor-pointer" title="Editar">✏️</button>
-          </span>
-        ` : ''}
-      </div>
-    </div>
-  `;
+  BW.telas.linhaTempo.render();
 }
 
 function drawTimelineLinks() {
@@ -27743,7 +28179,7 @@ function drawTimelineLinks() {
   svg.innerHTML = `
     <defs>
       <marker id="tl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="#d4af37" />
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#ffd23f" />
       </marker>
     </defs>
     ${paths}
@@ -27825,8 +28261,6 @@ function openTimelineEntryDetail(id) {
   const entries = getVisibleTimelineEntries();
   const e = entries.find(x => x.id === id);
   if (!e) return;
-  const connections = getTimelineConnections(entries).filter(c => c.from === id || c.to === id);
-  const byId = Object.fromEntries(entries.map(x => [x.id, x]));
 
   document.getElementById('modal-icon').innerHTML = renderIconHTML(e.icon, '📜', 36);
   document.getElementById('modal-title').textContent = e.name;
@@ -27847,34 +28281,9 @@ function openTimelineEntryDetail(id) {
     delBtn.classList.add('hidden');
   }
 
-  document.getElementById('modal-body').innerHTML = `
-    ${e.summary ? `
-      <div class="lore-box p-4 rounded">
-        <div class="text-[11px] font-display font-bold uppercase tracking-widest text-grimoire-gold mb-1.5">📜 Resumo da Campanha</div>
-        <p class="font-lore text-base sm:text-[17px] text-amber-100/90 leading-relaxed">${esc(e.summary).replace(/\n/g, '<br>')}</p>
-      </div>
-    ` : '<p class="text-slate-400 italic">Sem resumo registrado.</p>'}
-    <div class="stats-box rounded overflow-hidden">
-      <div class="px-3.5 py-2 bg-grimoire-850 border-b border-grimoire-border font-display font-bold text-xs text-cyan-300 uppercase tracking-wider">🔗 Conexões (${connections.length})</div>
-      <div class="p-3 space-y-1.5 text-xs">
-        ${connections.length === 0 ? '<p class="text-slate-400 italic">Nenhuma conexão com outras campanhas.</p>' : connections.map(c => {
-          const otherId = c.from === id ? c.to : c.from;
-          const other = byId[otherId];
-          const t = TIMELINE_LINK_TYPES[c.type];
-          return `
-            <button type="button" onclick="openTimelineEntryDetail('${escJs(otherId)}')" class="w-full text-left px-2.5 py-1.5 rounded bg-grimoire-950 border border-slate-800 hover:border-grimoire-gold flex items-center justify-between gap-2 cursor-pointer">
-              <span class="flex items-center gap-2">${renderIconHTML(other.icon, '📜', 20)} <strong class="text-amber-200">${esc(other.name)}</strong> <span class="font-mono text-[10px] text-slate-400">${esc(formatTimelineDate(other))}</span></span>
-              <span class="font-mono text-[10px]" style="color:${t.color}">${t.icon} ${t.label}</span>
-            </button>
-          `;
-        }).join('')}
-      </div>
-    </div>
-  `;
+  document.getElementById('modal-body').innerHTML = String(BW.telas.linhaTempo.leitura(id));
 
-  const modal = document.getElementById('detail-modal');
-  modal.classList.remove('hidden');
-  modal.classList.add('flex');
+  document.getElementById('detail-modal').classList.remove('hidden');
 }
 
 // ----- Editor (Modo Mestre) -----
@@ -27901,36 +28310,15 @@ function openTimelineModal(id = null) {
   document.getElementById('tl-delete-btn').classList.toggle('hidden', !e);
   refreshIconFieldPreview('tl-icon', 'tl-icon-preview');
 
-  // Editor de conexões: uma linha por campanha existente
-  const others = tl.entries.filter(x => x.id !== id).sort((a, b) => timelineSortKey(a) - timelineSortKey(b));
-  document.getElementById('tl-links-editor').innerHTML = others.length === 0
-    ? '<p class="text-[11px] text-slate-400 italic">Crie outras campanhas para poder conectá-las.</p>'
-    : others.map(o => {
-        const cur = id ? findTimelineLink(id, o.id) : null;
-        const curType = cur ? cur.link.type : '';
-        return `
-          <div class="flex items-center justify-between gap-2 px-2 py-1 rounded bg-grimoire-900 border border-slate-800">
-            <span class="flex items-center gap-2 min-w-0 text-xs">${renderIconHTML(o.icon, '📜', 18)} <span class="truncate text-slate-200">${esc(o.name)}</span> <span class="font-mono text-[10px] text-slate-400">${esc(formatTimelineDate(o))}</span></span>
-            <select data-tl-link-to="${esc(o.id)}" class="px-2 py-1 rounded bg-grimoire-950 border border-grimoire-border text-[11px] text-white">
-              <option value="" ${curType === '' ? 'selected' : ''}>— Sem conexão —</option>
-              <option value="sequencia" ${curType === 'sequencia' ? 'selected' : ''}>➡️ Sequência</option>
-              <option value="relacionada" ${curType === 'relacionada' ? 'selected' : ''}>🔗 Relacionada</option>
-            </select>
-          </div>
-        `;
-      }).join('');
+  document.getElementById('tl-links-editor').innerHTML = String(BW.telas.linhaTempo.conexoesEditor(id));
 
-  const modal = document.getElementById('timeline-modal');
-  modal.classList.remove('hidden');
-  modal.classList.add('flex');
+  document.getElementById('timeline-modal').classList.remove('hidden');
+  document.getElementById('tl-name').focus();
 }
 
 function closeTimelineModal() {
   const modal = document.getElementById('timeline-modal');
-  if (modal) {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  }
+  if (modal) modal.classList.add('hidden');
 }
 
 function submitTimelineEntry(ev) {
@@ -28011,17 +28399,10 @@ function deleteTimelineEntryFromModal() {
 // MENU: painel inicial com Quadro de Avisos, busca, atalhos e o personagem ativo.
 // Os avisos ficam no próprio livro (appData.notices): o Mestre escreve,
 // todos leem — e vão junto no "Salvar App Atualizado" / Backup JSON.
+// O desenho da tela é de screens/menu.js; aqui ficam os avisos e a busca.
 // =========================================================================
 let menuSearchQuery = '';
 let menuEditingNoticeId = '';
-
-const NOTICE_COLORS = {
-  gold: { label: 'Dourado', border: '#d4a017', bg: 'rgba(66, 32, 6, 0.55)' },
-  ruby: { label: 'Urgente', border: '#e0294a', bg: 'rgba(69, 10, 10, 0.55)' },
-  sky: { label: 'Informação', border: '#38bdf8', bg: 'rgba(8, 47, 73, 0.55)' },
-  jade: { label: 'Sessão', border: '#34d399', bg: 'rgba(2, 44, 34, 0.55)' },
-  violet: { label: 'Lore', border: '#a855f7', bg: 'rgba(59, 7, 100, 0.5)' }
-};
 
 function getNotices() {
   if (!Array.isArray(appData.notices)) appData.notices = [];
@@ -28106,12 +28487,6 @@ function menuSearchResults(q) {
   return out.sort((a, b) => a.score - b.score).slice(0, 30);
 }
 
-function setMenuSearch(v) {
-  menuSearchQuery = v;
-  const box = document.getElementById('menu-search-results');
-  if (box) box.innerHTML = renderMenuSearchResultsHTML();
-}
-
 function menuSearchInGrimoire() {
   const input = document.getElementById('global-search');
   if (!input || !menuSearchQuery.trim()) return;
@@ -28119,159 +28494,10 @@ function menuSearchInGrimoire() {
   input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-function renderMenuSearchResultsHTML() {
-  const res = menuSearchResults(menuSearchQuery);
-  if (!menuSearchQuery.trim()) return '';
-  if (!res.length) return `<p class="text-[11px] text-slate-400 italic px-1">Nada encontrado para "${esc(menuSearchQuery)}".</p>`;
-  return res.map(r => r.kind === 'grim'
-    ? `<button type="button" class="bw-menu-hit" onclick="openDetailModal('${escJs(r.sec.id)}', '${escJs(r.item.id)}')">
-        <span>${renderIconHTML(r.item.icon || r.sec.icon, '📜', 18)}</span>
-        <span class="min-w-0"><b>${esc(r.item.title)}</b><small>${esc(r.sec.title)}${r.item.category ? ` • ${esc(r.item.category)}` : ''}${r.extra ? ` • ${esc(r.extra)}` : ''}</small></span>
-      </button>`
-    : `<button type="button" class="bw-menu-hit" onclick="openCharacterSheetView()">
-        <span>📜</span><span class="min-w-0"><b>${esc(r.name)}</b><small>Na ficha • ${esc(r.label)}</small></span>
-      </button>`).join('');
-}
 
+// A tela é desenhada por screens/menu.js; este nome continua valendo.
 function renderMenuView() {
-  setHeaderIcon('🏰');
-  document.getElementById('current-section-title').textContent = "Menu — Bit's World";
-  document.getElementById('current-section-subtitle').textContent = 'Quadro de avisos, busca rápida e atalhos para todas as telas';
-  document.getElementById('subcategory-tabs').classList.add('hidden');
-  document.getElementById('header-actions-bar').classList.add('hidden');
-  const s = playerSheet;
-  const v = s.vitals || {};
-  const lvl = Number(s.info?.level) || 1;
-  const exp = Number(s.info?.exp) || 0;
-  const tokenSrc = sanitizeImageSrc(s.token) || sanitizeImageSrc(s.portrait);
-  const pct = (a, b) => Math.max(0, Math.min(100, Math.round(((Number(a) || 0) / Math.max(1, Number(b) || 1)) * 100)));
-  const notices = getNotices().slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-  const last = (typeof simState !== 'undefined' && simState.history) ? simState.history.slice(0, 3) : [];
-
-  const nav = [
-    ['📜', 'Ficha', 'openCharacterSheetView()', 'emerald'],
-    ['🎲', 'Simulador', 'openDiceSimulatorView()', 'rose'],
-    ['🏋️', 'Treinamento', 'openTrainingView()', 'cyan'],
-    ['⏳', 'Linha do Tempo', 'openTimelineView()', 'purple'],
-    ['🧙', 'Wizard de Criação', 'openWizardModal()', 'amber'],
-    ['🎰', 'Gerador de NPC', 'openGeneratorModal()', 'amber'],
-    ['🗂️', 'Fichas Salvas', 'openSheetsManagerModal()', 'slate'],
-    ['🌐', 'Multiplayer', 'openMultiplayerView()', 'cyan'],
-    ['📱', 'Modo Mesa', 'openTableModeView()', 'emerald'],
-    ['🩺', 'Validar Ficha', 'openSheetValidator()', 'emerald'],
-    ['🏪', 'Loja', 'openShopModal()', 'amber'],
-    ['⬆️', `Level Up (Nv ${Math.min(MAX_CHAR_LEVEL, lvl + 1)})`, 'openCharacterSheetView(); openLevelUpModal()', 'gold'],
-    ['📚', `Atualização do Livro${bookUpdatePendingCount() ? ` (${bookUpdatePendingCount()})` : ''}`, 'openBookUpdateModal()', 'gold'],
-    ['🔎', 'Verificar Mecânicas', 'openBookMechanicsCheck()', 'slate'],
-    ['🛠️', 'Diagnóstico', 'openDiagnosticsPanel()', 'rose', true],
-    ['♿', 'Acessibilidade', 'openA11yPanel()', 'cyan']
-  ];
-
-  document.getElementById('content-area').innerHTML = `
-    <div class="bw-menu">
-      <!-- Busca -->
-      <div class="bw-menu-search mmo-window-gold">
-        <div class="flex items-center gap-2">
-          <span class="text-lg">🔍</span>
-          <input id="menu-search" type="text" value="${esc(menuSearchQuery)}" oninput="setMenuSearch(this.value)" onkeydown="if(event.key==='Enter') menuSearchInGrimoire()" placeholder="Buscar no grimório e na sua ficha: raça, classe, skill, vantagem, item..." class="sheet-input flex-1 text-sm" />
-          <button type="button" onclick="menuSearchInGrimoire()" class="px-3 py-1.5 rounded mmo-btn text-amber-200 text-xs font-bold cursor-pointer" title="Abrir a busca completa do grimório (Enter)">Grimório ➜</button>
-        </div>
-        <div id="menu-search-results" class="bw-menu-hits">${renderMenuSearchResultsHTML()}</div>
-      </div>
-
-      <div class="bw-menu-grid">
-        <!-- Quadro de avisos -->
-        <section class="mmo-window overflow-hidden bw-menu-board">
-          <div class="px-4 py-2.5 mmo-titlebar flex items-center justify-between">
-            <span class="font-display font-bold text-xs sm:text-sm text-amber-300 uppercase">📌 Quadro de Avisos</span>
-            ${isGMMode ? `<button type="button" onclick="addNotice()" class="px-2.5 py-1 rounded mmo-btn text-amber-200 text-xs font-bold cursor-pointer">＋ Novo aviso</button>` : '<span class="text-[10px] font-mono text-slate-400">o Mestre escreve aqui</span>'}
-          </div>
-          <div class="p-3 space-y-2.5">
-            ${notices.length ? notices.map(n => {
-              const c = NOTICE_COLORS[n.color] || NOTICE_COLORS.gold;
-              const editing = isGMMode && menuEditingNoticeId === n.id;
-              return `
-                <article class="bw-notice ${n.pinned ? 'is-pinned' : ''}" style="--nb:${c.border}; --nbg:${c.bg}">
-                  ${editing ? `
-                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                      <input type="text" value="${esc(n.title)}" oninput="updateNotice('${n.id}', 'title', this.value)" class="sheet-input flex-1 min-w-0 font-bold" placeholder="Título" />
-                      <select onchange="updateNotice('${n.id}', 'color', this.value); renderMenuView();" class="sheet-input text-xs">
-                        ${Object.entries(NOTICE_COLORS).map(([k, x]) => `<option value="${k}" ${n.color === k ? 'selected' : ''}>${x.label}</option>`).join('')}
-                      </select>
-                    </div>
-                    <textarea oninput="updateNotice('${n.id}', 'text', this.value)" class="sheet-input w-full text-xs" rows="3" placeholder="Texto do aviso (data da sessão, regra nova, recado...)">${esc(n.text)}</textarea>
-                  ` : `
-                    <header><strong>${n.pinned ? '📌 ' : ''}${esc(n.title || 'Aviso')}</strong><small>${esc(n.date || '')}</small></header>
-                    ${n.text ? `<p>${esc(n.text).replace(/\n/g, '<br>')}</p>` : ''}
-                  `}
-                  ${isGMMode ? `
-                    <div class="bw-notice-actions no-print">
-                      <button type="button" onclick="toggleNoticeEdit('${n.id}')">${editing ? '✓ Pronto' : '✏️ Editar'}</button>
-                      <button type="button" onclick="toggleNoticePin('${n.id}')">${n.pinned ? 'Desafixar' : '📌 Fixar'}</button>
-                      <button type="button" onclick="deleteNotice('${n.id}')" class="text-rose-300">🗑️</button>
-                    </div>` : ''}
-                </article>`;
-            }).join('') : `<p class="text-[11px] text-slate-400 italic text-center py-6">Nenhum aviso por enquanto.${isGMMode ? ' Clique em "＋ Novo aviso".' : ''}</p>`}
-          </div>
-        </section>
-
-        <div class="space-y-4">
-          <!-- Personagem ativo -->
-          <section class="mmo-window-gold overflow-hidden">
-            <div class="px-4 py-2.5 mmo-titlebar-gold flex items-center justify-between">
-              <span class="font-display font-bold text-xs sm:text-sm text-amber-300 uppercase">🧝 Personagem Ativo</span>
-              <span class="font-mono text-[10px] text-amber-200/75">NÍVEL ${lvl}</span>
-            </div>
-            <div class="p-3 flex gap-3 items-center">
-              <div class="bw-token-frame shrink-0" style="width:72px;height:72px">${tokenSrc ? `<img src="${esc(tokenSrc)}" alt="" />` : '<span class="text-2xl">🧙</span>'}</div>
-              <div class="flex-1 min-w-0 space-y-1.5 text-[11px] font-mono">
-                <div class="font-sans font-bold text-sm text-amber-100 truncate">${esc(s.info?.name || 'Sem nome')}</div>
-                <div class="text-slate-400 truncate">${esc([s.info?.race, s.info?.mainClass, s.info?.subclasses].filter(Boolean).join(' • ') || 'Crie sua ficha no Wizard')}</div>
-                <div class="bw-menu-bar is-hp"><i style="width:${pct(v.hpCur, v.hpMax)}%"></i><span>❤️ ${v.hpCur ?? 0}/${v.hpMax ?? 0}</span></div>
-                <div class="bw-menu-bar is-mp"><i style="width:${pct(v.mpCur, v.mpMax)}%"></i><span>💧 ${v.mpCur ?? 0}/${v.mpMax ?? 0}</span></div>
-                <div class="bw-menu-bar is-exp"><i style="width:${pct(exp, EXP_PER_LEVEL)}%"></i><span>✨ ${exp}/${EXP_PER_LEVEL} EXP</span></div>
-              </div>
-            </div>
-            <div class="px-3 pb-3 flex flex-wrap gap-1.5">
-              <button type="button" onclick="applyLongRest(); renderMenuView();" class="px-2.5 py-1 rounded mmo-btn text-emerald-300 text-[11px] font-bold cursor-pointer">🏕️ Descanso Longo</button>
-              <button type="button" onclick="openSheetsManagerModal()" class="px-2.5 py-1 rounded mmo-btn text-slate-200 text-[11px] cursor-pointer">🗂️ Trocar ficha</button>
-            </div>
-          </section>
-
-          <!-- Atalhos -->
-          <section class="mmo-window overflow-hidden">
-            <div class="px-4 py-2.5 mmo-titlebar"><span class="font-display font-bold text-xs sm:text-sm text-cyan-300 uppercase">🧭 Navegação Rápida</span></div>
-            <div class="p-3 bw-menu-nav">
-              ${nav.map(([ic, label, fn, tone, diag]) => `<button type="button" onclick="${fn}" class="bw-menu-tile is-${tone}"><span aria-hidden="true">${ic}</span>${esc(label)}${diag ? `<b class="bw-diag-badge ${bwDiagUnseenErrors() ? '' : 'hidden'}" data-diag-badge aria-label="erros novos">${bwDiagUnseenErrors() || ''}</b>` : ''}</button>`).join('')}
-            </div>
-          </section>
-
-          ${typeof renderBackupPanelHTML === 'function' ? renderBackupPanelHTML() : ''}
-
-          ${last.length ? `
-          <section class="mmo-window overflow-hidden">
-            <div class="px-4 py-2.5 mmo-titlebar"><span class="font-display font-bold text-xs text-slate-300 uppercase">🎲 Últimas rolagens</span></div>
-            <div class="p-3 space-y-1.5 text-[11px] font-mono">
-              ${last.map(h => `<div class="flex justify-between gap-2"><span class="truncate text-amber-200">${esc(h.label)}</span><span class="text-cyan-300 shrink-0">${h.totalTest}${h.mode !== 'teste' ? ` • ${h.finalDamage}` : ''}</span></div>`).join('')}
-            </div>
-          </section>` : ''}
-        </div>
-      </div>
-
-      <!-- Capítulos -->
-      <section class="mmo-window overflow-hidden">
-        <div class="px-4 py-2.5 mmo-titlebar"><span class="font-display font-bold text-xs sm:text-sm text-amber-300 uppercase">📚 Capítulos do Grimório</span></div>
-        <div class="p-3 bw-menu-chapters">
-          ${appData.sections.map(sec => {
-            const locked = sec.restricted && !isGMMode;
-            return `<button type="button" onclick="selectSection('${escJs(sec.id)}')" class="bw-menu-chapter ${locked ? 'is-locked' : ''}">
-              <span>${renderIconHTML(sec.icon, '📜', 22)}</span><b>${esc(sec.title)}</b><small>${locked ? '🔒' : `${sec.items.length} itens`}</small>
-            </button>`;
-          }).join('')}
-        </div>
-      </section>
-    </div>
-  `;
+  BW.telas.menu.render();
 }
 
 </script>

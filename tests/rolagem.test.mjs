@@ -79,11 +79,11 @@ await ev(`(() => {
 })()`); await sleep(300);
 check('jogador (sem Modo Mestre) não arrasta', await ev(`document.querySelectorAll('#timeline-board .tl-arrastavel').length === 0`));
 await ev(`isGMMode = true; updateGMUI(); renderTimelineView()`); await sleep(300);
-const ordem = () => ev(`[...document.querySelectorAll('#timeline-board .bw-tl-card')].map(c => c.dataset.tlId).join()`);
+const ordem = () => ev(`[...document.querySelectorAll('#timeline-board .tl-cartao')].map(c => c.dataset.tlId).join()`);
 check('Mestre: cartões arrastáveis, ordem por data', await ev(`document.querySelectorAll('#timeline-board .tl-arrastavel').length === 3`) && await ordem() === 'tl-t10,tl-t20,tl-t30');
 
 // arrasta "10" para depois de "30" com o mouse de verdade (eventos do navegador)
-const pos = await ev(`Object.fromEntries([...document.querySelectorAll('#timeline-board .bw-tl-card')].map(c => { c.scrollIntoView({ block: 'nearest' }); const r = c.getBoundingClientRect(); return [c.dataset.tlId, { x: r.left + r.width / 2, y: r.top + 20, baixo: r.bottom }]; }))`);
+const pos = await ev(`Object.fromEntries([...document.querySelectorAll('#timeline-board .tl-cartao')].map(c => { c.scrollIntoView({ block: 'nearest' }); const r = c.getBoundingClientRect(); return [c.dataset.tlId, { x: r.left + r.width / 2, y: r.top + 20, baixo: r.bottom }]; }))`);
 const M = (type, x, y, extra = {}) => send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, ...extra });
 await M('mouseMoved', pos['tl-t10'].x, pos['tl-t10'].y, { buttons: 0, button: 'none' });
 await M('mousePressed', pos['tl-t10'].x, pos['tl-t10'].y);
@@ -91,7 +91,7 @@ for (let i = 1; i <= 6; i++) { await M('mouseMoved', pos['tl-t10'].x, pos['tl-t1
 const durante = await ev(`({ fantasma: !!document.querySelector('.tl-fantasma'), alvo: document.querySelector('.is-alvo-depois')?.dataset.tlId })`);
 await M('mouseReleased', pos['tl-t10'].x, pos['tl-t30'].baixo - 4); await sleep(400);
 check('arrastar mostra o cartão seguindo o mouse e onde vai cair', durante.fantasma && durante.alvo === 'tl-t30', durante);
-const depois = await ev(`({ tela: [...document.querySelectorAll('#timeline-board .bw-tl-card')].map(c => c.dataset.tlId).join(), salvo: (JSON.parse(localStorage.getItem(STORAGE_KEY)).timeline.order || []).join(), detalhe: !document.getElementById('detail-modal')?.classList.contains('hidden') && document.getElementById('detail-modal')?.offsetParent !== null })`);
+const depois = await ev(`({ tela: [...document.querySelectorAll('#timeline-board .tl-cartao')].map(c => c.dataset.tlId).join(), salvo: (JSON.parse(localStorage.getItem(STORAGE_KEY)).timeline.order || []).join(), detalhe: !document.getElementById('detail-modal')?.classList.contains('hidden') && document.getElementById('detail-modal')?.offsetParent !== null })`);
 check('soltar reordena, grava e não abre a campanha', depois.tela === 'tl-t20,tl-t30,tl-t10' && depois.salvo === 'tl-t20,tl-t30,tl-t10' && !depois.detalhe, depois);
 
 await send('Page.reload');

@@ -1,11 +1,13 @@
 // =========================================================================
 // LINHA DO TEMPO DAS CAMPANHAS (de cima para baixo, conexões entre campanhas)
+// Dados, conexões e editor. O desenho da tela, da leitura e da lista de
+// conexões do editor é de screens/linha-do-tempo.js.
 // =========================================================================
 let timelineLinkMode = null; // { from: id, type: 'sequencia' | 'relacionada' }
 
 const TIMELINE_LINK_TYPES = {
-  sequencia: { label: 'Sequência', icon: '➡️', color: '#d4af37', dash: '' },
-  relacionada: { label: 'Relacionada', icon: '🔗', color: '#22d3ee', dash: '6 5' }
+  sequencia: { label: 'Sequência', icon: '➡️', color: '#ffd23f', dash: '' },
+  relacionada: { label: 'Relacionada', icon: '🔗', color: '#2fd0d6', dash: '6 5' }
 };
 
 function getTimelineData() {
@@ -59,141 +61,9 @@ function countTimelineConnections(id, connections) {
   return connections.filter(c => c.from === id || c.to === id).length;
 }
 
+// A tela é desenhada por screens/linha-do-tempo.js; este nome continua valendo.
 function renderTimelineView() {
-  setHeaderIcon('⏳');
-  document.getElementById('current-section-title').textContent = 'Linha do Tempo das Campanhas';
-  document.getElementById('current-section-subtitle').textContent = Array.isArray(getTimelineData().order) && getTimelineData().order.length
-    ? 'Na ordem escolhida pelo Mestre. Campanhas vizinhas do mesmo ano ficam lado a lado.'
-    : 'Da campanha mais antiga (topo) à mais recente (base). Campanhas do mesmo ano ficam lado a lado.';
-  document.getElementById('subcategory-tabs').classList.add('hidden');
-  document.getElementById('header-actions-bar').classList.add('hidden');
-
-  const tl = getTimelineData();
-  const contentArea = document.getElementById('content-area');
-
-  if (tl.restricted && !isGMMode) {
-    contentArea.innerHTML = `
-      <div class="mmo-window p-8 text-center space-y-2">
-        <div class="text-3xl">🔒</div>
-        <p class="font-display font-bold text-amber-300">Linha do Tempo trancada pelo Mestre</p>
-        <p class="text-xs text-slate-400">Desbloqueie o Modo Mestre para visualizar.</p>
-      </div>
-    `;
-    return;
-  }
-
-  // Por data, ou na ordem que o Mestre arrastou (screens/linha-do-tempo.js)
-  const entries = BW.telas.linhaTempo.ordenar(getVisibleTimelineEntries());
-  const manual = Array.isArray(tl.order) && tl.order.length > 0;
-  const connections = getTimelineConnections(entries);
-
-  // Agrupa por ano de início: mesmo ano = lado a lado
-  const rows = [];
-  entries.forEach(e => {
-    const y = Number(e.year) || 0;
-    const last = rows[rows.length - 1];
-    if (last && last.year === y) last.items.push(e);
-    else rows.push({ year: y, items: [e] });
-  });
-
-  const linkBanner = timelineLinkMode ? (() => {
-    const from = entries.find(e => e.id === timelineLinkMode.from);
-    return `
-      <div class="p-3 rounded bg-cyan-950 border-2 border-cyan-400 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="text-cyan-100">
-          🔗 Ligando <strong class="text-amber-300">${esc(from?.name || '?')}</strong>: clique em outra campanha para criar (ou remover) a conexão.
-        </div>
-        <div class="flex items-center gap-1.5">
-          ${Object.entries(TIMELINE_LINK_TYPES).map(([k, t]) => `
-            <button type="button" onclick="setTimelineLinkType('${k}')" class="px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${timelineLinkMode.type === k ? 'mmo-btn-gold' : 'mmo-btn text-slate-200'}">${t.icon} ${t.label}</button>
-          `).join('')}
-          <button type="button" onclick="cancelTimelineLink()" class="px-2.5 py-1 rounded bg-red-950 border border-red-600 text-red-200 text-[11px] font-bold cursor-pointer">Cancelar</button>
-        </div>
-      </div>
-    `;
-  })() : '';
-
-  contentArea.innerHTML = `
-    <div class="space-y-4 pb-10">
-      <div class="mmo-window-purple p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div class="flex flex-wrap items-center gap-3 font-mono">
-          <span class="text-purple-200 font-bold">⏳ ${entries.length} campanha(s)</span>
-          <span class="flex items-center gap-1 text-amber-300"><svg width="34" height="10"><line x1="0" y1="5" x2="26" y2="5" stroke="#d4af37" stroke-width="3"/><path d="M26,1 L34,5 L26,9 z" fill="#d4af37"/></svg> Sequência</span>
-          <span class="flex items-center gap-1 text-cyan-300"><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#22d3ee" stroke-width="3" stroke-dasharray="6 5"/></svg> Relacionada</span>
-          ${tl.restricted ? '<span class="text-amber-300">🔒 Trancada para jogadores</span>' : ''}
-          ${isGMMode && entries.length > 1 && !timelineLinkMode ? '<span class="text-slate-300">✋ Arraste as campanhas para mudar a ordem</span>' : ''}
-        </div>
-        ${isGMMode ? `
-          <div class="flex flex-wrap items-center gap-1.5">
-            ${manual ? '<button type="button" onclick="BW.telas.linhaTempo.porData()" class="px-3 py-1.5 rounded mmo-btn text-slate-200 font-bold cursor-pointer" title="Desfaz a ordem arrastada e volta a ordenar por data">↺ Ordem por data</button>' : ''}
-            <button type="button" onclick="toggleTimelineLock()" class="px-3 py-1.5 rounded mmo-btn text-amber-300 font-bold cursor-pointer" title="Trancar/destrancar a Linha do Tempo para jogadores">${tl.restricted ? '🔓 Destrancar' : '🔒 Trancar'}</button>
-            <button type="button" onclick="openTimelineModal()" class="px-3.5 py-1.5 rounded mmo-btn-gold font-bold cursor-pointer">＋ Nova Campanha</button>
-          </div>
-        ` : `<span class="text-[11px] font-mono text-slate-400">Desbloqueie o Modo Mestre para editar.</span>`}
-      </div>
-
-      ${linkBanner}
-
-      <div class="mmo-window p-3 sm:p-4 overflow-x-auto">
-        ${entries.length === 0 ? `
-          <div class="p-8 text-center space-y-2">
-            <div class="text-3xl">⏳</div>
-            <p class="font-display font-bold text-amber-300">Nenhuma campanha na Linha do Tempo</p>
-            <p class="text-xs text-slate-400">${isGMMode ? 'Clique em "+ Nova Campanha" para começar.' : 'O Mestre ainda não registrou campanhas.'}</p>
-          </div>
-        ` : `
-          <div id="timeline-board" class="bw-tl-board">
-            <div class="bw-tl-axis"></div>
-            <svg id="timeline-links" class="bw-tl-svg"></svg>
-            ${rows.map(row => `
-              <div class="bw-tl-row">
-                <div class="bw-tl-year">
-                  <span class="bw-tl-dot"></span>
-                  <span class="bw-tl-year-label">Ano ${esc(row.year)}</span>
-                </div>
-                <div class="bw-tl-cards">
-                  ${row.items.map(e => renderTimelineCard(e, connections)).join('')}
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        `}
-      </div>
-    </div>
-  `;
-
-  BW.telas.linhaTempo.ligar(document.getElementById('timeline-board'));
-  requestAnimationFrame(drawTimelineLinks);
-  setTimeout(drawTimelineLinks, 350);
-}
-
-function renderTimelineCard(e, connections) {
-  const color = safeTimelineColor(e.color);
-  const isSource = timelineLinkMode && timelineLinkMode.from === e.id;
-  const isTarget = timelineLinkMode && !isSource;
-  const nConn = countTimelineConnections(e.id, connections);
-  return `
-    <div class="bw-tl-card ${isSource ? 'is-link-source' : ''} ${isTarget ? 'is-link-target' : ''}" data-tl-id="${esc(e.id)}" style="--tl-color:${color}" onclick="handleTimelineCardClick('${escJs(e.id)}')">
-      <div class="bw-tl-card-head">
-        <span class="flex items-center text-xl">${renderIconHTML(e.icon, '📜', 30)}</span>
-        <div class="min-w-0 flex-1">
-          <div class="font-display font-bold text-sm text-amber-200 truncate">${esc(e.name)}</div>
-          <div class="text-[10px] font-mono font-bold" style="color:${color}">${esc(formatTimelineDate(e))}</div>
-        </div>
-        ${e.hidden ? '<span class="text-xs" title="Secreta: só o Mestre vê">🔒</span>' : ''}
-      </div>
-      ${e.summary ? `<div class="bw-tl-card-summary">${esc(e.summary)}</div>` : ''}
-      <div class="bw-tl-card-foot">
-        <span>${nConn > 0 ? `🔗 ${nConn} conexão(ões)` : 'Sem conexões'}</span>
-        ${isGMMode ? `
-          <span class="flex items-center gap-1" onclick="event.stopPropagation()">
-            <button type="button" onclick="startTimelineLink('${escJs(e.id)}')" class="px-1.5 py-0.5 rounded mmo-btn text-cyan-200 cursor-pointer" title="Ligar a outra campanha">🔗</button>
-            <button type="button" onclick="openTimelineModal('${escJs(e.id)}')" class="px-1.5 py-0.5 rounded mmo-btn text-amber-300 cursor-pointer" title="Editar">✏️</button>
-          </span>
-        ` : ''}
-      </div>
-    </div>
-  `;
+  BW.telas.linhaTempo.render();
 }
 
 function drawTimelineLinks() {
@@ -256,7 +126,7 @@ function drawTimelineLinks() {
   svg.innerHTML = `
     <defs>
       <marker id="tl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="#d4af37" />
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#ffd23f" />
       </marker>
     </defs>
     ${paths}
@@ -338,8 +208,6 @@ function openTimelineEntryDetail(id) {
   const entries = getVisibleTimelineEntries();
   const e = entries.find(x => x.id === id);
   if (!e) return;
-  const connections = getTimelineConnections(entries).filter(c => c.from === id || c.to === id);
-  const byId = Object.fromEntries(entries.map(x => [x.id, x]));
 
   document.getElementById('modal-icon').innerHTML = renderIconHTML(e.icon, '📜', 36);
   document.getElementById('modal-title').textContent = e.name;
@@ -360,34 +228,9 @@ function openTimelineEntryDetail(id) {
     delBtn.classList.add('hidden');
   }
 
-  document.getElementById('modal-body').innerHTML = `
-    ${e.summary ? `
-      <div class="lore-box p-4 rounded">
-        <div class="text-[11px] font-display font-bold uppercase tracking-widest text-grimoire-gold mb-1.5">📜 Resumo da Campanha</div>
-        <p class="font-lore text-base sm:text-[17px] text-amber-100/90 leading-relaxed">${esc(e.summary).replace(/\n/g, '<br>')}</p>
-      </div>
-    ` : '<p class="text-slate-400 italic">Sem resumo registrado.</p>'}
-    <div class="stats-box rounded overflow-hidden">
-      <div class="px-3.5 py-2 bg-grimoire-850 border-b border-grimoire-border font-display font-bold text-xs text-cyan-300 uppercase tracking-wider">🔗 Conexões (${connections.length})</div>
-      <div class="p-3 space-y-1.5 text-xs">
-        ${connections.length === 0 ? '<p class="text-slate-400 italic">Nenhuma conexão com outras campanhas.</p>' : connections.map(c => {
-          const otherId = c.from === id ? c.to : c.from;
-          const other = byId[otherId];
-          const t = TIMELINE_LINK_TYPES[c.type];
-          return `
-            <button type="button" onclick="openTimelineEntryDetail('${escJs(otherId)}')" class="w-full text-left px-2.5 py-1.5 rounded bg-grimoire-950 border border-slate-800 hover:border-grimoire-gold flex items-center justify-between gap-2 cursor-pointer">
-              <span class="flex items-center gap-2">${renderIconHTML(other.icon, '📜', 20)} <strong class="text-amber-200">${esc(other.name)}</strong> <span class="font-mono text-[10px] text-slate-400">${esc(formatTimelineDate(other))}</span></span>
-              <span class="font-mono text-[10px]" style="color:${t.color}">${t.icon} ${t.label}</span>
-            </button>
-          `;
-        }).join('')}
-      </div>
-    </div>
-  `;
+  document.getElementById('modal-body').innerHTML = String(BW.telas.linhaTempo.leitura(id));
 
-  const modal = document.getElementById('detail-modal');
-  modal.classList.remove('hidden');
-  modal.classList.add('flex');
+  document.getElementById('detail-modal').classList.remove('hidden');
 }
 
 // ----- Editor (Modo Mestre) -----
@@ -414,36 +257,15 @@ function openTimelineModal(id = null) {
   document.getElementById('tl-delete-btn').classList.toggle('hidden', !e);
   refreshIconFieldPreview('tl-icon', 'tl-icon-preview');
 
-  // Editor de conexões: uma linha por campanha existente
-  const others = tl.entries.filter(x => x.id !== id).sort((a, b) => timelineSortKey(a) - timelineSortKey(b));
-  document.getElementById('tl-links-editor').innerHTML = others.length === 0
-    ? '<p class="text-[11px] text-slate-400 italic">Crie outras campanhas para poder conectá-las.</p>'
-    : others.map(o => {
-        const cur = id ? findTimelineLink(id, o.id) : null;
-        const curType = cur ? cur.link.type : '';
-        return `
-          <div class="flex items-center justify-between gap-2 px-2 py-1 rounded bg-grimoire-900 border border-slate-800">
-            <span class="flex items-center gap-2 min-w-0 text-xs">${renderIconHTML(o.icon, '📜', 18)} <span class="truncate text-slate-200">${esc(o.name)}</span> <span class="font-mono text-[10px] text-slate-400">${esc(formatTimelineDate(o))}</span></span>
-            <select data-tl-link-to="${esc(o.id)}" class="px-2 py-1 rounded bg-grimoire-950 border border-grimoire-border text-[11px] text-white">
-              <option value="" ${curType === '' ? 'selected' : ''}>— Sem conexão —</option>
-              <option value="sequencia" ${curType === 'sequencia' ? 'selected' : ''}>➡️ Sequência</option>
-              <option value="relacionada" ${curType === 'relacionada' ? 'selected' : ''}>🔗 Relacionada</option>
-            </select>
-          </div>
-        `;
-      }).join('');
+  document.getElementById('tl-links-editor').innerHTML = String(BW.telas.linhaTempo.conexoesEditor(id));
 
-  const modal = document.getElementById('timeline-modal');
-  modal.classList.remove('hidden');
-  modal.classList.add('flex');
+  document.getElementById('timeline-modal').classList.remove('hidden');
+  document.getElementById('tl-name').focus();
 }
 
 function closeTimelineModal() {
   const modal = document.getElementById('timeline-modal');
-  if (modal) {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  }
+  if (modal) modal.classList.add('hidden');
 }
 
 function submitTimelineEntry(ev) {

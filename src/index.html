@@ -384,80 +384,56 @@
   </div>
 
   <!-- MODAL 10: EDITOR DE CAMPANHA DA LINHA DO TEMPO -->
-  <div id="timeline-modal" class="fixed inset-0 z-50 items-center justify-center p-2 sm:p-5 bg-black/85 hidden no-print">
-    <div class="mmo-window-purple max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-4 py-3 mmo-titlebar-purple flex items-center justify-between">
-        <h3 id="timeline-modal-title" class="font-display font-bold text-sm sm:text-base text-purple-200">⏳ Nova Campanha</h3>
-        <button type="button" onclick="closeTimelineModal()" class="w-7 h-7 rounded mmo-btn text-slate-200 text-xs cursor-pointer">✕</button>
+  <div id="timeline-modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="timeline-modal-title">
+    <div class="modal__caixa">
+      <div class="modal__topo">
+        <div class="modal__textos"><h3 id="timeline-modal-title" class="modal__titulo">⏳ Nova Campanha</h3></div>
+        <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="tempo.fecharEditor" aria-label="Fechar">✕</button>
       </div>
-      <form id="timeline-form" onsubmit="submitTimelineEntry(event)" class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs sm:text-sm bg-grimoire-900">
+      <form id="timeline-form" class="modal__corpo">
         <input type="hidden" id="tl-edit-id" />
-        <div>
-          <label for="tl-name" class="block text-[11px] font-mono uppercase text-purple-300 mb-1">Nome da Campanha *</label>
-          <input type="text" id="tl-name" required class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white" placeholder="Ex: A Queda de Valdrak" />
+        <label class="campo"><span class="campo__rotulo">Nome da campanha *</span>
+          <input type="text" id="tl-name" required class="entrada" placeholder="Ex: A Queda de Valdrak" /></label>
+        <div class="tl-form-datas">
+          <label class="campo"><span class="campo__rotulo">Ano início *</span><input type="number" id="tl-year" required class="entrada" placeholder="200" /></label>
+          <label class="campo"><span class="campo__rotulo">Mês (opc.)</span><input type="number" id="tl-month" min="1" max="12" class="entrada" /></label>
+          <label class="campo"><span class="campo__rotulo">Dia (opc.)</span><input type="number" id="tl-day" min="1" max="31" class="entrada" /></label>
+          <label class="campo"><span class="campo__rotulo">Ano fim (opc.)</span><input type="number" id="tl-end-year" class="entrada" /></label>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div>
-            <label for="tl-year" class="block text-[11px] font-mono uppercase text-amber-300 mb-1">Ano Início *</label>
-            <input type="number" id="tl-year" required class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white font-mono" placeholder="200" />
-          </div>
-          <div>
-            <label for="tl-month" class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Mês (opc.)</label>
-            <input type="number" id="tl-month" min="1" max="12" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white font-mono" />
-          </div>
-          <div>
-            <label for="tl-day" class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Dia (opc.)</label>
-            <input type="number" id="tl-day" min="1" max="31" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white font-mono" />
-          </div>
-          <div>
-            <label for="tl-end-year" class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Ano Fim (opc.)</label>
-            <input type="number" id="tl-end-year" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white font-mono" />
-          </div>
-        </div>
-        <div>
-          <label for="tl-date-label" class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Texto da data (opcional — ex: "Era das Cinzas, Ano 200")</label>
-          <input type="text" id="tl-date-label" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11px] font-mono uppercase text-purple-300 mb-1">Ícone (Emoji ou Imagem)</label>
-            <div class="flex items-center gap-1.5">
-              <div id="tl-icon-preview" class="bw-icon-field-preview">📜</div>
-              <input type="text" id="tl-icon" oninput="refreshIconFieldPreview('tl-icon', 'tl-icon-preview')" class="flex-1 min-w-0 px-2 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white text-center" value="📜" />
-              <button type="button" onclick="iconFieldUpload('tl-icon', 'tl-icon-preview')" class="px-2 py-2 rounded mmo-btn text-[11px] text-cyan-200 cursor-pointer" title="Enviar imagem">🖼️</button>
-              <button type="button" onclick="iconFieldClear('tl-icon', 'tl-icon-preview')" class="px-2 py-2 rounded bg-red-950 border border-red-700 text-[11px] text-red-300 cursor-pointer" title="Voltar para emoji">✕</button>
+        <label class="campo"><span class="campo__rotulo">Texto da data <span class="editor__dica">opcional, ex.: "Era das Cinzas, Ano 200"</span></span>
+          <input type="text" id="tl-date-label" class="entrada" /></label>
+        <div class="tl-form-par">
+          <div class="campo"><span class="campo__rotulo">Ícone (emoji ou imagem)</span>
+            <div class="campo-icone">
+              <div id="tl-icon-preview" class="campo-icone__previa">📜</div>
+              <input type="text" id="tl-icon" class="entrada campo-icone__texto" value="📜" aria-label="Ícone da campanha" data-acao-digitar="icone.previa" data-arg="tl-icon|tl-icon-preview|📜" />
+              <button type="button" class="btn btn--pequeno btn--icone" data-acao="icone.enviar" data-arg="tl-icon|tl-icon-preview|📜" title="Enviar imagem como ícone" aria-label="Enviar imagem como ícone">🖼️</button>
+              <button type="button" class="btn btn--pequeno btn--icone btn--perigo" data-acao="icone.limpar" data-arg="tl-icon|tl-icon-preview|📜" title="Voltar para emoji" aria-label="Voltar para emoji">✕</button>
             </div>
           </div>
-          <div>
-            <label for="tl-color" class="block text-[11px] font-mono uppercase text-purple-300 mb-1">Cor da Campanha</label>
-            <select id="tl-color" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-white">
+          <label class="campo"><span class="campo__rotulo">Cor da campanha</span>
+            <select id="tl-color" class="entrada">
               <option value="#d4af37">🟡 Dourado</option>
               <option value="#22d3ee">🔵 Ciano</option>
               <option value="#34d399">🟢 Esmeralda</option>
               <option value="#f43f5e">🔴 Rubi</option>
               <option value="#a855f7">🟣 Púrpura</option>
               <option value="#94a3b8">⚪ Prata</option>
-            </select>
-          </div>
+            </select></label>
         </div>
-        <div>
-          <label for="tl-summary" class="block text-[11px] font-mono uppercase text-purple-300 mb-1">Resumo da Campanha</label>
-          <textarea id="tl-summary" rows="4" class="w-full px-3 py-2 rounded bg-grimoire-950 border border-grimoire-border text-slate-100 font-lore text-base"></textarea>
-        </div>
-        <div class="p-3 rounded bg-grimoire-950 border border-cyan-500/40 space-y-2">
-          <div class="text-[11px] font-mono uppercase text-cyan-300 font-bold">🔗 Conexões com outras campanhas</div>
-          <div id="tl-links-editor" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
-        </div>
-        <div class="flex items-center gap-2 p-2.5 rounded bg-grimoire-950 border border-rose-500/40">
-          <input type="checkbox" id="tl-hidden" />
-          <label for="tl-hidden" class="text-xs text-slate-300">🔒 Secreta: visível só no Modo Mestre (não vai na versão dos jogadores)</label>
-        </div>
-        <div class="pt-3 border-t border-grimoire-border flex justify-between gap-2">
-          <button type="button" id="tl-delete-btn" onclick="deleteTimelineEntryFromModal()" class="px-3.5 py-2 rounded bg-red-950 border border-red-600 text-red-300 text-xs font-bold cursor-pointer">🗑️ Excluir</button>
-          <div class="flex gap-2">
-            <button type="button" onclick="closeTimelineModal()" class="px-4 py-2 rounded mmo-btn text-slate-300 cursor-pointer">Cancelar</button>
-            <button type="submit" class="px-5 py-2 rounded mmo-btn-gold font-bold cursor-pointer">💾 Salvar Campanha</button>
-          </div>
+        <label class="campo"><span class="campo__rotulo">Resumo da campanha</span>
+          <textarea id="tl-summary" rows="4" class="entrada entrada--texto"></textarea></label>
+        <fieldset class="tl-form-conexoes">
+          <legend class="campo__rotulo">🔗 Conexões com outras campanhas</legend>
+          <div id="tl-links-editor" class="tl-form-lista"></div>
+        </fieldset>
+        <label class="marca"><input type="checkbox" id="tl-hidden" /> 🔒 Secreta: só o Modo Mestre vê (não vai na versão dos jogadores)</label>
+        <div class="modal__rodape modal__rodape--solto tl-form-rodape">
+          <button type="button" id="tl-delete-btn" class="btn btn--perigo" data-acao="tempo.excluir">🗑️ Excluir</button>
+          <span class="tl-form-rodape__fim">
+            <button type="button" class="btn" data-acao="tempo.fecharEditor">Cancelar</button>
+            <button type="submit" class="btn btn--primario">💾 Salvar campanha</button>
+          </span>
         </div>
       </form>
     </div>
