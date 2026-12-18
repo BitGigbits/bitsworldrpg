@@ -429,4 +429,20 @@ const antiga = await ev(`(async () => {
 })()`);
 check('ficha antiga (2.1) pelo Carregar JSON do livro: novo slot, versão atual, livro intacto', antiga.slots === 1 && antiga.nome === 'Ficha Antiga' && antiga.versao === '2.2' && antiga.campos && antiga.livroIntacto && antiga.view === 'SHEET', antiga);
 
+// Backup Completo pelo "Carregar JSON" do livro: carrega o livro de dentro dele, sem mexer nas fichas
+const completo = await ev(`(async () => {
+  const backup = JSON.parse(JSON.stringify(buildFullBackupObject()));
+  backup.book.sections[0].title = 'Capítulo do Backup';
+  const slots0 = sheetsStore.sheets.length;
+  const inp = document.getElementById('import-json-input');
+  const dt = new DataTransfer();
+  dt.items.add(new File([JSON.stringify(backup)], 'BitsWorld_Backup_Completo.json', { type: 'application/json' }));
+  inp.files = dt.files;
+  inp.dispatchEvent(new Event('change', { bubbles: true }));
+  for (let i = 0; i < 40 && appData.sections[0].title !== 'Capítulo do Backup'; i++) await new Promise(r => setTimeout(r, 100));
+  return { titulo: appData.sections[0].title, fichasIguais: sheetsStore.sheets.length === slots0,
+    recusou: [...document.querySelectorAll('.aviso-rapido')].some(a => a.textContent.includes('incompatível')) };
+})()`);
+check('Backup Completo pelo Carregar JSON do livro: carrega o livro dele, fichas intactas, sem "incompatível"', completo.titulo === 'Capítulo do Backup' && completo.fichasIguais && !completo.recusou, completo);
+
 await app.finish();

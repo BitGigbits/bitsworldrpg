@@ -743,15 +743,20 @@ function importJSON(event) {
   reader.onload = async function(e) {
     try {
       const parsed = JSON.parse(e.target.result);
-      if (parsed && Array.isArray(parsed.sections)) {
-        await migrateObjectImagesToIDB(parsed);
-        appData = parsed;
+      // Backup Completo (Menu → Backup): este botão é do livro, então usa só o livro de dentro dele
+      const doBackup = parsed && parsed.type === 'bitsworld-full-backup' && parsed.book && Array.isArray(parsed.book.sections);
+      const livro = doBackup ? parsed.book : parsed;
+      if (livro && Array.isArray(livro.sections)) {
+        await migrateObjectImagesToIDB(livro);
+        appData = livro;
         ensureTimelineData(appData);
         applyRulesPatches(appData);
         saveDataToLocal();
         renderSidebar();
         refreshCurrentView();
-        showToast('📥 Dados importados e sincronizados com a ficha!', 'success');
+        showToast(doBackup
+          ? '📥 Livro do Backup Completo carregado! As fichas não mudaram (para restaurá-las, use Restaurar backup no Menu).'
+          : '📥 Dados importados e sincronizados com a ficha!', 'success');
       } else if (typeof isPlayerSheetData === 'function' && isPlayerSheetData(parsed)) {
         // Ficha de personagem carregada pelo botão do livro: importa como ficha, num slot novo
         await importPlayerSheetData(parsed);

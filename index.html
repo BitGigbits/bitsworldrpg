@@ -7,7 +7,7 @@
   <meta name="description" content="Bit's World RPG v1.0: ficha de personagem, livro de regras, compêndio, grimório, simulador de dados 3d6, linha do tempo e treino." />
   <title>Bit's World RPG v1.0</title>
   <!-- Etiqueta da versão publicada (const SITE_VER), gravada pelo build -->
-  <script>const SITE_VER = "d69dfc3b6c7a";</script>
+  <script>const SITE_VER = "45bbb22687db";</script>
   <!-- Ícone BW (src/marca.svg), embutido pelo build -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctitle%3EBit%27s%20World%3C%2Ftitle%3E%3Cpath%20d%3D%22M12%201H52L63%2012V52L52%2063H12L1%2052V12Z%22%20fill%3D%22%230a0318%22%2F%3E%3Cpath%20d%3D%22M12%203.5H52L60.5%2012V52L52%2060.5H12L3.5%2052V12Z%22%20fill%3D%22%231f1140%22%20stroke%3D%22%23ffd23f%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M13%208H51L56%2013%22%20fill%3D%22none%22%20stroke%3D%22%236e52b0%22%20stroke-width%3D%221.5%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%225.5%22%20stroke-linejoin%3D%22miter%22%20stroke-miterlimit%3D%223%22%20stroke-linecap%3D%22square%22%3E%3Cg%20stroke%3D%22%230a0318%22%20transform%3D%22translate(0%202.5)%22%3E%3Cpath%20d%3D%22M12%2017H24L28%2021V27L25%2031L29%2035V43L25%2047H12ZM12%2031H24%22%2F%3E%3Cpath%20d%3D%22M33.5%2017L38%2046L44%2029L50%2046L54.5%2017%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23ffd23f%22%3E%3Cpath%20d%3D%22M12%2017H24L28%2021V27L25%2031L29%2035V43L25%2047H12ZM12%2031H24%22%2F%3E%3Cpath%20d%3D%22M33.5%2017L38%2046L44%2029L50%2046L54.5%2017%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <meta name="theme-color" content="#1f1140" />
@@ -21921,15 +21921,20 @@ function importJSON(event) {
   reader.onload = async function(e) {
     try {
       const parsed = JSON.parse(e.target.result);
-      if (parsed && Array.isArray(parsed.sections)) {
-        await migrateObjectImagesToIDB(parsed);
-        appData = parsed;
+      // Backup Completo (Menu → Backup): este botão é do livro, então usa só o livro de dentro dele
+      const doBackup = parsed && parsed.type === 'bitsworld-full-backup' && parsed.book && Array.isArray(parsed.book.sections);
+      const livro = doBackup ? parsed.book : parsed;
+      if (livro && Array.isArray(livro.sections)) {
+        await migrateObjectImagesToIDB(livro);
+        appData = livro;
         ensureTimelineData(appData);
         applyRulesPatches(appData);
         saveDataToLocal();
         renderSidebar();
         refreshCurrentView();
-        showToast('📥 Dados importados e sincronizados com a ficha!', 'success');
+        showToast(doBackup
+          ? '📥 Livro do Backup Completo carregado! As fichas não mudaram (para restaurá-las, use Restaurar backup no Menu).'
+          : '📥 Dados importados e sincronizados com a ficha!', 'success');
       } else if (typeof isPlayerSheetData === 'function' && isPlayerSheetData(parsed)) {
         // Ficha de personagem carregada pelo botão do livro: importa como ficha, num slot novo
         await importPlayerSheetData(parsed);
