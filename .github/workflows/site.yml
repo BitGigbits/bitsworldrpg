@@ -1,5 +1,6 @@
 # A cada envio para main: compila e publica o site no GitHub Pages.
-# O site é um arquivo só (index.html, com fontes, livro e imagens embutidos).
+# O site é um arquivo só (index.html, com fontes, livro e imagens embutidos),
+# mais versao.json: a etiqueta da versão, que faz o navegador trocar a página velha guardada em cache.
 # Os testes rodam no PC antes de cada commit (node tests/run-all.mjs), pois usam o Edge/Chrome do Windows.
 name: Site
 
@@ -31,6 +32,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html _site/index.html
+          cp versao.json _site/versao.json
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

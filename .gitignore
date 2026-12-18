@@ -2,8 +2,9 @@
 arquivo/historico/
 dist/
 *.exe
-# Saída local do build (o GitHub Pages usa index.html)
+# Saída local do build (o GitHub Pages usa index.html; versao.json é gerado de novo no CI)
 Bits_World_RPG_Atualizado.html
+versao.json
 # Dados pessoais: fichas e backups do navegador
 fichas/
 bits_world_rpg_backup.json

@@ -35,8 +35,9 @@ export function makeChecker(title) {
   return { check, done };
 }
 
-export async function openApp(title, { width = 1300, height = 1000 } = {}) {
-  if (!fs.existsSync(HTML)) throw new Error('Rode "node build.mjs" antes: o HTML compilado não existe.');
+// url/ready: abre outra página (ex.: servidor local de teste) e espera a expressão ready ficar verdadeira
+export async function openApp(title, { width = 1300, height = 1000, url, ready } = {}) {
+  if (!url && !fs.existsSync(HTML)) throw new Error('Rode "node build.mjs" antes: o HTML compilado não existe.');
   const browser = BROWSERS.find(p => fs.existsSync(p));
   if (!browser) throw new Error('Nenhum Edge/Chrome encontrado.');
   const port = 9400 + Math.floor(Math.random() * 400);
@@ -67,10 +68,11 @@ export async function openApp(title, { width = 1300, height = 1000 } = {}) {
   };
   await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
-  await send('Page.navigate', { url: 'file:///' + HTML.replace(/\\/g, '/') });
-  let ready = false;
-  for (let i = 0; i < 100 && !ready; i++) { await sleep(250); try { ready = await ev(`typeof getGrimoireCatalog === 'function' && getGrimoireCatalog().races.length > 0 && typeof playerSheet !== 'undefined'`); } catch { } }
-  if (!ready) { ws.close(); proc.kill(); throw new Error('O app não carregou.'); }
+  await send('Page.navigate', { url: url || 'file:///' + HTML.replace(/\\/g, '/') });
+  const readyExpr = ready || `typeof getGrimoireCatalog === 'function' && getGrimoireCatalog().races.length > 0 && typeof playerSheet !== 'undefined'`;
+  let ok = false;
+  for (let i = 0; i < 100 && !ok; i++) { await sleep(250); try { ok = await ev(readyExpr); } catch { } }
+  if (!ok) { ws.close(); proc.kill(); throw new Error('O app não carregou.'); }
   await sleep(400);
 
   const { check, done } = makeChecker(title);

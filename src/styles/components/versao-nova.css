@@ -1,0 +1,32 @@
+/* =========================================================================
+   PADRÃO: BARRA DE VERSÃO NOVA (js/ui/atualizacao.js)
+   .versao-nova          barra fixa no rodapé: "Saiu uma versão nova." + ATUALIZAR / depois
+   ========================================================================= */
+.versao-nova {
+  position: fixed;
+  z-index: var(--z-toast);
+  left: 0;
+  right: 0;
+  bottom: var(--e-4);
+  width: fit-content;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  max-width: calc(100% - 2 * var(--e-3));
+  padding: var(--e-2) var(--e-2) var(--e-2) var(--e-4);
+  color: var(--tinta);
+  background: var(--roxo-900);
+  border: 2px solid var(--ouro-500);
+  border-left-width: 6px;
+  border-radius: var(--r-2);
+  box-shadow: var(--sombra-janela);
+  animation: aviso-entra .25s ease-out;
+}
+.versao-nova__texto { font: 700 var(--t-rotulo)/1.3 var(--f-hud); }
+
+/* No celular o trilho fica embaixo: a barra sobe como os avisos rápidos */
+@media (max-width: 760px) {
+  .versao-nova { bottom: 90px; width: auto; margin-inline: var(--e-3); flex-wrap: wrap; }
+  .versao-nova__texto { flex: 1 1 100%; }
+}

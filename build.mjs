@@ -2,16 +2,19 @@
 // BUILD do Bit's World v1.0 — junta tudo num HTML único, sem dependências (só Node).
 //   node build.mjs   →  Bits_World_RPG_Atualizado.html  (uso local e .exe)
 //                    →  index.html                      (GitHub Pages: mesmo arquivo)
+//                    →  versao.json                     (GitHub Pages: etiqueta da versão, ver js/ui/atualizacao.js)
 // Ordem do CSS: fontes → tokens → base → componentes → casca → telas.
 // O reset (styles/reset.css) entra na camada @layer reset; o CSS v1.0, sem camada, vence sempre.
 // =========================================================================
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
+import crypto from 'crypto';
 
 const SRC_DIR = path.resolve('src');
 const OUT_FILE = path.resolve('Bits_World_RPG_Atualizado.html');
 const PAGES_FILE = path.resolve('index.html');
+const VERSION_FILE = path.resolve('versao.json');
 
 const indexHtml = fs.readFileSync(path.join(SRC_DIR, 'index.html'), 'utf8');
 const resetCss = fs.readFileSync(path.join(SRC_DIR, 'styles/reset.css'), 'utf8');
@@ -26,6 +29,7 @@ const jsOrder = [
   'legacy/diag.js',     // primeiro: registra falhas desde o início
   // ---- v1.0: base nova (BW.*) ----
   'ui/bw.js',           // cria o objeto BW
+  'ui/atualizacao.js',  // GitHub Pages: confere versao.json e leva à versão nova (sem Ctrl+F5)
   'core/ficha.js',      // regras puras da ficha (BW.core)
   'core/moldes.js',     // moldes dos registros do livro (Geral, Raça, Classe)
   'core/linha-tempo.js', // auto-organizador da Linha do Tempo
@@ -175,9 +179,16 @@ let finalHtml = htmlComIcones
   .replace('<!-- BUILD_DATABASE_PLACEHOLDER -->', () => safeDatabaseJson)
   .replace('<!-- BUILD_SCRIPTS_PLACEHOLDER -->', () => scriptsTag);
 
+// Etiqueta de versão: hash curto do HTML montado, gravado na página (antes do programa) e em versao.json.
+// O Pages guarda a página por até 10 min; js/ui/atualizacao.js compara as duas e busca a nova.
+const siteVer = crypto.createHash('sha256').update(finalHtml).digest('hex').slice(0, 12);
+finalHtml = finalHtml.replace('<!-- BUILD_VERSION_PLACEHOLDER -->', () => `<script>const SITE_VER = "${siteVer}";</script>`);
+if (!finalHtml.includes(`const SITE_VER = "${siteVer}"`)) { console.error('ERRO: src/index.html sem <!-- BUILD_VERSION_PLACEHOLDER -->.'); process.exit(1); }
+
 fs.writeFileSync(OUT_FILE, finalHtml, 'utf8');
 fs.writeFileSync(PAGES_FILE, finalHtml, 'utf8');
-console.log(`Pronto: ${path.basename(OUT_FILE)} e ${path.basename(PAGES_FILE)} (${(finalHtml.length / 1024).toFixed(0)} KB).`);
+fs.writeFileSync(VERSION_FILE, JSON.stringify({ v: siteVer, t: new Date().toISOString() }) + '\n', 'utf8');
+console.log(`Pronto: ${path.basename(OUT_FILE)} e ${path.basename(PAGES_FILE)} (${(finalHtml.length / 1024).toFixed(0)} KB), versão ${siteVer}.`);
 // Conferência do livro (tests/book-check.mjs): só avisa, não impede o build
 try {
   const { checkBook } = await import('./tests/book-check.mjs');
