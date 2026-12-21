@@ -338,4 +338,45 @@
   // Fundo escuro fecha a janela de leitura (só o fundo, não a caixa)
   const leitura = $('detail-modal');
   if (leitura) leitura.addEventListener('mousedown', ev => { if (ev.target === leitura) closeDetailModal(); });
+
+  // Painel lateral redimensionável: arrastar a borda esquerda muda a largura
+  // (guardada em localStorage; duplo clique volta ao padrão). Teclado: ← → no puxador.
+  const CHAVE_LARGURA = 'bw_leitura_largura_v1';
+  const caixa = leitura && leitura.querySelector('.modal__caixa');
+  if (caixa) {
+    const limitar = l => Math.round(Math.max(380, Math.min(l, window.innerWidth - 80)));
+    const aplicar = l => { if (l) caixa.style.setProperty('--leitura-largura', `${limitar(l)}px`); else caixa.style.removeProperty('--leitura-largura'); };
+    const salva = Number(localStorage.getItem(CHAVE_LARGURA)) || 0;
+    if (salva) aplicar(salva);
+    const puxador = document.createElement('div');
+    puxador.className = 'leitura-puxador';
+    puxador.setAttribute('role', 'separator');
+    puxador.setAttribute('aria-orientation', 'vertical');
+    puxador.setAttribute('aria-label', 'Largura do painel (arraste; duplo clique volta ao padrão)');
+    puxador.title = 'Arraste para mudar a largura · duplo clique volta ao padrão';
+    puxador.tabIndex = 0;
+    caixa.prepend(puxador);
+    const guardar = () => localStorage.setItem(CHAVE_LARGURA, String(Math.round(caixa.getBoundingClientRect().width)));
+    puxador.addEventListener('pointerdown', ev => {
+      ev.preventDefault();
+      puxador.setPointerCapture(ev.pointerId);
+      caixa.classList.add('is-arrastando');
+      const mover = e => aplicar(window.innerWidth - e.clientX);
+      const soltar = () => {
+        puxador.removeEventListener('pointermove', mover);
+        caixa.classList.remove('is-arrastando');
+        guardar();
+      };
+      puxador.addEventListener('pointermove', mover);
+      puxador.addEventListener('pointerup', soltar, { once: true });
+      puxador.addEventListener('pointercancel', soltar, { once: true });
+    });
+    puxador.addEventListener('dblclick', () => { aplicar(0); localStorage.removeItem(CHAVE_LARGURA); });
+    puxador.addEventListener('keydown', ev => {
+      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+      ev.preventDefault();
+      aplicar(caixa.getBoundingClientRect().width + (ev.key === 'ArrowLeft' ? 40 : -40));
+      guardar();
+    });
+  }
 })();

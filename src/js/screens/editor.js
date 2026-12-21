@@ -352,11 +352,22 @@
 
   const rotulo = b => (MO.MOLDES[est.molde].rotulos || {})[b] || MO.BLOCOS[b].nome;
 
+  // DEF e ESQ em duas caixas: os dois números ficam à vista depois de preenchidos
+  function campoDefesa(l) {
+    const v = MO.lerDefesa(MO.campo(est.linhas, 'defesa'));
+    const caixa = (chave, nome) => html`<label class="editor__defesa-caixa"><span>${nome}</span>
+      <input type="number" step="1" class="entrada" value="${v[chave]}" placeholder="—" data-acao-digitar="editor.defesa" data-arg="${chave}"></label>`;
+    return html`<div class="campo">
+      <span class="campo__rotulo">${l.rotulo}</span>
+      <div class="editor__defesa">${caixa('def', 'DEF')}${caixa('esq', 'ESQ')}</div>
+    </div>`;
+  }
+
   const BLOCO = {
     ficha: () => html`<section class="janela editor__ficha-janela">
       <h4 class="janela__titulo">${BW.ui.icone('lista')} ${rotulo('ficha')} <span class="janela__dica">cada campo é uma linha do texto de regras (o Wizard e o Level Up leem daqui)</span></h4>
       <div class="janela__corpo editor__ficha">
-        ${MO.MOLDES[est.molde].linhas.map(l => html`<label class="campo">
+        ${MO.MOLDES[est.molde].linhas.map(l => l.chave === 'defesa' ? campoDefesa(l) : html`<label class="campo">
           <span class="campo__rotulo">${l.rotulo}${l.dica ? html` <span class="editor__dica">${l.dica}</span>` : ''}</span>
           <textarea class="entrada entrada--texto bw-no-autosize editor__campo-linha" rows="1" placeholder="${l.rotulo}: …" data-acao-digitar="editor.linha" data-arg="${l.chave}">${MO.campo(est.linhas, l.chave)}</textarea>
         </label>`)}
@@ -491,6 +502,11 @@
   A('editor.bloco', b => { est.extras.add(b); if (b === 'tabela' && !est.tabela) est.tabela = { title: '', headers: ['', ''], rows: [['', '']] }; E.desenhar(); });
   // Campo da ficha técnica: regrava só a sua linha do texto de regras
   A('editor.linha', (chave, el) => MO.gravarCampo(est.linhas, est.molde, chave, el.value));
+  A('editor.defesa', (chave, el) => {
+    const v = MO.lerDefesa(MO.campo(est.linhas, 'defesa'));
+    v[chave] = el.value;
+    MO.gravarCampo(est.linhas, est.molde, 'defesa', MO.textoDefesa(v.def, v.esq));
+  });
   A('editor.outras', (_, el) => MO.gravarOutras(est.linhas, el.value));
   A('editor.escolha', (_, el) => { est.escolha = el.value; });
 

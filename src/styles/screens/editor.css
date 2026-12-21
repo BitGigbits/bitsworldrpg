@@ -109,6 +109,7 @@
    .editor__aviso              aviso curto dentro de um campo
    .editor__extras             botões "＋ bloco" dos blocos fora do molde
    .editor__curto              campo que não precisa da largura toda
+   .editor__defesa(-caixa)     "Base de DEF e ESQ": uma caixa numérica para cada
    .editor-destaque[data-tipo=example|note|warning]  um destaque · __linha __tipo
    .editor-tabela(__rolagem __cab)  construtor da tabela de regras */
 .editor__ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-3); }
@@ -117,6 +118,8 @@
 .editor__aviso { padding: var(--e-1) var(--e-2); border-left: 3px solid var(--bonus); background: rgba(0, 0, 0, .2); font: 600 var(--t-rotulo)/1.4 var(--f-hud); color: var(--tinta-2); }
 .editor__extras { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); padding: var(--e-2) var(--e-3); border: 1px dashed var(--roxo-linha); border-radius: var(--r-2); }
 .editor__curto { max-width: 360px; }
+.editor__defesa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-2); }
+.editor__defesa-caixa { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--e-2); font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--ouro-300); }
 
 .editor-destaque { display: grid; gap: var(--e-2); padding: var(--e-3); border-left: 4px solid var(--mp); border-radius: var(--r-1); background: var(--roxo-800); }
 .editor-destaque[data-tipo="note"] { border-left-color: var(--ouro-400); }

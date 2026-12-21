@@ -92,7 +92,7 @@
         L('requisitos', 'Pré-requisitos', /^Pr[ée]-?requisitos?/i),
         L('valorSub', 'Valor de Subclasse', /^Valor de Sub[cl]+asse/i),
         L('crescimento', 'Crescimento', /^Crescimento/i, 'HP e MP por nível e iniciais'),
-        L('defesa', 'Base de DEF', /^Base de DEF/i, 'DEF e ESQ base'),
+        L('defesa', 'Base de DEF e ESQ', /^Base de (DEF|ESQ)/i, 'uma caixa para cada'),
         L('atributos', 'Atributos Adicionais', /^Atributos (Adicionais|Extras)/i),
         L('maestrias', 'Maestrias', /^Maestrias?\b/i),
         L('competencias', 'Competências', /^Compet[êe]ncias?\b/i),
@@ -148,6 +148,19 @@
     let pos = -1;
     linhas.forEach((x, j) => { if (x.chave) pos = j; });
     linhas.splice(pos + 1, 0, nova);
+  };
+
+  // "Base de DEF: 10 | Base de ESQ: 11" (também lê "DEF: 10 e 11 de ESQ")
+  M.lerDefesa = texto => {
+    const t = String(texto || '');
+    const def = t.match(/DEF\s*:?\s*(\d+(?:[.,]\d+)?)/i) || t.match(/(\d+(?:[.,]\d+)?)\s*de\s*DEF/i);
+    const esq = t.match(/ESQ\s*:?\s*(\d+(?:[.,]\d+)?)/i) || t.match(/(\d+(?:[.,]\d+)?)\s*de\s*ESQ/i);
+    return { def: def ? def[1] : '', esq: esq ? esq[1] : '' };
+  };
+  M.textoDefesa = (def, esq) => {
+    const d = String(def ?? '').trim(), e = String(esq ?? '').trim();
+    if (!d && !e) return '';
+    return [d && `Base de DEF: ${d}`, e && `Base de ESQ: ${e}`].filter(Boolean).join(' | ');
   };
 
   M.outras = linhas => linhas.filter(l => !l.chave).map(l => l.texto).join('\n');

@@ -110,7 +110,8 @@
 }
 #detail-modal > .modal__caixa {
   pointer-events: auto;
-  width: min(100%, 620px);
+  position: relative;
+  width: min(100%, var(--leitura-largura, 780px));
   height: 100vh;
   max-height: none;
   border-width: 0 0 0 2px;
@@ -118,6 +119,17 @@
   box-shadow: -12px 0 32px rgba(0, 0, 0, .55);
   animation: leitura-entra .18s ease-out;
 }
+/* .leitura-puxador: borda esquerda que se arrasta para mudar a largura (livro.js) */
+.leitura-puxador {
+  position: absolute; inset: 0 auto 0 0; width: 10px; z-index: 2;
+  cursor: ew-resize; touch-action: none;
+}
+.leitura-puxador::after {
+  content: ''; position: absolute; top: 50%; left: 2px; width: 4px; height: 56px; margin-top: -28px;
+  border-radius: 2px; background: var(--roxo-linha); transition: background .15s;
+}
+.leitura-puxador:hover::after, .leitura-puxador:focus-visible::after, .is-arrastando > .leitura-puxador::after { background: var(--ouro-500); }
+#detail-modal > .modal__caixa.is-arrastando { user-select: none; animation: none; }
 @keyframes leitura-entra { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #detail-modal > .modal__caixa { animation: none; } }
-@media (max-width: 760px) { #detail-modal > .modal__caixa { width: 100%; border-left-width: 0; } }
+@media (max-width: 760px) { #detail-modal > .modal__caixa { width: 100%; border-left-width: 0; } .leitura-puxador { display: none; } }

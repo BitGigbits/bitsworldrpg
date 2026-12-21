@@ -138,8 +138,8 @@ check('linhas: campo regrava só a sua linha; outras voltam no lugar; nada muda 
 
 const sub = await ev(`(() => { const it = appData.sections.find(s => s.id === 'subclasses').items.find(i => /Pré-requisitos/.test(i.stats || '')); openEditorModal('subclasses', it.id); return { id: it.id, stats: it.stats }; })()`);
 await sleep(150);
-const fichaTela = await ev(`({ molde: document.getElementById('editor-molde').dataset.molde, campos: document.querySelectorAll('[data-acao-digitar="editor.linha"]').length, req: document.querySelector('[data-acao-digitar="editor.linha"][data-arg="requisitos"]').value, regras: document.getElementById('field-stats').value })`);
-check('classe: ficha técnica com os campos e as linhas reconhecidas fora do texto', fichaTela.molde === 'classe' && fichaTela.campos === 12 && fichaTela.req.startsWith('Pré-requisitos:') && !fichaTela.regras.includes('Pré-requisitos'), fichaTela);
+const fichaTela = await ev(`({ molde: document.getElementById('editor-molde').dataset.molde, campos: document.querySelectorAll('[data-acao-digitar="editor.linha"]').length, defesa: [...document.querySelectorAll('[data-acao-digitar="editor.defesa"]')].map(i => i.dataset.arg + '=' + i.value).join(' '), req: document.querySelector('[data-acao-digitar="editor.linha"][data-arg="requisitos"]').value, regras: document.getElementById('field-stats').value })`);
+check('classe: ficha técnica com os campos e as linhas reconhecidas fora do texto', fichaTela.molde === 'classe' && fichaTela.campos === 11 && /^def=\d* esq=\d*$/.test(fichaTela.defesa) && fichaTela.req.startsWith('Pré-requisitos:') && !fichaTela.regras.includes('Pré-requisitos'), fichaTela);
 await ev(mexe('[data-acao-digitar="editor.linha"][data-arg="requisitos"]', 'ter INT 12'));
 await ev(`document.getElementById('item-editor-form').requestSubmit()`); await sleep(150);
 const subSalvo = await ev(`appData.sections.find(s => s.id === 'subclasses').items.find(i => i.id === '${sub.id}').stats`);

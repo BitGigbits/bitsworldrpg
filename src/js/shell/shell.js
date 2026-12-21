@@ -1,9 +1,9 @@
 // =========================================================================
 // CASCA (v1.0): trilho de medalhões, gaveta, topo (com o "?" da janela de atalhos) e rotas.
 //
-// Navegação por intenção (UI/UX 2.2): Jogar · Personagem · Códex · Campanha.
+// Navegação por intenção (UI/UX 2.2): Jogar · Ficha · Códex · Campanha.
 //   Jogar       Ficha no modo Jogar (#jogar, #mesa) · Ajustes avançados = Simulador (#simulador)
-//   Personagem  Ficha no modo Editar (#ficha) · Treino (#treino)
+//   Ficha       Ficha no modo Editar (#ficha) · Treino (#treino)
 //   Códex       gaveta com Livro de Regras, Compêndio e Grimório (#codex, #livro, #compendio, #grimorio)
 //   Campanha    Quadro de Avisos (#menu) · Linha do Tempo (#tempo)
 // Rotas (endereço depois do #, dá para salvar nos favoritos):
@@ -38,7 +38,7 @@
   const fichaEm = modo => () => { BW.telas.ficha.definirModo(modo); openCharacterSheetView(); };
   const ITENS = [
     { id: 'jogar', nome: 'Jogar', icone: 'dados', titulo: 'Jogar: barras, ações com Usar, testes e histórico da sessão', abrir: fichaEm('jogar') },
-    { id: 'personagem', nome: 'Personagem', icone: 'ficha', titulo: 'Personagem: a ficha completa para editar e o Treino (entre sessões)', abrir: fichaEm('editar') },
+    { id: 'personagem', nome: 'Ficha', icone: 'ficha', titulo: 'Ficha: a ficha completa para editar e o Treino (entre sessões)', abrir: fichaEm('editar') },
     { id: 'codex', nome: 'Códex', icone: 'livro', capitulos: true, titulo: 'Códex: Livro de Regras, Compêndio e Grimório' },
     { id: 'campanha', nome: 'Campanha', icone: 'tempo', titulo: 'Campanha: Quadro de Avisos e Linha do Tempo', abrir: () => openMenuView() }
   ];
@@ -157,7 +157,7 @@
   // ---- Janela de atalhos ("?" no topo ou a tecla ?) ----
   // Fica aqui o que antes era o rodapé fixo: teclas, estado do Modo Mestre e versão.
   const ATALHOS = [
-    ['Em qualquer tela', [[['1', '…', '4'], 'Jogar, Personagem, Códex, Campanha'], [['Ctrl', 'K'], 'Buscar no Códex (regras, efeitos, ficha, telas)'], [['/'], 'Filtrar o capítulo aberto'], [['Ctrl', 'Z'], 'Desfazer (Ficha)'], [['Ctrl', 'Y'], 'Refazer (Ficha)'], [['Esc'], 'Fechar janela, gaveta ou ajuste'], [['?'], 'Abrir esta janela']]],
+    ['Em qualquer tela', [[['1', '…', '4'], 'Jogar, Ficha, Códex, Campanha'], [['Ctrl', 'K'], 'Buscar no Códex (regras, efeitos, ficha, telas)'], [['/'], 'Filtrar o capítulo aberto'], [['Ctrl', 'Z'], 'Desfazer (Ficha)'], [['Ctrl', 'Y'], 'Refazer (Ficha)'], [['Esc'], 'Fechar janela, gaveta ou ajuste'], [['?'], 'Abrir esta janela']]],
     ['Ficha', [[['Q'], 'Aba anterior'], [['E'], 'Próxima aba']]]
   ];
   S.atalhos = () => {
