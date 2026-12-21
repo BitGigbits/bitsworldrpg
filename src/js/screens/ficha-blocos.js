@@ -57,6 +57,35 @@
     ${RANKS.map(r => html`<option value="${r}" ${valor === r ? 'selected' : ''}>${prefixo}${r}</option>`)}
   </select>`;
 
+  // Complexidade e Poder (BW.core.skillNivel). Nos slots criados é obrigatório e
+  // segue o Rank; nas habilidades de raça/classe é opcional ("—" = sem nível).
+  const SN = BW.core.skillNivel;
+  const opcoesNivel = (max, valor, opcional) => html`${opcional ? html`<option value="" ${!valor ? 'selected' : ''}>—</option>` : ''}${Array.from({ length: max }, (_, k) => k + 1).map(n => html`<option value="${n}" ${Number(valor) === n ? 'selected' : ''}>${n}</option>`)}`;
+  const nivelSkill = (lista, i, sk, { opcional = false, evoluir = false } = {}) => {
+    const a = SN.ler(sk);
+    const cVal = opcional ? sk.complexity : a.c;
+    const pVal = opcional ? sk.power : a.p;
+    if (opcional && !evoluir && !sk.complexity && !sk.power) {
+      return html`<details class="nivel-skill nivel-skill--opcional no-print"><summary title="Complexidade e Poder (opcional nesta habilidade)">C/P</summary>
+        <span class="nivel-skill__par"><label><span>Complexidade</span><select class="entrada entrada--mini" data-acao-mudar="ficha.skillNivel" data-arg="${lista}|${i}|complexity">${opcoesNivel(SN.max('c'), cVal, true)}</select></label>
+        <label><span>Poder</span><select class="entrada entrada--mini" data-acao-mudar="ficha.skillNivel" data-arg="${lista}|${i}|power">${opcoesNivel(SN.max('p'), pVal, true)}</select></label></span>
+      </details>`;
+    }
+    const estado = opcional ? 'ok' : a.falta > 0 ? 'falta' : a.falta < 0 ? 'sobra' : 'ok';
+    const prox = SN.proximo(sk.rank);
+    return html`<div class="nivel-skill" data-estado="${estado}">
+      <label class="nivel-skill__item" title="Complexidade: efeitos, funções e versatilidade"><span>Complex.</span>
+        <select class="entrada entrada--mini" aria-label="Nível de Complexidade" data-acao-mudar="ficha.skillNivel" data-arg="${lista}|${i}|complexity">${opcoesNivel(SN.max('c'), cVal, opcional)}</select></label>
+      <label class="nivel-skill__item" title="Poder: força e intensidade numérica dos efeitos"><span>Poder</span>
+        <select class="entrada entrada--mini" aria-label="Nível de Poder" data-acao-mudar="ficha.skillNivel" data-arg="${lista}|${i}|power">${opcoesNivel(SN.max('p'), pVal, opcional)}</select></label>
+      ${!opcional && a.falta > 0 ? html`<span class="nivel-skill__aviso">Rank ${sk.rank || 'E'} pede ${a.esperado} níveis: falta${a.falta > 1 ? 'm' : ''} ${a.falta}
+        <button type="button" class="btn btn--pequeno no-print" data-acao="ficha.nivelMais" data-arg="${lista}|${i}|c">+1 Complex.</button>
+        <button type="button" class="btn btn--pequeno no-print" data-acao="ficha.nivelMais" data-arg="${lista}|${i}|p">+1 Poder</button></span>` : ''}
+      ${!opcional && a.falta < 0 ? html`<span class="nivel-skill__aviso">Rank ${sk.rank || 'E'} pede ${a.esperado} níveis (tem ${a.soma})</span>` : ''}
+      ${evoluir && prox && SN.custo(sk.rank) ? html`<button type="button" class="btn btn--pequeno btn--fantasma no-print nivel-skill__evoluir" data-acao="ficha.evoluirSlot" data-arg="${lista}|${i}" title="Pôr ponto neste slot: ele sobe para Rank ${prox} e leva a skill junto">⬆ Rank ${prox} <span class="nivel-skill__custo">${SN.custo(sk.rank)} pt</span></button>` : ''}
+    </div>`;
+  };
+
   // Caixa de texto que cresce com o conteúdo
   const caixaTexto = (valor, acao, arg, dica, extra = '') =>
     html`<textarea class="entrada entrada--texto bw-no-autosize ${extra}" rows="2" placeholder="${dica}" aria-label="${dica}" data-acao-digitar="${acao}" data-arg="${arg}">${valor || ''}</textarea>`;
@@ -211,7 +240,7 @@
       ${mover(lista, i, total)}
       ${remover(lista, i)}
     </div>
-    <div class="registro__sub">${iconeFerramentas(lista, i, h.icon)}</div>
+    <div class="registro__sub">${iconeFerramentas(lista, i, h.icon)}${comRank ? nivelSkill(lista, i, h, { opcional: true }) : ''}</div>
     ${caixaTexto(h.desc, 'ficha.item', `${lista}|${i}|desc`, dicaDesc)}
   </div>`;
   const cartoes = itens => html`<div class="ficha-cartoes">${itens}</div>`;
@@ -314,6 +343,7 @@
         </div>
         <div class="registro__sub">
         ${iconeFerramentas(lista, i, sl.icon)}
+        ${nivelSkill(lista, i, sl, { evoluir: true })}
         <div class="registro__campos">
           ${magia ? rotulado('Elemento', campoItem(lista, i, 'element', sl.element, 'Fogo…')) : ''}
           ${rotulado('Custo PA', campoItem(lista, i, 'costPA', sl.costPA))}
@@ -363,8 +393,8 @@
     sourceSkills: () => ({ name: '', category: 'Elemental', icon: '', desc: '' }),
     raceSkills: () => ({ name: '', type: 'Habilidade Racial', rank: 'E', icon: '', desc: '' }),
     classSkills: () => ({ name: '', type: 'Habilidade de Classe', rank: 'E', icon: '', desc: '' }),
-    techniques: () => ({ name: '', rank: 'E', costPA: '2', costMP: '0', sources: '', icon: '', desc: '' }),
-    spells: () => ({ name: '', rank: 'E', element: 'Neutro', costPA: '2', costMP: '2', sources: '', icon: '', desc: '' })
+    techniques: () => ({ name: '', rank: 'E', complexity: 1, power: 1, costPA: '2', costMP: '0', sources: '', icon: '', desc: '' }),
+    spells: () => ({ name: '', rank: 'E', complexity: 1, power: 1, element: 'Neutro', costPA: '2', costMP: '2', sources: '', icon: '', desc: '' })
   };
   // Recolher/abrir uma janela: só mexe no que está na tela (sem redesenhar a ficha)
   A('ficha.recolher', chave => {
@@ -419,6 +449,71 @@
 
   // Slots
   A('ficha.rolarSkill', arg => { const [tipo, i] = partes(arg); rollSheetSlotSkill(tipo, Number(i)); });
+  // Complexidade e Poder
+  A('ficha.skillNivel', (arg, el) => {
+    const [lista, i, prop] = partes(arg);
+    const sk = playerSheet[lista]?.[Number(i)];
+    if (!sk) return;
+    if (el.value === '') delete sk[prop]; else sk[prop] = Number(el.value);
+    savePlayerSheet();
+    renderCharacterSheetView();
+  });
+  A('ficha.nivelMais', arg => {
+    const [lista, i, q] = partes(arg);
+    const sk = playerSheet[lista]?.[Number(i)];
+    if (!sk) return;
+    const a = SN.ler(sk);
+    sk.complexity = a.c; sk.power = a.p;
+    const k = q === 'c' && a.c < SN.max('c') ? 'complexity' : 'power';
+    sk[k] += 1;
+    savePlayerSheet();
+    renderCharacterSheetView();
+  });
+  let evoluirPendente = null;
+  A('ficha.evoluirEscolha', q => { const fn = evoluirPendente; evoluirPendente = null; if (fn) fn(q); });
+  // Pôr ponto num slot com skill: o slot sobe de Rank e leva a skill junto (+1 em Complexidade ou Poder)
+  A('ficha.evoluirSlot', arg => {
+    const [lista, i] = partes(arg);
+    const sk = playerSheet[lista]?.[Number(i)];
+    if (!sk) return;
+    const prox = SN.proximo(sk.rank);
+    const custo = SN.custo(sk.rank);
+    if (!prox || !custo) return;
+    ensureSheetProgression(playerSheet);
+    const pts = playerSheet.progression.points;
+    const tipo = lista === 'spells' ? 'spell' : 'tech';
+    const tem = (Number(pts[tipo]) || 0) + (Number(pts.free) || 0);
+    const a = SN.ler(sk);
+    const nome = String(sk.name || '').trim() || (lista === 'spells' ? 'esta magia' : 'esta técnica');
+    const escolher = qual => {
+      const doTipo = Math.min(custo, Number(pts[tipo]) || 0);
+      const livres = Math.min(custo - doTipo, Number(pts.free) || 0);
+      pts[tipo] = (Number(pts[tipo]) || 0) - doTipo;
+      pts.free = (Number(pts.free) || 0) - livres;
+      const de = sk.rank || 'E';
+      SN.evoluir(sk, qual);
+      BW.ui.janela.fechar('bw-evoluir-slot');
+      savePlayerSheet();
+      renderCharacterSheetView();
+      const faltou = custo - doTipo - livres;
+      showToast(`⬆ ${nome}: Rank ${de} → ${sk.rank} (Complexidade ${sk.complexity} · Poder ${sk.power})${faltou ? ` · faltaram ${faltou} pt no contador` : ''}`, faltou ? 'warning' : 'success');
+    };
+    evoluirPendente = escolher;
+    const pode = k => (k === 'c' ? a.c < SN.max('c') : a.p < SN.max('p'));
+    BW.ui.janela.abrir('bw-evoluir-slot', {
+      titulo: `Evoluir slot: Rank ${sk.rank || 'E'} → ${prox}`,
+      icone: 'ideia',
+      sub: nome,
+      tamanho: 'estreita',
+      corpo: html`<p class="modal__texto">Custa <strong>${custo} ponto${custo > 1 ? 's' : ''}</strong> (de ${tipo === 'spell' ? 'Magia' : 'Técnica'} ou livres). No contador: <strong>${tem}</strong>.</p>
+        ${tem < custo ? html`<p class="nivel-skill__aviso">O contador não tem pontos suficientes. Dá para evoluir assim mesmo (o Mestre decide); o que faltar não é descontado.</p>` : ''}
+        <p class="modal__texto">Agora: Complexidade <strong>${a.c}</strong> · Poder <strong>${a.p}</strong>. Escolha qual sobe +1:</p>
+        <div class="nivel-skill__escolha">
+          <button type="button" class="btn btn--primario" data-acao="ficha.evoluirEscolha" data-arg="c" ${pode('c') ? '' : 'disabled'}>+1 Complexidade<small>efeitos, funções e versatilidade</small></button>
+          <button type="button" class="btn btn--primario" data-acao="ficha.evoluirEscolha" data-arg="p" ${pode('p') ? '' : 'disabled'}>+1 Poder<small>força e intensidade dos efeitos</small></button>
+        </div>`
+    });
+  });
   A('ficha.slotManual', arg => { const [tipo, d] = partes(arg); adjustManualSlots(tipo, Number(d)); });
   A('ficha.reserva', (arg, el) => {
     const [lista, i, prop] = partes(arg);

@@ -15,17 +15,18 @@
   "classes": [
    "Warrior",
    "Brawler (Lutador)",
+   "Berserker",
    "Mage (Mago)",
    "White Mage (Mago Branco)",
    "Olhos Místicos",
-   "Anti-mage (Antimago)"
+   "Anti-mage"
   ],
   "subclasses": [
    "Arcane Warrior",
    "Warrior+",
    "Avenger",
    "Vigilante",
-   "Hurler",
+   "Pitcher",
    "Paladin",
    "Necromancer",
    "Summoner"
@@ -137,6 +138,8 @@
    "Postura de Luta (Opção 1 de Estilo)",
    "Reativo (Opção 2 de Estilo)",
    "Pressão (Opção 3 de Estilo)",
+   "Ativar Fúria",
+   "Recuperação de Dano",
    "Path: Summon (Opção 1)",
    "Path: Elemental (Opção 2)",
    "Path: Divination (Opção 3)",
@@ -156,6 +159,10 @@
    "Last Breath",
    "The Avenger",
    "Amplifier",
+   "Deadeye",
+   "Elastic Mobility",
+   "Steady Throw",
+   "Immovable Stance",
    "Inquisitor's Punishment",
    "Divine Resistance",
    "Evangelize",

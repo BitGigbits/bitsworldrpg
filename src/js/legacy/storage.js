@@ -308,8 +308,8 @@ function applyRulesPatches(data) {
   // Valor de Subclasse
   const sub = findItem('regras-subclasses');
   if (sub && typeof sub.stats === 'string' && !/Valor de Subclasse/i.test(sub.stats)) {
-    sub.stats += '\n• Valor de Subclasse: contador da ficha que sobe +1 a cada nível. Uma nova subclasse fica disponível quando o Valor alcança o Score da última classe adquirida — é a única exigência de progressão (não existe EXP de subclasse). Escolher é opcional; se não pegar, o Valor continua subindo. Ao adquirir, o Valor volta a 0.' +
-      '\n• Classes Míticas: quem começa com Classe Mítica inicia com Valor −1. Se uma subclasse Mítica for pega depois, o Valor recomeça em −1 (−1 no valor final).';
+    sub.stats += '\n• Valor de Subclasse: contador da ficha que sobe +1 a cada nível. Cada subclasse tem o seu próprio custo ("Valor de Subclasse: 2" no registro dela); no Level Up, se o Valor alcança o custo, dá para adquiri-la: o custo é gasto e o que sobra fica guardado. Escolher é opcional.' +
+      '\n• Classes Míticas: quem começa com Classe Mítica inicia com Valor −1. Pegar uma subclasse Mítica tira mais 1 do Valor depois do custo.';
     changed = true;
   }
   if (sub && typeof sub.stats === 'string' && /alcança o Score da última classe adquirida \(escolher/i.test(sub.stats)) {

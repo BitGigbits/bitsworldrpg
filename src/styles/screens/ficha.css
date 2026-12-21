@@ -451,6 +451,25 @@
 /* Fontes (último campo do slot) leva o dobro: "Kan + Golpeador" cabe inteiro */
 .registro__sub > .registro__campos > :last-child { grid-column: span 2; }
 .registro__corpo { display: grid; gap: var(--e-2); min-width: 0; }
+/* Complexidade e Poder (ficha-blocos.js, BW.core.skillNivel)
+   .nivel-skill[data-estado=ok|falta|sobra]  caixinha compacta · __item __aviso __evoluir __custo
+   .nivel-skill--opcional                     habilidades de raça/classe: "C/P" que abre os dois campos
+   .nivel-skill__escolha                      janela de Evoluir: +1 Complexidade / +1 Poder */
+.nivel-skill { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-2); padding: 3px var(--e-2); border: 1px solid var(--roxo-linha); border-radius: var(--r-1); background: var(--roxo-950); }
+.nivel-skill[data-estado="falta"], .nivel-skill[data-estado="sobra"] { border-color: var(--ouro-500); }
+.nivel-skill__item { display: inline-flex; align-items: center; gap: 4px; font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--tinta-2); }
+.nivel-skill__item .entrada { width: auto; min-width: 3.2em; }
+.nivel-skill__aviso { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); font: 600 var(--t-rotulo)/1.3 var(--f-hud); color: var(--ouro-300); }
+.nivel-skill__custo { opacity: .75; font-weight: 600; }
+.nivel-skill--opcional { padding: 0; border-style: dashed; }
+.nivel-skill--opcional > summary { cursor: pointer; padding: 3px var(--e-2); font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--tinta-2); list-style: none; }
+.nivel-skill--opcional > summary::-webkit-details-marker { display: none; }
+.nivel-skill--opcional[open] > summary { color: var(--ouro-300); }
+.nivel-skill__par { display: inline-flex; gap: var(--e-2); padding: 3px var(--e-2); }
+.nivel-skill__par label { display: inline-flex; align-items: center; gap: 4px; font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--tinta-2); }
+.nivel-skill__escolha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-2); margin-top: var(--e-3); }
+.nivel-skill__escolha .btn { display: grid; gap: 2px; padding-block: var(--e-2); height: auto; }
+.nivel-skill__escolha small { font-weight: 500; opacity: .8; text-transform: none; letter-spacing: 0; }
 .registro__linha { display: flex; align-items: center; gap: var(--e-1); }
 .registro__linha--fim { justify-content: flex-end; }
 .registro__nome { flex: 1 1 auto; min-width: 0; font-weight: 700; color: var(--ouro-300); }

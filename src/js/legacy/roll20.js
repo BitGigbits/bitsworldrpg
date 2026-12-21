@@ -8,14 +8,14 @@
 // aba Attributes do Roll20. O resto (dados, competências, bônus) fica fixo na macro.
 // =========================================================================
 const R20_KEY = 'bits_world_roll20_opts_v1';
-const r20State = Object.assign({ charName: '', refMode: 'auto', askAdv: true, askBonus: true, whisper: false, desc: true, filter: 'all', view: 'bio', skillIcons: false, portrait: true }, (() => {
+const r20State = Object.assign({ charName: '', refMode: 'auto', askAdv: true, askBonus: true, whisper: false, desc: true, filter: 'all', view: 'bio', skillIcons: false, portrait: true, npc: false }, (() => {
   try { return JSON.parse(localStorage.getItem(R20_KEY) || '{}'); } catch (e) { return {}; }
 })());
 let r20Cache = [];
 
 function r20SaveOpts() {
-  const { refMode, askAdv, askBonus, whisper, desc, view, skillIcons, portrait } = r20State;
-  try { localStorage.setItem(R20_KEY, JSON.stringify({ refMode, askAdv, askBonus, whisper, desc, view, skillIcons, portrait })); } catch (e) { bwDiagLog('roll20', 'Não consegui salvar as opções do Roll20', e, 'aviso'); }
+  const { refMode, askAdv, askBonus, whisper, desc, view, skillIcons, portrait, npc } = r20State;
+  try { localStorage.setItem(R20_KEY, JSON.stringify({ refMode, askAdv, askBonus, whisper, desc, view, skillIcons, portrait, npc })); } catch (e) { bwDiagLog('roll20', 'Não consegui salvar as opções do Roll20', e, 'aviso'); }
 }
 
 // ---------- texto seguro para o Roll20 ----------

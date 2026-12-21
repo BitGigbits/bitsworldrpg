@@ -350,6 +350,86 @@ function r20BuildExtras(s = playerSheet, issues = r20NewIssues()) {
   return `<div style="${R20S.page}">${out.join('\n')}</div>`;
 }
 
+// ---------------------------------------------------------------- NPC (uma folha só)
+// NPC tem só o Bio & Info: o que no jogador vai para as notas (inventário, skills criadas)
+// entra aqui, mais enxuto e no formato da ficha. Molde: Bio & Info com retrato →
+// Informações Básicas → Ancestralidade (Trabalho) → Afinidades → Habilidades → Competências → Inventário.
+function r20BuildNpc(s = playerSheet, issues = r20NewIssues()) {
+  const i = s.info;
+  const out = [];
+  const portrait = r20State.portrait ? r20PortraitSrc(s, issues) : '';
+  const infoTable = rows => `<table style="${R20S.table}">${rows.map(([k, v]) => `<tr><td style="${R20S.infoTd}"><b><u>${esc(k)}:</u></b> ${r20Html(v)}</td></tr>`).join('')}</table>`;
+
+  out.push(r20Head('Bio & Info'));
+  if (portrait) out.push(`<p style="text-align:center;margin:0 0 8px;"><img src="${esc(portrait)}" alt="" width="220" style="width:220px;max-width:220px;"></p>`);
+
+  out.push(r20Head('Informações Básicas'));
+  out.push(infoTable([
+    ['Raça', [i.race, i.subrace].filter(Boolean).join(' • ')], ['Classe', i.mainClass], ['Subclasses', i.subclasses], ['Sexo', i.sex],
+    ['Altura', r20Height(i)], ['Peso', i.weight], ['Personalidade', i.personality]
+  ]));
+
+  out.push(r20Head('Ancestralidade'));
+  out.push(infoTable([['Trabalho', i.work]]));
+
+  out.push(r20Head('Afinidades Elementais'));
+  const sups = (s.superiorElements || []).filter(x => String(x.name || '').trim()).map(x => {
+    const link = r20ImgLink(x.icon);
+    if (link.problem && link.problem !== 'notlink') issues.add(link.problem, `Elemento ${x.name}`);
+    const txt = String(x.icon || '').trim();
+    return { img: link.url, emoji: !link.url && r20IsEmoji(txt) ? txt : '💠', name: x.name, aff: x.affinity, ctrl: x.control };
+  });
+  out.push(r20ElementTable(R20_ELEMENT_ORDER.map(([id, name]) => ({ img: R20_ELEMENT_IMG[id], name, aff: s.elements?.[id]?.affinity, ctrl: s.elements?.[id]?.control })), 100));
+  if (sups.length) out.push(`<div style="height:8px;"></div>${r20ElementTable(sups, Math.min(100, sups.length * 10))}`);
+  const fis = r20AffAbbr(s.elements?.fisico?.affinity);
+  if (fis !== 'N') out.push(`<p style="${R20S.note}">Físico: <b>${fis}</b> (${R20_AFF[fis]})</p>`);
+  out.push(`<p style="${R20S.note}">N = Neutro; Fr = Fraqueza; Rs = Resistência; Nu = Nulo; Ab = Absorção.</p>`);
+  out.push(`<p style="${R20S.note}">Possui algum elemento superior? Adicione na tabela, você pode falar com o mestre caso não saiba</p>`);
+
+  // Habilidades: raça, classe, slots (criadas) e Fontes numa tabela só
+  out.push(r20Head('Habilidades'));
+  const has = v => v !== undefined && v !== null && String(v).trim() !== '';
+  const linha = (x, extra) => {
+    const nome = String(x.name || '').trim();
+    const custos = [has(x.costMP) ? `MP ${esc(x.costMP)}` : '', has(x.costPA) ? `PA ${esc(x.costPA)}` : ''].filter(Boolean).join(' · ');
+    const nivel = has(x.complexity) || has(x.power) ? `Complexidade ${esc(x.complexity ?? '?')} · Poder ${esc(x.power ?? '?')}` : '';
+    const rodape = [custos, nivel].filter(Boolean).join(' &nbsp;|&nbsp; ');
+    return {
+      icon: x.icon, who: nome || 'Habilidade sem nome',
+      left: esc(r20Rank(x) || extra.rank || ''),
+      right: `${nome ? `<b>${esc(nome)}</b>${extra.tag ? ` <i>(${esc(extra.tag)})</i>` : ''}<br>` : ''}${r20Html(x.desc) || '-'}${rodape ? `<br><small>${rodape}</small>` : ''}`
+    };
+  };
+  const habs = [
+    ...r20Named(s.raceSkills).map(x => linha(x, { tag: 'Raça' })),
+    ...r20Named(s.classSkills).map(x => linha(x, { tag: 'Classe' })),
+    ...r20Named(s.techniques).map(x => linha(x, { tag: 'Técnica' })),
+    ...r20Named(s.spells).map(x => linha(x, { tag: x.element && x.element !== 'Neutro' ? `Magia · ${x.element}` : 'Magia' })),
+    ...r20Named(s.sourceSkills).map(x => linha(x, { tag: 'Fonte', rank: 'F' }))
+  ];
+  out.push(r20SkillTable(habs.length ? habs : r20Blank(2), issues, { firstW: '12%' }));
+
+  out.push(r20Head('Competências'));
+  const comps = (s.competencies || []).filter(c => String(c.name || '').trim());
+  out.push(`<ol style="${R20S.text}margin:6px 0;padding-left:22px;">${(comps.length ? comps.map(c => `<li>${esc(c.name)} - Nível ${esc(r20CompLevel(c.level))}</li>`) : ['<li>Perícia 1 - Nível ?</li>']).join('')}</ol>`);
+
+  // Inventário: todas as mochilas numa tabela (ITEM | DESCRIÇÃO | PESO/PREÇO)
+  out.push(r20Head('Inventário'));
+  const inv = s.inventoryData || {};
+  const itens = [...(inv.freeItems || []), ...(inv.weightedItems || []), ...(inv.extraBags || []).flatMap(b => b.items || [])].filter(it => String(it.name || '').trim());
+  const linhas = itens.map(it => {
+    const q = it.qty === '' || it.qty === undefined || it.qty === null ? 1 : r20Qty(it);
+    const w = r20ParseBR(it.weight);
+    const preco = has(it.price) ? `${it.price} B$` : '';
+    return [`${q !== 1 ? `x${q} ` : ''}${it.name}`, [it.notes, it.durability ? `${it.durability} DR` : ''].filter(x => String(x || '').trim()).join(' - '), [w === null ? '' : `${Math.round(Math.max(0, w) * Math.max(1, q) * 100) / 100} kg`, preco].filter(Boolean).join(' / ')];
+  });
+  const moedas = String(inv.coins ?? '').trim();
+  out.push(`<table style="${R20S.table}"><tr><th style="${R20S.th}width:28%;"><b>ITEM</b></th><th style="${R20S.th}"><b>DESCRIÇÃO</b></th><th style="${R20S.th}width:20%;"><b>PESO/PREÇO</b></th></tr>${(linhas.length ? linhas : [['', '', ''], ['', '', '']]).map(r => `<tr>${r.map(c => `<td style="${R20S.td}">${r20Html(c) || '&nbsp;'}</td>`).join('')}</tr>`).join('')}</table>`);
+  if (moedas) out.push(`<p style="${R20S.note}">BitCoins: ${esc(moedas)}</p>`);
+
+  return `<div style="${R20S.page}">${out.join('\n')}</div>`;
+}
+
 // Valores para digitar em "Attributes & Abilities" (o Roll20 não aceita colar essa aba)
 function r20AttrRows(s = playerSheet) {
   const v = s.vitals;
@@ -381,7 +461,7 @@ function r20AttrRows(s = playerSheet) {
 }
 
 // ---------------------------------------------------------------- janela (aba Ficha)
-let r20BioCache = { bio: '', extras: '', issues: null };
+let r20BioCache = { bio: '', extras: '', npc: '', issues: null };
 
 function r20IssuesText(issues) {
   const m = issues.map;
@@ -396,7 +476,9 @@ function r20IssuesText(issues) {
 
 function r20BuildBioCache() {
   const issues = r20NewIssues();
-  r20BioCache = { bio: r20BuildBio(playerSheet, issues), extras: r20BuildExtras(playerSheet, issues), issues };
+  r20BioCache = r20State.npc
+    ? { bio: '', extras: '', npc: r20BuildNpc(playerSheet, issues), issues }
+    : { bio: r20BuildBio(playerSheet, issues), extras: r20BuildExtras(playerSheet, issues), npc: '', issues };
   return r20BioCache;
 }
 
@@ -440,7 +522,7 @@ function r20CopyRich(html, okMsg) {
 function r20CopyBio(part, asCode) {
   const html = r20BioCache[part];
   if (!html) return;
-  const label = part === 'bio' ? 'Bio & Info' : 'Inventário & Skills';
+  const label = part === 'npc' ? 'Ficha de NPC' : part === 'bio' ? 'Bio & Info' : 'Inventário & Skills';
   if (asCode) r20Copy(html, `📋 Código HTML de "${label}" copiado.`);
   else r20CopyRich(html, `📋 "${label}" copiado! Cole no campo do Roll20 (Ctrl+V).`);
 }
@@ -468,7 +550,7 @@ function r20FitFrame(f) {
 function r20RefreshBio() {
   if (!document.getElementById('bw-r20-bio-frame')) return renderRoll20Export();
   r20BuildBioCache();
-  [['bw-r20-bio-frame', 'bio'], ['bw-r20-extras-frame', 'extras']].forEach(([id, k]) => {
+  [['bw-r20-bio-frame', 'bio'], ['bw-r20-extras-frame', 'extras'], ['bw-r20-npc-frame', 'npc']].forEach(([id, k]) => {
     const f = document.getElementById(id);
     if (f) f.srcdoc = r20FrameDoc(r20BioCache[k]);
   });
@@ -483,7 +565,8 @@ function r20RefreshBio() {
 function r20SetBioOpt(key, value) {
   r20State[key] = value;
   r20SaveOpts();
-  r20RefreshBio();
+  if (key === 'npc') renderRoll20Export(); // NPC troca os quadros da prévia (folha única)
+  else r20RefreshBio();
 }
 
 function r20SetSheetField(path, value) {

@@ -1,7 +1,7 @@
 // =========================================================================
 // JANELA: EXPORTAR PARA O ROLL20 (#bw-r20-modal)
 //   BW.telas.roll20.render()   desenha a janela (renderRoll20Export repassa)
-//   3 abas: 📄 Ficha (Bio & Info) · 🔢 Atributos · 🎲 Macros
+//   3 abas: 📄 Ficha (Bio & Info; "Gerar para NPC" = folha única, r20BuildNpc) · 🔢 Atributos · 🎲 Macros
 //
 // Montagem dos textos, macros, avisos e cópia: legacy/roll20.js e
 // legacy/roll20bio.js (r20State, r20BuildAll, r20BuildBioCache, r20AttrRows,
@@ -41,6 +41,7 @@
           ${campo('Link do retrato (opcional)', html`<input type="text" class="entrada" value="${s.r20?.portraitUrl || ''}" placeholder="https://i.imgur.com/....png" data-acao-mudar="r20.campoFicha" data-arg="portraitUrl">`)}
         </div>
         <div class="r20-marcas">
+          ${opcaoMarca('r20.bioOpt', 'npc', '👤 Gerar para NPC', 'NPC tem uma folha só: sai um texto mais enxuto no formato da ficha, com habilidades (inclusive as criadas) e inventário no próprio Bio & Info')}
           ${opcaoMarca('r20.bioOpt', 'skillIcons', '🖼️ Incluir ícones das habilidades', 'Adiciona uma coluna com o ícone de cada habilidade (link direto de imagem ou emoji)')}
           ${opcaoMarca('r20.bioOpt', 'portrait', '🧙 Incluir retrato no topo', 'Mostra o retrato ao lado de "Informações Básicas", como no molde preenchido')}
         </div>
@@ -57,8 +58,10 @@
         <p>Imagens: só links diretos https (ex.: <code>https://i.imgur.com/abc123.png</code>). Fontes: os nomes dos elementos usam a gótica "Old English Text MT" (vem com o Office); quem não tem vê uma serifada clássica.</p>
       </details>
       <div class="r20-partes">
-        ${quadro('bw-r20-bio-frame', 'bio', 'Parte 1 · <b>Bio &amp; Info</b>')}
-        ${quadro('bw-r20-extras-frame', 'extras', 'Parte 2 · <b>Inventário &amp; Skills</b>')}
+        ${r20State.npc
+          ? quadro('bw-r20-npc-frame', 'npc', 'NPC · <b>Bio &amp; Info</b> (folha única)')
+          : html`${quadro('bw-r20-bio-frame', 'bio', 'Parte 1 · <b>Bio &amp; Info</b>')}
+        ${quadro('bw-r20-extras-frame', 'extras', 'Parte 2 · <b>Inventário &amp; Skills</b>')}`}
       </div>`;
   }
 

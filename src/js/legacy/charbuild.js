@@ -1015,6 +1015,7 @@ function spendSkillPointsOnSlots(sheet, preferKind, namer) {
     const list = listOf(kind);
     const skill = namer(kind, rank, created.filter(c => c.kind === kind).length);
     const blank = list.findIndex(x => !String(x?.name || '').trim());
+    BW.core.skillNivel.completar(skill);
     if (blank >= 0) list[blank] = skill; else list.push(skill);
     created.push({ kind, rank, name: skill.name });
     return true;
@@ -1037,7 +1038,9 @@ function spendSkillPointsOnSlots(sheet, preferKind, namer) {
     const fromKind = Math.min(cost, Number(p.points[kind]) || 0);
     p.points[kind] -= fromKind;
     p.points.free -= cost - fromKind;
-    sk.rank = SLOT_RANK_ORDER[slotRankIdx(from) + 1];
+    // sobe 1 Rank e +1 no nível mais baixo (Complexidade ou Poder)
+    const atual = BW.core.skillNivel.ler(sk);
+    BW.core.skillNivel.evoluir(sk, atual.c <= atual.p && atual.c < 3 ? 'c' : 'p');
     created.push({ kind, rank: sk.rank, name: sk.name, evolvedFrom: from, cost });
     return true;
   };
@@ -1111,10 +1114,12 @@ function genAutoSubclassChoices(sheet, obj, opts) {
     pool.slice(0, rules.advantage.count).forEach(a => advPicks.push(a.name));
   }
 
+  const srcPicks = shuffleCopy(subclassSourceOptions(sheet)).slice(0, rules.sources).map(sk => sk.name);
+
   const g = parseGrowthDice(obj);
   const cur = genGrowthDiceFor(sheet);
   const diceSwitch = !!(g.hp.length && g.mp.length && genAvgDice(g.hp) + genAvgDice(g.mp) > genAvgDice(cur.hp) + genAvgDice(cur.mp));
-  return { slotChoice, skillPicks, freeAttr, compPicks, advPicks, diceSwitch };
+  return { slotChoice, skillPicks, freeAttr, compPicks, advPicks, srcPicks, diceSwitch };
 }
 
 // Subclasses que o Gerador tenta, na ordem
@@ -1135,6 +1140,7 @@ function genPreEligible(sheet, obj) {
   const owned = (sheet.progression.classes || []).some(c => normClassTitle(c.title) === normClassTitle(obj.title));
   const reasons = [];
   if (owned && !rules.repeatable) reasons.push('já possui');
+  if (getClassScore(obj) > (Number(sheet.progression.subclassValue) || 0) + 1) reasons.push('Valor de Subclasse insuficiente');
   if (rules.skillsFromClass && rules.requireBase) {
     const hasBase = (sheet.progression.classes || []).some(c => normClassTitle(c.title) === rules.skillsFromClass) || normClassTitle(sheet.info.mainClass) === rules.skillsFromClass;
     if (!hasBase) reasons.push(`precisa ter ${rules.skillsFromClass}`);
@@ -1170,7 +1176,7 @@ function advanceSheetLevels(sheet, targetLevel, diceMode = 'media', opts = {}) {
     let acquired = null;
     let roll = null;
 
-    if (mode !== 'none' && (Number(p.subclassValue) || 0) + 1 >= (Number(p.subclassNeed) || 2)) {
+    if (mode !== 'none' && subclassesInReach(sheet, (Number(p.subclassValue) || 0) + 1).length) {
       for (const obj of genSubclassCandidates(sheet, mode)) {
         const pre = genPreEligible(sheet, obj);
         const isChosen = forced && obj.id === mode;

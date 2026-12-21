@@ -61,6 +61,21 @@ const BUILTIN_SUBCLASS_RULES = {
     ],
     extraNote: s => getClassTypeLabel(getLastAcquiredClassObj(s)) === 'Mágica' ? 'Veio de classe Mágica: +1 maestria de categoria de arma (adicione na seção Maestrias).' : ''
   },
+  // Pitcher: "+1 Slot de técnica Rank D" / "+1 ponto de Técnica no momento de aquisição.
+  //  Depois, +1 ponto livre no segundo nível e quarto nível após adquirir" (o de aquisição é o 1º)
+  'pitcher': {
+    points: [
+      { rel: 1, kind: 'tech', amount: 1, note: 'Ao adquirir' },
+      { rel: 2, kind: 'free', amount: 1, note: '2º nível da subclasse' },
+      { rel: 4, kind: 'free', amount: 1, note: '4º nível da subclasse' }
+    ],
+    slots: [{ kind: 'tech', rank: 'D' }],
+    prereqChecks: [
+      { label: 'Maestria em Armas de Arremesso nível 1 ou mais', test: s => sheetMasteryLevel(s, 'Armas de Arremesso') >= 1 },
+      { label: 'FOR 10 ou mais', test: s => (Number(s.attributes.FOR) || 0) >= 10 },
+      { label: 'DES 10 ou mais', test: s => (Number(s.attributes.DES) || 0) >= 10 }
+    ]
+  },
   // Paladin: Punição do Inquisidor é inata e sobe +1 Rank a cada nova aquisição (até A);
   // escolha +1 entre Divine Resistance e Evangelize. Slot pela linhagem.
   'paladin': {
@@ -89,6 +104,13 @@ const BUILTIN_SUBCLASS_RULES = {
     manualPrereq: 'Escolher o código moral de um Deus para seguir'
   }
 };
+
+// Nível de uma maestria na ficha (Leigo 0, Iniciante 1 … Avançado 4); não tem = −1
+function sheetMasteryLevel(sheet, name) {
+  const key = normClassTitle(name);
+  const m = (sheet.masteries || []).find(x => normClassTitle(x.name) === key);
+  return m ? (Number(m.level) || 0) : -1;
+}
 
 // Habilidades com efeito automático no Level Up
 const DIVINE_RESISTANCE_RE = /divine resistance|resist[eê]ncia divina/i;
@@ -313,7 +335,8 @@ function getSubclassRules(obj) {
     extraNote: builtin.extraNote || null,
     masteryExp: parseSubclassMasteryExp(obj),
     advantage: parseSubclassAdvantage(obj),
-    compLine: parseSubclassCompLine(obj)
+    compLine: parseSubclassCompLine(obj),
+    sources: parseSubclassSources(obj)
   };
 }
 
@@ -334,6 +357,18 @@ function parseSubclassAdvantage(obj) {
   const nm = line.match(/(\d+)\s*vantage/i) || line.match(/\b(uma|um|duas|dois|tr[eê]s)\b/i);
   const count = nm ? (Number(nm[1]) || nums[nm[1].toLowerCase()] || 1) : 1;
   return { category: cat ? cat[1] : '', count, text: line.replace(/^•\s*/, '') };
+}
+
+// "Habilidades Fonte: +1 Habilidade fonte à escolha do jogador" → 1 (Fontes que o jogador escolhe)
+function parseSubclassSources(obj) {
+  const line = statLines(obj).find(l => /^•?\s*habilidades?\s+fontes?\s*:/i.test(l)) || '';
+  const m = line.match(/\+\s*(\d+)/);
+  return m ? Number(m[1]) : 0;
+}
+
+// Fontes do grimório que a ficha ainda não tem
+function subclassSourceOptions(sheet) {
+  return getGrimoireCatalog().sourceSkills.filter(sk => !(sheet.sourceSkills || []).some(x => x.name === sk.name));
 }
 
 // "Competências (escolha 2): +1 Percepção, +1 Religião..." → { count, text }
@@ -391,7 +426,7 @@ function luSkillOptionsFor(sheet, obj) {
 }
 
 // ---------- aquisição de subclasse (usada pelo Level Up E pelo Gerador) ----------
-// ch = { slotChoice, skillPicks:[i], freeAttr:{K:n}, compPicks:[key], advPicks:[nome], diceSwitch:bool }
+// ch = { slotChoice, skillPicks:[i], freeAttr:{K:n}, compPicks:[key], advPicks:[nome], srcPicks:[nome], diceSwitch:bool }
 // Muda a ficha: classe, slots, habilidades, atributos, competências, vantagem, maestria e dados.
 // Devolve o que o chamador ainda precisa somar no HP/MP (retroativo e bônus de MP).
 function applySubclassAcquisition(sheet, obj, ch, L) {
@@ -462,6 +497,16 @@ function applySubclassAcquisition(sheet, obj, ch, L) {
     }
   });
 
+  // Habilidades Fonte escolhidas (ex.: Pitcher +1)
+  (ch.srcPicks || []).filter(Boolean).slice(0, rules.sources).forEach(name => {
+    const sk = getGrimoireCatalog().sourceSkills.find(x => x.name === name);
+    if (!Array.isArray(sheet.sourceSkills)) sheet.sourceSkills = [];
+    if (sk && !sheet.sourceSkills.some(x => x.name === sk.name)) {
+      sheet.sourceSkills.push({ name: sk.name, category: sk.category || 'Fonte', icon: sk.icon || '', desc: sk.desc || '' });
+      notes.push(`Fonte ${sk.name}`);
+    }
+  });
+
   // EXP de maestria → Pontos de Maestria livres
   if (rules.masteryExp) {
     p.masteryPoints = (Number(p.masteryPoints) || 0) + rules.masteryExp;
@@ -474,7 +519,7 @@ function applySubclassAcquisition(sheet, obj, ch, L) {
 
   p.classes.push({ title: obj.title, kind: 'sub', level: L, slotChoice });
   sheet.info.subclasses = (sheet.info.subclasses ? sheet.info.subclasses + ', ' : '') + `${obj.title} (Nv ${L})`;
-  p.subclassValue = isMythicClassObj(obj) ? -1 : 0;
+  p.subclassValue = subclassValueAfter(sheet, obj);
   p.subclassNeed = getClassScore(obj);
   p.valueEstimated = false;
 
@@ -482,6 +527,25 @@ function applySubclassAcquisition(sheet, obj, ch, L) {
   const mpBonus = rules.mpBonus ? roundHalf(rules.mpBonus.calc(sheet.attributes)) : 0;
   if (extra) notes.push(extra);
   return { attrsBefore, retro, mpBonus, mpBonusLabel: rules.mpBonus?.label || '', notes };
+}
+
+// ---------- Valor de Subclasse ----------
+// Cada subclasse custa o próprio Valor ("Valor de Subclasse: 2"). Adquirir gasta esse custo do
+// Valor que o personagem tem NESTE nível (o de antes + 1); Mítica tira mais 1.
+function subclassValueAfter(sheet, obj) {
+  const atual = (Number(sheet.progression?.subclassValue) || 0) + 1;
+  const piso = isMythicClassObj(obj) ? -1 : 0;
+  return Math.max(piso, atual - getClassScore(obj) + piso);
+}
+
+// Subclasses do grimório que um Valor já paga (sem rascunho, sem as que não se repetem e já tem)
+function subclassesInReach(sheet, valor) {
+  const tem = t => (sheet.progression?.classes || []).some(c => normClassTitle(c.title) === normClassTitle(t));
+  return getGrimoireCatalog().subclasses.filter(sc => !/regra/i.test(sc.category || '')
+    && !(typeof isDraftClass === 'function' && isDraftClass(sc))
+    && String(sc.stats || '').trim().length > 4
+    && !(tem(sc.title) && !getSubclassRules(sc).repeatable)
+    && getClassScore(sc) <= valor);
 }
 
 // ---------- estrutura de progressão na ficha ----------
@@ -676,6 +740,7 @@ function openLevelUpModal() {
     freeAttr: Object.fromEntries(BW_ATTR_KEYS.map(k => [k, 0])),
     compPicks: [],
     advPicks: [],
+    srcPicks: [],
     diceSwitch: null, // null = ainda não respondeu; true = troca pelos dados da subclasse nova
     diceSource: p.diceSource || (mainFound ? mainFound.obj.title : ''),
     rolls: { hp: null, mp: null, divine: null },
@@ -698,8 +763,7 @@ function luPendingSub() {
 }
 
 function luSubAvailable() {
-  const p = playerSheet.progression;
-  return (Number(p.subclassValue) || 0) + 1 >= (Number(p.subclassNeed) || 2);
+  return subclassesInReach(playerSheet, (Number(playerSheet.progression.subclassValue) || 0) + 1).length > 0;
 }
 
 function luSteps() {
@@ -755,6 +819,8 @@ function luValidateStep(step) {
     }
     const adv = getSubclassRules(pend.obj).advantage;
     if (adv && adv.category && luAdvantageOptions(adv).length && luState.advPicks.filter(Boolean).length < adv.count) return `Escolha a vantagem de ${adv.category} da subclasse.`;
+    const nFontes = Math.min(getSubclassRules(pend.obj).sources, subclassSourceOptions(s).length);
+    if (nFontes && new Set(luState.srcPicks.filter(Boolean)).size < nFontes) return `Escolha ${nFontes} Habilidade(s) Fonte da subclasse.`;
   }
   if (step === 'dice') {
     const pend = luPendingSub();
@@ -777,6 +843,8 @@ function luEligibility(obj, ctx) {
   const rules = getSubclassRules(obj);
   const owned = (s.progression.classes || []).some(c => normClassTitle(c.title) === normClassTitle(obj.title));
   if (owned && !rules.repeatable) reasons.push('já possui esta subclasse');
+  const valor = (Number(s.progression.subclassValue) || 0) + (luState ? 1 : 0);
+  if (getClassScore(obj) > valor) reasons.push(`custa ${getClassScore(obj)} de Valor de Subclasse (você terá ${valor})`);
   if (isDraftClass(obj)) reasons.push('regras em escrita (rascunho)');
   const raceObj = findSheetRaces(s).raceObj;
   if (raceObj && isClassForbiddenForRace(obj, raceObj)) reasons.push(`${raceObj.title} não pode ser ${obj.title}`);
@@ -915,6 +983,7 @@ function luSubclassChoices() {
     freeAttr: { ...luState.freeAttr },
     compPicks: luState.compPicks.slice(),
     advPicks: luState.advPicks.filter(Boolean),
+    srcPicks: [...new Set(luState.srcPicks.filter(Boolean))],
     diceSwitch: luState.diceSwitch === true
   };
 }
@@ -973,6 +1042,7 @@ function luPickSub(id) {
   luState.freeAttr = Object.fromEntries(BW_ATTR_KEYS.map(k => [k, 0]));
   luState.compPicks = [];
   luState.advPicks = [];
+  luState.srcPicks = [];
   luState.diceSwitch = null;
   renderLevelUpModal();
 }
@@ -983,6 +1053,7 @@ function luSkipSub() {
   luState.diceSwitch = null;
   luState.compPicks = [];
   luState.advPicks = [];
+  luState.srcPicks = [];
   const mainFound = findProgressionClass(playerSheet.info.mainClass);
   luState.diceSource = playerSheet.progression.diceSource || (mainFound ? mainFound.obj.title : '');
   renderLevelUpModal();
@@ -1121,10 +1192,11 @@ function luBuildPlan() {
     newAttrs, attrChanges, paChanges, gains, skillsAdd,
     comps: luState.compPicks.map(k => comp.options.find(o => o.key === k)?.name).filter(Boolean),
     advs: luState.advPicks.filter(Boolean),
+    srcs: [...new Set(luState.srcPicks.filter(Boolean))],
     masteryExp: rules?.masteryExp || 0,
     diceAfter: luCurrentDice().title,
     bonusSlots: luPendingBonusSlots(pend),
-    subclassValue: pend ? (isMythicClassObj(pend.obj) ? -1 : 0) : (Number(p.subclassValue) || 0) + 1,
+    subclassValue: pend ? subclassValueAfter(s, pend.obj) : (Number(p.subclassValue) || 0) + 1,
     subclassNeed: pend ? getClassScore(pend.obj) : p.subclassNeed
   };
 }

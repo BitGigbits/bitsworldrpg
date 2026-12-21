@@ -51,7 +51,7 @@
           <ul>
             <li>${BW.ui.icone('dados')} Dado de HP + mod. VIT e Dado de MP + mod. MEN (você vai rolar)</li>
             ${ganhos.length ? ganhos.map(g => html`<li>${BW.ui.icone('alvo')} +${g.amount} ${pointKindLabel(g.kind)} — ${g.source}${g.note ? ` (${g.note})` : ''}</li>`) : html`<li class="lu-apagado">Nenhum ponto de habilidade da classe neste nível</li>`}
-            <li>${BW.ui.icone('emblema')} ${luSubAvailable() ? html`<strong class="lu-roxo">Você poderá escolher uma nova subclasse!</strong>` : `Valor de Subclasse ${s.progression.subclassValue} → ${s.progression.subclassValue + 1} (precisa de ${s.progression.subclassNeed})`}</li>
+            <li>${BW.ui.icone('emblema')} ${luSubAvailable() ? html`<strong class="lu-roxo">Você poderá escolher uma nova subclasse!</strong>` : `Valor de Subclasse ${s.progression.subclassValue} → ${s.progression.subclassValue + 1} (nenhuma subclasse ao alcance ainda)`}</li>
           </ul>
         </div>`}`;
   }
@@ -74,7 +74,7 @@
     const escolhida = luState.subId === sc.id && !luState.skipSub;
     return html`<button type="button" class="lu-cartao ${escolhida ? 'is-escolhido' : ''} ${eleg.ok ? '' : 'is-travado'}" data-acao="lu.sub" data-arg="${sc.id}" aria-pressed="${ap(escolhida)}">
       <span class="lu-cartao__nome">${icone(sc.icon, '⚜️', 22)}<strong>${sc.title}</strong>${tem && eleg.ok ? html`<em>(de novo)</em>` : ''}</span>
-      <small>${getClassTypeLabel(sc)} · Score ${getClassScore(sc)}${mitica ? html` · <b class="lu-roxo">Mítica (−1 no Valor)</b>` : ''}</small>
+      <small>${getClassTypeLabel(sc)} · Custa ${getClassScore(sc)} de Valor${mitica ? html` · <b class="lu-roxo">Mítica (−1 no Valor)</b>` : ''}</small>
       ${vazia ? html`<small data-tom="aviso">${BW.ui.icone('alerta')} Regras ainda não escritas no grimório</small>` : html`<small>${(sc.summary || '').slice(0, 110)}</small>`}
       ${eleg.ok ? '' : html`<small data-tom="ruim">${BW.ui.icone('cadeado')} ${eleg.reasons.join(' · ')}</small>`}
       ${eleg.pending.length ? html`<small data-tom="info">${BW.ui.icone('tempo')} ${eleg.pending.join(' · ')}: conferido depois da rolagem</small>` : ''}
@@ -100,7 +100,7 @@
       </div>`;
     }
     return html`
-      <p class="lu-texto">Seu Valor de Subclasse alcança <strong class="lu-roxo">${s.progression.subclassValue + 1}/${s.progression.subclassNeed}</strong>. Escolher é opcional: se não pegar agora, o valor continua subindo.</p>
+      <p class="lu-texto">Seu Valor de Subclasse chega a <strong class="lu-roxo">${s.progression.subclassValue + 1}</strong>: dá para pegar qualquer subclasse que custe até isso (o custo de cada uma está no cartão). Escolher é opcional: se não pegar agora, o Valor continua subindo.</p>
       <div class="lu-cartoes">
         <button type="button" class="lu-cartao ${luState.skipSub ? 'is-escolhido' : ''}" data-acao="lu.semSub" aria-pressed="${ap(!!luState.skipSub)}">
           <span class="lu-cartao__nome">${BW.ui.icone('proximo')} <strong>Seguir sem subclasse agora</strong></span><small>Guarda o Valor para depois</small>
@@ -124,7 +124,7 @@
     const retro = computeRetroVitals(s.attributes, proj, luState.to);
     const paA = paFormulas(s.attributes);
     const paD = paFormulas(proj);
-    const tratadas = /crescimento|valor de subclasse|classe m[ií]tica|pr[ée]-?requisito|atributos?\s*(extras|adicionais)|compet[eê]ncias?\s*\(|^•?\s*maestria|^•?\s*vantage/i;
+    const tratadas = /crescimento|valor de subclasse|classe m[ií]tica|pr[ée]-?requisito|atributos?\s*(extras|adicionais)|compet[eê]ncias?\s*\(|^•?\s*maestria|^•?\s*vantage|^•?\s*habilidades?\s+fontes?\s*:/i;
     const slotsPontosAuto = regras.slots.length > 0 || regras.points.length > 0;
     const lembretes = statLines(pend.obj).filter(l => {
       if (tratadas.test(l) && !(/maestria/i.test(l) && !regras.masteryExp) && !(/vantage/i.test(l) && !regras.advantage?.category)) return false;
@@ -199,13 +199,22 @@
       ${vantagemEscolhida ? html`<p class="lu-texto lu-apagado">${(vantagemEscolhida.desc || '').slice(0, 260)}</p>` : ''}`
       : html`<p class="lu-texto lu-apagado">Nenhuma vantagem de ${regras.advantage.category} disponível no grimório (ou você já tem todas).</p>`) : '';
 
+    const fontesOp = regras.sources ? subclassSourceOptions(s) : [];
+    const fontes = regras.sources ? secao(`🔹 Habilidade Fonte (escolha ${regras.sources})`, fontesOp.length ? html`
+      ${Array.from({ length: regras.sources }, (_, n) => html`<select class="entrada entrada--mini" data-acao-mudar="lu.fonte" data-arg="${n}" aria-label="Habilidade Fonte ${n + 1}">
+        <option value="">— escolha —</option>
+        ${fontesOp.map(f => html`<option value="${f.name}" ${luState.srcPicks[n] === f.name ? 'selected' : ''}>${f.name}${f.category ? ` (${f.category})` : ''}</option>`)}
+      </select>`)}
+      ${luState.srcPicks.filter(Boolean).map(nome => { const f = fontesOp.find(x => x.name === nome); return f && f.desc ? html`<p class="lu-texto lu-apagado"><strong>${f.name}:</strong> ${f.desc.slice(0, 220)}${f.desc.length > 220 ? '…' : ''}</p>` : ''; })}`
+      : html`<p class="lu-texto lu-apagado">Você já tem todas as Habilidades Fonte do grimório.</p>`) : '';
+
     const maestria = regras.masteryExp || notaExtra ? secao('⚒️ Maestria', html`
       ${regras.masteryExp ? html`<p class="lu-texto" data-tom="bom">+${regras.masteryExp} EXP de Maestria vão para os Pontos de Maestria livres (distribua na seção Maestrias).</p>` : ''}
       ${notaExtra ? html`<p class="lu-texto" data-tom="aviso">${notaExtra}</p>` : ''}`) : '';
 
     const depois = lembretes.length ? secao('📜 Aplicar na ficha depois (com o Mestre)', html`<ul class="lu-lista">${lembretes.map(l => html`<li>${l.replace(/^•\s*/, '')}</li>`)}</ul>`) : '';
 
-    return html`${habilidades}${slots}${atributos}${competencias}${vantagem}${maestria}${depois}`;
+    return html`${habilidades}${slots}${atributos}${competencias}${vantagem}${fontes}${maestria}${depois}`;
   }
 
   // ------------------------------------------------------------------ 4. Rolagens
@@ -290,8 +299,7 @@
     const somas = { tech: 0, spell: 0, free: 0 };
     ganhos.forEach(g => { somas[g.kind] = (somas[g.kind] || 0) + g.amount; });
     const p = s.progression;
-    const novoValor = pend ? (isMythicClassObj(pend.obj) ? -1 : 0) : p.subclassValue + 1;
-    const novaMeta = pend ? getClassScore(pend.obj) : p.subclassNeed;
+    const novoValor = pend ? subclassValueAfter(s, pend.obj) : p.subclassValue + 1;
     const linhaSlot = (rotulo, lista, cheios) => html`<div class="lu-slot"><span>${rotulo}</span><span><strong>${lista.length}</strong> previstos · ${cheios} preenchidos · <strong data-tom="bom">${lista.length - cheios} livres</strong></span></div>`;
     return html`
       ${secao(`🎯 Pontos de Habilidade ganhos no Nível ${luState.to}`, html`
@@ -305,7 +313,7 @@
         </div>
         ${previstos.any.length ? html`<p class="lu-texto lu-apagado">+${previstos.any.length} slot livre (Técnica ou Magia) da classe.</p>` : ''}
         ${bonus.length ? html`<p class="lu-texto lu-roxo">Novo: ${bonus.map(b => `+1 ${b.kind === 'tech' ? 'Técnica' : 'Magia'} Rank ${b.rank}`).join(', ')}</p>` : ''}`)}
-      ${secao('⚜️ Valor de Subclasse', html`<p class="lu-texto">${p.subclassValue} → <strong class="lu-roxo">${novoValor}</strong> (precisa de ${novaMeta})${pend ? ` — zerado ao adquirir ${pend.obj.title}${isMythicClassObj(pend.obj) ? ' (Mítica: −1)' : ''}` : ''}</p>`)}`;
+      ${secao('⚜️ Valor de Subclasse', html`<p class="lu-texto">${p.subclassValue} → <strong class="lu-roxo">${novoValor}</strong> ${pend ? ` — ${pend.obj.title} custa ${getClassScore(pend.obj)}${isMythicClassObj(pend.obj) ? ' (Mítica: −1 a mais)' : ''}` : ''}</p>`)}`;
   }
 
   // ------------------------------------------------------------------ 6. Confirmar
@@ -325,12 +333,13 @@
         ${pl.attrChanges.map(c => linha(`💪 ${c.k}`, c.from, c.to))}
         ${pl.paChanges.map(c => linha(`⚡ ${c.label}`, c.from, c.to))}
         ${larga('🎯 Pontos', pl.gains.length ? pl.gains.map(g => `+${g.amount} ${pointKindLabel(g.kind)}`).join(', ') : '—')}
-        ${linha('⚜️ Valor Subclasse', s.progression.subclassValue, `${pl.subclassValue} / ${pl.subclassNeed}`)}
+        ${linha('⚜️ Valor Subclasse', s.progression.subclassValue, `${pl.subclassValue}`)}
         ${pend ? larga('⚜️ Subclasse', html`<strong class="lu-roxo">${pend.obj.title}</strong>`) : ''}
         ${pl.skillsAdd.length ? larga('✦ Habilidades', pl.skillsAdd.map(x => x.label).join(', ')) : ''}
         ${pl.bonusSlots.length ? larga('📦 Slots', pl.bonusSlots.map(b => `+1 ${b.kind === 'tech' ? 'Técnica' : 'Magia'} ${b.rank}`).join(', ')) : ''}
         ${pl.comps.length ? larga('🎯 Competências', pl.comps.map(n => `+1 ${n}`).join(', ')) : ''}
         ${pl.advs.length ? larga('🌟 Vantagem', pl.advs.join(', ')) : ''}
+        ${pl.srcs.length ? larga('🔹 Fonte', pl.srcs.join(', ')) : ''}
         ${pl.masteryExp ? larga('⚒️ Maestria', `+${pl.masteryExp} EXP (Pontos de Maestria livres)`) : ''}
       </table>
       <p class="lu-texto lu-apagado">Dá para desfazer pelo botão "↩ Desfazer último Level Up" na ficha.</p>`);
@@ -382,6 +391,7 @@
   A('lu.attr', vivo(arg => { const [k, d] = arg.split('|'); luAdjustFreeAttr(k, Number(d)); }));
   A('lu.comp', vivo(chave => luToggleComp(chave)));
   A('lu.vantagem', vivo((_, el) => { luState.advPicks = [el.value]; renderLevelUpModal(); }));
+  A('lu.fonte', vivo((n, el) => { luState.srcPicks[Number(n) || 0] = el.value; renderLevelUpModal(); }));
   A('lu.trocarDados', vivo(v => luSetDiceSwitch(v === '1')));
   A('lu.rolar', vivo(tipo => luRoll(tipo)));
   A('lu.rolarDois', vivo(() => luRollBoth()));

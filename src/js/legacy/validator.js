@@ -29,8 +29,8 @@ function validateSheet(s) {
   if (n(s.info?.exp) >= (typeof EXP_PER_LEVEL !== 'undefined' ? EXP_PER_LEVEL : 100) && lvl < (typeof MAX_CHAR_LEVEL !== 'undefined' ? MAX_CHAR_LEVEL : 20)) {
     add('info', 'Progressão', `EXP ${n(s.info.exp)}: dá para subir para o Nível ${lvl + 1} (botão ⬆️ Subir de Nível).`, 'sheet-sec-progress');
   }
-  if (typeof p.subclassValue === 'number' && typeof p.subclassNeed === 'number' && p.subclassNeed > 0 && p.subclassValue >= p.subclassNeed) {
-    add('info', 'Progressão', `Valor de Subclasse ${p.subclassValue}/${p.subclassNeed}: uma subclasse está disponível no próximo Level Up.`, 'sheet-sec-progress');
+  if (typeof p.subclassValue === 'number' && typeof subclassesInReach === 'function' && subclassesInReach(s, p.subclassValue).length) {
+    add('info', 'Progressão', `Valor de Subclasse ${p.subclassValue}: já paga ${subclassesInReach(s, p.subclassValue).length} subclasse(s) no próximo Level Up.`, 'sheet-sec-progress');
   }
   const pts = p.points || {};
   const ptsLeft = ['tech', 'spell', 'free'].filter(k => n(pts[k]) > 0).map(k => `${n(pts[k])} de ${k === 'tech' ? 'Técnica' : k === 'spell' ? 'Magia' : 'escolha livre'}`);

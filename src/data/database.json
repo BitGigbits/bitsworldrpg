@@ -312,6 +312,41 @@
           }
         },
         {
+          "id": "class-berserker",
+          "category": "Classes Físicas",
+          "title": "Berserker",
+          "icon": "🪓",
+          "badge": "Classe Física",
+          "subtitle": "HP: 1d6 + 1d8 • MP: 1d6",
+          "image": "",
+          "summary": "Brutalidade física pura: quase não usa mana, entra em fúria e transforma cada golpe recebido em força.",
+          "lore": "Berserkers são guerreiros movidos pela fúria. Confiam na brutalidade do próprio corpo e quase não usam mana, a não ser para fortalecer os músculos. Equilibram defesa e poder: aguentam o castigo, devolvem em dobro e ficam mais perigosos quanto mais apanham.",
+          "stats": "• Crescimento: 1d6 + 1d8 HP e 1d6 MP.\n• Atributos Principais: FOR (principal) e VIT (secundário).\n• Maestrias: Escolha 2 maestrias extras diferentes (uma delas pode ser usada para elevar Combate Desarmado ao nível 2).\n• Competências (escolha 2 para +1 nível): Aeróbico, Fortitude, Reflexos, Intuição.\n• Equipamento: não usa armaduras, exceto braçadeiras e elmos simples.\n• Espaços (Slots): Técnica (1 Rank E, 2 Rank D, 1 Rank C) | Magia (1 Rank E).\n• Pontos de Habilidade de Técnica: +1 nos níveis 2, 4 e 8.",
+          "skillChoiceNote": "Recebe todas as habilidades de Berserker.",
+          "mechanicalData": {
+            "draft": true,
+            "extraMasteries": 2
+          },
+          "attributesTable": [],
+          "skills": [
+            {
+              "name": "Ativar Fúria",
+              "rank": "D",
+              "type": "Habilidade de Classe",
+              "icon": "",
+              "desc": "Ativação: 1 PA. Usos: 2 vezes por dia.\nEnquanto está em Fúria, suas defesas contam como se você estivesse de armadura.\nAo ativar, escolha a intensidade:\n• Normal: +25% de dano causado e +25% de resistência a dano.\n• Forte: +50% de dano causado, sem a resistência.\nAlém do limite: depois dos 2 usos do dia, você ainda pode ativar a Fúria mais uma vez. Essa ativação é sempre Forte e causa Exaustão: desvantagem em testes físicos e mentais até o próximo Descanso Longo.\nFim da Fúria: ela termina se passar um turno inteiro sem você acertar um ataque nem receber dano, se você ficar incapacitado ou por um efeito mental."
+            },
+            {
+              "name": "Recuperação de Dano",
+              "rank": "D",
+              "type": "Habilidade de Classe",
+              "icon": "",
+              "desc": "Cada acerto que você sofre gera 1 Ponto de Dano (máximo de 5 acumulados).\nGaste os pontos em:\n• Cura: recupera 1d4 de HP por ponto gasto.\n• Fôlego: +1 PA por ponto gasto.\n• Aprimorar: +1 no acerto por ponto gasto."
+            }
+          ],
+          "subraces": []
+        },
+        {
           "id": "class-mage",
           "category": "Classes Mágicas",
           "title": "Mage (Mago)",
@@ -501,7 +536,7 @@
           "badge": "Classe Mítica",
           "subtitle": "HP: 1d10 (11+VIT) • MP: 1d10 (11+MEN) • DEF: 10 • ESQ: 11",
           "summary": "Mutação ocular rara que enxerga a magia como matéria física, analisa fichas e copia habilidades.",
-          "image": "",
+          "image": "https://r4.wallpaperflare.com/wallpaper/869/748/941/anime-blood-blockade-battlefront-city-leonardo-watch-wallpaper-1f91f70fb256c5186287f12dfde54b2d.jpg",
           "lore": "Nascidos com uma mutação ocular extraordinária, enxergam a magia como um corpo físico e a mana como sangue. Só podem adquirir subclasse a partir do nível 4.",
           "stats": "• Crescimento: 1d10 HP e 1d10 MP | Inicial: 11 + VIT HP e 11 + MEN MP.\n• Base de DEF: 10 | Base de ESQ: 11.\n• Atributos Adicionais: +1 AGI, +1 MEN, +1 CON.\n• Maestria: Catalisador Mágico nível 1.\n• Bônus de 1ª Classe: +1 permanente em Iniciativa.\n• Competências (escolha 3 para +1 nível): Reflexos, Misticismo, Percepção, Sobrenatural, Natureza, Controle Elemental (até 2x).\n• Vantagem: 1 Vantagem livre.\n• Espaços (Slots): 1 Técnica E, 1 Técnica D, 1 Magia E, 1 Magia D (+1 Rank D livre).\n• Pontos: Técnica (+1 nv 2, 4) | Magia (+1 nv 2, 3, 5) + 1 ponto livre no nível 1 | Fontes: 2 livres.\n• Valor de Subclasse: inicia em −1 (Classe Mítica).",
           "skills": [
@@ -509,19 +544,22 @@
               "name": "Visão Mística",
               "rank": "B",
               "type": "Inata Mítica",
-              "desc": "• Analisar Mana (1 PA, 1 MP): Teste de CON vs SOR para enxergar a mana atual de seres e objetos.\n• Analisar Habilidades (2 PA, 2 MP): Teste de Sobrenatural + CON (dif. Nível do Alvo - Seu Nível + SOR do Alvo) revela o nível exato e 1d4+1 skills do alvo."
+              "desc": "• Analisar Mana (1 PA, 1 MP): Teste de CON vs SOR para enxergar a mana atual de seres e objetos.\n• Analisar Habilidades (2 PA, 2 MP): Teste de Sobrenatural + CON (dif. Nível do Alvo - Seu Nível + SOR do Alvo) revela o nível exato e 1d4+1 skills do alvo.",
+              "icon": ""
             },
             {
               "name": "Cópia de Habilidade",
               "rank": "B",
               "type": "Inata Mítica",
-              "desc": "Possui 2 Slots Místicos sem Rank para habilidades copiadas de uso único (não copia Raça, Passivas ou Rank S). Custo: 3 PA + 4 MP (+3 MP por Rank acima de E). Teste de CON: 1–7 falha e zera PA; 8–12 skill aleatória; 13–16 até Rank D (maiores com metade do poder); 17–18 1 à escolha; 19+ 2 à escolha."
+              "desc": "Possui 2 Slots Místicos sem Rank para habilidades copiadas de uso único (não copia Raça, Passivas ou Rank S). Custo: 3 PA + 4 MP (+3 MP por Rank acima de E). Teste de CON: 1–7 falha e zera PA; 8–12 skill aleatória; 13–16 até Rank D (maiores com metade do poder); 17–18 1 à escolha; 19+ 2 à escolha.",
+              "icon": ""
             },
             {
               "name": "Verificação Atmosférica",
               "rank": "B",
               "type": "Inata Mítica",
-              "desc": "Cria uma magia imediata baseada no clima/bioma local (2 usos gratuitos/dia, depois 10 MP; 2 PA):\n• Ofensiva (7m): Estaca elemental que causa 3d6 de dano (+1d6 a cada 3 níveis) e aplica Elemental Break (quebra resistência elemental do alvo).\n• Incremento (Toque): Envolve um aliado em aura climática protetora."
+              "desc": "Cria uma magia imediata baseada no clima/bioma local (2 usos gratuitos/dia, depois 10 MP; 2 PA):\n• Ofensiva (7m): Estaca elemental que causa 3d6 de dano (+1d6 a cada 3 níveis) e aplica Elemental Break (quebra resistência elemental do alvo).\n• Incremento (Toque): Envolve um aliado em aura climática protetora.",
+              "icon": ""
             }
           ],
           "skillChoiceNote": "Recebe todas as 3 habilidades inatas abaixo no Nível 1 (não há escolha excludente nesta classe).",
@@ -541,17 +579,24 @@
               "CON": 1,
               "SOR": 0
             }
-          }
+          },
+          "imageFocus": {
+            "x": 50,
+            "y": 31.51772822076047,
+            "zoom": 1
+          },
+          "attributesTable": [],
+          "subraces": []
         },
         {
           "id": "class-antimage",
           "category": "Classes Míticas",
-          "title": "Anti-mage (Antimago)",
+          "title": "Anti-mage",
           "icon": "🚫",
           "badge": "Classe Mítica",
           "subtitle": "HP: 1d10 (11+VIT) • MP: 1d10 (11+MEN) • DEF: 10 • ESQ: 11",
           "summary": "Caçador de conjuradores que drena MP, inibe magias inimigas e reflete feitiços de volta ao lançador.",
-          "image": "",
+          "image": "https://c4.wallpaperflare.com/wallpaper/241/912/879/dota-2-anti-mage-hd-wallpaper-preview.jpg",
           "lore": "Uma escola rara das academias de aventureiros que combina artes marciais e conhecimento arcano com o propósito de caçar e neutralizar conjuradores.",
           "stats": "• Crescimento: 1d10 HP e 1d10 MP | Inicial: 11 + VIT HP e 11 + MEN MP.\n• Base de DEF: 10 | Base de ESQ: 11.\n• Atributos Adicionais: +1 FOR, +1 DES, +1 MEN, +1 SOR.\n• Maestrias: +2 maestrias iniciais adicionais à escolha.\n• Bônus de 1ª Classe: +1 permanente em PA Máximo.\n• Competências (escolha 3 para +1 nível): Aeróbico, Impulso, Fortitude, Reflexos, Ladinagem, Misticismo, Controle Elemental.\n• Vantagem: 1 Vantagem livre.\n• Espaços (Slots): 1 Técnica E, 1 Técnica D, 1 Magia E, 1 Magia D (pode trocar um Rank D pelo outro na criação).\n• Pontos: Técnica (nv 1, 2, 5) | Magia (nv 2, 4, 7) | Fontes: 3 (1 obrigatoriamente Artes Marciais).\n• Valor de Subclasse: inicia em −1 (Classe Mítica).",
           "skills": [
@@ -559,13 +604,15 @@
               "name": "Combatente Anti-magia",
               "rank": "C",
               "type": "Inata Mítica",
-              "desc": "Identifica automaticamente conjuradores (magos, feiticeiros, druidas), ganha +1 dano, +1 DEF/ESQ contra eles e +0.5 de Iniciativa por conjurador identificado no combate."
+              "desc": "Identifica automaticamente conjuradores (magos, feiticeiros, druidas), ganha +1 dano, +1 DEF/ESQ contra eles e +0.5 de Iniciativa por conjurador identificado no combate.",
+              "icon": ""
             },
             {
               "name": "Agressor de Mana (Opção 1)",
               "rank": "C",
               "type": "Escola Anti-Magia",
-              "desc": "Bloquear Mana: Ao acertar um golpe, remove 1d4 MP e inibe a última habilidade usada por 3 rodadas (se não usou nenhuma, remove +1d4 MP). Aproveitando a Escassez: Causa +1d6 dano contra alvos abaixo de 50% MP e dobra o dano do golpe se zerar o MP."
+              "desc": "Bloquear Mana: Ao acertar um golpe, remove 1d4 MP e inibe a última habilidade usada por 3 rodadas (se não usou nenhuma, remove +1d4 MP). Aproveitando a Escassez: Causa +1d6 dano contra alvos abaixo de 50% MP e dobra o dano do golpe se zerar o MP.",
+              "icon": ""
             },
             {
               "name": "Anti-Feitiçaria (Opção 2)",
@@ -576,7 +623,8 @@
                 "resist": {
                   "n": 3
                 }
-              }
+              },
+              "icon": ""
             }
           ],
           "skillChoiceNote": "Recebe Combatente Anti-magia (Inata) + Escolha 1 Escola Anti-Magia no Nível 1 (Agressor de Mana OU Anti-Feitiçaria).",
@@ -596,7 +644,14 @@
               "CON": 0,
               "SOR": 1
             }
-          }
+          },
+          "imageFocus": {
+            "x": 50,
+            "y": 52.25526641883519,
+            "zoom": 1
+          },
+          "attributesTable": [],
+          "subraces": []
         }
       ]
     },
@@ -617,7 +672,7 @@
           "image": "",
           "summary": "Como funcionam os níveis mínimos entre subclasses, evolução de classe básica e Títulos divinos.",
           "lore": "A multiclasse é um dos pilares de Bit's World, exigindo coerência narrativa e experiência dedicada.",
-          "stats": "• Valor de Sublasse: Níveis necessários desde a última classe adquirida (Classes básicas = Score 2; Especializações como Necromancer/Elementalist = Score 3). Isso significa que, se você estiver nível 1, você terá o valor 0 de subclasse. Para, por exemplo, pegar Warrior novamente (como subclasse, né), você precisaria do valor 2. Todo personagem ganha 1 valor de subclasse por nível, portanto no nível 3 você conseguiria.\n• Evolução de Classe Básica: Escolher a mesma classe novamente eleva seu Grau (ex: Warrior II) para pegar outras habilidades da lista.\n• Ensinamentos: Classes raras aprendidas sob um Mentor ou estudo intenso (ex: Energia Vital Undead, Quantum Coach).\n• Títulos e Bênçãos: Concedidos por deuses ou grandes feitos. Contam como subclasse com Score 3 (atrasam a próxima subclasse em 3 níveis). Cuidado: títulos e bênçãos podem sobrescrever ou tomar o lugar de possíveis futuras subclasses.",
+          "stats": "• Valor de Subclasse: contador da ficha que sobe +1 a cada nível (no nível 1 é 0). Cada subclasse tem o seu próprio custo, escrito no registro dela (\"Valor de Subclasse: 2\"); a maioria custa 2, especializações costumam custar 3 e algumas custam só 1. No Level Up, se o Valor alcança o custo de alguma subclasse, você pode adquiri-la: o custo é gasto e o que sobra continua guardado. Escolher é opcional; se não pegar, o Valor continua subindo. Ex.: no nível 3 o Valor é 2, dá para pegar Warrior de novo (custo 2) e o Valor volta a 0.\n• Classes Míticas: quem começa com Classe Mítica inicia com Valor −1. Pegar uma subclasse Mítica tira mais 1 do Valor depois do custo.\n• Evolução de Classe Básica: Escolher a mesma classe novamente eleva seu Grau (ex: Warrior II) para pegar outras habilidades da lista.\n• Ensinamentos: Classes raras aprendidas sob um Mentor ou estudo intenso (ex: Energia Vital Undead, Quantum Coach).\n• Títulos e Bênçãos: Concedidos por deuses ou grandes feitos. Custam 3 de Valor de Subclasse. Cuidado: títulos e bênçãos podem sobrescrever ou tomar o lugar de possíveis futuras subclasses.",
           "skillChoiceNote": "",
           "attributesTable": [],
           "skills": [],
@@ -702,7 +757,7 @@
           },
           "summary": "É o risco de se aproximar da morte que dá mais força a um Avenger, transforme a fúria em arcanismo e combata até sobrar apenas seus restos mortais.",
           "lore": "Avenger é uma subclasse especialização que nasceu do Berserker, como se fosse o seu lado oposto. Combatentes que se especializaram nesta subclasse, normalmente, possuem um senso de justiça deturpado, ou pelo menos, pretendem atingir seus objetivos com métodos considerados esquisitos e desleais. Mesmo assim, Avenger foi uma classe muito procurada nos últimos séculos por pessoas que não tem haver com estas características, pois seu potencial mágico é maior do que a de um Berserker e, como muitas vezes em um combate uma pessoa chega a ficar muito ferida, ela ajudava a virar a maré de um combate por si só.\nA classe Avenger por si só pode mudar a personalidade de um personagem, quanto mais tempo você usufruir de suas técnicas de combate, então cuidado.",
-          "stats": "• Valor de Subclasse: 2\n• Classe Mítica: após adquirir esta subclasse, seu score de subclasse diminui em 1.\n• Pré-requisitos: ter INT e MEN de valor 9 ou mais, sua última classe não pode ser mítica, e deve possuir HP maior que 35 no momento de aquisição desta classe, deve possuir uma cicatriz/trauma.\n• Maestria: recebe 200 de EXP para distribuir em suas maestrias ou em uma nova maestria.\n• Atributos Extras: o MP máximo aumenta em (2 * MEN[max]), +1 MEN, +1 AGI, +2 pontos de atributo livre.\n• Competências (escolha 2): +1 Percepção, +1 Religião, +1 Intuição, +1 Reflexos e +1 Fortitude.\n• Slots: recebe +1 slot de Técnica ou de Magia de Rank D, à escolha do jogador.\n• Pontos: +1 ponto de skill baseado no slot escolhido acima no momento de aquisição desta subclasse, +1 ponto de magia no segundo nível, e +1 ponto de técnica no terceiro nível.\n• Crescimento de HP e MP: 1d10 de HP e MP.",
+          "stats": "• Valor de Subclasse: 2\n• Classe Mítica: após adquirir esta subclasse, seu score de subclasse diminui em 1.\n• Pré-requisitos: ter INT e MEN de valor 9 ou mais, sua última classe não pode ser mítica, e deve possuir HP maior que 35 no momento de aquisição desta classe, deve possuir uma cicatriz/trauma.\n• Maestria: recebe 200 de EXP para distribuir em suas maestrias ou em uma nova maestria.\n• Atributos Extras: o MP máximo aumenta em (2 * MEN[max]), +1 MEN, +1 AGI, +2 pontos de atributo livre.\n• Competências (escolha 2): +1 Percepção, +1 Religião, +1 Intuição, +1 Reflexos e +1 Fortitude.\n• Slots: recebe +1 slot de Técnica ou de Magia de Rank D, à escolha do jogador.\n• Crescimento de HP e MP: 1d10 de HP e MP.\n• Pontos de Habilidade: a",
           "skillChoiceNote": "Recebe todas as 3 habilidades inatas abaixo.",
           "attributesTable": [],
           "skills": [
@@ -749,18 +804,52 @@
         {
           "id": "item-1796868761128",
           "category": "Especializações",
-          "title": "Hurler",
-          "icon": "⛳",
+          "title": "Pitcher",
+          "icon": "https://play-lh.googleusercontent.com/qseiCoV1g7_zwg7kofZbC71hYvzGpc901WKe58rGExMlrB23CqSKbZqmrgNu0gsFWFjyOmvBM9L0oLnxS7EY=s0-br30",
           "badge": "Classe Física",
-          "subtitle": "",
-          "image": "",
-          "summary": "a",
-          "lore": "a",
-          "stats": "a",
-          "skillChoiceNote": "",
+          "subtitle": "投手",
+          "image": "https://wallpaper-a-day.com/wp-content/uploads/2025/12/wallpaper2114.png?w=1024",
+          "summary": "Lançamentos imparáveis, velozes e certeiros.",
+          "lore": "Pitchers são especializados em arremessar suas armas, ou objetos. Possuem mobilidade o suficiente para conseguir lançar sempre que possível, e se aproveita de distâncias enormes para potencializar ainda mais suas jogadas.",
+          "stats": "• Pré-requisitos: Maestria em Armas de Arremesso nível 1 ou mais e 10 de FOR e DES.\n• Valor de Subclasse: 2\n• Crescimento: 1d10 de HP e MP\n• Base de DEF: 10 e 11 de ESQ.\n• Maestrias: +250 de EXP de maestria livre.\n• Atributos Adicionais: +1 FOR, +1 DES, +1 AGI\n• Competências (escolha 2): +1 Aeróbico, +1 Impulso, +1 Acrobacia, +1 Reflexos, +1 Ladinagem, +1 Furtividade\n• Espaços (Slots): +1 Slot de técnica Rank D\n• Pontos de Habilidade: +1 ponto de Técnica no momento de aquisição desta classe. Depois, +1 ponto livre no segundo nível e quarto nível após adquirir esta classe.\n• Habilidades Fonte: +1 Habilidade fonte à escolha do jogador, livre.",
+          "skillChoiceNote": "Escolha 2 habilidades de Pitcher.",
           "attributesTable": [],
-          "skills": [],
-          "subraces": []
+          "skills": [
+            {
+              "name": "Deadeye",
+              "rank": "C",
+              "type": "Habilidade Passiva",
+              "icon": "https://wiki.leagueoflegends.com/en-us/images/Quinn_Harrier_HD.png?59496",
+              "desc": "Aumenta o dano causado em 50% em alvos que estejam além do alcance comum de seu personagem.\nRemove a desvantagem de acertar um alvo que esteja dentro de seu alcance prolongado (além de seu alcance comum), ao invés disso, adiciona uma penalidade de apenas -1."
+            },
+            {
+              "name": "Elastic Mobility",
+              "rank": "C",
+              "type": "Habilidade Passiva",
+              "icon": "https://static.wikia.nocookie.net/dota2_gamepedia/images/e/ed/Glimpse_icon.png/revision/latest?cb=20120704191823",
+              "desc": "Uma única vez por rodada, seu personagem pode se mover livremente por Áreas de Ameaça durante seu deslocamento padrão.\nAumenta 1 metro o deslocamento base do personagem."
+            },
+            {
+              "name": "Steady Throw",
+              "rank": "C",
+              "type": "Habilidade Ativa",
+              "icon": "https://static.wikia.nocookie.net/dota2_gamepedia/images/2/2a/Powershot_icon.png/revision/latest?cb=20111006075120",
+              "desc": "Utiliza a ação \"Prepara Ação\" e gaste 3 de PA adicional. Ao fazer isso, seu turno se encerra automaticamente, entretanto seu próximo acerto de ataque é um Sucesso Garantido."
+            },
+            {
+              "name": "Immovable Stance",
+              "rank": "C",
+              "type": "Habilidade Passiva",
+              "icon": "https://static.wikia.nocookie.net/smite_gamepedia/images/8/8a/Icons_XingTian_A04.png/revision/latest?cb=20150827233954",
+              "desc": "Ao gastar 1 de PA para seu deslocamento, você pode escolher zerar seu deslocamento para essa rodada inteira, impedindo ações de disparada, deslocamento ou qualquer técnicas/magias que façam seu personagem se deslocar (deslocamentos forçados ainda acontecem), assumindo uma postura de \"Imóvel\".\n\nQuando você escolher isso, permite a você realizar um ataque extra que custa 0 de PA e adicionar o seu deslocamento como alcance extra ao seu ataque."
+            }
+          ],
+          "subraces": [],
+          "imageFocus": {
+            "x": 50,
+            "y": 38.44444444444444,
+            "zoom": 1
+          }
         },
         {
           "id": "item-1796868784168",
@@ -777,7 +866,7 @@
           },
           "summary": "Siga o código divino escolhido, e aproveite os poderes divinos concedidos",
           "lore": "Seguindo uma determinada crença, os paladinos são guerreiros especializados, utilizando poderes divinos concedidos pela especialização, lutam pelos seus ideias e protegem seu código de honra.\nTodavia, quebrar o código divino de um Paladino pode custar a própria subclasse. Em contrapartida, isso é justamente o que algumas pessoas buscam no Paladino.",
-          "stats": "• Valor de Subclasse: 2\n• Pré-requisitos: ter vindo de White Mage, Warrior ou ser a terceira subclasse, ter 11 de INT e MEN, e escolher o código moral de um Deus para seguir.\n• Maestria: recebe 200 de EXP para distribuir em suas maestrias ou em uma nova maestria.\n• Vantagens: recebe uma vantagem do devoto adicional.\n• Atributos Extras: +1 VIT e MEN, +2 pontos livres.\n• Competências (escolha 2): +1 Fortitude, +1 História, +1 Local, +1 Natureza, +1 Religião e +1 Misticismo\n• Slots: caso a classe anterior seja mágica, receba +1 slot de técnica, caso seja classe mágica, receba +1 slot de magia, caso seja mítica, escolha livremente.\n• Pontos: +1 ponto de skill baseado no slot escolhido acima no momento de aquisição desta subclasse, +1 ponto de magia no segundo nível, e +1 ponto de técnica no terceiro nível.\n• Crescimento de HP e MP: 1d12 de HP e 1d10 de MP.",
+          "stats": "• Valor de Subclasse: 2\n• Pré-requisitos: ter vindo de White Mage, Warrior ou ser a terceira subclasse, ter 11 de INT e MEN, e escolher o código moral de um Deus para seguir.\n• Maestria: recebe 200 de EXP para distribuir em suas maestrias ou em uma nova maestria.\n• Vantagens: recebe uma vantagem do devoto adicional.\n• Atributos Extras: +1 VIT e MEN, +2 pontos livres.\n• Competências (escolha 2): +1 Fortitude, +1 História, +1 Local, +1 Natureza, +1 Religião e +1 Misticismo\n• Slots: caso a classe anterior seja física, receba +1 slot de técnica, caso seja classe mágica, receba +1 slot de magia, caso seja mítica, escolha livremente.\n• Pontos: +1 ponto de skill baseado no slot escolhido acima no momento de aquisição desta subclasse, +1 ponto de magia no segundo nível, e +1 ponto de técnica no terceiro nível.\n• Crescimento de HP e MP: 1d12 de HP e 1d10 de MP.",
           "skillChoiceNote": "A habilidade \"Punição do Inquisidor\" é uma habilidade Inata. Escolha mais uma habilidade além dela para melhorar. Toda vez que essa subclasse é adquirida, Punição do Inquisidor é melhorada em 1 Rank, até o Rank máximo de A.",
           "attributesTable": [],
           "skills": [
@@ -3229,12 +3318,24 @@
           "title": "Ranqueamento (F a S), Slots & União de Fontes",
           "icon": "📜",
           "badge": "Mecânica Central",
-          "subtitle": "Poder vs Complexidade • União de 2 Fontes • Troca no Descanso Longo",
+          "subtitle": "Complexidade e Poder • União de 2 Fontes • Evolução de Slot • Troca no Descanso Longo",
           "summary": "Como unir duas Habilidades Fonte (Rank F) para criar técnicas e magias originais.",
           "image": "",
           "lore": "Toda técnica ou magia criada pelos jogadores nasce da união de duas fontes, revisada em consenso com o Mestre.",
-          "stats": "• Ranqueamento: Rank F (Fontes básicas) | Rank E ao A (Nível de Poder 1–3 + Nível de Complexidade 1–3) | Rank S (Poder 4, Complexidade 3 — divino).\n• Slots Extras por Atributo: Ganha +1 slot nos valores 10 (Rank D), 14 (Rank D), 18 (Rank C), 22 (Rank C) e 26 (Rank B) de Destreza (Técnicas) e Conhecimento (Magias).\n• Criar Skill: 1 ponto de habilidade cria uma skill nova em um slot vazio.\n• Evolução de Slot (slot que já existe): Rank E->D custa 1 ponto; D->C custa 1 ponto; C->B custa 2 pontos; B->A custa 3 pontos.\n• União de Fontes: Requer 1 Habilidade Fonte Rank F obrigatória + 1 outra Fonte Rank F (ou skill de raça/classe/criada).\n• Descanso Longo: Permite trocar a Magia ativa de um slot por sua magia reserva vinculada (máx. 2 trocas por nível). Só Magias têm reserva: Técnicas de Luta não são trocadas.",
-          "skills": []
+          "stats": "• Ranqueamento: Rank F (Fontes básicas) | Rank E ao A (habilidades criadas) | Rank S (divino).\n• Nível de Complexidade: mede os efeitos, as funções e a versatilidade da habilidade (quantas coisas ela faz, quantos alvos, condições, efeitos extras).\n• Nível de Poder: mede a força numérica dos efeitos (dano, cura, bônus, duração, dificuldade para resistir).\n• Começo: toda habilidade criada num Slot Rank E começa com Complexidade 1 e Poder 1.\n• Subir de Rank: cada Rank acima de E dá +1 em Complexidade OU em Poder, à escolha do jogador. Total por Rank: E = 2 níveis · D = 3 · C = 4 · B = 5 · A = 6 (Complexidade 3 + Poder 3) · S = 7 (Complexidade 3 + Poder 4). Complexidade vai até 3; Poder vai até 4.\n• Slot e skill andam juntos: pôr ponto num slot que já tem uma skill criada faz o Slot subir de Rank e levar a skill junto. Um slot nunca pode ter Rank menor que o da skill que está nele.\n• Obrigatoriedade: os níveis são obrigatórios nos slots de habilidades criadas (Técnicas e Magias). Habilidades de raça e de classe também podem ter os níveis, mas não precisam.\n• Slots Extras por Atributo: Ganha +1 slot nos valores 10 (Rank D), 14 (Rank D), 18 (Rank C), 22 (Rank C) e 26 (Rank B) de Destreza (Técnicas) e Conhecimento (Magias).\n• Criar Skill: 1 ponto de habilidade cria uma skill nova em um slot vazio.\n• Evolução de Slot (slot que já existe): Rank E->D custa 1 ponto; D->C custa 1 ponto; C->B custa 2 pontos; B->A custa 3 pontos.\n• União de Fontes: Requer 1 Habilidade Fonte Rank F obrigatória + 1 outra Fonte Rank F (ou skill de raça/classe/criada).\n• Descanso Longo: Permite trocar a Magia ativa de um slot por sua magia reserva vinculada (máx. 2 trocas por nível). Só Magias têm reserva: Técnicas de Luta não são trocadas.",
+          "skills": [],
+          "callouts": [
+            {
+              "kind": "example",
+              "title": "Exemplo: Bola de Fogo",
+              "text": "Rank E: Complexidade 1 · Poder 1 (uma esfera de fogo num alvo, dano baixo).\nO jogador põe 1 ponto no slot → Rank D. Escolhe +1 Complexidade: Complexidade 2 · Poder 1 (agora explode em área pequena).\nMais 1 ponto → Rank C. Escolhe +1 Poder: Complexidade 2 · Poder 2 (mesma área, dano maior)."
+            },
+            {
+              "kind": "note",
+              "title": "Na Ficha",
+              "text": "Cada slot mostra a caixinha \"Complex. · Poder\". O botão ⬆ Rank do slot gasta os pontos e pergunta qual nível sobe. Se a soma não bate com o Rank, a ficha avisa quanto falta."
+            }
+          ]
         },
         {
           "id": "fonte-artes-marciais",
@@ -3474,15 +3575,27 @@
         {
           "id": "combate-pa-custos",
           "category": "Fluxo & PA",
-          "title": "11.2 & 11.14 Pontos de Ação (PA) e Tabela de Custos",
+          "title": "11.2 & 11.14 Pontos de Ação (PA), Tipos de Ação e Repetição",
           "icon": "⚡",
           "badge": "Regra 11.2 / 11.14",
           "subtitle": "PA Máx (8–20) • PA Inicial (mín. 6) • PA Regen (mín. 4) • Custo por Repetição",
           "summary": "Tabela oficial de custos de PA e penalidades acumulativas ao repetir a mesma ação no turno.",
           "image": "",
           "lore": "",
-          "stats": "• Ação Básica (Ataque comum): 2 PA (Repetição: +1 PA por uso adicional).\n• Reação (Fora do turno): Custo da ação original + 1 PA (Reações seguintes na mesma rodada somam +2 PA cada).\n• Deslocar: 1 PA (Repetição: +5 PA = 6 PA total, equivalente a disparada).\n• Manusear Item: Variável (Repetição: +1 PA).\n• Competências (Perícias): 1 a 4 PA (Repetição: +2 PA). Ofícios são variáveis.\n• Habilidades (Skills): Custo da skill (Repetição: +1 PA).\n• Fala: Rápida = 0 PA | Conversa curta = 2 PA | Fala longa = 4 PA (+2 PA repetição).",
-          "skills": []
+          "stats": "• Tipos de Ação: toda ação no turno pertence a um de três tipos. O tipo define o custo e a regra de repetição.\n• Ação Padrão: ataques básicos e ações gerais do turno, como deslocar-se ou manusear um item. Competências (perícias) podem ou não contar como Ação Padrão, conforme o uso: o Mestre define.\n• Ação Rápida (1 PA): ações breves que quase não tomam tempo, como falar.\n• Ação de Habilidade: usar uma Técnica, Magia ou habilidade de classe/raça. O custo é o da própria habilidade; algumas habilidades dizem que funcionam como Ação Padrão e seguem as regras dela.\n• Repetição: usar de novo, no mesmo turno, um tipo de ação já usado aumenta o custo da nova ação. Vale para o turno inteiro, mesmo com ações de outro tipo no meio. Trocar de tipo não tem custo extra.\n• Custos de referência: Ataque Básico (Padrão) 2 PA, repetição +1 PA | Deslocar (Padrão) 1 PA, repetição +5 PA (= disparada) | Manusear Item (Padrão) custo variável, repetição +1 PA | Competências 1 a 4 PA, repetição +2 PA (Ofícios são variáveis) | Falar (Rápida) 1 PA; conversa longa 4 PA, repetição +2 PA | Habilidades: custo da skill, repetição +1 PA.\n• Reação (fora do turno): custo da ação original + 1 PA. Cada reação seguinte na mesma rodada soma +2 PA.",
+          "skills": [],
+          "callouts": [
+            {
+              "kind": "example",
+              "title": "Sem repetição",
+              "text": "Falar [Rápida] → Ataque de espada [Padrão] → Magia de fogo [Habilidade].\nTrês tipos diferentes: cada ação paga só o seu custo normal."
+            },
+            {
+              "kind": "example",
+              "title": "Com repetição",
+              "text": "Magia de fogo [Habilidade] → Técnica de velocidade [Habilidade].\nA técnica é a segunda Ação de Habilidade do turno: paga o custo dela +1 PA.\nO mesmo vale para Magia de fogo [Habilidade] → Ataque de espada [Padrão] → Técnica de velocidade [Habilidade]: a técnica ainda é repetição, porque o tipo Habilidade já foi usado no turno."
+            }
+          ]
         },
         {
           "id": "combate-reacoes-defesas",
@@ -3910,5 +4023,5 @@
   },
   "layoutV53": true,
   "effectsV54": true,
-  "bookRevision": 7
+  "bookRevision": 8
 }

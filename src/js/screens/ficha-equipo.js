@@ -232,10 +232,10 @@
     const exp = num(s.info.exp);
     const pronto = exp >= EXP_PER_LEVEL && lvl < MAX_CHAR_LEVEL;
     const valor = num(p.subclassValue);
-    const precisa = Number(p.subclassNeed) || 2;
-    const subPronta = valor >= precisa;
-    const proxPronta = valor + 1 >= precisa;
-    const falta = Math.max(0, precisa - valor);
+    // Cada subclasse custa o próprio Valor: a compra é no Level Up, com o Valor já +1
+    const aoAlcance = subclassesInReach(s, valor + 1);
+    const maisBarata = subclassesInReach(s, Infinity).reduce((m, sc) => Math.min(m, getClassScore(sc)), Infinity);
+    const falta = Number.isFinite(maisBarata) ? Math.max(1, maisBarata - valor) : 0;
     const principal = findProgressionClass(s.info.mainClass);
     const principalMitica = principal && isMythicClassObj(principal.obj);
 
@@ -248,11 +248,9 @@
       </span>`;
     });
 
-    const statusSub = subPronta
-      ? html`<p class="prog-status" data-ok="true">${BW.ui.icone('emblema')} Pode adquirir subclasse no próximo Level Up</p>`
-      : proxPronta
-        ? html`<p class="prog-status" data-ok="true">${BW.ui.icone('emblema')} Subclasse liberada ao subir para o Nv ${lvl + 1}</p>`
-        : html`<p class="prog-status">${BW.ui.icone('tempo')} Faltam ${falta} nível(is) para nova subclasse</p>`;
+    const statusSub = aoAlcance.length
+      ? html`<p class="prog-status" data-ok="true" title="${aoAlcance.map(sc => `${sc.title} (${getClassScore(sc)})`).join(', ')}">${BW.ui.icone('emblema')} Pode adquirir subclasse ao subir para o Nv ${lvl + 1}: ${aoAlcance.length} ao alcance</p>`
+      : html`<p class="prog-status">${BW.ui.icone('tempo')} ${falta ? `Nenhuma subclasse ao alcance: a mais barata custa ${maisBarata} (faltam ${falta} nível(is))` : 'Nenhuma subclasse disponível no grimório'}</p>`;
 
     const historico = (p.log || []).slice().reverse().slice(0, 8).map(e => html`<li>
       <strong>Nv ${e.to}</strong> — ❤️ +${e.hp?.total ?? 0} HP (${e.hp?.label || ''}) • 💧 +${e.mp?.total ?? 0} MP (${e.mp?.label || ''})
@@ -295,13 +293,11 @@
           <div class="registro" data-cor="lavanda">
             <h4 class="ficha-subtitulo">${BW.ui.icone('emblema')} Valor de Subclasse</h4>
             <div class="registro__linha">
-              <input class="entrada entrada--mini entrada--num registro__curto" type="number" value="${valor}" aria-label="Valor de Subclasse" title="Sobe +1 a cada nível. Volta a 0 ao adquirir uma subclasse (ou -1 se ela for Mítica)." data-acao-digitar="ficha.progNumero" data-arg="subclassValue">
-              <span>de</span>
-              <input class="entrada entrada--mini entrada--num registro__curto" type="number" min="0" value="${precisa}" aria-label="Necessários" title="Score da última classe adquirida (Básica 2, Especialização/Título 3)" data-acao-digitar="ficha.progNumero" data-arg="subclassNeed">
-              <span class="ficha-legenda">necessários</span>
+              <input class="entrada entrada--mini entrada--num registro__curto" type="number" value="${valor}" aria-label="Valor de Subclasse" title="Sobe +1 a cada nível. Adquirir uma subclasse gasta o Valor dela (Mítica: −1 a mais)." data-acao-digitar="ficha.progNumero" data-arg="subclassValue">
+              <span class="ficha-legenda">disponível</span>
             </div>
             ${statusSub}
-            <p class="ficha-legenda">+1 por nível. Classe Mítica: começa em −1${principalMitica ? html` <strong>(sua classe principal é Mítica)</strong>` : ''}; pegar subclasse Mítica depois também reduz −1.${p.valueEstimated ? html` <strong class="prog-aviso">Valor estimado: confira com o Mestre.</strong>` : ''}</p>
+            <p class="ficha-legenda">+1 por nível. Cada subclasse custa o próprio Valor (está no cartão dela); ao adquirir, gasta esse custo. Classe Mítica: começa em −1${principalMitica ? html` <strong>(sua classe principal é Mítica)</strong>` : ''}; pegar subclasse Mítica depois também reduz −1.${p.valueEstimated ? html` <strong class="prog-aviso">Valor estimado: confira com o Mestre.</strong>` : ''}</p>
           </div>
 
           <div class="registro" data-cor="ouro">

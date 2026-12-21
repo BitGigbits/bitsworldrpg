@@ -31,6 +31,7 @@ const jsOrder = [
   'ui/bw.js',           // cria o objeto BW
   'ui/atualizacao.js',  // GitHub Pages: confere versao.json e leva à versão nova (sem Ctrl+F5)
   'core/ficha.js',      // regras puras da ficha (BW.core)
+  'core/skill-nivel.js', // Complexidade e Poder das habilidades criadas
   'core/moldes.js',     // moldes dos registros do livro (Geral, Raça, Classe)
   'core/linha-tempo.js', // auto-organizador da Linha do Tempo
   'ui/html.js',         // html`` com escape

@@ -7,7 +7,7 @@
   <meta name="description" content="Bit's World RPG v1.0: ficha de personagem, livro de regras, compêndio, grimório, simulador de dados 3d6, linha do tempo e treino." />
   <title>Bit's World RPG v1.0</title>
   <!-- Etiqueta da versão publicada (const SITE_VER), gravada pelo build -->
-  <script>const SITE_VER = "45bbb22687db";</script>
+  <script>const SITE_VER = "bed4e095e7d5";</script>
   <!-- Ícone BW (src/marca.svg), embutido pelo build -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctitle%3EBit%27s%20World%3C%2Ftitle%3E%3Cpath%20d%3D%22M12%201H52L63%2012V52L52%2063H12L1%2052V12Z%22%20fill%3D%22%230a0318%22%2F%3E%3Cpath%20d%3D%22M12%203.5H52L60.5%2012V52L52%2060.5H12L3.5%2052V12Z%22%20fill%3D%22%231f1140%22%20stroke%3D%22%23ffd23f%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M13%208H51L56%2013%22%20fill%3D%22none%22%20stroke%3D%22%236e52b0%22%20stroke-width%3D%221.5%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%225.5%22%20stroke-linejoin%3D%22miter%22%20stroke-miterlimit%3D%223%22%20stroke-linecap%3D%22square%22%3E%3Cg%20stroke%3D%22%230a0318%22%20transform%3D%22translate(0%202.5)%22%3E%3Cpath%20d%3D%22M12%2017H24L28%2021V27L25%2031L29%2035V43L25%2047H12ZM12%2031H24%22%2F%3E%3Cpath%20d%3D%22M33.5%2017L38%2046L44%2029L50%2046L54.5%2017%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23ffd23f%22%3E%3Cpath%20d%3D%22M12%2017H24L28%2021V27L25%2031L29%2035V43L25%2047H12ZM12%2031H24%22%2F%3E%3Cpath%20d%3D%22M33.5%2017L38%2046L44%2029L50%2046L54.5%2017%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <meta name="theme-color" content="#1f1140" />
@@ -1324,7 +1324,8 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 }
 #detail-modal > .modal__caixa {
   pointer-events: auto;
-  width: min(100%, 620px);
+  position: relative;
+  width: min(100%, var(--leitura-largura, 780px));
   height: 100vh;
   max-height: none;
   border-width: 0 0 0 2px;
@@ -1332,9 +1333,20 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
   box-shadow: -12px 0 32px rgba(0, 0, 0, .55);
   animation: leitura-entra .18s ease-out;
 }
+/* .leitura-puxador: borda esquerda que se arrasta para mudar a largura (livro.js) */
+.leitura-puxador {
+  position: absolute; inset: 0 auto 0 0; width: 10px; z-index: 2;
+  cursor: ew-resize; touch-action: none;
+}
+.leitura-puxador::after {
+  content: ''; position: absolute; top: 50%; left: 2px; width: 4px; height: 56px; margin-top: -28px;
+  border-radius: 2px; background: var(--roxo-linha); transition: background .15s;
+}
+.leitura-puxador:hover::after, .leitura-puxador:focus-visible::after, .is-arrastando > .leitura-puxador::after { background: var(--ouro-500); }
+#detail-modal > .modal__caixa.is-arrastando { user-select: none; animation: none; }
 @keyframes leitura-entra { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #detail-modal > .modal__caixa { animation: none; } }
-@media (max-width: 760px) { #detail-modal > .modal__caixa { width: 100%; border-left-width: 0; } }
+@media (max-width: 760px) { #detail-modal > .modal__caixa { width: 100%; border-left-width: 0; } .leitura-puxador { display: none; } }
 
 /* === styles/components/panel.css === */
 /* =========================================================================
@@ -2355,6 +2367,7 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
    .editor__aviso              aviso curto dentro de um campo
    .editor__extras             botões "＋ bloco" dos blocos fora do molde
    .editor__curto              campo que não precisa da largura toda
+   .editor__defesa(-caixa)     "Base de DEF e ESQ": uma caixa numérica para cada
    .editor-destaque[data-tipo=example|note|warning]  um destaque · __linha __tipo
    .editor-tabela(__rolagem __cab)  construtor da tabela de regras */
 .editor__ficha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-3); }
@@ -2363,6 +2376,8 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 .editor__aviso { padding: var(--e-1) var(--e-2); border-left: 3px solid var(--bonus); background: rgba(0, 0, 0, .2); font: 600 var(--t-rotulo)/1.4 var(--f-hud); color: var(--tinta-2); }
 .editor__extras { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); padding: var(--e-2) var(--e-3); border: 1px dashed var(--roxo-linha); border-radius: var(--r-2); }
 .editor__curto { max-width: 360px; }
+.editor__defesa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-2); }
+.editor__defesa-caixa { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--e-2); font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--ouro-300); }
 
 .editor-destaque { display: grid; gap: var(--e-2); padding: var(--e-3); border-left: 4px solid var(--mp); border-radius: var(--r-1); background: var(--roxo-800); }
 .editor-destaque[data-tipo="note"] { border-left-color: var(--ouro-400); }
@@ -3376,6 +3391,25 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 /* Fontes (último campo do slot) leva o dobro: "Kan + Golpeador" cabe inteiro */
 .registro__sub > .registro__campos > :last-child { grid-column: span 2; }
 .registro__corpo { display: grid; gap: var(--e-2); min-width: 0; }
+/* Complexidade e Poder (ficha-blocos.js, BW.core.skillNivel)
+   .nivel-skill[data-estado=ok|falta|sobra]  caixinha compacta · __item __aviso __evoluir __custo
+   .nivel-skill--opcional                     habilidades de raça/classe: "C/P" que abre os dois campos
+   .nivel-skill__escolha                      janela de Evoluir: +1 Complexidade / +1 Poder */
+.nivel-skill { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-2); padding: 3px var(--e-2); border: 1px solid var(--roxo-linha); border-radius: var(--r-1); background: var(--roxo-950); }
+.nivel-skill[data-estado="falta"], .nivel-skill[data-estado="sobra"] { border-color: var(--ouro-500); }
+.nivel-skill__item { display: inline-flex; align-items: center; gap: 4px; font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--tinta-2); }
+.nivel-skill__item .entrada { width: auto; min-width: 3.2em; }
+.nivel-skill__aviso { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); font: 600 var(--t-rotulo)/1.3 var(--f-hud); color: var(--ouro-300); }
+.nivel-skill__custo { opacity: .75; font-weight: 600; }
+.nivel-skill--opcional { padding: 0; border-style: dashed; }
+.nivel-skill--opcional > summary { cursor: pointer; padding: 3px var(--e-2); font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--tinta-2); list-style: none; }
+.nivel-skill--opcional > summary::-webkit-details-marker { display: none; }
+.nivel-skill--opcional[open] > summary { color: var(--ouro-300); }
+.nivel-skill__par { display: inline-flex; gap: var(--e-2); padding: 3px var(--e-2); }
+.nivel-skill__par label { display: inline-flex; align-items: center; gap: 4px; font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--tinta-2); }
+.nivel-skill__escolha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-2); margin-top: var(--e-3); }
+.nivel-skill__escolha .btn { display: grid; gap: 2px; padding-block: var(--e-2); height: auto; }
+.nivel-skill__escolha small { font-weight: 500; opacity: .8; text-transform: none; letter-spacing: 0; }
 .registro__linha { display: flex; align-items: center; gap: var(--e-1); }
 .registro__linha--fim { justify-content: flex-end; }
 .registro__nome { flex: 1 1 auto; min-width: 0; font-weight: 700; color: var(--ouro-300); }
@@ -4177,17 +4211,22 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
 /* ---- Lista densa (Compêndio e Grimório): uma linha por registro ---- */
 .verbetes--lista { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .verbetes--lista > .verbete { max-width: none; flex-direction: row; align-items: stretch; }
-.verbetes--lista .verbete__abrir { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); align-items: center; flex: 1; min-width: 0; }
+.verbetes--lista .verbete__abrir { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); grid-template-areas: "topo texto"; align-items: center; flex: 1; min-width: 0; }
+.verbetes--lista .verbete__abrir:has(.verbete__imagem) { grid-template-columns: 112px minmax(220px, 340px) minmax(0, 1fr); grid-template-areas: "img topo texto"; }
+.verbetes--lista .verbete__topo { grid-area: topo; }
+.verbetes--lista .verbete__texto { grid-area: texto; }
 .verbetes--lista .verbete__topo { border-bottom: 0; padding-block: var(--e-2); }
 .verbetes--lista .verbete__titulo { overflow-wrap: normal; }
-.verbetes--lista .verbete__imagem { display: none; }
+/* miniatura com o mesmo recorte (imageFocus) da leitura */
+.verbetes--lista .verbete__imagem { grid-area: img; align-self: stretch; height: auto; min-height: 56px; border-bottom: 0; border-right: 1px solid var(--roxo-linha); }
 .verbetes--lista .verbete__texto { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--e-2); padding: var(--e-2) var(--e-3); }
 .verbetes--lista .verbete__sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
 .verbetes--lista .verbete__resumo { -webkit-line-clamp: 1; }
 .verbetes--lista .verbete__rodape { flex-wrap: nowrap; border-top: 0; border-left: 1px solid var(--roxo-linha); }
 @media (max-width: 760px) {
   .verbetes--lista > .verbete { flex-direction: column; }
-  .verbetes--lista .verbete__abrir { grid-template-columns: minmax(0, 1fr); }
+  .verbetes--lista .verbete__abrir, .verbetes--lista .verbete__abrir:has(.verbete__imagem) { grid-template-columns: 88px minmax(0, 1fr); grid-template-areas: "img topo" "img texto"; }
+  .verbetes--lista .verbete__abrir:not(:has(.verbete__imagem)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "topo" "texto"; }
   .verbetes--lista .verbete__texto { grid-template-columns: minmax(0, 1fr); padding-top: 0; }
   .verbetes--lista .verbete__sub { max-width: none; }
   .verbetes--lista .verbete__rodape { border-left: 0; border-top: 1px solid var(--roxo-linha); }
@@ -5495,6 +5534,41 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           }
         },
         {
+          "id": "class-berserker",
+          "category": "Classes Físicas",
+          "title": "Berserker",
+          "icon": "🪓",
+          "badge": "Classe Física",
+          "subtitle": "HP: 1d6 + 1d8 • MP: 1d6",
+          "image": "",
+          "summary": "Brutalidade física pura: quase não usa mana, entra em fúria e transforma cada golpe recebido em força.",
+          "lore": "Berserkers são guerreiros movidos pela fúria. Confiam na brutalidade do próprio corpo e quase não usam mana, a não ser para fortalecer os músculos. Equilibram defesa e poder: aguentam o castigo, devolvem em dobro e ficam mais perigosos quanto mais apanham.",
+          "stats": "• Crescimento: 1d6 + 1d8 HP e 1d6 MP.\n• Atributos Principais: FOR (principal) e VIT (secundário).\n• Maestrias: Escolha 2 maestrias extras diferentes (uma delas pode ser usada para elevar Combate Desarmado ao nível 2).\n• Competências (escolha 2 para +1 nível): Aeróbico, Fortitude, Reflexos, Intuição.\n• Equipamento: não usa armaduras, exceto braçadeiras e elmos simples.\n• Espaços (Slots): Técnica (1 Rank E, 2 Rank D, 1 Rank C) | Magia (1 Rank E).\n• Pontos de Habilidade de Técnica: +1 nos níveis 2, 4 e 8.",
+          "skillChoiceNote": "Recebe todas as habilidades de Berserker.",
+          "mechanicalData": {
+            "draft": true,
+            "extraMasteries": 2
+          },
+          "attributesTable": [],
+          "skills": [
+            {
+              "name": "Ativar Fúria",
+              "rank": "D",
+              "type": "Habilidade de Classe",
+              "icon": "",
+              "desc": "Ativação: 1 PA. Usos: 2 vezes por dia.\nEnquanto está em Fúria, suas defesas contam como se você estivesse de armadura.\nAo ativar, escolha a intensidade:\n• Normal: +25% de dano causado e +25% de resistência a dano.\n• Forte: +50% de dano causado, sem a resistência.\nAlém do limite: depois dos 2 usos do dia, você ainda pode ativar a Fúria mais uma vez. Essa ativação é sempre Forte e causa Exaustão: desvantagem em testes físicos e mentais até o próximo Descanso Longo.\nFim da Fúria: ela termina se passar um turno inteiro sem você acertar um ataque nem receber dano, se você ficar incapacitado ou por um efeito mental."
+            },
+            {
+              "name": "Recuperação de Dano",
+              "rank": "D",
+              "type": "Habilidade de Classe",
+              "icon": "",
+              "desc": "Cada acerto que você sofre gera 1 Ponto de Dano (máximo de 5 acumulados).\nGaste os pontos em:\n• Cura: recupera 1d4 de HP por ponto gasto.\n• Fôlego: +1 PA por ponto gasto.\n• Aprimorar: +1 no acerto por ponto gasto."
+            }
+          ],
+          "subraces": []
+        },
+        {
           "id": "class-mage",
           "category": "Classes Mágicas",
           "title": "Mage (Mago)",
@@ -5684,7 +5758,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           "badge": "Classe Mítica",
           "subtitle": "HP: 1d10 (11+VIT) • MP: 1d10 (11+MEN) • DEF: 10 • ESQ: 11",
           "summary": "Mutação ocular rara que enxerga a magia como matéria física, analisa fichas e copia habilidades.",
-          "image": "",
+          "image": "https://r4.wallpaperflare.com/wallpaper/869/748/941/anime-blood-blockade-battlefront-city-leonardo-watch-wallpaper-1f91f70fb256c5186287f12dfde54b2d.jpg",
           "lore": "Nascidos com uma mutação ocular extraordinária, enxergam a magia como um corpo físico e a mana como sangue. Só podem adquirir subclasse a partir do nível 4.",
           "stats": "• Crescimento: 1d10 HP e 1d10 MP | Inicial: 11 + VIT HP e 11 + MEN MP.\n• Base de DEF: 10 | Base de ESQ: 11.\n• Atributos Adicionais: +1 AGI, +1 MEN, +1 CON.\n• Maestria: Catalisador Mágico nível 1.\n• Bônus de 1ª Classe: +1 permanente em Iniciativa.\n• Competências (escolha 3 para +1 nível): Reflexos, Misticismo, Percepção, Sobrenatural, Natureza, Controle Elemental (até 2x).\n• Vantagem: 1 Vantagem livre.\n• Espaços (Slots): 1 Técnica E, 1 Técnica D, 1 Magia E, 1 Magia D (+1 Rank D livre).\n• Pontos: Técnica (+1 nv 2, 4) | Magia (+1 nv 2, 3, 5) + 1 ponto livre no nível 1 | Fontes: 2 livres.\n• Valor de Subclasse: inicia em −1 (Classe Mítica).",
           "skills": [
@@ -5692,19 +5766,22 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
               "name": "Visão Mística",
               "rank": "B",
               "type": "Inata Mítica",
-              "desc": "• Analisar Mana (1 PA, 1 MP): Teste de CON vs SOR para enxergar a mana atual de seres e objetos.\n• Analisar Habilidades (2 PA, 2 MP): Teste de Sobrenatural + CON (dif. Nível do Alvo - Seu Nível + SOR do Alvo) revela o nível exato e 1d4+1 skills do alvo."
+              "desc": "• Analisar Mana (1 PA, 1 MP): Teste de CON vs SOR para enxergar a mana atual de seres e objetos.\n• Analisar Habilidades (2 PA, 2 MP): Teste de Sobrenatural + CON (dif. Nível do Alvo - Seu Nível + SOR do Alvo) revela o nível exato e 1d4+1 skills do alvo.",
+              "icon": ""
             },
             {
               "name": "Cópia de Habilidade",
               "rank": "B",
               "type": "Inata Mítica",
-              "desc": "Possui 2 Slots Místicos sem Rank para habilidades copiadas de uso único (não copia Raça, Passivas ou Rank S). Custo: 3 PA + 4 MP (+3 MP por Rank acima de E). Teste de CON: 1–7 falha e zera PA; 8–12 skill aleatória; 13–16 até Rank D (maiores com metade do poder); 17–18 1 à escolha; 19+ 2 à escolha."
+              "desc": "Possui 2 Slots Místicos sem Rank para habilidades copiadas de uso único (não copia Raça, Passivas ou Rank S). Custo: 3 PA + 4 MP (+3 MP por Rank acima de E). Teste de CON: 1–7 falha e zera PA; 8–12 skill aleatória; 13–16 até Rank D (maiores com metade do poder); 17–18 1 à escolha; 19+ 2 à escolha.",
+              "icon": ""
             },
             {
               "name": "Verificação Atmosférica",
               "rank": "B",
               "type": "Inata Mítica",
-              "desc": "Cria uma magia imediata baseada no clima/bioma local (2 usos gratuitos/dia, depois 10 MP; 2 PA):\n• Ofensiva (7m): Estaca elemental que causa 3d6 de dano (+1d6 a cada 3 níveis) e aplica Elemental Break (quebra resistência elemental do alvo).\n• Incremento (Toque): Envolve um aliado em aura climática protetora."
+              "desc": "Cria uma magia imediata baseada no clima/bioma local (2 usos gratuitos/dia, depois 10 MP; 2 PA):\n• Ofensiva (7m): Estaca elemental que causa 3d6 de dano (+1d6 a cada 3 níveis) e aplica Elemental Break (quebra resistência elemental do alvo).\n• Incremento (Toque): Envolve um aliado em aura climática protetora.",
+              "icon": ""
             }
           ],
           "skillChoiceNote": "Recebe todas as 3 habilidades inatas abaixo no Nível 1 (não há escolha excludente nesta classe).",
@@ -5724,17 +5801,24 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
               "CON": 1,
               "SOR": 0
             }
-          }
+          },
+          "imageFocus": {
+            "x": 50,
+            "y": 31.51772822076047,
+            "zoom": 1
+          },
+          "attributesTable": [],
+          "subraces": []
         },
         {
           "id": "class-antimage",
           "category": "Classes Míticas",
-          "title": "Anti-mage (Antimago)",
+          "title": "Anti-mage",
           "icon": "🚫",
           "badge": "Classe Mítica",
           "subtitle": "HP: 1d10 (11+VIT) • MP: 1d10 (11+MEN) • DEF: 10 • ESQ: 11",
           "summary": "Caçador de conjuradores que drena MP, inibe magias inimigas e reflete feitiços de volta ao lançador.",
-          "image": "",
+          "image": "https://c4.wallpaperflare.com/wallpaper/241/912/879/dota-2-anti-mage-hd-wallpaper-preview.jpg",
           "lore": "Uma escola rara das academias de aventureiros que combina artes marciais e conhecimento arcano com o propósito de caçar e neutralizar conjuradores.",
           "stats": "• Crescimento: 1d10 HP e 1d10 MP | Inicial: 11 + VIT HP e 11 + MEN MP.\n• Base de DEF: 10 | Base de ESQ: 11.\n• Atributos Adicionais: +1 FOR, +1 DES, +1 MEN, +1 SOR.\n• Maestrias: +2 maestrias iniciais adicionais à escolha.\n• Bônus de 1ª Classe: +1 permanente em PA Máximo.\n• Competências (escolha 3 para +1 nível): Aeróbico, Impulso, Fortitude, Reflexos, Ladinagem, Misticismo, Controle Elemental.\n• Vantagem: 1 Vantagem livre.\n• Espaços (Slots): 1 Técnica E, 1 Técnica D, 1 Magia E, 1 Magia D (pode trocar um Rank D pelo outro na criação).\n• Pontos: Técnica (nv 1, 2, 5) | Magia (nv 2, 4, 7) | Fontes: 3 (1 obrigatoriamente Artes Marciais).\n• Valor de Subclasse: inicia em −1 (Classe Mítica).",
           "skills": [
@@ -5742,13 +5826,15 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
               "name": "Combatente Anti-magia",
               "rank": "C",
               "type": "Inata Mítica",
-              "desc": "Identifica automaticamente conjuradores (magos, feiticeiros, druidas), ganha +1 dano, +1 DEF/ESQ contra eles e +0.5 de Iniciativa por conjurador identificado no combate."
+              "desc": "Identifica automaticamente conjuradores (magos, feiticeiros, druidas), ganha +1 dano, +1 DEF/ESQ contra eles e +0.5 de Iniciativa por conjurador identificado no combate.",
+              "icon": ""
             },
             {
               "name": "Agressor de Mana (Opção 1)",
               "rank": "C",
               "type": "Escola Anti-Magia",
-              "desc": "Bloquear Mana: Ao acertar um golpe, remove 1d4 MP e inibe a última habilidade usada por 3 rodadas (se não usou nenhuma, remove +1d4 MP). Aproveitando a Escassez: Causa +1d6 dano contra alvos abaixo de 50% MP e dobra o dano do golpe se zerar o MP."
+              "desc": "Bloquear Mana: Ao acertar um golpe, remove 1d4 MP e inibe a última habilidade usada por 3 rodadas (se não usou nenhuma, remove +1d4 MP). Aproveitando a Escassez: Causa +1d6 dano contra alvos abaixo de 50% MP e dobra o dano do golpe se zerar o MP.",
+              "icon": ""
             },
             {
               "name": "Anti-Feitiçaria (Opção 2)",
@@ -5759,7 +5845,8 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
                 "resist": {
                   "n": 3
                 }
-              }
+              },
+              "icon": ""
             }
           ],
           "skillChoiceNote": "Recebe Combatente Anti-magia (Inata) + Escolha 1 Escola Anti-Magia no Nível 1 (Agressor de Mana OU Anti-Feitiçaria).",
@@ -5779,7 +5866,14 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
               "CON": 0,
               "SOR": 1
             }
-          }
+          },
+          "imageFocus": {
+            "x": 50,
+            "y": 52.25526641883519,
+            "zoom": 1
+          },
+          "attributesTable": [],
+          "subraces": []
         }
       ]
     },
@@ -5800,7 +5894,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           "image": "",
           "summary": "Como funcionam os níveis mínimos entre subclasses, evolução de classe básica e Títulos divinos.",
           "lore": "A multiclasse é um dos pilares de Bit's World, exigindo coerência narrativa e experiência dedicada.",
-          "stats": "• Valor de Sublasse: Níveis necessários desde a última classe adquirida (Classes básicas = Score 2; Especializações como Necromancer/Elementalist = Score 3). Isso significa que, se você estiver nível 1, você terá o valor 0 de subclasse. Para, por exemplo, pegar Warrior novamente (como subclasse, né), você precisaria do valor 2. Todo personagem ganha 1 valor de subclasse por nível, portanto no nível 3 você conseguiria.\n• Evolução de Classe Básica: Escolher a mesma classe novamente eleva seu Grau (ex: Warrior II) para pegar outras habilidades da lista.\n• Ensinamentos: Classes raras aprendidas sob um Mentor ou estudo intenso (ex: Energia Vital Undead, Quantum Coach).\n• Títulos e Bênçãos: Concedidos por deuses ou grandes feitos. Contam como subclasse com Score 3 (atrasam a próxima subclasse em 3 níveis). Cuidado: títulos e bênçãos podem sobrescrever ou tomar o lugar de possíveis futuras subclasses.",
+          "stats": "• Valor de Subclasse: contador da ficha que sobe +1 a cada nível (no nível 1 é 0). Cada subclasse tem o seu próprio custo, escrito no registro dela (\"Valor de Subclasse: 2\"); a maioria custa 2, especializações costumam custar 3 e algumas custam só 1. No Level Up, se o Valor alcança o custo de alguma subclasse, você pode adquiri-la: o custo é gasto e o que sobra continua guardado. Escolher é opcional; se não pegar, o Valor continua subindo. Ex.: no nível 3 o Valor é 2, dá para pegar Warrior de novo (custo 2) e o Valor volta a 0.\n• Classes Míticas: quem começa com Classe Mítica inicia com Valor −1. Pegar uma subclasse Mítica tira mais 1 do Valor depois do custo.\n• Evolução de Classe Básica: Escolher a mesma classe novamente eleva seu Grau (ex: Warrior II) para pegar outras habilidades da lista.\n• Ensinamentos: Classes raras aprendidas sob um Mentor ou estudo intenso (ex: Energia Vital Undead, Quantum Coach).\n• Títulos e Bênçãos: Concedidos por deuses ou grandes feitos. Custam 3 de Valor de Subclasse. Cuidado: títulos e bênçãos podem sobrescrever ou tomar o lugar de possíveis futuras subclasses.",
           "skillChoiceNote": "",
           "attributesTable": [],
           "skills": [],
@@ -5885,7 +5979,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           },
           "summary": "É o risco de se aproximar da morte que dá mais força a um Avenger, transforme a fúria em arcanismo e combata até sobrar apenas seus restos mortais.",
           "lore": "Avenger é uma subclasse especialização que nasceu do Berserker, como se fosse o seu lado oposto. Combatentes que se especializaram nesta subclasse, normalmente, possuem um senso de justiça deturpado, ou pelo menos, pretendem atingir seus objetivos com métodos considerados esquisitos e desleais. Mesmo assim, Avenger foi uma classe muito procurada nos últimos séculos por pessoas que não tem haver com estas características, pois seu potencial mágico é maior do que a de um Berserker e, como muitas vezes em um combate uma pessoa chega a ficar muito ferida, ela ajudava a virar a maré de um combate por si só.\nA classe Avenger por si só pode mudar a personalidade de um personagem, quanto mais tempo você usufruir de suas técnicas de combate, então cuidado.",
-          "stats": "• Valor de Subclasse: 2\n• Classe Mítica: após adquirir esta subclasse, seu score de subclasse diminui em 1.\n• Pré-requisitos: ter INT e MEN de valor 9 ou mais, sua última classe não pode ser mítica, e deve possuir HP maior que 35 no momento de aquisição desta classe, deve possuir uma cicatriz/trauma.\n• Maestria: recebe 200 de EXP para distribuir em suas maestrias ou em uma nova maestria.\n• Atributos Extras: o MP máximo aumenta em (2 * MEN[max]), +1 MEN, +1 AGI, +2 pontos de atributo livre.\n• Competências (escolha 2): +1 Percepção, +1 Religião, +1 Intuição, +1 Reflexos e +1 Fortitude.\n• Slots: recebe +1 slot de Técnica ou de Magia de Rank D, à escolha do jogador.\n• Pontos: +1 ponto de skill baseado no slot escolhido acima no momento de aquisição desta subclasse, +1 ponto de magia no segundo nível, e +1 ponto de técnica no terceiro nível.\n• Crescimento de HP e MP: 1d10 de HP e MP.",
+          "stats": "• Valor de Subclasse: 2\n• Classe Mítica: após adquirir esta subclasse, seu score de subclasse diminui em 1.\n• Pré-requisitos: ter INT e MEN de valor 9 ou mais, sua última classe não pode ser mítica, e deve possuir HP maior que 35 no momento de aquisição desta classe, deve possuir uma cicatriz/trauma.\n• Maestria: recebe 200 de EXP para distribuir em suas maestrias ou em uma nova maestria.\n• Atributos Extras: o MP máximo aumenta em (2 * MEN[max]), +1 MEN, +1 AGI, +2 pontos de atributo livre.\n• Competências (escolha 2): +1 Percepção, +1 Religião, +1 Intuição, +1 Reflexos e +1 Fortitude.\n• Slots: recebe +1 slot de Técnica ou de Magia de Rank D, à escolha do jogador.\n• Crescimento de HP e MP: 1d10 de HP e MP.\n• Pontos de Habilidade: a",
           "skillChoiceNote": "Recebe todas as 3 habilidades inatas abaixo.",
           "attributesTable": [],
           "skills": [
@@ -5932,18 +6026,52 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
         {
           "id": "item-1796868761128",
           "category": "Especializações",
-          "title": "Hurler",
-          "icon": "⛳",
+          "title": "Pitcher",
+          "icon": "https://play-lh.googleusercontent.com/qseiCoV1g7_zwg7kofZbC71hYvzGpc901WKe58rGExMlrB23CqSKbZqmrgNu0gsFWFjyOmvBM9L0oLnxS7EY=s0-br30",
           "badge": "Classe Física",
-          "subtitle": "",
-          "image": "",
-          "summary": "a",
-          "lore": "a",
-          "stats": "a",
-          "skillChoiceNote": "",
+          "subtitle": "投手",
+          "image": "https://wallpaper-a-day.com/wp-content/uploads/2025/12/wallpaper2114.png?w=1024",
+          "summary": "Lançamentos imparáveis, velozes e certeiros.",
+          "lore": "Pitchers são especializados em arremessar suas armas, ou objetos. Possuem mobilidade o suficiente para conseguir lançar sempre que possível, e se aproveita de distâncias enormes para potencializar ainda mais suas jogadas.",
+          "stats": "• Pré-requisitos: Maestria em Armas de Arremesso nível 1 ou mais e 10 de FOR e DES.\n• Valor de Subclasse: 2\n• Crescimento: 1d10 de HP e MP\n• Base de DEF: 10 e 11 de ESQ.\n• Maestrias: +250 de EXP de maestria livre.\n• Atributos Adicionais: +1 FOR, +1 DES, +1 AGI\n• Competências (escolha 2): +1 Aeróbico, +1 Impulso, +1 Acrobacia, +1 Reflexos, +1 Ladinagem, +1 Furtividade\n• Espaços (Slots): +1 Slot de técnica Rank D\n• Pontos de Habilidade: +1 ponto de Técnica no momento de aquisição desta classe. Depois, +1 ponto livre no segundo nível e quarto nível após adquirir esta classe.\n• Habilidades Fonte: +1 Habilidade fonte à escolha do jogador, livre.",
+          "skillChoiceNote": "Escolha 2 habilidades de Pitcher.",
           "attributesTable": [],
-          "skills": [],
-          "subraces": []
+          "skills": [
+            {
+              "name": "Deadeye",
+              "rank": "C",
+              "type": "Habilidade Passiva",
+              "icon": "https://wiki.leagueoflegends.com/en-us/images/Quinn_Harrier_HD.png?59496",
+              "desc": "Aumenta o dano causado em 50% em alvos que estejam além do alcance comum de seu personagem.\nRemove a desvantagem de acertar um alvo que esteja dentro de seu alcance prolongado (além de seu alcance comum), ao invés disso, adiciona uma penalidade de apenas -1."
+            },
+            {
+              "name": "Elastic Mobility",
+              "rank": "C",
+              "type": "Habilidade Passiva",
+              "icon": "https://static.wikia.nocookie.net/dota2_gamepedia/images/e/ed/Glimpse_icon.png/revision/latest?cb=20120704191823",
+              "desc": "Uma única vez por rodada, seu personagem pode se mover livremente por Áreas de Ameaça durante seu deslocamento padrão.\nAumenta 1 metro o deslocamento base do personagem."
+            },
+            {
+              "name": "Steady Throw",
+              "rank": "C",
+              "type": "Habilidade Ativa",
+              "icon": "https://static.wikia.nocookie.net/dota2_gamepedia/images/2/2a/Powershot_icon.png/revision/latest?cb=20111006075120",
+              "desc": "Utiliza a ação \"Prepara Ação\" e gaste 3 de PA adicional. Ao fazer isso, seu turno se encerra automaticamente, entretanto seu próximo acerto de ataque é um Sucesso Garantido."
+            },
+            {
+              "name": "Immovable Stance",
+              "rank": "C",
+              "type": "Habilidade Passiva",
+              "icon": "https://static.wikia.nocookie.net/smite_gamepedia/images/8/8a/Icons_XingTian_A04.png/revision/latest?cb=20150827233954",
+              "desc": "Ao gastar 1 de PA para seu deslocamento, você pode escolher zerar seu deslocamento para essa rodada inteira, impedindo ações de disparada, deslocamento ou qualquer técnicas/magias que façam seu personagem se deslocar (deslocamentos forçados ainda acontecem), assumindo uma postura de \"Imóvel\".\n\nQuando você escolher isso, permite a você realizar um ataque extra que custa 0 de PA e adicionar o seu deslocamento como alcance extra ao seu ataque."
+            }
+          ],
+          "subraces": [],
+          "imageFocus": {
+            "x": 50,
+            "y": 38.44444444444444,
+            "zoom": 1
+          }
         },
         {
           "id": "item-1796868784168",
@@ -5960,7 +6088,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           },
           "summary": "Siga o código divino escolhido, e aproveite os poderes divinos concedidos",
           "lore": "Seguindo uma determinada crença, os paladinos são guerreiros especializados, utilizando poderes divinos concedidos pela especialização, lutam pelos seus ideias e protegem seu código de honra.\nTodavia, quebrar o código divino de um Paladino pode custar a própria subclasse. Em contrapartida, isso é justamente o que algumas pessoas buscam no Paladino.",
-          "stats": "• Valor de Subclasse: 2\n• Pré-requisitos: ter vindo de White Mage, Warrior ou ser a terceira subclasse, ter 11 de INT e MEN, e escolher o código moral de um Deus para seguir.\n• Maestria: recebe 200 de EXP para distribuir em suas maestrias ou em uma nova maestria.\n• Vantagens: recebe uma vantagem do devoto adicional.\n• Atributos Extras: +1 VIT e MEN, +2 pontos livres.\n• Competências (escolha 2): +1 Fortitude, +1 História, +1 Local, +1 Natureza, +1 Religião e +1 Misticismo\n• Slots: caso a classe anterior seja mágica, receba +1 slot de técnica, caso seja classe mágica, receba +1 slot de magia, caso seja mítica, escolha livremente.\n• Pontos: +1 ponto de skill baseado no slot escolhido acima no momento de aquisição desta subclasse, +1 ponto de magia no segundo nível, e +1 ponto de técnica no terceiro nível.\n• Crescimento de HP e MP: 1d12 de HP e 1d10 de MP.",
+          "stats": "• Valor de Subclasse: 2\n• Pré-requisitos: ter vindo de White Mage, Warrior ou ser a terceira subclasse, ter 11 de INT e MEN, e escolher o código moral de um Deus para seguir.\n• Maestria: recebe 200 de EXP para distribuir em suas maestrias ou em uma nova maestria.\n• Vantagens: recebe uma vantagem do devoto adicional.\n• Atributos Extras: +1 VIT e MEN, +2 pontos livres.\n• Competências (escolha 2): +1 Fortitude, +1 História, +1 Local, +1 Natureza, +1 Religião e +1 Misticismo\n• Slots: caso a classe anterior seja física, receba +1 slot de técnica, caso seja classe mágica, receba +1 slot de magia, caso seja mítica, escolha livremente.\n• Pontos: +1 ponto de skill baseado no slot escolhido acima no momento de aquisição desta subclasse, +1 ponto de magia no segundo nível, e +1 ponto de técnica no terceiro nível.\n• Crescimento de HP e MP: 1d12 de HP e 1d10 de MP.",
           "skillChoiceNote": "A habilidade \"Punição do Inquisidor\" é uma habilidade Inata. Escolha mais uma habilidade além dela para melhorar. Toda vez que essa subclasse é adquirida, Punição do Inquisidor é melhorada em 1 Rank, até o Rank máximo de A.",
           "attributesTable": [],
           "skills": [
@@ -8412,12 +8540,24 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           "title": "Ranqueamento (F a S), Slots & União de Fontes",
           "icon": "📜",
           "badge": "Mecânica Central",
-          "subtitle": "Poder vs Complexidade • União de 2 Fontes • Troca no Descanso Longo",
+          "subtitle": "Complexidade e Poder • União de 2 Fontes • Evolução de Slot • Troca no Descanso Longo",
           "summary": "Como unir duas Habilidades Fonte (Rank F) para criar técnicas e magias originais.",
           "image": "",
           "lore": "Toda técnica ou magia criada pelos jogadores nasce da união de duas fontes, revisada em consenso com o Mestre.",
-          "stats": "• Ranqueamento: Rank F (Fontes básicas) | Rank E ao A (Nível de Poder 1–3 + Nível de Complexidade 1–3) | Rank S (Poder 4, Complexidade 3 — divino).\n• Slots Extras por Atributo: Ganha +1 slot nos valores 10 (Rank D), 14 (Rank D), 18 (Rank C), 22 (Rank C) e 26 (Rank B) de Destreza (Técnicas) e Conhecimento (Magias).\n• Criar Skill: 1 ponto de habilidade cria uma skill nova em um slot vazio.\n• Evolução de Slot (slot que já existe): Rank E->D custa 1 ponto; D->C custa 1 ponto; C->B custa 2 pontos; B->A custa 3 pontos.\n• União de Fontes: Requer 1 Habilidade Fonte Rank F obrigatória + 1 outra Fonte Rank F (ou skill de raça/classe/criada).\n• Descanso Longo: Permite trocar a Magia ativa de um slot por sua magia reserva vinculada (máx. 2 trocas por nível). Só Magias têm reserva: Técnicas de Luta não são trocadas.",
-          "skills": []
+          "stats": "• Ranqueamento: Rank F (Fontes básicas) | Rank E ao A (habilidades criadas) | Rank S (divino).\n• Nível de Complexidade: mede os efeitos, as funções e a versatilidade da habilidade (quantas coisas ela faz, quantos alvos, condições, efeitos extras).\n• Nível de Poder: mede a força numérica dos efeitos (dano, cura, bônus, duração, dificuldade para resistir).\n• Começo: toda habilidade criada num Slot Rank E começa com Complexidade 1 e Poder 1.\n• Subir de Rank: cada Rank acima de E dá +1 em Complexidade OU em Poder, à escolha do jogador. Total por Rank: E = 2 níveis · D = 3 · C = 4 · B = 5 · A = 6 (Complexidade 3 + Poder 3) · S = 7 (Complexidade 3 + Poder 4). Complexidade vai até 3; Poder vai até 4.\n• Slot e skill andam juntos: pôr ponto num slot que já tem uma skill criada faz o Slot subir de Rank e levar a skill junto. Um slot nunca pode ter Rank menor que o da skill que está nele.\n• Obrigatoriedade: os níveis são obrigatórios nos slots de habilidades criadas (Técnicas e Magias). Habilidades de raça e de classe também podem ter os níveis, mas não precisam.\n• Slots Extras por Atributo: Ganha +1 slot nos valores 10 (Rank D), 14 (Rank D), 18 (Rank C), 22 (Rank C) e 26 (Rank B) de Destreza (Técnicas) e Conhecimento (Magias).\n• Criar Skill: 1 ponto de habilidade cria uma skill nova em um slot vazio.\n• Evolução de Slot (slot que já existe): Rank E->D custa 1 ponto; D->C custa 1 ponto; C->B custa 2 pontos; B->A custa 3 pontos.\n• União de Fontes: Requer 1 Habilidade Fonte Rank F obrigatória + 1 outra Fonte Rank F (ou skill de raça/classe/criada).\n• Descanso Longo: Permite trocar a Magia ativa de um slot por sua magia reserva vinculada (máx. 2 trocas por nível). Só Magias têm reserva: Técnicas de Luta não são trocadas.",
+          "skills": [],
+          "callouts": [
+            {
+              "kind": "example",
+              "title": "Exemplo: Bola de Fogo",
+              "text": "Rank E: Complexidade 1 · Poder 1 (uma esfera de fogo num alvo, dano baixo).\nO jogador põe 1 ponto no slot → Rank D. Escolhe +1 Complexidade: Complexidade 2 · Poder 1 (agora explode em área pequena).\nMais 1 ponto → Rank C. Escolhe +1 Poder: Complexidade 2 · Poder 2 (mesma área, dano maior)."
+            },
+            {
+              "kind": "note",
+              "title": "Na Ficha",
+              "text": "Cada slot mostra a caixinha \"Complex. · Poder\". O botão ⬆ Rank do slot gasta os pontos e pergunta qual nível sobe. Se a soma não bate com o Rank, a ficha avisa quanto falta."
+            }
+          ]
         },
         {
           "id": "fonte-artes-marciais",
@@ -8657,15 +8797,27 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
         {
           "id": "combate-pa-custos",
           "category": "Fluxo & PA",
-          "title": "11.2 & 11.14 Pontos de Ação (PA) e Tabela de Custos",
+          "title": "11.2 & 11.14 Pontos de Ação (PA), Tipos de Ação e Repetição",
           "icon": "⚡",
           "badge": "Regra 11.2 / 11.14",
           "subtitle": "PA Máx (8–20) • PA Inicial (mín. 6) • PA Regen (mín. 4) • Custo por Repetição",
           "summary": "Tabela oficial de custos de PA e penalidades acumulativas ao repetir a mesma ação no turno.",
           "image": "",
           "lore": "",
-          "stats": "• Ação Básica (Ataque comum): 2 PA (Repetição: +1 PA por uso adicional).\n• Reação (Fora do turno): Custo da ação original + 1 PA (Reações seguintes na mesma rodada somam +2 PA cada).\n• Deslocar: 1 PA (Repetição: +5 PA = 6 PA total, equivalente a disparada).\n• Manusear Item: Variável (Repetição: +1 PA).\n• Competências (Perícias): 1 a 4 PA (Repetição: +2 PA). Ofícios são variáveis.\n• Habilidades (Skills): Custo da skill (Repetição: +1 PA).\n• Fala: Rápida = 0 PA | Conversa curta = 2 PA | Fala longa = 4 PA (+2 PA repetição).",
-          "skills": []
+          "stats": "• Tipos de Ação: toda ação no turno pertence a um de três tipos. O tipo define o custo e a regra de repetição.\n• Ação Padrão: ataques básicos e ações gerais do turno, como deslocar-se ou manusear um item. Competências (perícias) podem ou não contar como Ação Padrão, conforme o uso: o Mestre define.\n• Ação Rápida (1 PA): ações breves que quase não tomam tempo, como falar.\n• Ação de Habilidade: usar uma Técnica, Magia ou habilidade de classe/raça. O custo é o da própria habilidade; algumas habilidades dizem que funcionam como Ação Padrão e seguem as regras dela.\n• Repetição: usar de novo, no mesmo turno, um tipo de ação já usado aumenta o custo da nova ação. Vale para o turno inteiro, mesmo com ações de outro tipo no meio. Trocar de tipo não tem custo extra.\n• Custos de referência: Ataque Básico (Padrão) 2 PA, repetição +1 PA | Deslocar (Padrão) 1 PA, repetição +5 PA (= disparada) | Manusear Item (Padrão) custo variável, repetição +1 PA | Competências 1 a 4 PA, repetição +2 PA (Ofícios são variáveis) | Falar (Rápida) 1 PA; conversa longa 4 PA, repetição +2 PA | Habilidades: custo da skill, repetição +1 PA.\n• Reação (fora do turno): custo da ação original + 1 PA. Cada reação seguinte na mesma rodada soma +2 PA.",
+          "skills": [],
+          "callouts": [
+            {
+              "kind": "example",
+              "title": "Sem repetição",
+              "text": "Falar [Rápida] → Ataque de espada [Padrão] → Magia de fogo [Habilidade].\nTrês tipos diferentes: cada ação paga só o seu custo normal."
+            },
+            {
+              "kind": "example",
+              "title": "Com repetição",
+              "text": "Magia de fogo [Habilidade] → Técnica de velocidade [Habilidade].\nA técnica é a segunda Ação de Habilidade do turno: paga o custo dela +1 PA.\nO mesmo vale para Magia de fogo [Habilidade] → Ataque de espada [Padrão] → Técnica de velocidade [Habilidade]: a técnica ainda é repetição, porque o tipo Habilidade já foi usado no turno."
+            }
+          ]
         },
         {
           "id": "combate-reacoes-defesas",
@@ -9093,8 +9245,9 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
   },
   "layoutV53": true,
   "effectsV54": true,
-  "bookRevision": 7
+  "bookRevision": 8
 }
+
   </script>
 
   <script>
@@ -9486,6 +9639,86 @@ window.BW = {
 </script>
 
 <script>
+// === core/skill-nivel.js ===
+// =========================================================================
+// COMPLEXIDADE E PODER DAS HABILIDADES CRIADAS (BW.core.skillNivel), sem DOM
+//
+// Regra (Livro → Habilidades & Fontes → Ranqueamento):
+//   • Complexidade = efeitos, funções e versatilidade da habilidade.
+//   • Poder        = força/intensidade numérica dos efeitos.
+//   • No Slot Rank E as duas valem 1.
+//   • Cada Rank acima de E dá +1 em UMA delas (o jogador escolhe):
+//       E = 2 níveis no total · D = 3 · C = 4 · B = 5 · A = 6 · S = 7
+//     (Rank A = Complexidade 3 + Poder 3; Rank S = Complexidade 3 + Poder 4.)
+//   • Pôr ponto num slot que já tem skill faz o slot subir de Rank e levar a
+//     skill junto: um slot nunca tem Rank menor que o da skill dentro dele.
+//     Custo para subir: E→D 1 · D→C 1 · C→B 2 · B→A 3 pontos.
+//   • Obrigatório só nos slots de habilidades criadas (Técnicas e Magias);
+//     habilidades de raça e classe podem ter os níveis, mas não precisam.
+//
+//   skillNivel.RANKS                ['F','E','D','C','B','A','S']
+//   skillNivel.total(rank)          níveis que o Rank pede (E → 2)
+//   skillNivel.ler(sk)              { c, p, soma, esperado, falta, definido }
+//   skillNivel.custo(rank)          pontos para subir desse Rank (ou 0 = não sobe)
+//   skillNivel.proximo(rank)        Rank seguinte (ou '')
+//   skillNivel.evoluir(sk, 'c'|'p') sobe 1 Rank e +1 no nível escolhido (muda sk)
+//   skillNivel.completar(sk)        acerta a soma ao Rank, pondo o que falta no menor
+// =========================================================================
+(() => {
+  const N = BW.core.skillNivel = {};
+  const RANKS = N.RANKS = ['F', 'E', 'D', 'C', 'B', 'A', 'S'];
+  const MAX = { c: 3, p: 4 };
+  const CUSTO = { E: 1, D: 1, C: 2, B: 3 };
+  const idx = r => RANKS.indexOf(String(r || 'E').toUpperCase());
+
+  N.total = rank => Math.max(0, idx(rank) - idx('E')) + 2;
+  N.custo = rank => CUSTO[String(rank || 'E').toUpperCase()] || 0;
+  N.proximo = rank => { const i = idx(rank); return i >= 0 && i < RANKS.length - 1 ? RANKS[i + 1] : ''; };
+  N.max = k => MAX[k];
+
+  const num = v => { const n = parseInt(v, 10); return Number.isFinite(n) && n > 0 ? n : 0; };
+
+  N.ler = sk => {
+    const rank = String(sk?.rank || 'E').toUpperCase();
+    const definido = num(sk?.complexity) > 0 || num(sk?.power) > 0;
+    // sem dado no Rank E, as duas valem 1 (o começo da regra)
+    const c = num(sk?.complexity) || 1;
+    const p = num(sk?.power) || 1;
+    const esperado = idx(rank) < idx('E') ? 0 : N.total(rank);
+    return { c, p, soma: c + p, esperado, falta: esperado ? esperado - (c + p) : 0, definido };
+  };
+
+  N.evoluir = (sk, qual) => {
+    const prox = N.proximo(sk.rank);
+    if (!prox) return false;
+    const atual = N.ler(sk);
+    sk.complexity = atual.c;
+    sk.power = atual.p;
+    sk.rank = prox;
+    const k = qual === 'c' ? 'complexity' : 'power';
+    const lim = qual === 'c' ? MAX.c : MAX.p;
+    if (sk[k] < lim) sk[k] += 1;
+    else sk[qual === 'c' ? 'power' : 'complexity'] += 1; // a outra recebe se esta já está no máximo
+    return true;
+  };
+
+  N.completar = sk => {
+    const a = N.ler(sk);
+    sk.complexity = a.c;
+    sk.power = a.p;
+    let falta = a.falta;
+    while (falta > 0) {
+      if (sk.complexity < MAX.c && sk.complexity <= sk.power) sk.complexity++;
+      else sk.power++;
+      falta--;
+    }
+    return sk;
+  };
+})();
+
+</script>
+
+<script>
 // === core/moldes.js ===
 // =========================================================================
 // MOLDES DOS REGISTROS DO LIVRO (BW.core.moldes): esquemas de dados, sem DOM
@@ -9581,7 +9814,7 @@ window.BW = {
         L('requisitos', 'Pré-requisitos', /^Pr[ée]-?requisitos?/i),
         L('valorSub', 'Valor de Subclasse', /^Valor de Sub[cl]+asse/i),
         L('crescimento', 'Crescimento', /^Crescimento/i, 'HP e MP por nível e iniciais'),
-        L('defesa', 'Base de DEF', /^Base de DEF/i, 'DEF e ESQ base'),
+        L('defesa', 'Base de DEF e ESQ', /^Base de (DEF|ESQ)/i, 'uma caixa para cada'),
         L('atributos', 'Atributos Adicionais', /^Atributos (Adicionais|Extras)/i),
         L('maestrias', 'Maestrias', /^Maestrias?\b/i),
         L('competencias', 'Competências', /^Compet[êe]ncias?\b/i),
@@ -9637,6 +9870,19 @@ window.BW = {
     let pos = -1;
     linhas.forEach((x, j) => { if (x.chave) pos = j; });
     linhas.splice(pos + 1, 0, nova);
+  };
+
+  // "Base de DEF: 10 | Base de ESQ: 11" (também lê "DEF: 10 e 11 de ESQ")
+  M.lerDefesa = texto => {
+    const t = String(texto || '');
+    const def = t.match(/DEF\s*:?\s*(\d+(?:[.,]\d+)?)/i) || t.match(/(\d+(?:[.,]\d+)?)\s*de\s*DEF/i);
+    const esq = t.match(/ESQ\s*:?\s*(\d+(?:[.,]\d+)?)/i) || t.match(/(\d+(?:[.,]\d+)?)\s*de\s*ESQ/i);
+    return { def: def ? def[1] : '', esq: esq ? esq[1] : '' };
+  };
+  M.textoDefesa = (def, esq) => {
+    const d = String(def ?? '').trim(), e = String(esq ?? '').trim();
+    if (!d && !e) return '';
+    return [d && `Base de DEF: ${d}`, e && `Base de ESQ: ${e}`].filter(Boolean).join(' | ');
   };
 
   M.outras = linhas => linhas.filter(l => !l.chave).map(l => l.texto).join('\n');
@@ -10937,9 +11183,9 @@ window.BW = {
 // =========================================================================
 // CASCA (v1.0): trilho de medalhões, gaveta, topo (com o "?" da janela de atalhos) e rotas.
 //
-// Navegação por intenção (UI/UX 2.2): Jogar · Personagem · Códex · Campanha.
+// Navegação por intenção (UI/UX 2.2): Jogar · Ficha · Códex · Campanha.
 //   Jogar       Ficha no modo Jogar (#jogar, #mesa) · Ajustes avançados = Simulador (#simulador)
-//   Personagem  Ficha no modo Editar (#ficha) · Treino (#treino)
+//   Ficha       Ficha no modo Editar (#ficha) · Treino (#treino)
 //   Códex       gaveta com Livro de Regras, Compêndio e Grimório (#codex, #livro, #compendio, #grimorio)
 //   Campanha    Quadro de Avisos (#menu) · Linha do Tempo (#tempo)
 // Rotas (endereço depois do #, dá para salvar nos favoritos):
@@ -10974,7 +11220,7 @@ window.BW = {
   const fichaEm = modo => () => { BW.telas.ficha.definirModo(modo); openCharacterSheetView(); };
   const ITENS = [
     { id: 'jogar', nome: 'Jogar', icone: 'dados', titulo: 'Jogar: barras, ações com Usar, testes e histórico da sessão', abrir: fichaEm('jogar') },
-    { id: 'personagem', nome: 'Personagem', icone: 'ficha', titulo: 'Personagem: a ficha completa para editar e o Treino (entre sessões)', abrir: fichaEm('editar') },
+    { id: 'personagem', nome: 'Ficha', icone: 'ficha', titulo: 'Ficha: a ficha completa para editar e o Treino (entre sessões)', abrir: fichaEm('editar') },
     { id: 'codex', nome: 'Códex', icone: 'livro', capitulos: true, titulo: 'Códex: Livro de Regras, Compêndio e Grimório' },
     { id: 'campanha', nome: 'Campanha', icone: 'tempo', titulo: 'Campanha: Quadro de Avisos e Linha do Tempo', abrir: () => openMenuView() }
   ];
@@ -11093,7 +11339,7 @@ window.BW = {
   // ---- Janela de atalhos ("?" no topo ou a tecla ?) ----
   // Fica aqui o que antes era o rodapé fixo: teclas, estado do Modo Mestre e versão.
   const ATALHOS = [
-    ['Em qualquer tela', [[['1', '…', '4'], 'Jogar, Personagem, Códex, Campanha'], [['Ctrl', 'K'], 'Buscar no Códex (regras, efeitos, ficha, telas)'], [['/'], 'Filtrar o capítulo aberto'], [['Ctrl', 'Z'], 'Desfazer (Ficha)'], [['Ctrl', 'Y'], 'Refazer (Ficha)'], [['Esc'], 'Fechar janela, gaveta ou ajuste'], [['?'], 'Abrir esta janela']]],
+    ['Em qualquer tela', [[['1', '…', '4'], 'Jogar, Ficha, Códex, Campanha'], [['Ctrl', 'K'], 'Buscar no Códex (regras, efeitos, ficha, telas)'], [['/'], 'Filtrar o capítulo aberto'], [['Ctrl', 'Z'], 'Desfazer (Ficha)'], [['Ctrl', 'Y'], 'Refazer (Ficha)'], [['Esc'], 'Fechar janela, gaveta ou ajuste'], [['?'], 'Abrir esta janela']]],
     ['Ficha', [[['Q'], 'Aba anterior'], [['E'], 'Próxima aba']]]
   ];
   S.atalhos = () => {
@@ -12154,6 +12400,35 @@ window.BW = {
     ${RANKS.map(r => html`<option value="${r}" ${valor === r ? 'selected' : ''}>${prefixo}${r}</option>`)}
   </select>`;
 
+  // Complexidade e Poder (BW.core.skillNivel). Nos slots criados é obrigatório e
+  // segue o Rank; nas habilidades de raça/classe é opcional ("—" = sem nível).
+  const SN = BW.core.skillNivel;
+  const opcoesNivel = (max, valor, opcional) => html`${opcional ? html`<option value="" ${!valor ? 'selected' : ''}>—</option>` : ''}${Array.from({ length: max }, (_, k) => k + 1).map(n => html`<option value="${n}" ${Number(valor) === n ? 'selected' : ''}>${n}</option>`)}`;
+  const nivelSkill = (lista, i, sk, { opcional = false, evoluir = false } = {}) => {
+    const a = SN.ler(sk);
+    const cVal = opcional ? sk.complexity : a.c;
+    const pVal = opcional ? sk.power : a.p;
+    if (opcional && !evoluir && !sk.complexity && !sk.power) {
+      return html`<details class="nivel-skill nivel-skill--opcional no-print"><summary title="Complexidade e Poder (opcional nesta habilidade)">C/P</summary>
+        <span class="nivel-skill__par"><label><span>Complexidade</span><select class="entrada entrada--mini" data-acao-mudar="ficha.skillNivel" data-arg="${lista}|${i}|complexity">${opcoesNivel(SN.max('c'), cVal, true)}</select></label>
+        <label><span>Poder</span><select class="entrada entrada--mini" data-acao-mudar="ficha.skillNivel" data-arg="${lista}|${i}|power">${opcoesNivel(SN.max('p'), pVal, true)}</select></label></span>
+      </details>`;
+    }
+    const estado = opcional ? 'ok' : a.falta > 0 ? 'falta' : a.falta < 0 ? 'sobra' : 'ok';
+    const prox = SN.proximo(sk.rank);
+    return html`<div class="nivel-skill" data-estado="${estado}">
+      <label class="nivel-skill__item" title="Complexidade: efeitos, funções e versatilidade"><span>Complex.</span>
+        <select class="entrada entrada--mini" aria-label="Nível de Complexidade" data-acao-mudar="ficha.skillNivel" data-arg="${lista}|${i}|complexity">${opcoesNivel(SN.max('c'), cVal, opcional)}</select></label>
+      <label class="nivel-skill__item" title="Poder: força e intensidade numérica dos efeitos"><span>Poder</span>
+        <select class="entrada entrada--mini" aria-label="Nível de Poder" data-acao-mudar="ficha.skillNivel" data-arg="${lista}|${i}|power">${opcoesNivel(SN.max('p'), pVal, opcional)}</select></label>
+      ${!opcional && a.falta > 0 ? html`<span class="nivel-skill__aviso">Rank ${sk.rank || 'E'} pede ${a.esperado} níveis: falta${a.falta > 1 ? 'm' : ''} ${a.falta}
+        <button type="button" class="btn btn--pequeno no-print" data-acao="ficha.nivelMais" data-arg="${lista}|${i}|c">+1 Complex.</button>
+        <button type="button" class="btn btn--pequeno no-print" data-acao="ficha.nivelMais" data-arg="${lista}|${i}|p">+1 Poder</button></span>` : ''}
+      ${!opcional && a.falta < 0 ? html`<span class="nivel-skill__aviso">Rank ${sk.rank || 'E'} pede ${a.esperado} níveis (tem ${a.soma})</span>` : ''}
+      ${evoluir && prox && SN.custo(sk.rank) ? html`<button type="button" class="btn btn--pequeno btn--fantasma no-print nivel-skill__evoluir" data-acao="ficha.evoluirSlot" data-arg="${lista}|${i}" title="Pôr ponto neste slot: ele sobe para Rank ${prox} e leva a skill junto">⬆ Rank ${prox} <span class="nivel-skill__custo">${SN.custo(sk.rank)} pt</span></button>` : ''}
+    </div>`;
+  };
+
   // Caixa de texto que cresce com o conteúdo
   const caixaTexto = (valor, acao, arg, dica, extra = '') =>
     html`<textarea class="entrada entrada--texto bw-no-autosize ${extra}" rows="2" placeholder="${dica}" aria-label="${dica}" data-acao-digitar="${acao}" data-arg="${arg}">${valor || ''}</textarea>`;
@@ -12308,7 +12583,7 @@ window.BW = {
       ${mover(lista, i, total)}
       ${remover(lista, i)}
     </div>
-    <div class="registro__sub">${iconeFerramentas(lista, i, h.icon)}</div>
+    <div class="registro__sub">${iconeFerramentas(lista, i, h.icon)}${comRank ? nivelSkill(lista, i, h, { opcional: true }) : ''}</div>
     ${caixaTexto(h.desc, 'ficha.item', `${lista}|${i}|desc`, dicaDesc)}
   </div>`;
   const cartoes = itens => html`<div class="ficha-cartoes">${itens}</div>`;
@@ -12411,6 +12686,7 @@ window.BW = {
         </div>
         <div class="registro__sub">
         ${iconeFerramentas(lista, i, sl.icon)}
+        ${nivelSkill(lista, i, sl, { evoluir: true })}
         <div class="registro__campos">
           ${magia ? rotulado('Elemento', campoItem(lista, i, 'element', sl.element, 'Fogo…')) : ''}
           ${rotulado('Custo PA', campoItem(lista, i, 'costPA', sl.costPA))}
@@ -12460,8 +12736,8 @@ window.BW = {
     sourceSkills: () => ({ name: '', category: 'Elemental', icon: '', desc: '' }),
     raceSkills: () => ({ name: '', type: 'Habilidade Racial', rank: 'E', icon: '', desc: '' }),
     classSkills: () => ({ name: '', type: 'Habilidade de Classe', rank: 'E', icon: '', desc: '' }),
-    techniques: () => ({ name: '', rank: 'E', costPA: '2', costMP: '0', sources: '', icon: '', desc: '' }),
-    spells: () => ({ name: '', rank: 'E', element: 'Neutro', costPA: '2', costMP: '2', sources: '', icon: '', desc: '' })
+    techniques: () => ({ name: '', rank: 'E', complexity: 1, power: 1, costPA: '2', costMP: '0', sources: '', icon: '', desc: '' }),
+    spells: () => ({ name: '', rank: 'E', complexity: 1, power: 1, element: 'Neutro', costPA: '2', costMP: '2', sources: '', icon: '', desc: '' })
   };
   // Recolher/abrir uma janela: só mexe no que está na tela (sem redesenhar a ficha)
   A('ficha.recolher', chave => {
@@ -12516,6 +12792,71 @@ window.BW = {
 
   // Slots
   A('ficha.rolarSkill', arg => { const [tipo, i] = partes(arg); rollSheetSlotSkill(tipo, Number(i)); });
+  // Complexidade e Poder
+  A('ficha.skillNivel', (arg, el) => {
+    const [lista, i, prop] = partes(arg);
+    const sk = playerSheet[lista]?.[Number(i)];
+    if (!sk) return;
+    if (el.value === '') delete sk[prop]; else sk[prop] = Number(el.value);
+    savePlayerSheet();
+    renderCharacterSheetView();
+  });
+  A('ficha.nivelMais', arg => {
+    const [lista, i, q] = partes(arg);
+    const sk = playerSheet[lista]?.[Number(i)];
+    if (!sk) return;
+    const a = SN.ler(sk);
+    sk.complexity = a.c; sk.power = a.p;
+    const k = q === 'c' && a.c < SN.max('c') ? 'complexity' : 'power';
+    sk[k] += 1;
+    savePlayerSheet();
+    renderCharacterSheetView();
+  });
+  let evoluirPendente = null;
+  A('ficha.evoluirEscolha', q => { const fn = evoluirPendente; evoluirPendente = null; if (fn) fn(q); });
+  // Pôr ponto num slot com skill: o slot sobe de Rank e leva a skill junto (+1 em Complexidade ou Poder)
+  A('ficha.evoluirSlot', arg => {
+    const [lista, i] = partes(arg);
+    const sk = playerSheet[lista]?.[Number(i)];
+    if (!sk) return;
+    const prox = SN.proximo(sk.rank);
+    const custo = SN.custo(sk.rank);
+    if (!prox || !custo) return;
+    ensureSheetProgression(playerSheet);
+    const pts = playerSheet.progression.points;
+    const tipo = lista === 'spells' ? 'spell' : 'tech';
+    const tem = (Number(pts[tipo]) || 0) + (Number(pts.free) || 0);
+    const a = SN.ler(sk);
+    const nome = String(sk.name || '').trim() || (lista === 'spells' ? 'esta magia' : 'esta técnica');
+    const escolher = qual => {
+      const doTipo = Math.min(custo, Number(pts[tipo]) || 0);
+      const livres = Math.min(custo - doTipo, Number(pts.free) || 0);
+      pts[tipo] = (Number(pts[tipo]) || 0) - doTipo;
+      pts.free = (Number(pts.free) || 0) - livres;
+      const de = sk.rank || 'E';
+      SN.evoluir(sk, qual);
+      BW.ui.janela.fechar('bw-evoluir-slot');
+      savePlayerSheet();
+      renderCharacterSheetView();
+      const faltou = custo - doTipo - livres;
+      showToast(`⬆ ${nome}: Rank ${de} → ${sk.rank} (Complexidade ${sk.complexity} · Poder ${sk.power})${faltou ? ` · faltaram ${faltou} pt no contador` : ''}`, faltou ? 'warning' : 'success');
+    };
+    evoluirPendente = escolher;
+    const pode = k => (k === 'c' ? a.c < SN.max('c') : a.p < SN.max('p'));
+    BW.ui.janela.abrir('bw-evoluir-slot', {
+      titulo: `Evoluir slot: Rank ${sk.rank || 'E'} → ${prox}`,
+      icone: 'ideia',
+      sub: nome,
+      tamanho: 'estreita',
+      corpo: html`<p class="modal__texto">Custa <strong>${custo} ponto${custo > 1 ? 's' : ''}</strong> (de ${tipo === 'spell' ? 'Magia' : 'Técnica'} ou livres). No contador: <strong>${tem}</strong>.</p>
+        ${tem < custo ? html`<p class="nivel-skill__aviso">O contador não tem pontos suficientes. Dá para evoluir assim mesmo (o Mestre decide); o que faltar não é descontado.</p>` : ''}
+        <p class="modal__texto">Agora: Complexidade <strong>${a.c}</strong> · Poder <strong>${a.p}</strong>. Escolha qual sobe +1:</p>
+        <div class="nivel-skill__escolha">
+          <button type="button" class="btn btn--primario" data-acao="ficha.evoluirEscolha" data-arg="c" ${pode('c') ? '' : 'disabled'}>+1 Complexidade<small>efeitos, funções e versatilidade</small></button>
+          <button type="button" class="btn btn--primario" data-acao="ficha.evoluirEscolha" data-arg="p" ${pode('p') ? '' : 'disabled'}>+1 Poder<small>força e intensidade dos efeitos</small></button>
+        </div>`
+    });
+  });
   A('ficha.slotManual', arg => { const [tipo, d] = partes(arg); adjustManualSlots(tipo, Number(d)); });
   A('ficha.reserva', (arg, el) => {
     const [lista, i, prop] = partes(arg);
@@ -12763,10 +13104,10 @@ window.BW = {
     const exp = num(s.info.exp);
     const pronto = exp >= EXP_PER_LEVEL && lvl < MAX_CHAR_LEVEL;
     const valor = num(p.subclassValue);
-    const precisa = Number(p.subclassNeed) || 2;
-    const subPronta = valor >= precisa;
-    const proxPronta = valor + 1 >= precisa;
-    const falta = Math.max(0, precisa - valor);
+    // Cada subclasse custa o próprio Valor: a compra é no Level Up, com o Valor já +1
+    const aoAlcance = subclassesInReach(s, valor + 1);
+    const maisBarata = subclassesInReach(s, Infinity).reduce((m, sc) => Math.min(m, getClassScore(sc)), Infinity);
+    const falta = Number.isFinite(maisBarata) ? Math.max(1, maisBarata - valor) : 0;
     const principal = findProgressionClass(s.info.mainClass);
     const principalMitica = principal && isMythicClassObj(principal.obj);
 
@@ -12779,11 +13120,9 @@ window.BW = {
       </span>`;
     });
 
-    const statusSub = subPronta
-      ? html`<p class="prog-status" data-ok="true">${BW.ui.icone('emblema')} Pode adquirir subclasse no próximo Level Up</p>`
-      : proxPronta
-        ? html`<p class="prog-status" data-ok="true">${BW.ui.icone('emblema')} Subclasse liberada ao subir para o Nv ${lvl + 1}</p>`
-        : html`<p class="prog-status">${BW.ui.icone('tempo')} Faltam ${falta} nível(is) para nova subclasse</p>`;
+    const statusSub = aoAlcance.length
+      ? html`<p class="prog-status" data-ok="true" title="${aoAlcance.map(sc => `${sc.title} (${getClassScore(sc)})`).join(', ')}">${BW.ui.icone('emblema')} Pode adquirir subclasse ao subir para o Nv ${lvl + 1}: ${aoAlcance.length} ao alcance</p>`
+      : html`<p class="prog-status">${BW.ui.icone('tempo')} ${falta ? `Nenhuma subclasse ao alcance: a mais barata custa ${maisBarata} (faltam ${falta} nível(is))` : 'Nenhuma subclasse disponível no grimório'}</p>`;
 
     const historico = (p.log || []).slice().reverse().slice(0, 8).map(e => html`<li>
       <strong>Nv ${e.to}</strong> — ❤️ +${e.hp?.total ?? 0} HP (${e.hp?.label || ''}) • 💧 +${e.mp?.total ?? 0} MP (${e.mp?.label || ''})
@@ -12826,13 +13165,11 @@ window.BW = {
           <div class="registro" data-cor="lavanda">
             <h4 class="ficha-subtitulo">${BW.ui.icone('emblema')} Valor de Subclasse</h4>
             <div class="registro__linha">
-              <input class="entrada entrada--mini entrada--num registro__curto" type="number" value="${valor}" aria-label="Valor de Subclasse" title="Sobe +1 a cada nível. Volta a 0 ao adquirir uma subclasse (ou -1 se ela for Mítica)." data-acao-digitar="ficha.progNumero" data-arg="subclassValue">
-              <span>de</span>
-              <input class="entrada entrada--mini entrada--num registro__curto" type="number" min="0" value="${precisa}" aria-label="Necessários" title="Score da última classe adquirida (Básica 2, Especialização/Título 3)" data-acao-digitar="ficha.progNumero" data-arg="subclassNeed">
-              <span class="ficha-legenda">necessários</span>
+              <input class="entrada entrada--mini entrada--num registro__curto" type="number" value="${valor}" aria-label="Valor de Subclasse" title="Sobe +1 a cada nível. Adquirir uma subclasse gasta o Valor dela (Mítica: −1 a mais)." data-acao-digitar="ficha.progNumero" data-arg="subclassValue">
+              <span class="ficha-legenda">disponível</span>
             </div>
             ${statusSub}
-            <p class="ficha-legenda">+1 por nível. Classe Mítica: começa em −1${principalMitica ? html` <strong>(sua classe principal é Mítica)</strong>` : ''}; pegar subclasse Mítica depois também reduz −1.${p.valueEstimated ? html` <strong class="prog-aviso">Valor estimado: confira com o Mestre.</strong>` : ''}</p>
+            <p class="ficha-legenda">+1 por nível. Cada subclasse custa o próprio Valor (está no cartão dela); ao adquirir, gasta esse custo. Classe Mítica: começa em −1${principalMitica ? html` <strong>(sua classe principal é Mítica)</strong>` : ''}; pegar subclasse Mítica depois também reduz −1.${p.valueEstimated ? html` <strong class="prog-aviso">Valor estimado: confira com o Mestre.</strong>` : ''}</p>
           </div>
 
           <div class="registro" data-cor="ouro">
@@ -13938,6 +14275,47 @@ h2 span { color: var(--ouro); }
   // Fundo escuro fecha a janela de leitura (só o fundo, não a caixa)
   const leitura = $('detail-modal');
   if (leitura) leitura.addEventListener('mousedown', ev => { if (ev.target === leitura) closeDetailModal(); });
+
+  // Painel lateral redimensionável: arrastar a borda esquerda muda a largura
+  // (guardada em localStorage; duplo clique volta ao padrão). Teclado: ← → no puxador.
+  const CHAVE_LARGURA = 'bw_leitura_largura_v1';
+  const caixa = leitura && leitura.querySelector('.modal__caixa');
+  if (caixa) {
+    const limitar = l => Math.round(Math.max(380, Math.min(l, window.innerWidth - 80)));
+    const aplicar = l => { if (l) caixa.style.setProperty('--leitura-largura', `${limitar(l)}px`); else caixa.style.removeProperty('--leitura-largura'); };
+    const salva = Number(localStorage.getItem(CHAVE_LARGURA)) || 0;
+    if (salva) aplicar(salva);
+    const puxador = document.createElement('div');
+    puxador.className = 'leitura-puxador';
+    puxador.setAttribute('role', 'separator');
+    puxador.setAttribute('aria-orientation', 'vertical');
+    puxador.setAttribute('aria-label', 'Largura do painel (arraste; duplo clique volta ao padrão)');
+    puxador.title = 'Arraste para mudar a largura · duplo clique volta ao padrão';
+    puxador.tabIndex = 0;
+    caixa.prepend(puxador);
+    const guardar = () => localStorage.setItem(CHAVE_LARGURA, String(Math.round(caixa.getBoundingClientRect().width)));
+    puxador.addEventListener('pointerdown', ev => {
+      ev.preventDefault();
+      puxador.setPointerCapture(ev.pointerId);
+      caixa.classList.add('is-arrastando');
+      const mover = e => aplicar(window.innerWidth - e.clientX);
+      const soltar = () => {
+        puxador.removeEventListener('pointermove', mover);
+        caixa.classList.remove('is-arrastando');
+        guardar();
+      };
+      puxador.addEventListener('pointermove', mover);
+      puxador.addEventListener('pointerup', soltar, { once: true });
+      puxador.addEventListener('pointercancel', soltar, { once: true });
+    });
+    puxador.addEventListener('dblclick', () => { aplicar(0); localStorage.removeItem(CHAVE_LARGURA); });
+    puxador.addEventListener('keydown', ev => {
+      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+      ev.preventDefault();
+      aplicar(caixa.getBoundingClientRect().width + (ev.key === 'ArrowLeft' ? 40 : -40));
+      guardar();
+    });
+  }
 })();
 
 </script>
@@ -14463,11 +14841,22 @@ h2 span { color: var(--ouro); }
 
   const rotulo = b => (MO.MOLDES[est.molde].rotulos || {})[b] || MO.BLOCOS[b].nome;
 
+  // DEF e ESQ em duas caixas: os dois números ficam à vista depois de preenchidos
+  function campoDefesa(l) {
+    const v = MO.lerDefesa(MO.campo(est.linhas, 'defesa'));
+    const caixa = (chave, nome) => html`<label class="editor__defesa-caixa"><span>${nome}</span>
+      <input type="number" step="1" class="entrada" value="${v[chave]}" placeholder="—" data-acao-digitar="editor.defesa" data-arg="${chave}"></label>`;
+    return html`<div class="campo">
+      <span class="campo__rotulo">${l.rotulo}</span>
+      <div class="editor__defesa">${caixa('def', 'DEF')}${caixa('esq', 'ESQ')}</div>
+    </div>`;
+  }
+
   const BLOCO = {
     ficha: () => html`<section class="janela editor__ficha-janela">
       <h4 class="janela__titulo">${BW.ui.icone('lista')} ${rotulo('ficha')} <span class="janela__dica">cada campo é uma linha do texto de regras (o Wizard e o Level Up leem daqui)</span></h4>
       <div class="janela__corpo editor__ficha">
-        ${MO.MOLDES[est.molde].linhas.map(l => html`<label class="campo">
+        ${MO.MOLDES[est.molde].linhas.map(l => l.chave === 'defesa' ? campoDefesa(l) : html`<label class="campo">
           <span class="campo__rotulo">${l.rotulo}${l.dica ? html` <span class="editor__dica">${l.dica}</span>` : ''}</span>
           <textarea class="entrada entrada--texto bw-no-autosize editor__campo-linha" rows="1" placeholder="${l.rotulo}: …" data-acao-digitar="editor.linha" data-arg="${l.chave}">${MO.campo(est.linhas, l.chave)}</textarea>
         </label>`)}
@@ -14602,6 +14991,11 @@ h2 span { color: var(--ouro); }
   A('editor.bloco', b => { est.extras.add(b); if (b === 'tabela' && !est.tabela) est.tabela = { title: '', headers: ['', ''], rows: [['', '']] }; E.desenhar(); });
   // Campo da ficha técnica: regrava só a sua linha do texto de regras
   A('editor.linha', (chave, el) => MO.gravarCampo(est.linhas, est.molde, chave, el.value));
+  A('editor.defesa', (chave, el) => {
+    const v = MO.lerDefesa(MO.campo(est.linhas, 'defesa'));
+    v[chave] = el.value;
+    MO.gravarCampo(est.linhas, est.molde, 'defesa', MO.textoDefesa(v.def, v.esq));
+  });
   A('editor.outras', (_, el) => MO.gravarOutras(est.linhas, el.value));
   A('editor.escolha', (_, el) => { est.escolha = el.value; });
 
@@ -16066,7 +16460,7 @@ h2 span { color: var(--ouro); }
 // =========================================================================
 // JANELA: EXPORTAR PARA O ROLL20 (#bw-r20-modal)
 //   BW.telas.roll20.render()   desenha a janela (renderRoll20Export repassa)
-//   3 abas: 📄 Ficha (Bio & Info) · 🔢 Atributos · 🎲 Macros
+//   3 abas: 📄 Ficha (Bio & Info; "Gerar para NPC" = folha única, r20BuildNpc) · 🔢 Atributos · 🎲 Macros
 //
 // Montagem dos textos, macros, avisos e cópia: legacy/roll20.js e
 // legacy/roll20bio.js (r20State, r20BuildAll, r20BuildBioCache, r20AttrRows,
@@ -16106,6 +16500,7 @@ h2 span { color: var(--ouro); }
           ${campo('Link do retrato (opcional)', html`<input type="text" class="entrada" value="${s.r20?.portraitUrl || ''}" placeholder="https://i.imgur.com/....png" data-acao-mudar="r20.campoFicha" data-arg="portraitUrl">`)}
         </div>
         <div class="r20-marcas">
+          ${opcaoMarca('r20.bioOpt', 'npc', '👤 Gerar para NPC', 'NPC tem uma folha só: sai um texto mais enxuto no formato da ficha, com habilidades (inclusive as criadas) e inventário no próprio Bio & Info')}
           ${opcaoMarca('r20.bioOpt', 'skillIcons', '🖼️ Incluir ícones das habilidades', 'Adiciona uma coluna com o ícone de cada habilidade (link direto de imagem ou emoji)')}
           ${opcaoMarca('r20.bioOpt', 'portrait', '🧙 Incluir retrato no topo', 'Mostra o retrato ao lado de "Informações Básicas", como no molde preenchido')}
         </div>
@@ -16122,8 +16517,10 @@ h2 span { color: var(--ouro); }
         <p>Imagens: só links diretos https (ex.: <code>https://i.imgur.com/abc123.png</code>). Fontes: os nomes dos elementos usam a gótica "Old English Text MT" (vem com o Office); quem não tem vê uma serifada clássica.</p>
       </details>
       <div class="r20-partes">
-        ${quadro('bw-r20-bio-frame', 'bio', 'Parte 1 · <b>Bio &amp; Info</b>')}
-        ${quadro('bw-r20-extras-frame', 'extras', 'Parte 2 · <b>Inventário &amp; Skills</b>')}
+        ${r20State.npc
+          ? quadro('bw-r20-npc-frame', 'npc', 'NPC · <b>Bio &amp; Info</b> (folha única)')
+          : html`${quadro('bw-r20-bio-frame', 'bio', 'Parte 1 · <b>Bio &amp; Info</b>')}
+        ${quadro('bw-r20-extras-frame', 'extras', 'Parte 2 · <b>Inventário &amp; Skills</b>')}`}
       </div>`;
   }
 
@@ -16953,7 +17350,7 @@ h2 span { color: var(--ouro); }
           <ul>
             <li>${BW.ui.icone('dados')} Dado de HP + mod. VIT e Dado de MP + mod. MEN (você vai rolar)</li>
             ${ganhos.length ? ganhos.map(g => html`<li>${BW.ui.icone('alvo')} +${g.amount} ${pointKindLabel(g.kind)} — ${g.source}${g.note ? ` (${g.note})` : ''}</li>`) : html`<li class="lu-apagado">Nenhum ponto de habilidade da classe neste nível</li>`}
-            <li>${BW.ui.icone('emblema')} ${luSubAvailable() ? html`<strong class="lu-roxo">Você poderá escolher uma nova subclasse!</strong>` : `Valor de Subclasse ${s.progression.subclassValue} → ${s.progression.subclassValue + 1} (precisa de ${s.progression.subclassNeed})`}</li>
+            <li>${BW.ui.icone('emblema')} ${luSubAvailable() ? html`<strong class="lu-roxo">Você poderá escolher uma nova subclasse!</strong>` : `Valor de Subclasse ${s.progression.subclassValue} → ${s.progression.subclassValue + 1} (nenhuma subclasse ao alcance ainda)`}</li>
           </ul>
         </div>`}`;
   }
@@ -16976,7 +17373,7 @@ h2 span { color: var(--ouro); }
     const escolhida = luState.subId === sc.id && !luState.skipSub;
     return html`<button type="button" class="lu-cartao ${escolhida ? 'is-escolhido' : ''} ${eleg.ok ? '' : 'is-travado'}" data-acao="lu.sub" data-arg="${sc.id}" aria-pressed="${ap(escolhida)}">
       <span class="lu-cartao__nome">${icone(sc.icon, '⚜️', 22)}<strong>${sc.title}</strong>${tem && eleg.ok ? html`<em>(de novo)</em>` : ''}</span>
-      <small>${getClassTypeLabel(sc)} · Score ${getClassScore(sc)}${mitica ? html` · <b class="lu-roxo">Mítica (−1 no Valor)</b>` : ''}</small>
+      <small>${getClassTypeLabel(sc)} · Custa ${getClassScore(sc)} de Valor${mitica ? html` · <b class="lu-roxo">Mítica (−1 no Valor)</b>` : ''}</small>
       ${vazia ? html`<small data-tom="aviso">${BW.ui.icone('alerta')} Regras ainda não escritas no grimório</small>` : html`<small>${(sc.summary || '').slice(0, 110)}</small>`}
       ${eleg.ok ? '' : html`<small data-tom="ruim">${BW.ui.icone('cadeado')} ${eleg.reasons.join(' · ')}</small>`}
       ${eleg.pending.length ? html`<small data-tom="info">${BW.ui.icone('tempo')} ${eleg.pending.join(' · ')}: conferido depois da rolagem</small>` : ''}
@@ -17002,7 +17399,7 @@ h2 span { color: var(--ouro); }
       </div>`;
     }
     return html`
-      <p class="lu-texto">Seu Valor de Subclasse alcança <strong class="lu-roxo">${s.progression.subclassValue + 1}/${s.progression.subclassNeed}</strong>. Escolher é opcional: se não pegar agora, o valor continua subindo.</p>
+      <p class="lu-texto">Seu Valor de Subclasse chega a <strong class="lu-roxo">${s.progression.subclassValue + 1}</strong>: dá para pegar qualquer subclasse que custe até isso (o custo de cada uma está no cartão). Escolher é opcional: se não pegar agora, o Valor continua subindo.</p>
       <div class="lu-cartoes">
         <button type="button" class="lu-cartao ${luState.skipSub ? 'is-escolhido' : ''}" data-acao="lu.semSub" aria-pressed="${ap(!!luState.skipSub)}">
           <span class="lu-cartao__nome">${BW.ui.icone('proximo')} <strong>Seguir sem subclasse agora</strong></span><small>Guarda o Valor para depois</small>
@@ -17026,7 +17423,7 @@ h2 span { color: var(--ouro); }
     const retro = computeRetroVitals(s.attributes, proj, luState.to);
     const paA = paFormulas(s.attributes);
     const paD = paFormulas(proj);
-    const tratadas = /crescimento|valor de subclasse|classe m[ií]tica|pr[ée]-?requisito|atributos?\s*(extras|adicionais)|compet[eê]ncias?\s*\(|^•?\s*maestria|^•?\s*vantage/i;
+    const tratadas = /crescimento|valor de subclasse|classe m[ií]tica|pr[ée]-?requisito|atributos?\s*(extras|adicionais)|compet[eê]ncias?\s*\(|^•?\s*maestria|^•?\s*vantage|^•?\s*habilidades?\s+fontes?\s*:/i;
     const slotsPontosAuto = regras.slots.length > 0 || regras.points.length > 0;
     const lembretes = statLines(pend.obj).filter(l => {
       if (tratadas.test(l) && !(/maestria/i.test(l) && !regras.masteryExp) && !(/vantage/i.test(l) && !regras.advantage?.category)) return false;
@@ -17101,13 +17498,22 @@ h2 span { color: var(--ouro); }
       ${vantagemEscolhida ? html`<p class="lu-texto lu-apagado">${(vantagemEscolhida.desc || '').slice(0, 260)}</p>` : ''}`
       : html`<p class="lu-texto lu-apagado">Nenhuma vantagem de ${regras.advantage.category} disponível no grimório (ou você já tem todas).</p>`) : '';
 
+    const fontesOp = regras.sources ? subclassSourceOptions(s) : [];
+    const fontes = regras.sources ? secao(`🔹 Habilidade Fonte (escolha ${regras.sources})`, fontesOp.length ? html`
+      ${Array.from({ length: regras.sources }, (_, n) => html`<select class="entrada entrada--mini" data-acao-mudar="lu.fonte" data-arg="${n}" aria-label="Habilidade Fonte ${n + 1}">
+        <option value="">— escolha —</option>
+        ${fontesOp.map(f => html`<option value="${f.name}" ${luState.srcPicks[n] === f.name ? 'selected' : ''}>${f.name}${f.category ? ` (${f.category})` : ''}</option>`)}
+      </select>`)}
+      ${luState.srcPicks.filter(Boolean).map(nome => { const f = fontesOp.find(x => x.name === nome); return f && f.desc ? html`<p class="lu-texto lu-apagado"><strong>${f.name}:</strong> ${f.desc.slice(0, 220)}${f.desc.length > 220 ? '…' : ''}</p>` : ''; })}`
+      : html`<p class="lu-texto lu-apagado">Você já tem todas as Habilidades Fonte do grimório.</p>`) : '';
+
     const maestria = regras.masteryExp || notaExtra ? secao('⚒️ Maestria', html`
       ${regras.masteryExp ? html`<p class="lu-texto" data-tom="bom">+${regras.masteryExp} EXP de Maestria vão para os Pontos de Maestria livres (distribua na seção Maestrias).</p>` : ''}
       ${notaExtra ? html`<p class="lu-texto" data-tom="aviso">${notaExtra}</p>` : ''}`) : '';
 
     const depois = lembretes.length ? secao('📜 Aplicar na ficha depois (com o Mestre)', html`<ul class="lu-lista">${lembretes.map(l => html`<li>${l.replace(/^•\s*/, '')}</li>`)}</ul>`) : '';
 
-    return html`${habilidades}${slots}${atributos}${competencias}${vantagem}${maestria}${depois}`;
+    return html`${habilidades}${slots}${atributos}${competencias}${vantagem}${fontes}${maestria}${depois}`;
   }
 
   // ------------------------------------------------------------------ 4. Rolagens
@@ -17192,8 +17598,7 @@ h2 span { color: var(--ouro); }
     const somas = { tech: 0, spell: 0, free: 0 };
     ganhos.forEach(g => { somas[g.kind] = (somas[g.kind] || 0) + g.amount; });
     const p = s.progression;
-    const novoValor = pend ? (isMythicClassObj(pend.obj) ? -1 : 0) : p.subclassValue + 1;
-    const novaMeta = pend ? getClassScore(pend.obj) : p.subclassNeed;
+    const novoValor = pend ? subclassValueAfter(s, pend.obj) : p.subclassValue + 1;
     const linhaSlot = (rotulo, lista, cheios) => html`<div class="lu-slot"><span>${rotulo}</span><span><strong>${lista.length}</strong> previstos · ${cheios} preenchidos · <strong data-tom="bom">${lista.length - cheios} livres</strong></span></div>`;
     return html`
       ${secao(`🎯 Pontos de Habilidade ganhos no Nível ${luState.to}`, html`
@@ -17207,7 +17612,7 @@ h2 span { color: var(--ouro); }
         </div>
         ${previstos.any.length ? html`<p class="lu-texto lu-apagado">+${previstos.any.length} slot livre (Técnica ou Magia) da classe.</p>` : ''}
         ${bonus.length ? html`<p class="lu-texto lu-roxo">Novo: ${bonus.map(b => `+1 ${b.kind === 'tech' ? 'Técnica' : 'Magia'} Rank ${b.rank}`).join(', ')}</p>` : ''}`)}
-      ${secao('⚜️ Valor de Subclasse', html`<p class="lu-texto">${p.subclassValue} → <strong class="lu-roxo">${novoValor}</strong> (precisa de ${novaMeta})${pend ? ` — zerado ao adquirir ${pend.obj.title}${isMythicClassObj(pend.obj) ? ' (Mítica: −1)' : ''}` : ''}</p>`)}`;
+      ${secao('⚜️ Valor de Subclasse', html`<p class="lu-texto">${p.subclassValue} → <strong class="lu-roxo">${novoValor}</strong> ${pend ? ` — ${pend.obj.title} custa ${getClassScore(pend.obj)}${isMythicClassObj(pend.obj) ? ' (Mítica: −1 a mais)' : ''}` : ''}</p>`)}`;
   }
 
   // ------------------------------------------------------------------ 6. Confirmar
@@ -17227,12 +17632,13 @@ h2 span { color: var(--ouro); }
         ${pl.attrChanges.map(c => linha(`💪 ${c.k}`, c.from, c.to))}
         ${pl.paChanges.map(c => linha(`⚡ ${c.label}`, c.from, c.to))}
         ${larga('🎯 Pontos', pl.gains.length ? pl.gains.map(g => `+${g.amount} ${pointKindLabel(g.kind)}`).join(', ') : '—')}
-        ${linha('⚜️ Valor Subclasse', s.progression.subclassValue, `${pl.subclassValue} / ${pl.subclassNeed}`)}
+        ${linha('⚜️ Valor Subclasse', s.progression.subclassValue, `${pl.subclassValue}`)}
         ${pend ? larga('⚜️ Subclasse', html`<strong class="lu-roxo">${pend.obj.title}</strong>`) : ''}
         ${pl.skillsAdd.length ? larga('✦ Habilidades', pl.skillsAdd.map(x => x.label).join(', ')) : ''}
         ${pl.bonusSlots.length ? larga('📦 Slots', pl.bonusSlots.map(b => `+1 ${b.kind === 'tech' ? 'Técnica' : 'Magia'} ${b.rank}`).join(', ')) : ''}
         ${pl.comps.length ? larga('🎯 Competências', pl.comps.map(n => `+1 ${n}`).join(', ')) : ''}
         ${pl.advs.length ? larga('🌟 Vantagem', pl.advs.join(', ')) : ''}
+        ${pl.srcs.length ? larga('🔹 Fonte', pl.srcs.join(', ')) : ''}
         ${pl.masteryExp ? larga('⚒️ Maestria', `+${pl.masteryExp} EXP (Pontos de Maestria livres)`) : ''}
       </table>
       <p class="lu-texto lu-apagado">Dá para desfazer pelo botão "↩ Desfazer último Level Up" na ficha.</p>`);
@@ -17284,6 +17690,7 @@ h2 span { color: var(--ouro); }
   A('lu.attr', vivo(arg => { const [k, d] = arg.split('|'); luAdjustFreeAttr(k, Number(d)); }));
   A('lu.comp', vivo(chave => luToggleComp(chave)));
   A('lu.vantagem', vivo((_, el) => { luState.advPicks = [el.value]; renderLevelUpModal(); }));
+  A('lu.fonte', vivo((n, el) => { luState.srcPicks[Number(n) || 0] = el.value; renderLevelUpModal(); }));
   A('lu.trocarDados', vivo(v => luSetDiceSwitch(v === '1')));
   A('lu.rolar', vivo(tipo => luRoll(tipo)));
   A('lu.rolarDois', vivo(() => luRollBoth()));
@@ -18454,8 +18861,8 @@ function applyRulesPatches(data) {
   // Valor de Subclasse
   const sub = findItem('regras-subclasses');
   if (sub && typeof sub.stats === 'string' && !/Valor de Subclasse/i.test(sub.stats)) {
-    sub.stats += '\n• Valor de Subclasse: contador da ficha que sobe +1 a cada nível. Uma nova subclasse fica disponível quando o Valor alcança o Score da última classe adquirida — é a única exigência de progressão (não existe EXP de subclasse). Escolher é opcional; se não pegar, o Valor continua subindo. Ao adquirir, o Valor volta a 0.' +
-      '\n• Classes Míticas: quem começa com Classe Mítica inicia com Valor −1. Se uma subclasse Mítica for pega depois, o Valor recomeça em −1 (−1 no valor final).';
+    sub.stats += '\n• Valor de Subclasse: contador da ficha que sobe +1 a cada nível. Cada subclasse tem o seu próprio custo ("Valor de Subclasse: 2" no registro dela); no Level Up, se o Valor alcança o custo, dá para adquiri-la: o custo é gasto e o que sobra fica guardado. Escolher é opcional.' +
+      '\n• Classes Míticas: quem começa com Classe Mítica inicia com Valor −1. Pegar uma subclasse Mítica tira mais 1 do Valor depois do custo.';
     changed = true;
   }
   if (sub && typeof sub.stats === 'string' && /alcança o Score da última classe adquirida \(escolher/i.test(sub.stats)) {
@@ -23517,8 +23924,8 @@ function validateSheet(s) {
   if (n(s.info?.exp) >= (typeof EXP_PER_LEVEL !== 'undefined' ? EXP_PER_LEVEL : 100) && lvl < (typeof MAX_CHAR_LEVEL !== 'undefined' ? MAX_CHAR_LEVEL : 20)) {
     add('info', 'Progressão', `EXP ${n(s.info.exp)}: dá para subir para o Nível ${lvl + 1} (botão ⬆️ Subir de Nível).`, 'sheet-sec-progress');
   }
-  if (typeof p.subclassValue === 'number' && typeof p.subclassNeed === 'number' && p.subclassNeed > 0 && p.subclassValue >= p.subclassNeed) {
-    add('info', 'Progressão', `Valor de Subclasse ${p.subclassValue}/${p.subclassNeed}: uma subclasse está disponível no próximo Level Up.`, 'sheet-sec-progress');
+  if (typeof p.subclassValue === 'number' && typeof subclassesInReach === 'function' && subclassesInReach(s, p.subclassValue).length) {
+    add('info', 'Progressão', `Valor de Subclasse ${p.subclassValue}: já paga ${subclassesInReach(s, p.subclassValue).length} subclasse(s) no próximo Level Up.`, 'sheet-sec-progress');
   }
   const pts = p.points || {};
   const ptsLeft = ['tech', 'spell', 'free'].filter(k => n(pts[k]) > 0).map(k => `${n(pts[k])} de ${k === 'tech' ? 'Técnica' : k === 'spell' ? 'Magia' : 'escolha livre'}`);
@@ -23749,6 +24156,21 @@ const BUILTIN_SUBCLASS_RULES = {
     ],
     extraNote: s => getClassTypeLabel(getLastAcquiredClassObj(s)) === 'Mágica' ? 'Veio de classe Mágica: +1 maestria de categoria de arma (adicione na seção Maestrias).' : ''
   },
+  // Pitcher: "+1 Slot de técnica Rank D" / "+1 ponto de Técnica no momento de aquisição.
+  //  Depois, +1 ponto livre no segundo nível e quarto nível após adquirir" (o de aquisição é o 1º)
+  'pitcher': {
+    points: [
+      { rel: 1, kind: 'tech', amount: 1, note: 'Ao adquirir' },
+      { rel: 2, kind: 'free', amount: 1, note: '2º nível da subclasse' },
+      { rel: 4, kind: 'free', amount: 1, note: '4º nível da subclasse' }
+    ],
+    slots: [{ kind: 'tech', rank: 'D' }],
+    prereqChecks: [
+      { label: 'Maestria em Armas de Arremesso nível 1 ou mais', test: s => sheetMasteryLevel(s, 'Armas de Arremesso') >= 1 },
+      { label: 'FOR 10 ou mais', test: s => (Number(s.attributes.FOR) || 0) >= 10 },
+      { label: 'DES 10 ou mais', test: s => (Number(s.attributes.DES) || 0) >= 10 }
+    ]
+  },
   // Paladin: Punição do Inquisidor é inata e sobe +1 Rank a cada nova aquisição (até A);
   // escolha +1 entre Divine Resistance e Evangelize. Slot pela linhagem.
   'paladin': {
@@ -23777,6 +24199,13 @@ const BUILTIN_SUBCLASS_RULES = {
     manualPrereq: 'Escolher o código moral de um Deus para seguir'
   }
 };
+
+// Nível de uma maestria na ficha (Leigo 0, Iniciante 1 … Avançado 4); não tem = −1
+function sheetMasteryLevel(sheet, name) {
+  const key = normClassTitle(name);
+  const m = (sheet.masteries || []).find(x => normClassTitle(x.name) === key);
+  return m ? (Number(m.level) || 0) : -1;
+}
 
 // Habilidades com efeito automático no Level Up
 const DIVINE_RESISTANCE_RE = /divine resistance|resist[eê]ncia divina/i;
@@ -24001,7 +24430,8 @@ function getSubclassRules(obj) {
     extraNote: builtin.extraNote || null,
     masteryExp: parseSubclassMasteryExp(obj),
     advantage: parseSubclassAdvantage(obj),
-    compLine: parseSubclassCompLine(obj)
+    compLine: parseSubclassCompLine(obj),
+    sources: parseSubclassSources(obj)
   };
 }
 
@@ -24022,6 +24452,18 @@ function parseSubclassAdvantage(obj) {
   const nm = line.match(/(\d+)\s*vantage/i) || line.match(/\b(uma|um|duas|dois|tr[eê]s)\b/i);
   const count = nm ? (Number(nm[1]) || nums[nm[1].toLowerCase()] || 1) : 1;
   return { category: cat ? cat[1] : '', count, text: line.replace(/^•\s*/, '') };
+}
+
+// "Habilidades Fonte: +1 Habilidade fonte à escolha do jogador" → 1 (Fontes que o jogador escolhe)
+function parseSubclassSources(obj) {
+  const line = statLines(obj).find(l => /^•?\s*habilidades?\s+fontes?\s*:/i.test(l)) || '';
+  const m = line.match(/\+\s*(\d+)/);
+  return m ? Number(m[1]) : 0;
+}
+
+// Fontes do grimório que a ficha ainda não tem
+function subclassSourceOptions(sheet) {
+  return getGrimoireCatalog().sourceSkills.filter(sk => !(sheet.sourceSkills || []).some(x => x.name === sk.name));
 }
 
 // "Competências (escolha 2): +1 Percepção, +1 Religião..." → { count, text }
@@ -24079,7 +24521,7 @@ function luSkillOptionsFor(sheet, obj) {
 }
 
 // ---------- aquisição de subclasse (usada pelo Level Up E pelo Gerador) ----------
-// ch = { slotChoice, skillPicks:[i], freeAttr:{K:n}, compPicks:[key], advPicks:[nome], diceSwitch:bool }
+// ch = { slotChoice, skillPicks:[i], freeAttr:{K:n}, compPicks:[key], advPicks:[nome], srcPicks:[nome], diceSwitch:bool }
 // Muda a ficha: classe, slots, habilidades, atributos, competências, vantagem, maestria e dados.
 // Devolve o que o chamador ainda precisa somar no HP/MP (retroativo e bônus de MP).
 function applySubclassAcquisition(sheet, obj, ch, L) {
@@ -24150,6 +24592,16 @@ function applySubclassAcquisition(sheet, obj, ch, L) {
     }
   });
 
+  // Habilidades Fonte escolhidas (ex.: Pitcher +1)
+  (ch.srcPicks || []).filter(Boolean).slice(0, rules.sources).forEach(name => {
+    const sk = getGrimoireCatalog().sourceSkills.find(x => x.name === name);
+    if (!Array.isArray(sheet.sourceSkills)) sheet.sourceSkills = [];
+    if (sk && !sheet.sourceSkills.some(x => x.name === sk.name)) {
+      sheet.sourceSkills.push({ name: sk.name, category: sk.category || 'Fonte', icon: sk.icon || '', desc: sk.desc || '' });
+      notes.push(`Fonte ${sk.name}`);
+    }
+  });
+
   // EXP de maestria → Pontos de Maestria livres
   if (rules.masteryExp) {
     p.masteryPoints = (Number(p.masteryPoints) || 0) + rules.masteryExp;
@@ -24162,7 +24614,7 @@ function applySubclassAcquisition(sheet, obj, ch, L) {
 
   p.classes.push({ title: obj.title, kind: 'sub', level: L, slotChoice });
   sheet.info.subclasses = (sheet.info.subclasses ? sheet.info.subclasses + ', ' : '') + `${obj.title} (Nv ${L})`;
-  p.subclassValue = isMythicClassObj(obj) ? -1 : 0;
+  p.subclassValue = subclassValueAfter(sheet, obj);
   p.subclassNeed = getClassScore(obj);
   p.valueEstimated = false;
 
@@ -24170,6 +24622,25 @@ function applySubclassAcquisition(sheet, obj, ch, L) {
   const mpBonus = rules.mpBonus ? roundHalf(rules.mpBonus.calc(sheet.attributes)) : 0;
   if (extra) notes.push(extra);
   return { attrsBefore, retro, mpBonus, mpBonusLabel: rules.mpBonus?.label || '', notes };
+}
+
+// ---------- Valor de Subclasse ----------
+// Cada subclasse custa o próprio Valor ("Valor de Subclasse: 2"). Adquirir gasta esse custo do
+// Valor que o personagem tem NESTE nível (o de antes + 1); Mítica tira mais 1.
+function subclassValueAfter(sheet, obj) {
+  const atual = (Number(sheet.progression?.subclassValue) || 0) + 1;
+  const piso = isMythicClassObj(obj) ? -1 : 0;
+  return Math.max(piso, atual - getClassScore(obj) + piso);
+}
+
+// Subclasses do grimório que um Valor já paga (sem rascunho, sem as que não se repetem e já tem)
+function subclassesInReach(sheet, valor) {
+  const tem = t => (sheet.progression?.classes || []).some(c => normClassTitle(c.title) === normClassTitle(t));
+  return getGrimoireCatalog().subclasses.filter(sc => !/regra/i.test(sc.category || '')
+    && !(typeof isDraftClass === 'function' && isDraftClass(sc))
+    && String(sc.stats || '').trim().length > 4
+    && !(tem(sc.title) && !getSubclassRules(sc).repeatable)
+    && getClassScore(sc) <= valor);
 }
 
 // ---------- estrutura de progressão na ficha ----------
@@ -24364,6 +24835,7 @@ function openLevelUpModal() {
     freeAttr: Object.fromEntries(BW_ATTR_KEYS.map(k => [k, 0])),
     compPicks: [],
     advPicks: [],
+    srcPicks: [],
     diceSwitch: null, // null = ainda não respondeu; true = troca pelos dados da subclasse nova
     diceSource: p.diceSource || (mainFound ? mainFound.obj.title : ''),
     rolls: { hp: null, mp: null, divine: null },
@@ -24386,8 +24858,7 @@ function luPendingSub() {
 }
 
 function luSubAvailable() {
-  const p = playerSheet.progression;
-  return (Number(p.subclassValue) || 0) + 1 >= (Number(p.subclassNeed) || 2);
+  return subclassesInReach(playerSheet, (Number(playerSheet.progression.subclassValue) || 0) + 1).length > 0;
 }
 
 function luSteps() {
@@ -24443,6 +24914,8 @@ function luValidateStep(step) {
     }
     const adv = getSubclassRules(pend.obj).advantage;
     if (adv && adv.category && luAdvantageOptions(adv).length && luState.advPicks.filter(Boolean).length < adv.count) return `Escolha a vantagem de ${adv.category} da subclasse.`;
+    const nFontes = Math.min(getSubclassRules(pend.obj).sources, subclassSourceOptions(s).length);
+    if (nFontes && new Set(luState.srcPicks.filter(Boolean)).size < nFontes) return `Escolha ${nFontes} Habilidade(s) Fonte da subclasse.`;
   }
   if (step === 'dice') {
     const pend = luPendingSub();
@@ -24465,6 +24938,8 @@ function luEligibility(obj, ctx) {
   const rules = getSubclassRules(obj);
   const owned = (s.progression.classes || []).some(c => normClassTitle(c.title) === normClassTitle(obj.title));
   if (owned && !rules.repeatable) reasons.push('já possui esta subclasse');
+  const valor = (Number(s.progression.subclassValue) || 0) + (luState ? 1 : 0);
+  if (getClassScore(obj) > valor) reasons.push(`custa ${getClassScore(obj)} de Valor de Subclasse (você terá ${valor})`);
   if (isDraftClass(obj)) reasons.push('regras em escrita (rascunho)');
   const raceObj = findSheetRaces(s).raceObj;
   if (raceObj && isClassForbiddenForRace(obj, raceObj)) reasons.push(`${raceObj.title} não pode ser ${obj.title}`);
@@ -24603,6 +25078,7 @@ function luSubclassChoices() {
     freeAttr: { ...luState.freeAttr },
     compPicks: luState.compPicks.slice(),
     advPicks: luState.advPicks.filter(Boolean),
+    srcPicks: [...new Set(luState.srcPicks.filter(Boolean))],
     diceSwitch: luState.diceSwitch === true
   };
 }
@@ -24661,6 +25137,7 @@ function luPickSub(id) {
   luState.freeAttr = Object.fromEntries(BW_ATTR_KEYS.map(k => [k, 0]));
   luState.compPicks = [];
   luState.advPicks = [];
+  luState.srcPicks = [];
   luState.diceSwitch = null;
   renderLevelUpModal();
 }
@@ -24671,6 +25148,7 @@ function luSkipSub() {
   luState.diceSwitch = null;
   luState.compPicks = [];
   luState.advPicks = [];
+  luState.srcPicks = [];
   const mainFound = findProgressionClass(playerSheet.info.mainClass);
   luState.diceSource = playerSheet.progression.diceSource || (mainFound ? mainFound.obj.title : '');
   renderLevelUpModal();
@@ -24809,10 +25287,11 @@ function luBuildPlan() {
     newAttrs, attrChanges, paChanges, gains, skillsAdd,
     comps: luState.compPicks.map(k => comp.options.find(o => o.key === k)?.name).filter(Boolean),
     advs: luState.advPicks.filter(Boolean),
+    srcs: [...new Set(luState.srcPicks.filter(Boolean))],
     masteryExp: rules?.masteryExp || 0,
     diceAfter: luCurrentDice().title,
     bonusSlots: luPendingBonusSlots(pend),
-    subclassValue: pend ? (isMythicClassObj(pend.obj) ? -1 : 0) : (Number(p.subclassValue) || 0) + 1,
+    subclassValue: pend ? subclassValueAfter(s, pend.obj) : (Number(p.subclassValue) || 0) + 1,
     subclassNeed: pend ? getClassScore(pend.obj) : p.subclassNeed
   };
 }
@@ -25911,6 +26390,7 @@ function spendSkillPointsOnSlots(sheet, preferKind, namer) {
     const list = listOf(kind);
     const skill = namer(kind, rank, created.filter(c => c.kind === kind).length);
     const blank = list.findIndex(x => !String(x?.name || '').trim());
+    BW.core.skillNivel.completar(skill);
     if (blank >= 0) list[blank] = skill; else list.push(skill);
     created.push({ kind, rank, name: skill.name });
     return true;
@@ -25933,7 +26413,9 @@ function spendSkillPointsOnSlots(sheet, preferKind, namer) {
     const fromKind = Math.min(cost, Number(p.points[kind]) || 0);
     p.points[kind] -= fromKind;
     p.points.free -= cost - fromKind;
-    sk.rank = SLOT_RANK_ORDER[slotRankIdx(from) + 1];
+    // sobe 1 Rank e +1 no nível mais baixo (Complexidade ou Poder)
+    const atual = BW.core.skillNivel.ler(sk);
+    BW.core.skillNivel.evoluir(sk, atual.c <= atual.p && atual.c < 3 ? 'c' : 'p');
     created.push({ kind, rank: sk.rank, name: sk.name, evolvedFrom: from, cost });
     return true;
   };
@@ -26007,10 +26489,12 @@ function genAutoSubclassChoices(sheet, obj, opts) {
     pool.slice(0, rules.advantage.count).forEach(a => advPicks.push(a.name));
   }
 
+  const srcPicks = shuffleCopy(subclassSourceOptions(sheet)).slice(0, rules.sources).map(sk => sk.name);
+
   const g = parseGrowthDice(obj);
   const cur = genGrowthDiceFor(sheet);
   const diceSwitch = !!(g.hp.length && g.mp.length && genAvgDice(g.hp) + genAvgDice(g.mp) > genAvgDice(cur.hp) + genAvgDice(cur.mp));
-  return { slotChoice, skillPicks, freeAttr, compPicks, advPicks, diceSwitch };
+  return { slotChoice, skillPicks, freeAttr, compPicks, advPicks, srcPicks, diceSwitch };
 }
 
 // Subclasses que o Gerador tenta, na ordem
@@ -26031,6 +26515,7 @@ function genPreEligible(sheet, obj) {
   const owned = (sheet.progression.classes || []).some(c => normClassTitle(c.title) === normClassTitle(obj.title));
   const reasons = [];
   if (owned && !rules.repeatable) reasons.push('já possui');
+  if (getClassScore(obj) > (Number(sheet.progression.subclassValue) || 0) + 1) reasons.push('Valor de Subclasse insuficiente');
   if (rules.skillsFromClass && rules.requireBase) {
     const hasBase = (sheet.progression.classes || []).some(c => normClassTitle(c.title) === rules.skillsFromClass) || normClassTitle(sheet.info.mainClass) === rules.skillsFromClass;
     if (!hasBase) reasons.push(`precisa ter ${rules.skillsFromClass}`);
@@ -26066,7 +26551,7 @@ function advanceSheetLevels(sheet, targetLevel, diceMode = 'media', opts = {}) {
     let acquired = null;
     let roll = null;
 
-    if (mode !== 'none' && (Number(p.subclassValue) || 0) + 1 >= (Number(p.subclassNeed) || 2)) {
+    if (mode !== 'none' && subclassesInReach(sheet, (Number(p.subclassValue) || 0) + 1).length) {
       for (const obj of genSubclassCandidates(sheet, mode)) {
         const pre = genPreEligible(sheet, obj);
         const isChosen = forced && obj.id === mode;
@@ -29823,14 +30308,14 @@ function renderTableModeView() {
 // aba Attributes do Roll20. O resto (dados, competências, bônus) fica fixo na macro.
 // =========================================================================
 const R20_KEY = 'bits_world_roll20_opts_v1';
-const r20State = Object.assign({ charName: '', refMode: 'auto', askAdv: true, askBonus: true, whisper: false, desc: true, filter: 'all', view: 'bio', skillIcons: false, portrait: true }, (() => {
+const r20State = Object.assign({ charName: '', refMode: 'auto', askAdv: true, askBonus: true, whisper: false, desc: true, filter: 'all', view: 'bio', skillIcons: false, portrait: true, npc: false }, (() => {
   try { return JSON.parse(localStorage.getItem(R20_KEY) || '{}'); } catch (e) { return {}; }
 })());
 let r20Cache = [];
 
 function r20SaveOpts() {
-  const { refMode, askAdv, askBonus, whisper, desc, view, skillIcons, portrait } = r20State;
-  try { localStorage.setItem(R20_KEY, JSON.stringify({ refMode, askAdv, askBonus, whisper, desc, view, skillIcons, portrait })); } catch (e) { bwDiagLog('roll20', 'Não consegui salvar as opções do Roll20', e, 'aviso'); }
+  const { refMode, askAdv, askBonus, whisper, desc, view, skillIcons, portrait, npc } = r20State;
+  try { localStorage.setItem(R20_KEY, JSON.stringify({ refMode, askAdv, askBonus, whisper, desc, view, skillIcons, portrait, npc })); } catch (e) { bwDiagLog('roll20', 'Não consegui salvar as opções do Roll20', e, 'aviso'); }
 }
 
 // ---------- texto seguro para o Roll20 ----------
@@ -30514,6 +30999,86 @@ function r20BuildExtras(s = playerSheet, issues = r20NewIssues()) {
   return `<div style="${R20S.page}">${out.join('\n')}</div>`;
 }
 
+// ---------------------------------------------------------------- NPC (uma folha só)
+// NPC tem só o Bio & Info: o que no jogador vai para as notas (inventário, skills criadas)
+// entra aqui, mais enxuto e no formato da ficha. Molde: Bio & Info com retrato →
+// Informações Básicas → Ancestralidade (Trabalho) → Afinidades → Habilidades → Competências → Inventário.
+function r20BuildNpc(s = playerSheet, issues = r20NewIssues()) {
+  const i = s.info;
+  const out = [];
+  const portrait = r20State.portrait ? r20PortraitSrc(s, issues) : '';
+  const infoTable = rows => `<table style="${R20S.table}">${rows.map(([k, v]) => `<tr><td style="${R20S.infoTd}"><b><u>${esc(k)}:</u></b> ${r20Html(v)}</td></tr>`).join('')}</table>`;
+
+  out.push(r20Head('Bio & Info'));
+  if (portrait) out.push(`<p style="text-align:center;margin:0 0 8px;"><img src="${esc(portrait)}" alt="" width="220" style="width:220px;max-width:220px;"></p>`);
+
+  out.push(r20Head('Informações Básicas'));
+  out.push(infoTable([
+    ['Raça', [i.race, i.subrace].filter(Boolean).join(' • ')], ['Classe', i.mainClass], ['Subclasses', i.subclasses], ['Sexo', i.sex],
+    ['Altura', r20Height(i)], ['Peso', i.weight], ['Personalidade', i.personality]
+  ]));
+
+  out.push(r20Head('Ancestralidade'));
+  out.push(infoTable([['Trabalho', i.work]]));
+
+  out.push(r20Head('Afinidades Elementais'));
+  const sups = (s.superiorElements || []).filter(x => String(x.name || '').trim()).map(x => {
+    const link = r20ImgLink(x.icon);
+    if (link.problem && link.problem !== 'notlink') issues.add(link.problem, `Elemento ${x.name}`);
+    const txt = String(x.icon || '').trim();
+    return { img: link.url, emoji: !link.url && r20IsEmoji(txt) ? txt : '💠', name: x.name, aff: x.affinity, ctrl: x.control };
+  });
+  out.push(r20ElementTable(R20_ELEMENT_ORDER.map(([id, name]) => ({ img: R20_ELEMENT_IMG[id], name, aff: s.elements?.[id]?.affinity, ctrl: s.elements?.[id]?.control })), 100));
+  if (sups.length) out.push(`<div style="height:8px;"></div>${r20ElementTable(sups, Math.min(100, sups.length * 10))}`);
+  const fis = r20AffAbbr(s.elements?.fisico?.affinity);
+  if (fis !== 'N') out.push(`<p style="${R20S.note}">Físico: <b>${fis}</b> (${R20_AFF[fis]})</p>`);
+  out.push(`<p style="${R20S.note}">N = Neutro; Fr = Fraqueza; Rs = Resistência; Nu = Nulo; Ab = Absorção.</p>`);
+  out.push(`<p style="${R20S.note}">Possui algum elemento superior? Adicione na tabela, você pode falar com o mestre caso não saiba</p>`);
+
+  // Habilidades: raça, classe, slots (criadas) e Fontes numa tabela só
+  out.push(r20Head('Habilidades'));
+  const has = v => v !== undefined && v !== null && String(v).trim() !== '';
+  const linha = (x, extra) => {
+    const nome = String(x.name || '').trim();
+    const custos = [has(x.costMP) ? `MP ${esc(x.costMP)}` : '', has(x.costPA) ? `PA ${esc(x.costPA)}` : ''].filter(Boolean).join(' · ');
+    const nivel = has(x.complexity) || has(x.power) ? `Complexidade ${esc(x.complexity ?? '?')} · Poder ${esc(x.power ?? '?')}` : '';
+    const rodape = [custos, nivel].filter(Boolean).join(' &nbsp;|&nbsp; ');
+    return {
+      icon: x.icon, who: nome || 'Habilidade sem nome',
+      left: esc(r20Rank(x) || extra.rank || ''),
+      right: `${nome ? `<b>${esc(nome)}</b>${extra.tag ? ` <i>(${esc(extra.tag)})</i>` : ''}<br>` : ''}${r20Html(x.desc) || '-'}${rodape ? `<br><small>${rodape}</small>` : ''}`
+    };
+  };
+  const habs = [
+    ...r20Named(s.raceSkills).map(x => linha(x, { tag: 'Raça' })),
+    ...r20Named(s.classSkills).map(x => linha(x, { tag: 'Classe' })),
+    ...r20Named(s.techniques).map(x => linha(x, { tag: 'Técnica' })),
+    ...r20Named(s.spells).map(x => linha(x, { tag: x.element && x.element !== 'Neutro' ? `Magia · ${x.element}` : 'Magia' })),
+    ...r20Named(s.sourceSkills).map(x => linha(x, { tag: 'Fonte', rank: 'F' }))
+  ];
+  out.push(r20SkillTable(habs.length ? habs : r20Blank(2), issues, { firstW: '12%' }));
+
+  out.push(r20Head('Competências'));
+  const comps = (s.competencies || []).filter(c => String(c.name || '').trim());
+  out.push(`<ol style="${R20S.text}margin:6px 0;padding-left:22px;">${(comps.length ? comps.map(c => `<li>${esc(c.name)} - Nível ${esc(r20CompLevel(c.level))}</li>`) : ['<li>Perícia 1 - Nível ?</li>']).join('')}</ol>`);
+
+  // Inventário: todas as mochilas numa tabela (ITEM | DESCRIÇÃO | PESO/PREÇO)
+  out.push(r20Head('Inventário'));
+  const inv = s.inventoryData || {};
+  const itens = [...(inv.freeItems || []), ...(inv.weightedItems || []), ...(inv.extraBags || []).flatMap(b => b.items || [])].filter(it => String(it.name || '').trim());
+  const linhas = itens.map(it => {
+    const q = it.qty === '' || it.qty === undefined || it.qty === null ? 1 : r20Qty(it);
+    const w = r20ParseBR(it.weight);
+    const preco = has(it.price) ? `${it.price} B$` : '';
+    return [`${q !== 1 ? `x${q} ` : ''}${it.name}`, [it.notes, it.durability ? `${it.durability} DR` : ''].filter(x => String(x || '').trim()).join(' - '), [w === null ? '' : `${Math.round(Math.max(0, w) * Math.max(1, q) * 100) / 100} kg`, preco].filter(Boolean).join(' / ')];
+  });
+  const moedas = String(inv.coins ?? '').trim();
+  out.push(`<table style="${R20S.table}"><tr><th style="${R20S.th}width:28%;"><b>ITEM</b></th><th style="${R20S.th}"><b>DESCRIÇÃO</b></th><th style="${R20S.th}width:20%;"><b>PESO/PREÇO</b></th></tr>${(linhas.length ? linhas : [['', '', ''], ['', '', '']]).map(r => `<tr>${r.map(c => `<td style="${R20S.td}">${r20Html(c) || '&nbsp;'}</td>`).join('')}</tr>`).join('')}</table>`);
+  if (moedas) out.push(`<p style="${R20S.note}">BitCoins: ${esc(moedas)}</p>`);
+
+  return `<div style="${R20S.page}">${out.join('\n')}</div>`;
+}
+
 // Valores para digitar em "Attributes & Abilities" (o Roll20 não aceita colar essa aba)
 function r20AttrRows(s = playerSheet) {
   const v = s.vitals;
@@ -30545,7 +31110,7 @@ function r20AttrRows(s = playerSheet) {
 }
 
 // ---------------------------------------------------------------- janela (aba Ficha)
-let r20BioCache = { bio: '', extras: '', issues: null };
+let r20BioCache = { bio: '', extras: '', npc: '', issues: null };
 
 function r20IssuesText(issues) {
   const m = issues.map;
@@ -30560,7 +31125,9 @@ function r20IssuesText(issues) {
 
 function r20BuildBioCache() {
   const issues = r20NewIssues();
-  r20BioCache = { bio: r20BuildBio(playerSheet, issues), extras: r20BuildExtras(playerSheet, issues), issues };
+  r20BioCache = r20State.npc
+    ? { bio: '', extras: '', npc: r20BuildNpc(playerSheet, issues), issues }
+    : { bio: r20BuildBio(playerSheet, issues), extras: r20BuildExtras(playerSheet, issues), npc: '', issues };
   return r20BioCache;
 }
 
@@ -30604,7 +31171,7 @@ function r20CopyRich(html, okMsg) {
 function r20CopyBio(part, asCode) {
   const html = r20BioCache[part];
   if (!html) return;
-  const label = part === 'bio' ? 'Bio & Info' : 'Inventário & Skills';
+  const label = part === 'npc' ? 'Ficha de NPC' : part === 'bio' ? 'Bio & Info' : 'Inventário & Skills';
   if (asCode) r20Copy(html, `📋 Código HTML de "${label}" copiado.`);
   else r20CopyRich(html, `📋 "${label}" copiado! Cole no campo do Roll20 (Ctrl+V).`);
 }
@@ -30632,7 +31199,7 @@ function r20FitFrame(f) {
 function r20RefreshBio() {
   if (!document.getElementById('bw-r20-bio-frame')) return renderRoll20Export();
   r20BuildBioCache();
-  [['bw-r20-bio-frame', 'bio'], ['bw-r20-extras-frame', 'extras']].forEach(([id, k]) => {
+  [['bw-r20-bio-frame', 'bio'], ['bw-r20-extras-frame', 'extras'], ['bw-r20-npc-frame', 'npc']].forEach(([id, k]) => {
     const f = document.getElementById(id);
     if (f) f.srcdoc = r20FrameDoc(r20BioCache[k]);
   });
@@ -30647,7 +31214,8 @@ function r20RefreshBio() {
 function r20SetBioOpt(key, value) {
   r20State[key] = value;
   r20SaveOpts();
-  r20RefreshBio();
+  if (key === 'npc') renderRoll20Export(); // NPC troca os quadros da prévia (folha única)
+  else r20RefreshBio();
 }
 
 function r20SetSheetField(path, value) {
