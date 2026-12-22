@@ -25,8 +25,8 @@
   // Janelas que o jogador pode recolher (Habilidades e Slots): lembradas neste navegador,
   // fora da ficha (não vão para o JSON nem mudam o que é impresso)
   const RECOLHIDAS = 'bw_ficha_recolhidas_v1';
-  const recolhidas = () => { try { return new Set(JSON.parse(localStorage.getItem(RECOLHIDAS) || '[]')); } catch (e) { return new Set(); } };
-  const guardarRecolhidas = conjunto => { try { localStorage.setItem(RECOLHIDAS, JSON.stringify([...conjunto])); } catch (e) { bwDiagLog('ficha', 'Não consegui guardar as janelas recolhidas', e, 'info'); } };
+  const recolhidas = () => { const v = BW.core.guardar.ler(RECOLHIDAS, []); return new Set(Array.isArray(v) ? v : []); };
+  const guardarRecolhidas = conjunto => BW.core.guardar.gravar(RECOLHIDAS, [...conjunto], { area: 'ficha', msg: 'Não consegui guardar as janelas recolhidas', nivel: 'info' });
 
   // Janela com título, contador e botões; com "chave", o título vira botão de recolher/abrir
   const janela = (titulo, conta, acoes, corpo, extra = '', chave = '') => {

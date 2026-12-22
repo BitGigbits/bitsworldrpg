@@ -142,7 +142,6 @@ keepViewOnRerender('renderDiceSimulatorView', 'page', () => `SIM:${currentView}`
 keepViewOnRerender('renderTrainingView', 'page', () => `TRAIN:${currentView}`);
 keepViewOnRerender('renderTimelineView', 'page', () => `TL:${currentView}`);
 keepViewOnRerender('renderMenuView', 'page', () => `MENU:${currentView}`);
-keepViewOnRerender('renderTableModeView', 'page', () => `TABLE:${currentView}:${sheetsStore?.activeId || ''}`);
 keepViewOnRerender('renderWizardStep', 'wiz', () => `WIZ:${typeof wizardStep !== 'undefined' ? wizardStep : ''}`);
 keepViewOnRerender('renderGeneratorModal', 'gen', () => 'GEN');
 keepViewOnRerender('renderLevelUpModal', 'lu', () => `LU:${typeof luState !== 'undefined' && luState ? luState.stepIdx : ''}`);
@@ -178,8 +177,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   renderSidebar();
   renderMainContent();
   BW.shell.iniciar(); // v1.0: trilho, atalhos e rota do endereço (#ficha, #livro…)
-  if (typeof undoInit === 'function') undoInit();
-  if (typeof checkBackupReminder === 'function') setTimeout(checkBackupReminder, 4000);
+  undoInit();
+  setTimeout(checkBackupReminder, 4000);
   // Livro padrão deste arquivo trouxe correções? Oferece trazer para o livro salvo
   setTimeout(() => { try { checkBookUpdateOnStartup(); } catch (e) { bwDiagLog('livro', 'Falha ao verificar a atualização do livro', e); } }, 700);
 
@@ -319,7 +318,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   // Redesenha as conexões da Linha do Tempo ao redimensionar a janela
   window.addEventListener('resize', () => {
     if (currentView === 'TIMELINE') drawTimelineLinks();
-    if (typeof syncStickyHeaderOffset === 'function') syncStickyHeaderOffset();
+    syncStickyHeaderOffset();
   });
 
   // Busca global
@@ -358,7 +357,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       }
       // Janela de efeito (ui/efeitos.js)
       if (document.getElementById('bw-fx-modal')) { closeEffectEditor(); return; }
-      closeBwPicker();
+      BW.ui.seletor.fechar();
       closeMoveItemModal();
       closeTimelineModal();
       closeGMPasswordModal();

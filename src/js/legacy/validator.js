@@ -29,7 +29,7 @@ function validateSheet(s) {
   if (n(s.info?.exp) >= (typeof EXP_PER_LEVEL !== 'undefined' ? EXP_PER_LEVEL : 100) && lvl < (typeof MAX_CHAR_LEVEL !== 'undefined' ? MAX_CHAR_LEVEL : 20)) {
     add('info', 'Progressão', `EXP ${n(s.info.exp)}: dá para subir para o Nível ${lvl + 1} (botão ⬆️ Subir de Nível).`, 'sheet-sec-progress');
   }
-  if (typeof p.subclassValue === 'number' && typeof subclassesInReach === 'function' && subclassesInReach(s, p.subclassValue).length) {
+  if (typeof p.subclassValue === 'number' && subclassesInReach(s, p.subclassValue).length) {
     add('info', 'Progressão', `Valor de Subclasse ${p.subclassValue}: já paga ${subclassesInReach(s, p.subclassValue).length} subclasse(s) no próximo Level Up.`, 'sheet-sec-progress');
   }
   const pts = p.points || {};
@@ -45,18 +45,16 @@ function validateSheet(s) {
   if (n(v.mpCur) > n(v.mpMax)) add('error', 'Vitais', `MP atual (${v.mpCur}) acima do máximo (${v.mpMax}).`, 'sheet-sec-vitals', clampFix('Limitar ao máximo', 'vitals.mpCur', 'vitals.mpMax'));
   if (n(v.mpCur) < 0) add('error', 'Vitais', 'MP atual negativo.', 'sheet-sec-vitals', { label: 'Zerar', run: sh => { sh.vitals.mpCur = 0; } });
   if (n(v.paCur) > n(v.paMax)) add('error', 'Vitais', `PA atual (${v.paCur}) acima do máximo (${v.paMax}).`, 'sheet-sec-vitals', clampFix('Limitar ao máximo', 'vitals.paCur', 'vitals.paMax'));
-  if (typeof paFormulas === 'function') {
-    const f = paFormulas(s.attributes || {});
-    const fcPA = typeof getSheetFirstClassBonus === 'function' ? getSheetFirstClassBonus(s).paMax : 0; // ex.: Antimago +1 PA Máx
-    if (fcPA) f.paMax += fcPA;
-    const diffs = [['paMax', 'PA Máx'], ['paInit', 'PA Inicial'], ['paRegen', 'PA Regen']].filter(([k]) => n(v[k]) !== f[k]);
-    if (diffs.length) {
-      add('info', 'Vitais', `${diffs.map(([k, l]) => `${l} ${v[k]} (fórmula: ${f[k]})`).join(' • ')} — confira se é bônus de raça/classe.`, 'sheet-sec-vitals',
-        { label: 'Usar a fórmula', run: sh => { const g = paFormulas(sh.attributes || {}); Object.assign(sh.vitals, { paMax: g.paMax + fcPA, paInit: g.paInit, paRegen: g.paRegen }); } });
-    }
+  const f = paFormulas(s.attributes || {});
+  const fcPA = getSheetFirstClassBonus(s).paMax; // ex.: Antimago +1 PA Máx
+  if (fcPA) f.paMax += fcPA;
+  const diffs = [['paMax', 'PA Máx'], ['paInit', 'PA Inicial'], ['paRegen', 'PA Regen']].filter(([k]) => n(v[k]) !== f[k]);
+  if (diffs.length) {
+    add('info', 'Vitais', `${diffs.map(([k, l]) => `${l} ${v[k]} (fórmula: ${f[k]})`).join(' • ')} — confira se é bônus de raça/classe.`, 'sheet-sec-vitals',
+      { label: 'Usar a fórmula', run: sh => { const g = paFormulas(sh.attributes || {}); Object.assign(sh.vitals, { paMax: g.paMax + fcPA, paInit: g.paInit, paRegen: g.paRegen }); } });
   }
   const hasIncap = (s.effects || []).some(e => e.id === 'incapacitado');
-  if (n(v.hpCur) === 0 && n(v.hpMax) > 0 && !hasIncap && typeof addEffectToSheet === 'function') {
+  if (n(v.hpCur) === 0 && n(v.hpMax) > 0 && !hasIncap) {
     add('info', 'Efeitos', 'HP em 0 sem o efeito Incapacitado.', 'sheet-sec-vitals', { label: 'Aplicar Incapacitado', run: sh => addEffectToSheet(sh, 'incapacitado', {}) });
   }
   if (n(v.hpCur) > 0 && hasIncap) {
@@ -102,19 +100,17 @@ function validateSheet(s) {
   Object.entries(compNames).filter(([, c]) => c > 1).forEach(([k, c]) => add('warn', 'Competências', `"${k}" aparece ${c} vezes.`, 'sheet-sec-comp'));
 
   // ---------- Slots de Técnica / Magia ----------
-  if (typeof computeExpectedSlots === 'function') {
-    try {
-      const exp = computeExpectedSlots(s);
-      const anyN = exp.any.length;
-      [['tech', 'techniques', 'Técnicas'], ['spell', 'spells', 'Magias']].forEach(([k, list, label]) => {
-        const filled = countFilledSlots(s[list]);
-        const total = exp[k].length;
-        if (filled > total + anyN) {
-          add('error', 'Slots', `${label}: ${filled} preenchidas para ${total}${anyN ? ` (+${anyN} livre)` : ''} slot(s). Confira os slots manuais ou as subclasses.`, 'sheet-sec-slots');
-        }
-      });
-    } catch (e) { /* catálogo incompleto: ignora */ }
-  }
+  try {
+    const exp = computeExpectedSlots(s);
+    const anyN = exp.any.length;
+    [['tech', 'techniques', 'Técnicas'], ['spell', 'spells', 'Magias']].forEach(([k, list, label]) => {
+      const filled = countFilledSlots(s[list]);
+      const total = exp[k].length;
+      if (filled > total + anyN) {
+        add('error', 'Slots', `${label}: ${filled} preenchidas para ${total}${anyN ? ` (+${anyN} livre)` : ''} slot(s). Confira os slots manuais ou as subclasses.`, 'sheet-sec-slots');
+      }
+    });
+  } catch (e) { /* catálogo incompleto: ignora */ }
   (s.spells || []).forEach((sp, i) => {
     if (String(sp.name || '').trim() && !String(sp.element || '').trim()) add('info', 'Slots', `Magia "${sp.name}" sem elemento.`, 'sheet-sec-slots');
   });
@@ -131,10 +127,8 @@ function validateSheet(s) {
   });
 
   // ---------- Inventário ----------
-  if (typeof calcCarryCapacityKg === 'function') {
-    const c = calcCarryCapacityKg(s);
-    if (c.overloaded) add('warn', 'Inventário', `Carga ${c.usedKg} / ${c.maxKg} kg: sobrecarregado.`, 'sheet-sec-inventory');
-  }
+  const c = calcCarryCapacityKg(s);
+  if (c.overloaded) add('warn', 'Inventário', `Carga ${c.usedKg} / ${c.maxKg} kg: sobrecarregado.`, 'sheet-sec-inventory');
   const inv = s.inventoryData || {};
   const lists = [['freeItems', 'Inventário livre'], ['weightedItems', 'Equipamentos']];
   (inv.extraBags || []).forEach((b, bi) => lists.push([`bag:${bi}`, b.name || `Mochila ${bi + 1}`]));
@@ -148,11 +142,11 @@ function validateSheet(s) {
           if (L && L[i] === it) L.splice(i, 1);
         }
       });
-      const d = typeof parseDurability === 'function' ? parseDurability(it.durability) : null;
+      const d = parseDurability(it.durability);
       if (d && d.cur <= 0) add(it.equipped ? 'warn' : 'info', 'Inventário', `"${it.name}" está quebrado (durabilidade 0)${it.equipped ? ' e equipado' : ''}.`, 'sheet-sec-inventory');
     });
   });
-  if (String(inv.coins || '').trim() && typeof parseCoins === 'function' && parseCoins(inv.coins).value < 0) add('error', 'Inventário', 'Moedas negativas.', 'sheet-sec-inventory');
+  if (String(inv.coins || '').trim() && parseCoins(inv.coins).value < 0) add('error', 'Inventário', 'Moedas negativas.', 'sheet-sec-inventory');
 
   return out;
 }
@@ -189,7 +183,3 @@ function runValidatorFix(i) {
   showToast(`🔧 ${fix.label}: feito.`, 'success');
 }
 
-// Selo pequeno para a barra da ficha
-function renderValidatorBadge(s) {
-  return String(BW.telas.paineis.seloValidador(s));
-}

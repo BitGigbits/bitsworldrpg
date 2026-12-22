@@ -13,12 +13,14 @@
     if (acoes.has(nome)) throw new Error(`Ação repetida: ${nome}`);
     acoes.set(nome, fn);
   };
+  // Só leitura (testes): a ação tem registro?
+  BW.ui.acao.existe = nome => acoes.has(nome);
 
   function disparar(el, atributo, ev) {
     const nome = el.getAttribute(atributo);
     const fn = acoes.get(nome);
     if (!fn) {
-      if (typeof bwDiagLog === 'function') bwDiagLog('ações', `Ação sem registro: ${nome}`, null, 'aviso');
+      bwDiagLog('ações', `Ação sem registro: ${nome}`, null, 'aviso');
       return;
     }
     fn(el.dataset.arg, el, ev);

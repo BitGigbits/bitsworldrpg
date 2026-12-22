@@ -17,12 +17,10 @@ function quickRollAttribute(attrKey) {
 // (ex.: Motivado), Vantagem/Desvantagem e Ponto Heroico. Não mexe no estado do Simulador.
 function quickRollSocial(label, val) {
   const social = Number(val) || 0;
-  const fx = typeof effectRollContext === 'function'
-    ? effectRollContext(playerSheet, 'test', { attrs: [] })
-    : { flat: 0, terms: [], forceDisadv: false, warnings: [] };
+  const fx = effectRollContext(playerSheet, 'test', { attrs: [] });
   fx.warnings.forEach(w => showToast(`⚠️ ${w}`, 'warning'));
   const advMode = fx.forceDisadv ? 'disadvantage' : simState.advantageMode;
-  const rollSet = () => [1, 2, 3].map(() => Math.floor(Math.random() * 6) + 1);
+  const rollSet = BW.core.sorteio.r3d6;
   const soma = d => d.reduce((a, b) => a + b, 0);
   let dice;
   let altInfo = '';
@@ -149,7 +147,7 @@ function rollDiceFormula(formulaStr) {
       const sides = parseInt(match[2], 10);
       const sign = count < 0 ? -1 : 1;
       for (let i = 0; i < Math.abs(count); i++) {
-        const r = Math.floor(Math.random() * sides) + 1;
+        const r = BW.core.sorteio.d(sides);
         total += sign * r;
         rolls.push(`${sign < 0 ? '-' : ''}${r}(d${sides})`);
         faces.push({ v: r, s: sides, neg: sign < 0 });
@@ -164,23 +162,20 @@ function rollDiceFormula(formulaStr) {
 // Redesenha a tela onde a rolagem foi feita (Simulador, Ficha, Modo Mesa...)
 function simAfterChange() {
   if (currentView === 'SIMULATOR') renderDiceSimulatorView();
-  else if (currentView === 'TABLE' && typeof renderTableModeView === 'function') renderTableModeView();
   else if (currentView === 'SHEET') {
     renderCharacterSheetView();
     // rolagem feita na Ficha: dados e resultado no painel, sem sair da Ficha
     if (simAnimatePending) { simAnimatePending = false; BW.ui.rolagem.mostrar(simState.history[0]); }
   }
-  else if (currentView === 'MENU' && typeof renderMenuView === 'function') renderMenuView();
+  else if (currentView === 'MENU') renderMenuView();
 }
 
 function execute3d6Simulation(customLabel = '') {
   const s = playerSheet;
-  const rollSet = () => [1, 2, 3].map(() => Math.floor(Math.random() * 6) + 1);
+  const rollSet = BW.core.sorteio.r3d6;
   let chosenDice = [];
   let altInfo = '';
-  const fx = typeof effectRollContext === 'function'
-    ? effectRollContext(s, 'test', { attrs: [simState.attrKey] })
-    : { flat: 0, terms: [], dice: [], forceDisadv: false, warnings: [] };
+  const fx = effectRollContext(s, 'test', { attrs: [simState.attrKey] });
   const advMode = fx.forceDisadv && simState.advantageMode === 'advantage' ? 'normal'
     : fx.forceDisadv ? 'disadvantage' : simState.advantageMode;
   fx.warnings.forEach(w => showToast(`⚠️ ${w}`, 'warning'));
@@ -327,7 +322,7 @@ function advanceSimulatorRound() {
   const regen = Number(playerSheet.vitals.paRegen) || 4;
   const maxPA = Number(playerSheet.vitals.paMax) || 8;
   playerSheet.vitals.paCur = Math.min(maxPA, (Number(playerSheet.vitals.paCur) || 0) + regen);
-  const tick = typeof tickSheetEffects === 'function' ? tickSheetEffects(playerSheet) : null;
+  const tick = tickSheetEffects(playerSheet);
   savePlayerSheet();
   saveSimState();
   simAfterChange();

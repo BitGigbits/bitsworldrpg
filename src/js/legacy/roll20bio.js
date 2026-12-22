@@ -36,7 +36,7 @@ function r20Mod(n) { const v = Number(n) || 0; return (v >= 0 ? '+' : '') + v; }
 function r20Html(s) { return esc(String(s ?? '').trim()).replace(/\r?\n/g, '<br>'); }
 function r20Head(title, mono) { return `<div style="${mono ? R20S.headMono : R20S.head}">${esc(title)}</div>`; }
 function r20Named(list) { return (list || []).filter(x => String(x?.name || '').trim() || String(x?.desc || '').trim()); }
-function r20Norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
+function r20Norm(s) { return BW.core.texto.chave(s); }
 function r20Rank(x) { return String(x?.rank || '').trim().toUpperCase(); }
 // "Nome |E|", ou só o rank quando a habilidade não tem nome
 function r20NameRank(x) {
@@ -87,7 +87,7 @@ const R20_IMG_HOSTS = /^(i\.imgur\.com|files\.d20\.io|s3\.amazonaws\.com|cdn\.di
 function r20ImgLink(raw) {
   let s = String(raw || '').trim();
   if (!s) return { url: '', problem: '' };
-  if (/^(data:|idb:|blob:)/i.test(s) || (typeof isImageIcon === 'function' && isImageIcon(s) && !/^https?:\/\//i.test(s))) return { url: '', problem: 'embedded' };
+  if (/^(data:|idb:|blob:)/i.test(s) || (isImageIcon(s) && !/^https?:\/\//i.test(s))) return { url: '', problem: 'embedded' };
   if (!/^https?:\/\//i.test(s)) return { url: '', problem: 'notlink' };
   s = s.replace(/^http:\/\//i, 'https://'); // o Roll20 é https: imagem http é bloqueada
   if (/^https:\/\/(www\.|m\.)?imgur\.com\/(a|gallery|t)\//i.test(s)) return { url: '', problem: 'album' };
@@ -574,7 +574,7 @@ function r20SetSheetField(path, value) {
   if (path === 'portraitUrl') s.r20 = Object.assign({}, s.r20, { portraitUrl: String(value || '').trim() });
   else if (['weight', 'places'].includes(path)) s.info[path] = value;
   else return;
-  if (typeof savePlayerSheet === 'function') savePlayerSheet();
+  savePlayerSheet();
   r20RefreshBio();
 }
 

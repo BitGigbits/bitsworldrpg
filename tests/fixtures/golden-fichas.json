@@ -1,0 +1,4445 @@
+[
+ {
+  "sheetVersion": "2.2",
+  "portrait": "",
+  "portraitMode": "square",
+  "token": "",
+  "info": {
+   "name": "Foto 1",
+   "player": "",
+   "sex": "Masculino",
+   "race": "Rakshasa",
+   "subrace": "",
+   "mainClass": "Warrior",
+   "subclasses": "",
+   "level": 1,
+   "exp": 0,
+   "alignment": "Verdadeiro Neutro",
+   "age": "68 anos",
+   "height": "2,01m",
+   "weight": "",
+   "work": "",
+   "places": "",
+   "personality": "Arquétipo: Totalmente Aleatório (Imprevisível).",
+   "bond": "",
+   "goals": ""
+  },
+  "vitals": {
+   "hpCur": 16.5,
+   "hpMax": 16.5,
+   "mpCur": 10,
+   "mpMax": 10,
+   "extraBars": [],
+   "paCur": 9,
+   "paMax": 13,
+   "paInit": 9,
+   "paRegen": 8,
+   "energy": 3,
+   "mood": 3,
+   "trainingInjuryFails": 0,
+   "trainingInjured": false,
+   "pauseRecoveriesToday": 0,
+   "trainingFailsToday": 0,
+   "def": 13.5,
+   "esq": 13,
+   "pp": 7,
+   "speed": "7m",
+   "heroPoints": 0,
+   "deathSuccess": 0,
+   "deathFail": 0
+  },
+  "attributes": {
+   "FOR": 12,
+   "VIT": 14,
+   "AGI": 13,
+   "DES": 10,
+   "INT": 11,
+   "MEN": 7,
+   "CON": 8,
+   "SOR": 7
+  },
+  "social": {
+   "Labia": 4,
+   "Enganacao": 2,
+   "Intimidacao": 0,
+   "Aparencia": 3,
+   "Psique": 2
+  },
+  "elements": {
+   "agua": {
+    "control": 0,
+    "affinity": "Fraqueza"
+   },
+   "fogo": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "terra": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "vento": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "trovao": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "veneno": {
+    "control": 1,
+    "affinity": "Resistência (Re)"
+   },
+   "acido": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "psiquico": {
+    "control": -1,
+    "affinity": "Fraqueza"
+   },
+   "escuridao": {
+    "control": 1,
+    "affinity": "Resistência (Re)"
+   },
+   "luz": {
+    "control": 0,
+    "affinity": "Neutro"
+   }
+  },
+  "superiorElements": [],
+  "competencies": [
+   {
+    "name": "Furtividade",
+    "attr": "DES",
+    "level": 2
+   },
+   {
+    "name": "Sobrenatural",
+    "attr": "MEN",
+    "level": 2
+   },
+   {
+    "name": "Controle Elemental (Escuridão)",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Controle Elemental (Veneno)",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Fortitude",
+    "attr": "VIT",
+    "level": 1
+   },
+   {
+    "name": "Ofício: Alvenaria",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Ofício: Domesticação",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Ofício: Metalurgia",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Sobrevivência",
+    "attr": "CON",
+    "level": 1
+   },
+   {
+    "name": "Controle Elemental (Psíquico)",
+    "attr": "INT",
+    "level": -1
+   }
+  ],
+  "masteries": [
+   {
+    "name": "Combate Desarmado",
+    "category": "Arma",
+    "level": 1,
+    "exp": 75,
+    "maxExp": 350
+   },
+   {
+    "name": "Catalisador Mágico",
+    "category": "Arma",
+    "level": 1,
+    "exp": 75,
+    "maxExp": 350
+   },
+   {
+    "name": "Armas de Fogo Simples",
+    "category": "Arma",
+    "level": 1,
+    "exp": 75,
+    "maxExp": 350
+   },
+   {
+    "name": "Arma Ágil",
+    "category": "Arma",
+    "level": 1,
+    "exp": 75,
+    "maxExp": 350
+   }
+  ],
+  "advantages": [
+   {
+    "name": "Manusear Escudos",
+    "category": "Luta",
+    "desc": "Usa escudos com eficiência total, reduzindo dano baseado na Defesa do escudo."
+   },
+   {
+    "name": "Fácil de Curar",
+    "category": "Luta",
+    "desc": "Aumenta em +25% a cura recebida de qualquer fonte."
+   },
+   {
+    "name": "Magias Elementais Aprendidas",
+    "category": "Arcano",
+    "desc": "Recebe 2 magias básicas que não consomem slots para quaisquer elementos em que possua no mínimo +1 em Controle Elemental."
+   },
+   {
+    "name": "Postura Defensiva",
+    "category": "Luta",
+    "desc": "Gasta 1 PA; sofre -2 em testes não-defensivos e recebe +2 em todas as jogadas defensivas e proteção até o próximo turno."
+   }
+  ],
+  "sourceSkills": [
+   {
+    "name": "Golpeador",
+    "category": "Armamentista",
+    "icon": "",
+    "desc": "Permite criar técnicas físicas ofensivas atreladas a uma categoria de arma, potencializando a velocidade ou quantidade dos golpes."
+   },
+   {
+    "name": "Reshef (Veneno)",
+    "category": "Elemental",
+    "icon": "",
+    "desc": "Fumaça venenosa (MEN dano mágico de Veneno, mín. 1). Habilita Envenenamento."
+   }
+  ],
+  "raceSkills": [
+   {
+    "name": "O Corpo de um Rakshasa",
+    "type": "Habilidade Inata",
+    "rank": "E",
+    "icon": "",
+    "desc": "Sangue tóxico (testes de Fortitude dif. 12 ao ingerir; 4 falhas removem 1 sentido); sangramentos duram +2 rodadas neles; Chifres (1d4+FOR perfurante, -1 acerto, 120 DR)."
+   },
+   {
+    "name": "Conhecimento Ancestral (Escolha Racial)",
+    "type": "Habilidade Racial",
+    "rank": "C",
+    "icon": "",
+    "desc": "Idioma Língua Antiga, +4 História Demoníaca e ganha +1d4 para teste não-social ao suceder (1x/dia)."
+   }
+  ],
+  "classSkills": [
+   {
+    "name": "Identidade de Guerrilha: Defensivo",
+    "type": "Habilidade de Classe",
+    "rank": "E",
+    "icon": "https://static.wikia.nocookie.net/pwi_gamepedia_en/images/4/41/HF_Pdef_Buff.png/revision/latest?cb=20180427144804",
+    "desc": "Aumenta a durabilidade de todos os escudos e armaduras em 25 e a DEF base em 1. Recebe a vantagem Postura Defensiva imediatamente."
+   }
+  ],
+  "basicAttacks": [
+   {
+    "name": "Punhos / Chutes",
+    "notes": "Ataque corporal padrão (Combate Desarmado).",
+    "roll": {
+     "mode": "ataque",
+     "hitAttrs": [
+      "FOR"
+     ],
+     "hitMastery": "Combate Desarmado",
+     "dmgDice": "1d2",
+     "dmgAttrs": [
+      "FOR"
+     ]
+    }
+   }
+  ],
+  "trainings": [],
+  "techniques": [
+   {
+    "name": "Finta",
+    "rank": "E",
+    "costPA": "2",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 1,
+    "power": 1
+   }
+  ],
+  "spells": [
+   {
+    "name": "",
+    "rank": "E",
+    "element": "Neutro",
+    "costPA": "2",
+    "costMP": "2",
+    "sources": "",
+    "icon": "",
+    "desc": ""
+   }
+  ],
+  "inventory": "",
+  "inventoryData": {
+   "carryAttr": "FOR",
+   "freeSlotsUsed": 0,
+   "freeSlotsMax": 5,
+   "coins": "40 B$",
+   "bagWeight": "",
+   "freeItems": [
+    {
+     "name": "Kit de Aventureiro & Ração (3 dias)",
+     "qty": 1,
+     "durability": "10/10",
+     "notes": "Corda, pederneira e cantil"
+    },
+    {
+     "name": "Poção de Cura Menor",
+     "qty": 2,
+     "durability": "1/1",
+     "notes": "Recupera 1d8+2 HP"
+    }
+   ],
+   "weightedItems": [
+    {
+     "name": "Catalisador Mágico (Equipamento Inicial)",
+     "qty": 1,
+     "weight": 2.5,
+     "durability": "20/20",
+     "notes": "Arma principal da build — ajuste o dado de dano em Ataques Básicos",
+     "equipped": true,
+     "roll": {
+      "hitMastery": "Catalisador Mágico"
+     }
+    },
+    {
+     "name": "Traje de Viagem Leve",
+     "qty": 1,
+     "weight": 2,
+     "durability": "20/20",
+     "notes": "Proteção básica"
+    }
+   ],
+   "extraBags": []
+  },
+  "notes": "Gerado automaticamente (Totalmente Aleatório (Imprevisível)) — Nascença: Resistência(s) [Escuridão] / Fraqueza(s) [Água / Gelo].\nPontos de Habilidade — skills criadas (1 pt cada): Finta (Técnica E).",
+  "background": "",
+  "progression": {
+   "points": {
+    "tech": 0,
+    "spell": 0,
+    "free": 0
+   },
+   "manualSlots": {
+    "tech": 0,
+    "spell": 0
+   },
+   "bonusSlots": [],
+   "log": [],
+   "masteryPoints": 0,
+   "classes": [
+    {
+     "title": "Warrior",
+     "kind": "main",
+     "level": 1
+    }
+   ],
+   "subclassValue": 0,
+   "subclassNeed": 3,
+   "valueEstimated": false
+  },
+  "effects": [
+   {
+    "uid": "fxmxy8b81eeg5f",
+    "id": "sangramento",
+    "rounds": null,
+    "intensity": null,
+    "note": "",
+    "source": ""
+   },
+   {
+    "uid": "fxmxy8b81ezz1m",
+    "id": "atordoado",
+    "rounds": null,
+    "intensity": null,
+    "note": "",
+    "source": ""
+   }
+  ]
+ },
+ {
+  "sheetVersion": "2.2",
+  "portrait": "",
+  "portraitMode": "square",
+  "token": "",
+  "info": {
+   "name": "Foto 2",
+   "player": "",
+   "sex": "Feminino",
+   "race": "Morto-Vivo (Lagartos)",
+   "subrace": "Esqueleto (Origem: Necromancia)",
+   "mainClass": "Brawler (Lutador)",
+   "subclasses": "Warrior+ (Nv 4)",
+   "level": 5,
+   "exp": 0,
+   "alignment": "Verdadeiro Neutro",
+   "age": "65 anos",
+   "height": "1,72m",
+   "weight": "",
+   "work": "",
+   "places": "",
+   "personality": "Arquétipo: Combatente Físico (Corpo a Corpo).",
+   "bond": "",
+   "goals": ""
+  },
+  "vitals": {
+   "hpCur": 52.5,
+   "hpMax": 52.5,
+   "mpCur": 17,
+   "mpMax": 17,
+   "extraBars": [],
+   "paCur": 11,
+   "paMax": 13,
+   "paInit": 11,
+   "paRegen": 5,
+   "energy": 3,
+   "mood": 3,
+   "trainingInjuryFails": 0,
+   "trainingInjured": false,
+   "pauseRecoveriesToday": 0,
+   "trainingFailsToday": 0,
+   "def": 12.5,
+   "esq": 12,
+   "pp": 8.5,
+   "speed": "7m",
+   "heroPoints": 0,
+   "deathSuccess": 0,
+   "deathFail": 0
+  },
+  "attributes": {
+   "FOR": 13,
+   "VIT": 14,
+   "AGI": 11,
+   "DES": 12,
+   "INT": 6,
+   "MEN": 8,
+   "CON": 10,
+   "SOR": 6
+  },
+  "social": {
+   "Labia": 5,
+   "Enganacao": -1,
+   "Intimidacao": 3,
+   "Aparencia": 2,
+   "Psique": 4
+  },
+  "elements": {
+   "agua": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "fogo": {
+    "control": 0,
+    "affinity": "Fraqueza"
+   },
+   "terra": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "vento": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "trovao": {
+    "control": 1,
+    "affinity": "Resistência (Re)"
+   },
+   "veneno": {
+    "control": -1,
+    "affinity": "Fraqueza"
+   },
+   "acido": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "psiquico": {
+    "control": -1,
+    "affinity": "Fraqueza"
+   },
+   "escuridao": {
+    "control": 1,
+    "affinity": "Resistência (Re)"
+   },
+   "luz": {
+    "control": 0,
+    "affinity": "Neutro"
+   }
+  },
+  "superiorElements": [
+   {
+    "name": "Energia Negativa",
+    "icon": "💠",
+    "affinity": "Nulificação (Nl)",
+    "control": 0
+   }
+  ],
+  "competencies": [
+   {
+    "name": "Acrobacia",
+    "attr": "AGI",
+    "level": 3
+   },
+   {
+    "name": "Reflexos",
+    "attr": "AGI",
+    "level": 4
+   },
+   {
+    "name": "Impulso",
+    "attr": "FOR",
+    "level": 2
+   },
+   {
+    "name": "Controle Elemental (Escuridão)",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Controle Elemental (Trovão)",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Fortitude",
+    "attr": "VIT",
+    "level": 1
+   },
+   {
+    "name": "Percepção",
+    "attr": "MEN",
+    "level": 1
+   },
+   {
+    "name": "Controle Elemental (Psíquico)",
+    "attr": "INT",
+    "level": -1
+   },
+   {
+    "name": "Controle Elemental (Veneno)",
+    "attr": "INT",
+    "level": -1
+   },
+   {
+    "name": "Aeróbico",
+    "attr": "FOR",
+    "level": 1
+   }
+  ],
+  "masteries": [
+   {
+    "name": "Combate Desarmado",
+    "category": "Arma",
+    "level": 2,
+    "exp": 675,
+    "maxExp": 700
+   },
+   {
+    "name": "Arma Versátil",
+    "category": "Arma",
+    "level": 2,
+    "exp": 400,
+    "maxExp": 700
+   }
+  ],
+  "advantages": [
+   {
+    "name": "Fácil de Curar",
+    "category": "Luta",
+    "desc": "Aumenta em +25% a cura recebida de qualquer fonte."
+   },
+   {
+    "name": "Combate Armadurado",
+    "category": "Luta",
+    "desc": "Usa armaduras pesadas sem penalidades adicionais."
+   }
+  ],
+  "sourceSkills": [
+   {
+    "name": "Defesa Pessoal",
+    "category": "Artes Marciais",
+    "icon": "",
+    "desc": "Treinamento defensivo corpo a corpo utilizado como habilidade fonte para criar técnicas de luta defensivas, bloqueios e contra-ataques."
+   },
+   {
+    "name": "Golpeador",
+    "category": "Armamentista",
+    "icon": "",
+    "desc": "Permite criar técnicas físicas ofensivas atreladas a uma categoria de arma, potencializando a velocidade ou quantidade dos golpes."
+   }
+  ],
+  "raceSkills": [
+   {
+    "name": "Características Comuns dos Mortos-Vivos",
+    "type": "Traços Inatos",
+    "rank": "C",
+    "icon": "",
+    "desc": "Visão Noturna (10m escuro total / 20m penumbra); Fingir de Morto (indetectável até por percepção mágica); Imunidade a clima extremo e a efeitos persistentes de envenenamento."
+   },
+   {
+    "name": "Durabilidade Óssea",
+    "type": "Fisiologia Inata",
+    "rank": "B",
+    "icon": "",
+    "desc": "Seu HP funciona como durabilidade de objeto (descanso recupera apenas 50%; magias de reparar itens curam seu HP) e pode substituir ossos quebrados por outros compatíveis."
+   },
+   {
+    "name": "Sem Necessidades Vitais",
+    "type": "Traço Inato",
+    "rank": "D",
+    "icon": "",
+    "desc": "Não precisa comer, respirar ou dormir; 6 horas de inatividade consciente regeneram 100% do seu MP."
+   }
+  ],
+  "classSkills": [
+   {
+    "name": "Rushdown",
+    "type": "Inata de Classe",
+    "rank": "E",
+    "icon": "",
+    "desc": "Se o alvo estiver com 3 ou menos de PA, você recebe +2 de acerto em todos os seus golpes contra ele."
+   },
+   {
+    "name": "Pressão (Opção 3 de Estilo)",
+    "type": "Estilo de Combate",
+    "rank": "D",
+    "icon": "",
+    "desc": "Noção de Espaço: +2 DEF e ESQ contra ataques de oportunidade; seus próprios ataques de oportunidade ganham +1d4 dano e +1 acerto. Aproveitando Bloqueios: Ao acumular 3 bloqueios bem-sucedidos no combate, sua próxima ação custa -2 PA e suas defesas sempre contam como armaduradas."
+   },
+   {
+    "name": "Identidade de Guerrilha: Defensivo",
+    "type": "Habilidade de Classe",
+    "rank": "E",
+    "icon": "https://static.wikia.nocookie.net/pwi_gamepedia_en/images/4/41/HF_Pdef_Buff.png/revision/latest?cb=20180427144804",
+    "desc": "Aumenta a durabilidade de todos os escudos e armaduras em 25 e a DEF base em 1. Recebe a vantagem Postura Defensiva imediatamente."
+   }
+  ],
+  "basicAttacks": [
+   {
+    "name": "Punhos / Chutes",
+    "notes": "Ataque corporal padrão (Combate Desarmado). Bônus de Brawler (Lutador): 1d2 → 1d4 (1 passo de dado).",
+    "roll": {
+     "mode": "ataque",
+     "hitAttrs": [
+      "FOR"
+     ],
+     "hitMastery": "Combate Desarmado",
+     "dmgDice": "1d4",
+     "dmgAttrs": [
+      "FOR"
+     ]
+    }
+   },
+   {
+    "name": "Mordida (racial)",
+    "notes": "Ataque natural da raça Lagartos: 1d4 + FOR perfurante.",
+    "roll": {
+     "mode": "ataque",
+     "hitAttrs": [
+      "FOR"
+     ],
+     "hitMastery": "Combate Desarmado",
+     "dmgDice": "1d4",
+     "dmgAttrs": [
+      "FOR"
+     ]
+    }
+   },
+   {
+    "name": "Garra (racial)",
+    "notes": "Ataque natural da raça Lagartos: 1d2 + FOR cortante; 4 PA para atacar com ambas juntas. Bônus de Brawler (Lutador): 1d2 → 1d4 (1 passo de dado).",
+    "roll": {
+     "mode": "ataque",
+     "hitAttrs": [
+      "FOR"
+     ],
+     "hitMastery": "Combate Desarmado",
+     "dmgDice": "1d4",
+     "dmgAttrs": [
+      "FOR"
+     ]
+    }
+   }
+  ],
+  "trainings": [],
+  "techniques": [
+   {
+    "name": "Investida Brutal",
+    "rank": "E",
+    "costPA": "2",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 1,
+    "power": 1
+   },
+   {
+    "name": "Golpe Firme",
+    "rank": "E",
+    "costPA": "2",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 1,
+    "power": 1
+   },
+   {
+    "name": "Quebra-Guarda",
+    "rank": "E",
+    "costPA": "2",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 1,
+    "power": 1
+   },
+   {
+    "name": "Corte em Arco",
+    "rank": "D",
+    "costPA": "3",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Golpe Duplo",
+    "rank": "D",
+    "costPA": "3",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Fúria de Lâminas",
+    "rank": "D",
+    "costPA": "3",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   }
+  ],
+  "spells": [
+   {
+    "name": "",
+    "rank": "E",
+    "element": "Neutro",
+    "costPA": "2",
+    "costMP": "2",
+    "sources": "",
+    "icon": "",
+    "desc": ""
+   }
+  ],
+  "inventory": "",
+  "inventoryData": {
+   "carryAttr": "FOR",
+   "freeSlotsUsed": 0,
+   "freeSlotsMax": 5,
+   "coins": "",
+   "bagWeight": "",
+   "freeItems": [],
+   "weightedItems": [],
+   "extraBags": []
+  },
+  "notes": "Gerado automaticamente (Combatente Físico (Corpo a Corpo)) — Nascença: Resistência(s) [Trovão] / Fraqueza(s) [Psíquico, Veneno].\nNíveis 2–5 aplicados pelas regras do Level Up (dados rolados).\nSubclasses adquiridas: Warrior+ (Nv 4).\nWarrior+: Identidade de Guerrilha: Defensivo [E]\nWarrior+: +1 Aeróbico\nWarrior+: +1 Reflexos\nWarrior+: DEF +0,5, Desl. +1m\nWarrior+: +250 EXP de Maestria\nWarrior+: HP/MP retroativo +1.5 HP / 0 MP\nPontos de Maestria (EXP acumulada) distribuídos: Arma Versátil +325, Combate Desarmado +325.\nPontos de Habilidade — skills criadas (1 pt cada): Investida Brutal (Técnica E), Golpe Firme (Técnica E), Quebra-Guarda (Técnica E), Corte em Arco (Técnica D), Golpe Duplo (Técnica D), Fúria de Lâminas (Técnica D).",
+  "background": "",
+  "progression": {
+   "points": {
+    "tech": 0,
+    "spell": 0,
+    "free": 0
+   },
+   "manualSlots": {
+    "tech": 0,
+    "spell": 0
+   },
+   "bonusSlots": [
+    {
+     "kind": "tech",
+     "rank": "D",
+     "from": "Warrior+"
+    }
+   ],
+   "log": [
+    {
+     "from": 1,
+     "to": 2,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d12",
+      "faces": [
+       10
+      ],
+      "mod": 2,
+      "total": 13
+     },
+     "mp": {
+      "label": "1d8",
+      "faces": [
+       7
+      ],
+      "mod": -1,
+      "total": 6
+     },
+     "points": [
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Brawler (Lutador)"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d12",
+      "faces": [
+       7
+      ],
+      "mod": 2,
+      "total": 10
+     },
+     "mp": {
+      "label": "1d8",
+      "faces": [
+       3
+      ],
+      "mod": -1,
+      "total": 2
+     },
+     "points": [
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Brawler (Lutador)"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 3,
+     "to": 4,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d12",
+      "faces": [
+       1
+      ],
+      "mod": 2.5,
+      "total": 6
+     },
+     "mp": {
+      "label": "1d8",
+      "faces": [
+       2
+      ],
+      "mod": -1,
+      "total": 1
+     },
+     "points": [
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Brawler (Lutador)"
+      },
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Warrior+"
+      }
+     ],
+     "subclass": "Warrior+"
+    },
+    {
+     "from": 4,
+     "to": 5,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d12",
+      "faces": [
+       5
+      ],
+      "mod": 2.5,
+      "total": 8.5
+     },
+     "mp": {
+      "label": "1d8",
+      "faces": [
+       3
+      ],
+      "mod": -1,
+      "total": 2
+     },
+     "points": [
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Brawler (Lutador)"
+      }
+     ],
+     "subclass": ""
+    }
+   ],
+   "masteryPoints": 0,
+   "classes": [
+    {
+     "title": "Brawler (Lutador)",
+     "kind": "main",
+     "level": 1
+    },
+    {
+     "title": "Warrior+",
+     "kind": "sub",
+     "level": 4,
+     "slotChoice": ""
+    }
+   ],
+   "subclassValue": 1,
+   "subclassNeed": 3,
+   "valueEstimated": false
+  }
+ },
+ {
+  "sheetVersion": "2.2",
+  "portrait": "",
+  "portraitMode": "square",
+  "token": "",
+  "info": {
+   "name": "Foto 3",
+   "player": "",
+   "sex": "Masculino",
+   "race": "Rakshasa",
+   "subrace": "",
+   "mainClass": "Mage (Mago)",
+   "subclasses": "Avenger (Nv 9), Arcane Warrior (Nv 10)",
+   "level": 10,
+   "exp": 0,
+   "alignment": "Verdadeiro Neutro",
+   "age": "69 anos",
+   "height": "1,79m",
+   "weight": "",
+   "work": "",
+   "places": "",
+   "personality": "Arquétipo: Ágil / Furtivo / Atirador.",
+   "bond": "",
+   "goals": ""
+  },
+  "vitals": {
+   "hpCur": 42,
+   "hpMax": 42,
+   "mpCur": 112,
+   "mpMax": 112,
+   "extraBars": [],
+   "paCur": 11,
+   "paMax": 12,
+   "paInit": 11,
+   "paRegen": 8,
+   "energy": 3,
+   "mood": 3,
+   "trainingInjuryFails": 0,
+   "trainingInjured": false,
+   "pauseRecoveriesToday": 0,
+   "trainingFailsToday": 0,
+   "def": 7,
+   "esq": 10.5,
+   "pp": 9.5,
+   "speed": "7m",
+   "heroPoints": 0,
+   "deathSuccess": 0,
+   "deathFail": 0
+  },
+  "attributes": {
+   "FOR": 13,
+   "VIT": 7,
+   "AGI": 14,
+   "DES": 15,
+   "INT": 12,
+   "MEN": 11,
+   "CON": 7,
+   "SOR": 11
+  },
+  "social": {
+   "Labia": 2,
+   "Enganacao": 3,
+   "Intimidacao": -1,
+   "Aparencia": 3,
+   "Psique": 0
+  },
+  "elements": {
+   "agua": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "fogo": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "terra": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "vento": {
+    "control": 1,
+    "affinity": "Neutro"
+   },
+   "trovao": {
+    "control": 2,
+    "affinity": "Resistência (Re)"
+   },
+   "veneno": {
+    "control": 1,
+    "affinity": "Resistência (Re)"
+   },
+   "acido": {
+    "control": -1,
+    "affinity": "Fraqueza"
+   },
+   "psiquico": {
+    "control": -1,
+    "affinity": "Fraqueza"
+   },
+   "escuridao": {
+    "control": 1,
+    "affinity": "Neutro"
+   },
+   "luz": {
+    "control": 0,
+    "affinity": "Neutro"
+   }
+  },
+  "superiorElements": [],
+  "competencies": [
+   {
+    "name": "Controle Elemental (Trovão)",
+    "attr": "INT",
+    "level": 2
+   },
+   {
+    "name": "Furtividade",
+    "attr": "DES",
+    "level": 2
+   },
+   {
+    "name": "Intuição",
+    "attr": "SOR",
+    "level": 2
+   },
+   {
+    "name": "Acrobacia",
+    "attr": "AGI",
+    "level": 1
+   },
+   {
+    "name": "Controle Elemental (Escuridão)",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Controle Elemental (Veneno)",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Controle Elemental (Vento)",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Ladinagem",
+    "attr": "DES",
+    "level": 1
+   },
+   {
+    "name": "Misticismo",
+    "attr": "CON",
+    "level": 1
+   },
+   {
+    "name": "Ofício: Metalurgia",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Percepção",
+    "attr": "MEN",
+    "level": 1
+   },
+   {
+    "name": "Religião",
+    "attr": "CON",
+    "level": 1
+   },
+   {
+    "name": "Controle Elemental (Ácido)",
+    "attr": "INT",
+    "level": -1
+   },
+   {
+    "name": "Controle Elemental (Psíquico)",
+    "attr": "INT",
+    "level": -1
+   },
+   {
+    "name": "Fortitude",
+    "attr": "VIT",
+    "level": 2
+   },
+   {
+    "name": "Reflexos",
+    "attr": "AGI",
+    "level": 1
+   },
+   {
+    "name": "Aeróbico",
+    "attr": "FOR",
+    "level": 1
+   }
+  ],
+  "masteries": [
+   {
+    "name": "Combate Desarmado",
+    "category": "Arma",
+    "level": 2,
+    "exp": 350,
+    "maxExp": 700
+   },
+   {
+    "name": "Catalisador Mágico",
+    "category": "Arma",
+    "level": 2,
+    "exp": 350,
+    "maxExp": 700
+   },
+   {
+    "name": "Armas de Arremesso",
+    "category": "Arma",
+    "level": 2,
+    "exp": 625,
+    "maxExp": 700
+   }
+  ],
+  "advantages": [
+   {
+    "name": "Postura Defensiva",
+    "category": "Luta",
+    "desc": "Gasta 1 PA; sofre -2 em testes não-defensivos e recebe +2 em todas as jogadas defensivas e proteção até o próximo turno."
+   },
+   {
+    "name": "Aproveitamento de Fraquezas",
+    "category": "Arcano",
+    "desc": "Sempre que acertar uma habilidade na fraqueza elemental do alvo, o custo da sua próxima habilidade cai pela metade."
+   }
+  ],
+  "sourceSkills": [
+   {
+    "name": "Kan",
+    "category": "Artes Marciais",
+    "icon": "",
+    "desc": "Treinamento de resistência mágica e noção dos circuitos internos do corpo, permitindo imbuir mana inata em técnicas de luta e expor magia pela pele sem se ferir."
+   },
+   {
+    "name": "Golpeador",
+    "category": "Armamentista",
+    "icon": "",
+    "desc": "Permite criar técnicas físicas ofensivas atreladas a uma categoria de arma, potencializando a velocidade ou quantidade dos golpes."
+   },
+   {
+    "name": "Interpolar",
+    "category": "Incremento",
+    "icon": "",
+    "desc": "Escolha 2 efeitos entre Molhado, Aquecido, Esfriado ou Sangrando para acoplar em habilidades, permitindo interações elementais cruzadas."
+   },
+   {
+    "name": "Aceleração",
+    "category": "Incremento",
+    "icon": "",
+    "desc": "Aumenta a velocidade de reação e permite criar habilidades que reduzem o custo de PA ou aprimoram reações."
+   }
+  ],
+  "raceSkills": [
+   {
+    "name": "O Corpo de um Rakshasa",
+    "type": "Habilidade Inata",
+    "rank": "E",
+    "icon": "",
+    "desc": "Sangue tóxico (testes de Fortitude dif. 12 ao ingerir; 4 falhas removem 1 sentido); sangramentos duram +2 rodadas neles; Chifres (1d4+FOR perfurante, -1 acerto, 120 DR)."
+   },
+   {
+    "name": "Pacto Mestre-Servo de Az (Escolha Racial)",
+    "type": "Habilidade Racial",
+    "rank": "B",
+    "icon": "",
+    "desc": "Escraviza alvo 2 níveis abaixo inconsciente por 1 dia (1x a cada 3 dias) ou forma Pacto de Casamento vitalício (telepatia até 3000km e Combo Link mútuo)."
+   }
+  ],
+  "classSkills": [
+   {
+    "name": "Path: Transmuter (Opção 4)",
+    "type": "Caminho Arcano",
+    "rank": "E",
+    "icon": "",
+    "desc": "Recebe +1 slot Rank D com Modificar Aparência, Caminhar sobre Águas ou Canal de Mensagem, além de identificar objetos/pessoas transmutadas com teste de INT."
+   },
+   {
+    "name": "Last Breath",
+    "type": "Habilidade",
+    "rank": "B",
+    "icon": "https://wow.zamimg.com/images/wow/icons/large/spell_deathknight_bloodpresence.jpg",
+    "desc": "O Avenger se torna mais forte quanto mais ferido ele fica em um combate.\nAbaixo de 50% de HP: aumenta o deslocamento em 2 metros e aumenta o acerto em 1.\nAbaixo de 25% de HP: recebe redução de dano de 1d6, aumenta todo dano causado em 1d12.\nDerrubar um alvo enquanto menos de 25% de HP (aplicável apenas 1 vez por alvo, por combate): regenera 25% de seu HP máximo e aumenta seu PA Regen permanentemente em 1 no combate (máximo de até 2)."
+   },
+   {
+    "name": "The Avenger",
+    "type": "Habilidade",
+    "rank": "C",
+    "icon": "https://static.wikia.nocookie.net/fategrandorder/images/b/b5/Avengerskill.webp/revision/latest/scale-to-width-down/51?cb=20220107100936",
+    "desc": "Toda iniciativa em que você empata com uma outra criatura, você tem prioridade na ordem de ação.\nAumenta todo dano causado em 1d6 contra alvos que você já combateu anteriormente, para cada vez que você enfrentar eles novamente (ou seja, se for a terceira por exemplo, será +3d6 de dano extra), isso não conta para raças e sim para indivíduos específicos.\n\"Combater anteriormente\" pode ser um termo subjetivo, você não precisa ter engajado diretamente em um combate, se ele já fez mal a você alguma vez e você busca vingança contra ele, conta como uma vez."
+   },
+   {
+    "name": "Amplifier",
+    "type": "Habilidade",
+    "rank": "D",
+    "icon": "https://static.wikia.nocookie.net/fategrandorder/images/d/d0/Selfheal.webp/revision/latest/scale-to-width-down/51?cb=20220107100937",
+    "desc": "Um Avenger consegue adicionar MP em seus golpes.\nAo adicionar 1 de MP, aumenta o dano causado em 1 do próximo golpe. Esse dano extra é do mesmo elemento do ataque original.\nAté um máximo de 10 de MP pode ser adicionado em um único golpe. Para golpes que acertam mais de um alvo, o dano adicional será aplicado apenas em um único, sendo definido por ordem de acerto ou aleatoriamente.\nEsse dano adicional dura até o final do turno, e é removido ao acertar um golpe.\n• Custo de PA: encantar por qualquer valor custa 1 de PA."
+   },
+   {
+    "name": "Vestuário Arcano",
+    "type": "Habilidade de Subclasse",
+    "rank": "D",
+    "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_chest_armor_dwarfc60_d_02.jpg",
+    "desc": "Guarda uma armadura/roupa em plano arcano e a invoca no corpo com encantamento elemental que concede semi-resistência (25% de redução) no elemento escolhido."
+   }
+  ],
+  "basicAttacks": [
+   {
+    "name": "Punhos / Chutes",
+    "notes": "Ataque corporal padrão (Combate Desarmado).",
+    "roll": {
+     "mode": "ataque",
+     "hitAttrs": [
+      "FOR"
+     ],
+     "hitMastery": "Combate Desarmado",
+     "dmgDice": "1d2",
+     "dmgAttrs": [
+      "FOR"
+     ]
+    }
+   }
+  ],
+  "trainings": [],
+  "techniques": [
+   {
+    "name": "Rolamento Evasivo",
+    "rank": "E",
+    "costPA": "2",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 1,
+    "power": 1
+   }
+  ],
+  "spells": [
+   {
+    "name": "Encantar Arma (Trovão)",
+    "rank": "D",
+    "element": "Trovão",
+    "costPA": "2",
+    "costMP": "2",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Lança de Trovão",
+    "rank": "E",
+    "element": "Trovão",
+    "costPA": "2",
+    "costMP": "2",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 1,
+    "power": 1
+   },
+   {
+    "name": "Barreira de Trovão",
+    "rank": "E",
+    "element": "Trovão",
+    "costPA": "2",
+    "costMP": "2",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 1,
+    "power": 1
+   },
+   {
+    "name": "Tempestade de Trovão",
+    "rank": "D",
+    "element": "Trovão",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Rajada de Trovão",
+    "rank": "D",
+    "element": "Trovão",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Explosão de Trovão",
+    "rank": "D",
+    "element": "Trovão",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Encantar Arma (Trovão) 2",
+    "rank": "D",
+    "element": "Trovão",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   }
+  ],
+  "inventory": "",
+  "inventoryData": {
+   "carryAttr": "FOR",
+   "freeSlotsUsed": 0,
+   "freeSlotsMax": 5,
+   "coins": "175 B$",
+   "bagWeight": "",
+   "freeItems": [
+    {
+     "name": "Kit de Aventureiro & Ração (3 dias)",
+     "qty": 1,
+     "durability": "10/10",
+     "notes": "Corda, pederneira e cantil"
+    },
+    {
+     "name": "Poção de Cura Menor",
+     "qty": 2,
+     "durability": "1/1",
+     "notes": "Recupera 1d8+2 HP"
+    }
+   ],
+   "weightedItems": [
+    {
+     "name": "Catalisador Mágico (Equipamento Inicial)",
+     "qty": 1,
+     "weight": 2.5,
+     "durability": "20/20",
+     "notes": "Arma principal da build — ajuste o dado de dano em Ataques Básicos",
+     "equipped": true,
+     "roll": {
+      "hitMastery": "Catalisador Mágico"
+     }
+    },
+    {
+     "name": "Traje de Viagem Leve",
+     "qty": 1,
+     "weight": 2,
+     "durability": "20/20",
+     "notes": "Proteção básica"
+    }
+   ],
+   "extraBags": []
+  },
+  "notes": "Gerado automaticamente (Ágil / Furtivo / Atirador) — Nascença: Resistência(s) [Trovão] / Fraqueza(s) [Ácido].\nNíveis 2–10 aplicados pelas regras do Level Up (média dos dados).\nSubclasses adquiridas: Avenger (Nv 9), Arcane Warrior (Nv 10).\nAvenger: Possuir uma cicatriz / trauma (combinar com o Mestre)\nAvenger: Last Breath [B]\nAvenger: The Avenger [C]\nAvenger: Amplifier [D]\nAvenger: +1 Fortitude\nAvenger: +1 Reflexos\nAvenger: DEF +1, ESQ +1, PP +0,5\nAvenger: +200 EXP de Maestria\nAvenger: +2 × MEN = +22 MP Máx\nAvenger: HP/MP retroativo +8 HP / +4 MP\nArcane Warrior: Vestuário Arcano [D]\nArcane Warrior: +1 Aeróbico\nArcane Warrior: +1 Fortitude\nArcane Warrior: Desl. +1m\nPontos de Maestria (EXP acumulada) distribuídos: Armas de Arremesso +550, Combate Desarmado +275, Catalisador Mágico +275.\nPontos de Habilidade — skills criadas (1 pt cada): Encantar Arma (Trovão) (Magia E), Lança de Trovão (Magia E), Barreira de Trovão (Magia E), Tempestade de Trovão (Magia D), Rajada de Trovão (Magia D), Explosão de Trovão (Magia D), Encantar Arma (Trovão) 2 (Magia D), Rolamento Evasivo (Técnica E).\nSlots evoluídos: Encantar Arma (Trovão) E→D (1 pt).",
+  "background": "",
+  "progression": {
+   "points": {
+    "tech": 0,
+    "spell": 0,
+    "free": 0
+   },
+   "manualSlots": {
+    "tech": 0,
+    "spell": 0
+   },
+   "bonusSlots": [
+    {
+     "kind": "spell",
+     "rank": "D",
+     "from": "Path: Transmuter (Opção 4)"
+    },
+    {
+     "kind": "spell",
+     "rank": "D",
+     "from": "Avenger"
+    },
+    {
+     "kind": "spell",
+     "rank": "D",
+     "from": "Arcane Warrior"
+    }
+   ],
+   "log": [
+    {
+     "from": 1,
+     "to": 2,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [],
+      "mod": -2,
+      "total": 2.5
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [],
+      "mod": 0.5,
+      "total": 7.5
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Mage (Mago)"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [],
+      "mod": -2,
+      "total": 2.5
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [],
+      "mod": 0.5,
+      "total": 7.5
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Mage (Mago)"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 3,
+     "to": 4,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [],
+      "mod": -2,
+      "total": 2.5
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [],
+      "mod": 0.5,
+      "total": 7.5
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Mage (Mago)"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 4,
+     "to": 5,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [],
+      "mod": -2,
+      "total": 2.5
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [],
+      "mod": 0.5,
+      "total": 7.5
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Mage (Mago)"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 5,
+     "to": 6,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [],
+      "mod": -2,
+      "total": 2.5
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [],
+      "mod": 0.5,
+      "total": 7.5
+     },
+     "points": [],
+     "subclass": ""
+    },
+    {
+     "from": 6,
+     "to": 7,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [],
+      "mod": -2,
+      "total": 2.5
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [],
+      "mod": 0.5,
+      "total": 7.5
+     },
+     "points": [],
+     "subclass": ""
+    },
+    {
+     "from": 7,
+     "to": 8,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [],
+      "mod": -2,
+      "total": 2.5
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [],
+      "mod": 0.5,
+      "total": 7.5
+     },
+     "points": [],
+     "subclass": ""
+    },
+    {
+     "from": 8,
+     "to": 9,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [],
+      "mod": -1,
+      "total": 11.5
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [],
+      "mod": 1,
+      "total": 34
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Avenger"
+      }
+     ],
+     "subclass": "Avenger"
+    },
+    {
+     "from": 9,
+     "to": 10,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d6 + 1d4",
+      "faces": [],
+      "mod": -1,
+      "total": 5
+     },
+     "mp": {
+      "label": "1d6 + 1d4",
+      "faces": [],
+      "mod": 1,
+      "total": 7
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Avenger"
+      },
+      {
+       "kind": "free",
+       "amount": 1,
+       "source": "Arcane Warrior"
+      }
+     ],
+     "subclass": "Arcane Warrior"
+    }
+   ],
+   "masteryPoints": 0,
+   "classes": [
+    {
+     "title": "Mage (Mago)",
+     "kind": "main",
+     "level": 1
+    },
+    {
+     "title": "Avenger",
+     "kind": "sub",
+     "level": 9,
+     "slotChoice": "spell"
+    },
+    {
+     "title": "Arcane Warrior",
+     "kind": "sub",
+     "level": 10,
+     "slotChoice": "spell"
+    }
+   ],
+   "subclassValue": 1,
+   "subclassNeed": 4,
+   "valueEstimated": false,
+   "diceSource": "Arcane Warrior"
+  },
+  "effects": [
+   {
+    "uid": "fxmxy8b82nsskl",
+    "id": "paralisado",
+    "rounds": null,
+    "intensity": null,
+    "note": "",
+    "source": ""
+   },
+   {
+    "uid": "fxmxy8b82nb35w",
+    "id": "lentidao",
+    "rounds": null,
+    "intensity": null,
+    "note": "",
+    "source": ""
+   }
+  ]
+ },
+ {
+  "sheetVersion": "2.2",
+  "portrait": "",
+  "portraitMode": "square",
+  "token": "",
+  "info": {
+   "name": "Foto 4",
+   "player": "",
+   "sex": "Feminino",
+   "race": "Farysite",
+   "subrace": "",
+   "mainClass": "White Mage (Mago Branco)",
+   "subclasses": "Pitcher (Nv 4), Warrior+ (Nv 7), Avenger (Nv 10), Arcane Warrior (Nv 15), Paladin (Nv 18)",
+   "level": 20,
+   "exp": 0,
+   "alignment": "Verdadeiro Neutro",
+   "age": "29 anos",
+   "height": "1,17m",
+   "weight": "",
+   "work": "",
+   "places": "",
+   "personality": "Arquétipo: Tanque / Linha de Frente.",
+   "bond": "",
+   "goals": ""
+  },
+  "vitals": {
+   "hpCur": 169,
+   "hpMax": 169,
+   "mpCur": 199,
+   "mpMax": 199,
+   "extraBars": [],
+   "paCur": 11,
+   "paMax": 15,
+   "paInit": 11,
+   "paRegen": 7,
+   "energy": 3,
+   "mood": 3,
+   "trainingInjuryFails": 0,
+   "trainingInjured": false,
+   "pauseRecoveriesToday": 0,
+   "trainingFailsToday": 0,
+   "def": 11,
+   "esq": 10,
+   "pp": 12.5,
+   "speed": "7m",
+   "heroPoints": 0,
+   "deathSuccess": 0,
+   "deathFail": 0
+  },
+  "attributes": {
+   "FOR": 20,
+   "VIT": 15,
+   "AGI": 11,
+   "DES": 12,
+   "INT": 12,
+   "MEN": 14,
+   "CON": 11,
+   "SOR": 2
+  },
+  "social": {
+   "Labia": 3,
+   "Enganacao": 2,
+   "Intimidacao": 5,
+   "Aparencia": -1,
+   "Psique": 5
+  },
+  "elements": {
+   "agua": {
+    "control": 4,
+    "affinity": "Resistência (Re)"
+   },
+   "fogo": {
+    "control": 0,
+    "affinity": "Fraqueza"
+   },
+   "terra": {
+    "control": 0,
+    "affinity": "Meia-Resistência"
+   },
+   "vento": {
+    "control": 1,
+    "affinity": "Resistência (Re)"
+   },
+   "trovao": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "veneno": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "acido": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "psiquico": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "escuridao": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "luz": {
+    "control": -1,
+    "affinity": "Fraqueza"
+   }
+  },
+  "superiorElements": [
+   {
+    "name": "Puro",
+    "icon": "💠",
+    "affinity": "Neutro",
+    "control": 1
+   }
+  ],
+  "competencies": [
+   {
+    "name": "Controle Elemental (Água)",
+    "attr": "INT",
+    "level": 4
+   },
+   {
+    "name": "Sobrevivência",
+    "attr": "CON",
+    "level": 4
+   },
+   {
+    "name": "Percepção",
+    "attr": "MEN",
+    "level": 2
+   },
+   {
+    "name": "Aeróbico",
+    "attr": "FOR",
+    "level": 2
+   },
+   {
+    "name": "Controle Elemental (Vento)",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Fortitude",
+    "attr": "VIT",
+    "level": 3
+   },
+   {
+    "name": "Impulso",
+    "attr": "FOR",
+    "level": 1
+   },
+   {
+    "name": "Misticismo",
+    "attr": "CON",
+    "level": 1
+   },
+   {
+    "name": "Ofício: Metalurgia",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Controle Elemental (Luz)",
+    "attr": "INT",
+    "level": -1
+   },
+   {
+    "name": "Reflexos",
+    "attr": "AGI",
+    "level": 2
+   },
+   {
+    "name": "Ladinagem",
+    "attr": "DES",
+    "level": 1
+   },
+   {
+    "name": "Intuição",
+    "attr": "SOR",
+    "level": 1
+   },
+   {
+    "name": "História",
+    "attr": "CON",
+    "level": 1
+   },
+   {
+    "name": "Religião",
+    "attr": "CON",
+    "level": 1
+   }
+  ],
+  "masteries": [
+   {
+    "name": "Combate Desarmado",
+    "category": "Arma",
+    "level": 3,
+    "exp": 775,
+    "maxExp": 2100
+   },
+   {
+    "name": "Catalisador Mágico",
+    "category": "Arma",
+    "level": 3,
+    "exp": 775,
+    "maxExp": 2100
+   },
+   {
+    "name": "Armas de Arremesso",
+    "category": "Arma",
+    "level": 3,
+    "exp": 1475,
+    "maxExp": 2100
+   }
+  ],
+  "advantages": [
+   {
+    "name": "Arauto do Crítico",
+    "category": "Luta",
+    "desc": "Aumenta a chance de crítico em +1 no 3d6 para ataques, habilidades e resistências (+1 adicional a partir da 2ª rodada)."
+   },
+   {
+    "name": "Maestro do Combate",
+    "category": "Devoção",
+    "desc": "Antes do primeiro turno de um combate (com pelo menos 4 participantes), troca a posição e os valores de iniciativa de dois personagens."
+   },
+   {
+    "name": "Milagre",
+    "category": "Devoção",
+    "desc": "1x a cada 2 dias, substitui qualquer teste não-impossível por 1d100 (sucesso garantido se tirar mais que 50)."
+   }
+  ],
+  "sourceSkills": [
+   {
+    "name": "Kan",
+    "category": "Artes Marciais",
+    "icon": "",
+    "desc": "Treinamento de resistência mágica e noção dos circuitos internos do corpo, permitindo imbuir mana inata em técnicas de luta e expor magia pela pele sem se ferir."
+   },
+   {
+    "name": "Golpeador",
+    "category": "Armamentista",
+    "icon": "",
+    "desc": "Permite criar técnicas físicas ofensivas atreladas a uma categoria de arma, potencializando a velocidade ou quantidade dos golpes."
+   },
+   {
+    "name": "Arma Catalisadora",
+    "category": "Armamentista",
+    "icon": "",
+    "desc": "Permite usar seu catalisador mágico diretamente como arma física ofensiva, convertendo capacidades mágicas em combate corpo a corpo."
+   },
+   {
+    "name": "Mayar (Água)",
+    "category": "Elemental",
+    "icon": "",
+    "desc": "Esfera de água (INT dano mágico de Água, mín. 1). Habilita propriedades do efeito Molhado."
+   }
+  ],
+  "raceSkills": [
+   {
+    "name": "Parceiro Mutante",
+    "type": "Habilidade Inata",
+    "rank": "A",
+    "icon": "",
+    "desc": "1x na vida, muta um animal irracional de nível 1 (4 PA, teste VIT dif. 12+INT) tornando-o mascote fiel com ficha própria (Warrior, Mage ou Rogue) que sobe de nível junto. Permite transferir PA (2 PA do mascote = 1 PA seu) e ativa Duo Implacável (Combo Link mútuo)."
+   },
+   {
+    "name": "Corpo da Farysite",
+    "type": "Habilidade Inata",
+    "rank": "E",
+    "icon": "",
+    "desc": "+2m deslocamento em voo; garras causam 1d2+FOR e sangramento (1d2/rodada por 12h) se rolar 2 no d2; visão no escuro 5m total / 8m parcial."
+   },
+   {
+    "name": "Sensações da Natureza (Escolha Racial)",
+    "type": "Habilidade Racial",
+    "rank": "B",
+    "icon": "",
+    "desc": "Sente o ambiente pela energia natural em selvas, florestas e pântanos, dispensando visão e ganhando vantagem em Investigação."
+   }
+  ],
+  "classSkills": [
+   {
+    "name": "Energia Positiva (Opção 1)",
+    "type": "Canalização Sagrada",
+    "rank": "C",
+    "icon": "",
+    "desc": "+1 Controle Elemental em Puro. Cura vivos ou fere demônios/espíritos/mortos-vivos (alcance 6m, acerto com INT):\n• Pouca (4 MP): 1d8 + Puro + MEN\n• Mediana (10 MP): 2d8 + 2*(Puro) + MEN\n• Alta (19 MP, apenas dano): 3d10 + 3*(Puro) + MEN\n• Porta da Morte: Conta como 3 sucessos imediatos."
+   },
+   {
+    "name": "Deadeye",
+    "type": "Habilidade Passiva",
+    "rank": "C",
+    "icon": "https://wiki.leagueoflegends.com/en-us/images/Quinn_Harrier_HD.png?59496",
+    "desc": "Aumenta o dano causado em 50% em alvos que estejam além do alcance comum de seu personagem.\nRemove a desvantagem de acertar um alvo que esteja dentro de seu alcance prolongado (além de seu alcance comum), ao invés disso, adiciona uma penalidade de apenas -1."
+   },
+   {
+    "name": "Elastic Mobility",
+    "type": "Habilidade Passiva",
+    "rank": "C",
+    "icon": "https://static.wikia.nocookie.net/dota2_gamepedia/images/e/ed/Glimpse_icon.png/revision/latest?cb=20120704191823",
+    "desc": "Uma única vez por rodada, seu personagem pode se mover livremente por Áreas de Ameaça durante seu deslocamento padrão.\nAumenta 1 metro o deslocamento base do personagem."
+   },
+   {
+    "name": "Identidade de Guerrilha: Especialidade",
+    "type": "Habilidade de Classe",
+    "rank": "E",
+    "icon": "https://static.wikia.nocookie.net/pwi_gamepedia_en/images/6/66/HF_Attack_Level_Buff.png/revision/latest?cb=20180427144827",
+    "desc": "Uma categoria de armas nível 1 é elevada ao nível 2 imediatamente. Aumenta a durabilidade de todos os itens desta categoria de arma em 10."
+   },
+   {
+    "name": "Last Breath",
+    "type": "Habilidade",
+    "rank": "B",
+    "icon": "https://wow.zamimg.com/images/wow/icons/large/spell_deathknight_bloodpresence.jpg",
+    "desc": "O Avenger se torna mais forte quanto mais ferido ele fica em um combate.\nAbaixo de 50% de HP: aumenta o deslocamento em 2 metros e aumenta o acerto em 1.\nAbaixo de 25% de HP: recebe redução de dano de 1d6, aumenta todo dano causado em 1d12.\nDerrubar um alvo enquanto menos de 25% de HP (aplicável apenas 1 vez por alvo, por combate): regenera 25% de seu HP máximo e aumenta seu PA Regen permanentemente em 1 no combate (máximo de até 2)."
+   },
+   {
+    "name": "The Avenger",
+    "type": "Habilidade",
+    "rank": "C",
+    "icon": "https://static.wikia.nocookie.net/fategrandorder/images/b/b5/Avengerskill.webp/revision/latest/scale-to-width-down/51?cb=20220107100936",
+    "desc": "Toda iniciativa em que você empata com uma outra criatura, você tem prioridade na ordem de ação.\nAumenta todo dano causado em 1d6 contra alvos que você já combateu anteriormente, para cada vez que você enfrentar eles novamente (ou seja, se for a terceira por exemplo, será +3d6 de dano extra), isso não conta para raças e sim para indivíduos específicos.\n\"Combater anteriormente\" pode ser um termo subjetivo, você não precisa ter engajado diretamente em um combate, se ele já fez mal a você alguma vez e você busca vingança contra ele, conta como uma vez."
+   },
+   {
+    "name": "Amplifier",
+    "type": "Habilidade",
+    "rank": "D",
+    "icon": "https://static.wikia.nocookie.net/fategrandorder/images/d/d0/Selfheal.webp/revision/latest/scale-to-width-down/51?cb=20220107100937",
+    "desc": "Um Avenger consegue adicionar MP em seus golpes.\nAo adicionar 1 de MP, aumenta o dano causado em 1 do próximo golpe. Esse dano extra é do mesmo elemento do ataque original.\nAté um máximo de 10 de MP pode ser adicionado em um único golpe. Para golpes que acertam mais de um alvo, o dano adicional será aplicado apenas em um único, sendo definido por ordem de acerto ou aleatoriamente.\nEsse dano adicional dura até o final do turno, e é removido ao acertar um golpe.\n• Custo de PA: encantar por qualquer valor custa 1 de PA."
+   },
+   {
+    "name": "Arsenal Arcano",
+    "type": "Habilidade de Subclasse",
+    "rank": "D",
+    "icon": "https://static.wikia.nocookie.net/pwi_gamepedia_en/images/1/1c/Myriad_Sword_Stance.png/revision/latest?cb=20141010060321",
+    "desc": "Vincula uma arma (5 + custo) para puxá-la a até 500m (4 MP) ou materializa armas elementais puras (4 MP pequena, 7 MP média, 10 MP grande; dura Nível*2 horas)."
+   },
+   {
+    "name": "Inquisitor's Punishment",
+    "type": "Habilidade",
+    "rank": "C",
+    "icon": "https://pbs.twimg.com/media/Ggt9Pf4XkAAmPNw?format=jpg&name=large",
+    "desc": "Em uma distância corpo a corpo, pune uma criatura à sua frente, causando 7d6 de dano elemental baseado no que desejar dos efeitos abaixo.\nEssa habilidade causa o dobro de dano em mortos-vivos independente do elemento.\n\nEscolha o elemento da punição:\nFogo: queima o alvo pelas próximas 3 rodadas, causando 3d4 de dano fixo por rodada.\nGelo: por 3 rodadas, diminui o acerto, DEF, ESQ e deslocamento em 2 do alvo.\nVento: remove 3 de PA do alvo ao atingí-lo.\nTerra: remove todos os buffs do alvo.\nTrovão: ao acertar, deixa o alvo derrubado garantidamente.\n\nTodos esses elementos reagem com outros elementos.\n\nCusto de MP: 2 usos diários gratuitos, após isso custo de 9 de MP.\nCusto de PA: 5"
+   },
+   {
+    "name": "Evangelize",
+    "type": "Habilidade",
+    "rank": "D",
+    "icon": "https://wiki.leagueoflegends.com/en-us/images/Lux_Illumination.png?21105",
+    "desc": "Essa habilidade de classe é considerada um slot de skill criada de Rank D.\n\nSeu Deus protetor lhe conferiu uma habilidade relacionada a si mesmo, como marca da confiança em você.\nPor conta disso, você pode criar uma habilidade que seja uma fração do poder deste deus.\nLimitações: a habilidade deve ser uma invocação, uma habilidade focada em suporte, ou uma habilidade de \"punição\", assim como é o Inquisitor's Punishment.\nEscreva a habilidade aqui mesmo, converse com o mestre sobre seu Deus."
+   }
+  ],
+  "basicAttacks": [
+   {
+    "name": "Punhos / Chutes",
+    "notes": "Ataque corporal padrão (Combate Desarmado).",
+    "roll": {
+     "mode": "ataque",
+     "hitAttrs": [
+      "FOR"
+     ],
+     "hitMastery": "Combate Desarmado",
+     "dmgDice": "1d2",
+     "dmgAttrs": [
+      "FOR"
+     ]
+    }
+   }
+  ],
+  "trainings": [],
+  "techniques": [
+   {
+    "name": "Contra-ataque",
+    "rank": "D",
+    "costPA": "2",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Provocação",
+    "rank": "D",
+    "costPA": "3",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Muralha Viva",
+    "rank": "D",
+    "costPA": "3",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Postura de Guarda",
+    "rank": "D",
+    "costPA": "3",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Bastião",
+    "rank": "D",
+    "costPA": "3",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   }
+  ],
+  "spells": [
+   {
+    "name": "Tempestade de Água",
+    "rank": "C",
+    "element": "Água",
+    "costPA": "2",
+    "costMP": "2",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 2
+   },
+   {
+    "name": "Explosão de Água",
+    "rank": "C",
+    "element": "Água",
+    "costPA": "2",
+    "costMP": "2",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 2
+   },
+   {
+    "name": "Lança de Água",
+    "rank": "C",
+    "element": "Água",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 2
+   },
+   {
+    "name": "Encantar Arma (Água)",
+    "rank": "C",
+    "element": "Água",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 2
+   },
+   {
+    "name": "Rajada de Água",
+    "rank": "C",
+    "element": "Água",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 2
+   },
+   {
+    "name": "Barreira de Água",
+    "rank": "D",
+    "element": "Água",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   }
+  ],
+  "inventory": "",
+  "inventoryData": {
+   "carryAttr": "FOR",
+   "freeSlotsUsed": 0,
+   "freeSlotsMax": 5,
+   "coins": "",
+   "bagWeight": "",
+   "freeItems": [],
+   "weightedItems": [],
+   "extraBags": []
+  },
+  "notes": "Gerado automaticamente (Tanque / Linha de Frente) — Nascença: Resistência(s) [Água / Gelo] / Fraqueza(s) [Luz].\nNíveis 2–20 aplicados pelas regras do Level Up (dados rolados).\nSubclasses adquiridas: Pitcher (Nv 4), Warrior+ (Nv 7), Avenger (Nv 10), Arcane Warrior (Nv 15), Paladin (Nv 18).\nPitcher: Deadeye [C]\nPitcher: Elastic Mobility [C]\nPitcher: +1 Reflexos\nPitcher: +1 Ladinagem\nPitcher: ESQ +0,5, Desl. +1m\nPitcher: Fonte Mayar (Água)\nPitcher: +250 EXP de Maestria\nWarrior+: Identidade de Guerrilha: Especialidade [E]\nWarrior+: +1 Sobrevivência\nWarrior+: +1 Intuição\nWarrior+: DEF +0,5\nWarrior+: +250 EXP de Maestria\nWarrior+: HP/MP retroativo +3 HP / 0 MP\nAvenger: Possuir uma cicatriz / trauma (combinar com o Mestre)\nAvenger: Last Breath [B]\nAvenger: The Avenger [C]\nAvenger: Amplifier [D]\nAvenger: +1 Fortitude\nAvenger: +1 Reflexos\nAvenger: DEF +0,5, ESQ +0,5, PP +0,5\nAvenger: +200 EXP de Maestria\nAvenger: +2 × MEN = +26 MP Máx\nAvenger: HP/MP retroativo +4.5 HP / +4.5 MP\nArcane Warrior: Arsenal Arcano [D]\nArcane Warrior: +1 Aeróbico\nArcane Warrior: +1 Fortitude\nArcane Warrior: Desl. +1m\nPaladin: Escolher o código moral de um Deus para seguir (combinar com o Mestre)\nPaladin: Inquisitor's Punishment [C]\nPaladin: Evangelize [D]\nPaladin: +1 História\nPaladin: +1 Religião\nPaladin: DEF +1, PP +0,5\nPaladin: Vantagem Milagre\nPaladin: +200 EXP de Maestria\nPaladin: HP/MP retroativo +17 HP / +8.5 MP\nPontos de Maestria (EXP acumulada) distribuídos: Armas de Arremesso +1400, Combate Desarmado +700, Catalisador Mágico +700.\nPontos de Habilidade — skills criadas (1 pt cada): Contra-ataque (Técnica E), Provocação (Técnica D), Muralha Viva (Técnica D), Postura de Guarda (Técnica D), Bastião (Técnica D), Tempestade de Água (Magia E), Explosão de Água (Magia E), Lança de Água (Magia D), Encantar Arma (Água) (Magia D), Rajada de Água (Magia D), Barreira de Água (Magia D).\nSlots evoluídos: Contra-ataque E→D (1 pt), Tempestade de Água E→D (1 pt), Explosão de Água E→D (1 pt), Tempestade de Água D→C (1 pt), Explosão de Água D→C (1 pt), Lança de Água D→C (1 pt), Encantar Arma (Água) D→C (1 pt), Rajada de Água D→C (1 pt).",
+  "background": "",
+  "progression": {
+   "points": {
+    "tech": 0,
+    "spell": 0,
+    "free": 0
+   },
+   "manualSlots": {
+    "tech": 0,
+    "spell": 0
+   },
+   "bonusSlots": [
+    {
+     "kind": "tech",
+     "rank": "D",
+     "from": "Pitcher"
+    },
+    {
+     "kind": "tech",
+     "rank": "D",
+     "from": "Warrior+"
+    },
+    {
+     "kind": "spell",
+     "rank": "D",
+     "from": "Avenger"
+    },
+    {
+     "kind": "spell",
+     "rank": "D",
+     "from": "Arcane Warrior"
+    },
+    {
+     "kind": "tech",
+     "rank": "D",
+     "from": "Paladin"
+    }
+   ],
+   "log": [
+    {
+     "from": 1,
+     "to": 2,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [
+       7
+      ],
+      "mod": 1,
+      "total": 8
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [
+       2,
+       5
+      ],
+      "mod": 1.5,
+      "total": 8.5
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "White Mage (Mago Branco)"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [
+       6
+      ],
+      "mod": 1,
+      "total": 7
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [
+       6,
+       4
+      ],
+      "mod": 1.5,
+      "total": 11.5
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "White Mage (Mago Branco)"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 3,
+     "to": 4,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [
+       3
+      ],
+      "mod": 1,
+      "total": 4
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [
+       2,
+       3
+      ],
+      "mod": 1.5,
+      "total": 6.5
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "White Mage (Mago Branco)"
+      },
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Pitcher"
+      }
+     ],
+     "subclass": "Pitcher"
+    },
+    {
+     "from": 4,
+     "to": 5,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [
+       1
+      ],
+      "mod": 1,
+      "total": 2
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [
+       5,
+       2
+      ],
+      "mod": 1.5,
+      "total": 8.5
+     },
+     "points": [
+      {
+       "kind": "free",
+       "amount": 1,
+       "source": "Pitcher"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 5,
+     "to": 6,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [
+       5
+      ],
+      "mod": 1,
+      "total": 6
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [
+       4,
+       2
+      ],
+      "mod": 1.5,
+      "total": 7.5
+     },
+     "points": [],
+     "subclass": ""
+    },
+    {
+     "from": 6,
+     "to": 7,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [
+       5
+      ],
+      "mod": 1.5,
+      "total": 9.5
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [
+       4,
+       1
+      ],
+      "mod": 1.5,
+      "total": 6.5
+     },
+     "points": [
+      {
+       "kind": "free",
+       "amount": 1,
+       "source": "Pitcher"
+      },
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Warrior+"
+      }
+     ],
+     "subclass": "Warrior+"
+    },
+    {
+     "from": 7,
+     "to": 8,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [
+       1
+      ],
+      "mod": 1.5,
+      "total": 2.5
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [
+       1,
+       2
+      ],
+      "mod": 1.5,
+      "total": 4.5
+     },
+     "points": [],
+     "subclass": ""
+    },
+    {
+     "from": 8,
+     "to": 9,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [
+       6
+      ],
+      "mod": 1.5,
+      "total": 7.5
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [
+       1,
+       1
+      ],
+      "mod": 1.5,
+      "total": 3.5
+     },
+     "points": [
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Warrior+"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 9,
+     "to": 10,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [
+       5
+      ],
+      "mod": 2,
+      "total": 11.5
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [
+       4,
+       4
+      ],
+      "mod": 2,
+      "total": 40.5
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Avenger"
+      }
+     ],
+     "subclass": "Avenger"
+    },
+    {
+     "from": 10,
+     "to": 11,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [
+       1
+      ],
+      "mod": 2,
+      "total": 3
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [
+       4,
+       4
+      ],
+      "mod": 2,
+      "total": 10
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Avenger"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 11,
+     "to": 12,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [
+       6
+      ],
+      "mod": 2,
+      "total": 8
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [
+       1,
+       1
+      ],
+      "mod": 2,
+      "total": 4
+     },
+     "points": [
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Avenger"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 12,
+     "to": 13,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [
+       6
+      ],
+      "mod": 2,
+      "total": 8
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [
+       1,
+       1
+      ],
+      "mod": 2,
+      "total": 4
+     },
+     "points": [],
+     "subclass": ""
+    },
+    {
+     "from": 13,
+     "to": 14,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d8",
+      "faces": [
+       2
+      ],
+      "mod": 2,
+      "total": 4
+     },
+     "mp": {
+      "label": "2d6",
+      "faces": [
+       1,
+       3
+      ],
+      "mod": 2,
+      "total": 6
+     },
+     "points": [],
+     "subclass": ""
+    },
+    {
+     "from": 14,
+     "to": 15,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       1,
+       4
+      ],
+      "mod": 2,
+      "total": 7
+     },
+     "mp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       3,
+       3
+      ],
+      "mod": 2,
+      "total": 8
+     },
+     "points": [
+      {
+       "kind": "free",
+       "amount": 1,
+       "source": "Arcane Warrior"
+      }
+     ],
+     "subclass": "Arcane Warrior"
+    },
+    {
+     "from": 15,
+     "to": 16,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       5,
+       3
+      ],
+      "mod": 2,
+      "total": 10
+     },
+     "mp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       2,
+       3
+      ],
+      "mod": 2,
+      "total": 7
+     },
+     "points": [],
+     "subclass": ""
+    },
+    {
+     "from": 16,
+     "to": 17,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       3,
+       3
+      ],
+      "mod": 2,
+      "total": 8
+     },
+     "mp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       5,
+       4
+      ],
+      "mod": 2,
+      "total": 11
+     },
+     "points": [
+      {
+       "kind": "free",
+       "amount": 1,
+       "source": "Arcane Warrior"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 17,
+     "to": 18,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       3,
+       4
+      ],
+      "mod": 3,
+      "total": 27
+     },
+     "mp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       3,
+       4
+      ],
+      "mod": 2.5,
+      "total": 18
+     },
+     "points": [
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Paladin"
+      }
+     ],
+     "subclass": "Paladin"
+    },
+    {
+     "from": 18,
+     "to": 19,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       6,
+       2
+      ],
+      "mod": 3,
+      "total": 11
+     },
+     "mp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       3,
+       4
+      ],
+      "mod": 2.5,
+      "total": 9.5
+     },
+     "points": [
+      {
+       "kind": "free",
+       "amount": 1,
+       "source": "Arcane Warrior"
+      },
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Paladin"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 19,
+     "to": 20,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       5,
+       3
+      ],
+      "mod": 3,
+      "total": 11
+     },
+     "mp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       5,
+       3
+      ],
+      "mod": 2.5,
+      "total": 10.5
+     },
+     "points": [
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Paladin"
+      }
+     ],
+     "subclass": ""
+    }
+   ],
+   "masteryPoints": 0,
+   "classes": [
+    {
+     "title": "White Mage (Mago Branco)",
+     "kind": "main",
+     "level": 1
+    },
+    {
+     "title": "Pitcher",
+     "kind": "sub",
+     "level": 4,
+     "slotChoice": ""
+    },
+    {
+     "title": "Warrior+",
+     "kind": "sub",
+     "level": 7,
+     "slotChoice": ""
+    },
+    {
+     "title": "Avenger",
+     "kind": "sub",
+     "level": 10,
+     "slotChoice": "spell"
+    },
+    {
+     "title": "Arcane Warrior",
+     "kind": "sub",
+     "level": 15,
+     "slotChoice": "spell"
+    },
+    {
+     "title": "Paladin",
+     "kind": "sub",
+     "level": 18,
+     "slotChoice": "tech"
+    }
+   ],
+   "subclassValue": 2,
+   "subclassNeed": 3,
+   "valueEstimated": false,
+   "diceSource": "Arcane Warrior"
+  }
+ },
+ {
+  "sheetVersion": "2.2",
+  "portrait": "",
+  "portraitMode": "square",
+  "token": "",
+  "info": {
+   "name": "Foto 5",
+   "player": "",
+   "sex": "Masculino",
+   "race": "Farysite",
+   "subrace": "",
+   "mainClass": "Olhos Místicos",
+   "subclasses": "Paladin (Nv 5)",
+   "level": 7,
+   "exp": 0,
+   "alignment": "Verdadeiro Neutro",
+   "age": "18 anos",
+   "height": "1,53m",
+   "weight": "",
+   "work": "",
+   "places": "",
+   "personality": "Arquétipo: Conjurador Elemental / Ofensivo.",
+   "bond": "",
+   "goals": ""
+  },
+  "vitals": {
+   "hpCur": 51.5,
+   "hpMax": 51.5,
+   "mpCur": 77,
+   "mpMax": 77,
+   "extraBars": [],
+   "paCur": 12,
+   "paMax": 12,
+   "paInit": 12,
+   "paRegen": 9,
+   "energy": 3,
+   "mood": 3,
+   "trainingInjuryFails": 0,
+   "trainingInjured": false,
+   "pauseRecoveriesToday": 0,
+   "trainingFailsToday": 0,
+   "def": 8,
+   "esq": 11.5,
+   "pp": 13,
+   "speed": "5m",
+   "heroPoints": 0,
+   "deathSuccess": 0,
+   "deathFail": 0
+  },
+  "attributes": {
+   "FOR": 6,
+   "VIT": 5,
+   "AGI": 10,
+   "DES": 13,
+   "INT": 17,
+   "MEN": 17,
+   "CON": 11,
+   "SOR": 4
+  },
+  "social": {
+   "Labia": 5,
+   "Enganacao": 2,
+   "Intimidacao": 1,
+   "Aparencia": 1,
+   "Psique": 5
+  },
+  "elements": {
+   "agua": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "fogo": {
+    "control": 3,
+    "affinity": "Fraqueza"
+   },
+   "terra": {
+    "control": 0,
+    "affinity": "Meia-Resistência"
+   },
+   "vento": {
+    "control": 1,
+    "affinity": "Resistência (Re)"
+   },
+   "trovao": {
+    "control": 1,
+    "affinity": "Neutro"
+   },
+   "veneno": {
+    "control": -1,
+    "affinity": "Fraqueza"
+   },
+   "acido": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "psiquico": {
+    "control": 2,
+    "affinity": "Neutro"
+   },
+   "escuridao": {
+    "control": 1,
+    "affinity": "Neutro"
+   },
+   "luz": {
+    "control": 1,
+    "affinity": "Resistência (Re)"
+   }
+  },
+  "superiorElements": [],
+  "competencies": [
+   {
+    "name": "Controle Elemental (Fogo)",
+    "attr": "INT",
+    "level": 3
+   },
+   {
+    "name": "Controle Elemental (Psíquico)",
+    "attr": "INT",
+    "level": 2
+   },
+   {
+    "name": "História",
+    "attr": "CON",
+    "level": 3
+   },
+   {
+    "name": "Investigação",
+    "attr": "INT",
+    "level": 2
+   },
+   {
+    "name": "Controle Elemental (Escuridão)",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Controle Elemental (Luz)",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Controle Elemental (Trovão)",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Controle Elemental (Vento)",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Misticismo",
+    "attr": "CON",
+    "level": 2
+   },
+   {
+    "name": "Controle Elemental (Veneno)",
+    "attr": "INT",
+    "level": -1
+   }
+  ],
+  "masteries": [
+   {
+    "name": "Combate Desarmado",
+    "category": "Arma",
+    "level": 1,
+    "exp": 275,
+    "maxExp": 350
+   },
+   {
+    "name": "Catalisador Mágico",
+    "category": "Arma",
+    "level": 1,
+    "exp": 275,
+    "maxExp": 350
+   },
+   {
+    "name": "Armas de Fogo Pesadas",
+    "category": "Arma",
+    "level": 2,
+    "exp": 475,
+    "maxExp": 700
+   }
+  ],
+  "advantages": [
+   {
+    "name": "Magias Elementais Aprendidas",
+    "category": "Arcano",
+    "desc": "Recebe 2 magias básicas que não consomem slots para quaisquer elementos em que possua no mínimo +1 em Controle Elemental."
+   },
+   {
+    "name": "Aproveitamento de Fraquezas",
+    "category": "Arcano",
+    "desc": "Sempre que acertar uma habilidade na fraqueza elemental do alvo, o custo da sua próxima habilidade cai pela metade."
+   },
+   {
+    "name": "Milagre",
+    "category": "Devoção",
+    "desc": "1x a cada 2 dias, substitui qualquer teste não-impossível por 1d100 (sucesso garantido se tirar mais que 50)."
+   }
+  ],
+  "sourceSkills": [
+   {
+    "name": "Limpar",
+    "category": "Potencializar & Vida Diária",
+    "icon": "",
+    "desc": "Custa 1 MP (rende 2 usos). Remove sujeira e poeira de um pequeno objeto ou área."
+   },
+   {
+    "name": "Protection",
+    "category": "Potencializar & Vida Diária",
+    "icon": "",
+    "desc": "Custa 1 MP. Conjura um escudo neutro à distância que absorve até 2 de dano."
+   }
+  ],
+  "raceSkills": [
+   {
+    "name": "Parceiro Mutante",
+    "type": "Habilidade Inata",
+    "rank": "A",
+    "icon": "",
+    "desc": "1x na vida, muta um animal irracional de nível 1 (4 PA, teste VIT dif. 12+INT) tornando-o mascote fiel com ficha própria (Warrior, Mage ou Rogue) que sobe de nível junto. Permite transferir PA (2 PA do mascote = 1 PA seu) e ativa Duo Implacável (Combo Link mútuo)."
+   },
+   {
+    "name": "Corpo da Farysite",
+    "type": "Habilidade Inata",
+    "rank": "E",
+    "icon": "",
+    "desc": "+2m deslocamento em voo; garras causam 1d2+FOR e sangramento (1d2/rodada por 12h) se rolar 2 no d2; visão no escuro 5m total / 8m parcial."
+   },
+   {
+    "name": "Sensações da Natureza (Escolha Racial)",
+    "type": "Habilidade Racial",
+    "rank": "B",
+    "icon": "",
+    "desc": "Sente o ambiente pela energia natural em selvas, florestas e pântanos, dispensando visão e ganhando vantagem em Investigação."
+   }
+  ],
+  "classSkills": [
+   {
+    "name": "Visão Mística",
+    "type": "Inata Mítica",
+    "rank": "B",
+    "icon": "",
+    "desc": "• Analisar Mana (1 PA, 1 MP): Teste de CON vs SOR para enxergar a mana atual de seres e objetos.\n• Analisar Habilidades (2 PA, 2 MP): Teste de Sobrenatural + CON (dif. Nível do Alvo - Seu Nível + SOR do Alvo) revela o nível exato e 1d4+1 skills do alvo."
+   },
+   {
+    "name": "Cópia de Habilidade",
+    "type": "Inata Mítica",
+    "rank": "B",
+    "icon": "",
+    "desc": "Possui 2 Slots Místicos sem Rank para habilidades copiadas de uso único (não copia Raça, Passivas ou Rank S). Custo: 3 PA + 4 MP (+3 MP por Rank acima de E). Teste de CON: 1–7 falha e zera PA; 8–12 skill aleatória; 13–16 até Rank D (maiores com metade do poder); 17–18 1 à escolha; 19+ 2 à escolha."
+   },
+   {
+    "name": "Verificação Atmosférica",
+    "type": "Inata Mítica",
+    "rank": "B",
+    "icon": "",
+    "desc": "Cria uma magia imediata baseada no clima/bioma local (2 usos gratuitos/dia, depois 10 MP; 2 PA):\n• Ofensiva (7m): Estaca elemental que causa 3d6 de dano (+1d6 a cada 3 níveis) e aplica Elemental Break (quebra resistência elemental do alvo).\n• Incremento (Toque): Envolve um aliado em aura climática protetora."
+   },
+   {
+    "name": "Inquisitor's Punishment",
+    "type": "Habilidade",
+    "rank": "C",
+    "icon": "https://pbs.twimg.com/media/Ggt9Pf4XkAAmPNw?format=jpg&name=large",
+    "desc": "Em uma distância corpo a corpo, pune uma criatura à sua frente, causando 7d6 de dano elemental baseado no que desejar dos efeitos abaixo.\nEssa habilidade causa o dobro de dano em mortos-vivos independente do elemento.\n\nEscolha o elemento da punição:\nFogo: queima o alvo pelas próximas 3 rodadas, causando 3d4 de dano fixo por rodada.\nGelo: por 3 rodadas, diminui o acerto, DEF, ESQ e deslocamento em 2 do alvo.\nVento: remove 3 de PA do alvo ao atingí-lo.\nTerra: remove todos os buffs do alvo.\nTrovão: ao acertar, deixa o alvo derrubado garantidamente.\n\nTodos esses elementos reagem com outros elementos.\n\nCusto de MP: 2 usos diários gratuitos, após isso custo de 9 de MP.\nCusto de PA: 5"
+   },
+   {
+    "name": "Divine Resistance",
+    "type": "Habilidade",
+    "rank": "D",
+    "icon": "https://wiki.leagueoflegends.com/en-us/images/Galio_Shield_of_Durand_2_WR.png?5f77c",
+    "desc": "Adiciona 1d4 de HP extra para todo nível de personagem que passar, também jogando para todos os níveis já passados.\nRecebe resistência a todos os Efeitos de Alma:\n- Aumenta todos os testes em +4.\n- Caso não seja possível resistir, diminua os efeitos em: dano pela metade, duração pela metade arredondado pra cima ou punições pela metade no geral.\n\nVocê pode transferir ao toque um Efeito de Alma para você de um outro alvo."
+   }
+  ],
+  "basicAttacks": [
+   {
+    "name": "Punhos / Chutes",
+    "notes": "Ataque corporal padrão (Combate Desarmado).",
+    "roll": {
+     "mode": "ataque",
+     "hitAttrs": [
+      "FOR"
+     ],
+     "hitMastery": "Combate Desarmado",
+     "dmgDice": "1d2",
+     "dmgAttrs": [
+      "FOR"
+     ]
+    }
+   }
+  ],
+  "trainings": [],
+  "techniques": [
+   {
+    "name": "Finta",
+    "rank": "E",
+    "costPA": "2",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 1,
+    "power": 1
+   },
+   {
+    "name": "Golpe Firme",
+    "rank": "D",
+    "costPA": "3",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Golpe Duplo",
+    "rank": "D",
+    "costPA": "3",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   }
+  ],
+  "spells": [
+   {
+    "name": "Barreira de Luz",
+    "rank": "C",
+    "element": "Luz",
+    "costPA": "2",
+    "costMP": "2",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 2
+   },
+   {
+    "name": "Encantar Arma (Luz)",
+    "rank": "D",
+    "element": "Luz",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Lança de Luz",
+    "rank": "D",
+    "element": "Luz",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Rajada de Luz",
+    "rank": "D",
+    "element": "Luz",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   }
+  ],
+  "inventory": "",
+  "inventoryData": {
+   "carryAttr": "FOR",
+   "freeSlotsUsed": 0,
+   "freeSlotsMax": 5,
+   "coins": "130 B$",
+   "bagWeight": "",
+   "freeItems": [
+    {
+     "name": "Kit de Aventureiro & Ração (3 dias)",
+     "qty": 1,
+     "durability": "10/10",
+     "notes": "Corda, pederneira e cantil"
+    },
+    {
+     "name": "Poção de Cura Menor",
+     "qty": 2,
+     "durability": "1/1",
+     "notes": "Recupera 1d8+2 HP"
+    }
+   ],
+   "weightedItems": [
+    {
+     "name": "Catalisador Mágico (Equipamento Inicial)",
+     "qty": 1,
+     "weight": 2.5,
+     "durability": "20/20",
+     "notes": "Arma principal da build — ajuste o dado de dano em Ataques Básicos",
+     "equipped": true,
+     "roll": {
+      "hitMastery": "Catalisador Mágico"
+     }
+    },
+    {
+     "name": "Traje de Viagem Leve",
+     "qty": 1,
+     "weight": 2,
+     "durability": "20/20",
+     "notes": "Proteção básica"
+    }
+   ],
+   "extraBags": []
+  },
+  "notes": "Gerado automaticamente (Conjurador Elemental / Ofensivo) — Nascença: Resistência(s) [Luz] / Fraqueza(s) [Veneno].\nNíveis 2–7 aplicados pelas regras do Level Up (média dos dados).\nSubclasses adquiridas: Paladin (Nv 5).\nPaladin: pré-requisito não cumprido (Veio de White Mage ou Warrior, ou esta é a 3ª subclasse) — liberado pelo Gerador\nPaladin: Escolher o código moral de um Deus para seguir (combinar com o Mestre)\nPaladin: Inquisitor's Punishment [C]\nPaladin: Divine Resistance [D]\nPaladin: +1 História\nPaladin: +1 Misticismo\nPaladin: DEF +1, PP +1\nPaladin: Vantagem Milagre\nPaladin: +200 EXP de Maestria\nPaladin: HP/MP retroativo +4 HP / +4 MP\nDivine Resistance: +10 HP retroativo\nPontos de Maestria (EXP acumulada) distribuídos: Armas de Fogo Pesadas +400, Combate Desarmado +200, Catalisador Mágico +200.\nPontos de Habilidade — skills criadas (1 pt cada): Finta (Técnica E), Golpe Firme (Técnica D), Golpe Duplo (Técnica D), Barreira de Luz (Magia E), Encantar Arma (Luz) (Magia D), Lança de Luz (Magia D), Rajada de Luz (Magia D).\nSlots evoluídos: Barreira de Luz E→D (1 pt), Barreira de Luz D→C (1 pt).",
+  "background": "",
+  "progression": {
+   "points": {
+    "tech": 0,
+    "spell": 0,
+    "free": 0
+   },
+   "manualSlots": {
+    "tech": 0,
+    "spell": 0
+   },
+   "bonusSlots": [
+    {
+     "kind": "spell",
+     "rank": "D",
+     "from": "Paladin"
+    }
+   ],
+   "log": [
+    {
+     "from": 1,
+     "to": 2,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d10",
+      "faces": [],
+      "mod": -3,
+      "total": 2.5
+     },
+     "mp": {
+      "label": "1d10",
+      "faces": [],
+      "mod": 3,
+      "total": 8.5
+     },
+     "points": [
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Olhos Místicos"
+      },
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Olhos Místicos"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d10",
+      "faces": [],
+      "mod": -3,
+      "total": 2.5
+     },
+     "mp": {
+      "label": "1d10",
+      "faces": [],
+      "mod": 3,
+      "total": 8.5
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Olhos Místicos"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 3,
+     "to": 4,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d10",
+      "faces": [],
+      "mod": -3,
+      "total": 2.5
+     },
+     "mp": {
+      "label": "1d10",
+      "faces": [],
+      "mod": 3,
+      "total": 8.5
+     },
+     "points": [
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Olhos Místicos"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 4,
+     "to": 5,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d12",
+      "faces": [],
+      "mod": -2,
+      "total": 21
+     },
+     "mp": {
+      "label": "1d10",
+      "faces": [],
+      "mod": 4,
+      "total": 13.5
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Olhos Místicos"
+      },
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Paladin"
+      }
+     ],
+     "subclass": "Paladin"
+    },
+    {
+     "from": 5,
+     "to": 6,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d12",
+      "faces": [],
+      "mod": -2,
+      "total": 7
+     },
+     "mp": {
+      "label": "1d10",
+      "faces": [],
+      "mod": 4,
+      "total": 9.5
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Paladin"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 6,
+     "to": 7,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d12",
+      "faces": [],
+      "mod": -2,
+      "total": 7
+     },
+     "mp": {
+      "label": "1d10",
+      "faces": [],
+      "mod": 4,
+      "total": 9.5
+     },
+     "points": [
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Paladin"
+      }
+     ],
+     "subclass": ""
+    }
+   ],
+   "masteryPoints": 0,
+   "classes": [
+    {
+     "title": "Olhos Místicos",
+     "kind": "main",
+     "level": 1
+    },
+    {
+     "title": "Paladin",
+     "kind": "sub",
+     "level": 5,
+     "slotChoice": "spell"
+    }
+   ],
+   "subclassValue": 2,
+   "subclassNeed": 3,
+   "valueEstimated": false,
+   "diceSource": "Paladin"
+  },
+  "effects": [
+   {
+    "uid": "fxmxy8b8drk3d6",
+    "id": "exausto",
+    "rounds": null,
+    "intensity": -1,
+    "note": "",
+    "source": ""
+   },
+   {
+    "uid": "fxmxy8b8drtjwa",
+    "id": "nauseado",
+    "rounds": null,
+    "intensity": null,
+    "note": "",
+    "source": ""
+   }
+  ]
+ },
+ {
+  "sheetVersion": "2.2",
+  "portrait": "",
+  "portraitMode": "square",
+  "token": "",
+  "info": {
+   "name": "Foto 6",
+   "player": "",
+   "sex": "Neutro",
+   "race": "Rakshasa",
+   "subrace": "",
+   "mainClass": "Anti-mage",
+   "subclasses": "Arcane Warrior (Nv 6), Avenger (Nv 9), Paladin (Nv 13)",
+   "level": 13,
+   "exp": 0,
+   "alignment": "Verdadeiro Neutro",
+   "age": "77 anos",
+   "height": "2,08m",
+   "weight": "",
+   "work": "",
+   "places": "",
+   "personality": "Arquétipo: Suporte / Curandeiro / Utilidade.",
+   "bond": "",
+   "goals": ""
+  },
+  "vitals": {
+   "hpCur": 83.5,
+   "hpMax": 83.5,
+   "mpCur": 178,
+   "mpMax": 178,
+   "extraBars": [],
+   "paCur": 12,
+   "paMax": 15,
+   "paInit": 12,
+   "paRegen": 6,
+   "energy": 3,
+   "mood": 3,
+   "trainingInjuryFails": 0,
+   "trainingInjured": false,
+   "pauseRecoveriesToday": 0,
+   "trainingFailsToday": 0,
+   "def": 10.5,
+   "esq": 9,
+   "pp": 13.5,
+   "speed": "5m",
+   "heroPoints": 0,
+   "deathSuccess": 0,
+   "deathFail": 0
+  },
+  "attributes": {
+   "FOR": 10,
+   "VIT": 10,
+   "AGI": 6,
+   "DES": 11,
+   "INT": 13,
+   "MEN": 19,
+   "CON": 14,
+   "SOR": 12
+  },
+  "social": {
+   "Labia": 6,
+   "Enganacao": 1,
+   "Intimidacao": 1,
+   "Aparencia": 3,
+   "Psique": 2
+  },
+  "elements": {
+   "agua": {
+    "control": 0,
+    "affinity": "Fraqueza"
+   },
+   "fogo": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "terra": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "vento": {
+    "control": 1,
+    "affinity": "Resistência (Re)"
+   },
+   "trovao": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "veneno": {
+    "control": 1,
+    "affinity": "Resistência (Re)"
+   },
+   "acido": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "psiquico": {
+    "control": -1,
+    "affinity": "Fraqueza"
+   },
+   "escuridao": {
+    "control": 0,
+    "affinity": "Neutro"
+   },
+   "luz": {
+    "control": 0,
+    "affinity": "Neutro"
+   }
+  },
+  "superiorElements": [],
+  "competencies": [
+   {
+    "name": "Misticismo",
+    "attr": "CON",
+    "level": 3
+   },
+   {
+    "name": "Natureza",
+    "attr": "CON",
+    "level": 3
+   },
+   {
+    "name": "Sobrenatural",
+    "attr": "MEN",
+    "level": 2
+   },
+   {
+    "name": "Controle Elemental (Veneno)",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Controle Elemental (Vento)",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Impulso",
+    "attr": "FOR",
+    "level": 1
+   },
+   {
+    "name": "Medicina",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Ofício: Carpintaria",
+    "attr": "INT",
+    "level": 1
+   },
+   {
+    "name": "Religião",
+    "attr": "CON",
+    "level": 1
+   },
+   {
+    "name": "Controle Elemental (Psíquico)",
+    "attr": "INT",
+    "level": -1
+   },
+   {
+    "name": "Aeróbico",
+    "attr": "FOR",
+    "level": 1
+   },
+   {
+    "name": "Intuição",
+    "attr": "SOR",
+    "level": 1
+   },
+   {
+    "name": "Percepção",
+    "attr": "MEN",
+    "level": 1
+   },
+   {
+    "name": "Fortitude",
+    "attr": "VIT",
+    "level": 1
+   }
+  ],
+  "masteries": [
+   {
+    "name": "Combate Desarmado",
+    "category": "Arma",
+    "level": 1,
+    "exp": 341,
+    "maxExp": 350
+   },
+   {
+    "name": "Catalisador Mágico",
+    "category": "Arma",
+    "level": 3,
+    "exp": 877,
+    "maxExp": 2100
+   },
+   {
+    "name": "Arma Marcial Corpo a Corpo",
+    "category": "Arma",
+    "level": 1,
+    "exp": 341,
+    "maxExp": 350
+   },
+   {
+    "name": "Armas de Fogo Simples",
+    "category": "Arma",
+    "level": 1,
+    "exp": 341,
+    "maxExp": 350
+   }
+  ],
+  "advantages": [
+   {
+    "name": "Maestro do Combate",
+    "category": "Devoção",
+    "desc": "Antes do primeiro turno de um combate (com pelo menos 4 participantes), troca a posição e os valores de iniciativa de dois personagens."
+   },
+   {
+    "name": "Magias Elementais Aprendidas",
+    "category": "Arcano",
+    "desc": "Recebe 2 magias básicas que não consomem slots para quaisquer elementos em que possua no mínimo +1 em Controle Elemental."
+   },
+   {
+    "name": "Milagre",
+    "category": "Devoção",
+    "desc": "1x a cada 2 dias, substitui qualquer teste não-impossível por 1d100 (sucesso garantido se tirar mais que 50)."
+   }
+  ],
+  "sourceSkills": [
+   {
+    "name": "Defesa Pessoal",
+    "category": "Artes Marciais",
+    "icon": "",
+    "desc": "Treinamento defensivo corpo a corpo utilizado como habilidade fonte para criar técnicas de luta defensivas, bloqueios e contra-ataques."
+   },
+   {
+    "name": "Reshef (Veneno)",
+    "category": "Elemental",
+    "icon": "",
+    "desc": "Fumaça venenosa (MEN dano mágico de Veneno, mín. 1). Habilita Envenenamento."
+   },
+   {
+    "name": "Refua (Cura Básica)",
+    "category": "Elemental",
+    "icon": "",
+    "desc": "Cura 1 HP de si mesmo ou aliado tocado. Possui INT usos por dia (sem custo de MP)."
+   }
+  ],
+  "raceSkills": [
+   {
+    "name": "O Corpo de um Rakshasa",
+    "type": "Habilidade Inata",
+    "rank": "E",
+    "icon": "",
+    "desc": "Sangue tóxico (testes de Fortitude dif. 12 ao ingerir; 4 falhas removem 1 sentido); sangramentos duram +2 rodadas neles; Chifres (1d4+FOR perfurante, -1 acerto, 120 DR)."
+   },
+   {
+    "name": "Conhecimento Ancestral (Escolha Racial)",
+    "type": "Habilidade Racial",
+    "rank": "C",
+    "icon": "",
+    "desc": "Idioma Língua Antiga, +4 História Demoníaca e ganha +1d4 para teste não-social ao suceder (1x/dia)."
+   }
+  ],
+  "classSkills": [
+   {
+    "name": "Combatente Anti-magia",
+    "type": "Inata Mítica",
+    "rank": "C",
+    "icon": "",
+    "desc": "Identifica automaticamente conjuradores (magos, feiticeiros, druidas), ganha +1 dano, +1 DEF/ESQ contra eles e +0.5 de Iniciativa por conjurador identificado no combate."
+   },
+   {
+    "name": "Agressor de Mana (Opção 1)",
+    "type": "Escola Anti-Magia",
+    "rank": "C",
+    "icon": "",
+    "desc": "Bloquear Mana: Ao acertar um golpe, remove 1d4 MP e inibe a última habilidade usada por 3 rodadas (se não usou nenhuma, remove +1d4 MP). Aproveitando a Escassez: Causa +1d6 dano contra alvos abaixo de 50% MP e dobra o dano do golpe se zerar o MP."
+   },
+   {
+    "name": "Vestuário Arcano",
+    "type": "Habilidade de Subclasse",
+    "rank": "D",
+    "icon": "https://wow.zamimg.com/images/wow/icons/large/inv_chest_armor_dwarfc60_d_02.jpg",
+    "desc": "Guarda uma armadura/roupa em plano arcano e a invoca no corpo com encantamento elemental que concede semi-resistência (25% de redução) no elemento escolhido."
+   },
+   {
+    "name": "Last Breath",
+    "type": "Habilidade",
+    "rank": "B",
+    "icon": "https://wow.zamimg.com/images/wow/icons/large/spell_deathknight_bloodpresence.jpg",
+    "desc": "O Avenger se torna mais forte quanto mais ferido ele fica em um combate.\nAbaixo de 50% de HP: aumenta o deslocamento em 2 metros e aumenta o acerto em 1.\nAbaixo de 25% de HP: recebe redução de dano de 1d6, aumenta todo dano causado em 1d12.\nDerrubar um alvo enquanto menos de 25% de HP (aplicável apenas 1 vez por alvo, por combate): regenera 25% de seu HP máximo e aumenta seu PA Regen permanentemente em 1 no combate (máximo de até 2)."
+   },
+   {
+    "name": "The Avenger",
+    "type": "Habilidade",
+    "rank": "C",
+    "icon": "https://static.wikia.nocookie.net/fategrandorder/images/b/b5/Avengerskill.webp/revision/latest/scale-to-width-down/51?cb=20220107100936",
+    "desc": "Toda iniciativa em que você empata com uma outra criatura, você tem prioridade na ordem de ação.\nAumenta todo dano causado em 1d6 contra alvos que você já combateu anteriormente, para cada vez que você enfrentar eles novamente (ou seja, se for a terceira por exemplo, será +3d6 de dano extra), isso não conta para raças e sim para indivíduos específicos.\n\"Combater anteriormente\" pode ser um termo subjetivo, você não precisa ter engajado diretamente em um combate, se ele já fez mal a você alguma vez e você busca vingança contra ele, conta como uma vez."
+   },
+   {
+    "name": "Amplifier",
+    "type": "Habilidade",
+    "rank": "D",
+    "icon": "https://static.wikia.nocookie.net/fategrandorder/images/d/d0/Selfheal.webp/revision/latest/scale-to-width-down/51?cb=20220107100937",
+    "desc": "Um Avenger consegue adicionar MP em seus golpes.\nAo adicionar 1 de MP, aumenta o dano causado em 1 do próximo golpe. Esse dano extra é do mesmo elemento do ataque original.\nAté um máximo de 10 de MP pode ser adicionado em um único golpe. Para golpes que acertam mais de um alvo, o dano adicional será aplicado apenas em um único, sendo definido por ordem de acerto ou aleatoriamente.\nEsse dano adicional dura até o final do turno, e é removido ao acertar um golpe.\n• Custo de PA: encantar por qualquer valor custa 1 de PA."
+   },
+   {
+    "name": "Inquisitor's Punishment",
+    "type": "Habilidade",
+    "rank": "C",
+    "icon": "https://pbs.twimg.com/media/Ggt9Pf4XkAAmPNw?format=jpg&name=large",
+    "desc": "Em uma distância corpo a corpo, pune uma criatura à sua frente, causando 7d6 de dano elemental baseado no que desejar dos efeitos abaixo.\nEssa habilidade causa o dobro de dano em mortos-vivos independente do elemento.\n\nEscolha o elemento da punição:\nFogo: queima o alvo pelas próximas 3 rodadas, causando 3d4 de dano fixo por rodada.\nGelo: por 3 rodadas, diminui o acerto, DEF, ESQ e deslocamento em 2 do alvo.\nVento: remove 3 de PA do alvo ao atingí-lo.\nTerra: remove todos os buffs do alvo.\nTrovão: ao acertar, deixa o alvo derrubado garantidamente.\n\nTodos esses elementos reagem com outros elementos.\n\nCusto de MP: 2 usos diários gratuitos, após isso custo de 9 de MP.\nCusto de PA: 5"
+   },
+   {
+    "name": "Evangelize",
+    "type": "Habilidade",
+    "rank": "D",
+    "icon": "https://wiki.leagueoflegends.com/en-us/images/Lux_Illumination.png?21105",
+    "desc": "Essa habilidade de classe é considerada um slot de skill criada de Rank D.\n\nSeu Deus protetor lhe conferiu uma habilidade relacionada a si mesmo, como marca da confiança em você.\nPor conta disso, você pode criar uma habilidade que seja uma fração do poder deste deus.\nLimitações: a habilidade deve ser uma invocação, uma habilidade focada em suporte, ou uma habilidade de \"punição\", assim como é o Inquisitor's Punishment.\nEscreva a habilidade aqui mesmo, converse com o mestre sobre seu Deus."
+   }
+  ],
+  "basicAttacks": [
+   {
+    "name": "Punhos / Chutes",
+    "notes": "Ataque corporal padrão (Combate Desarmado).",
+    "roll": {
+     "mode": "ataque",
+     "hitAttrs": [
+      "FOR"
+     ],
+     "hitMastery": "Combate Desarmado",
+     "dmgDice": "1d2",
+     "dmgAttrs": [
+      "FOR"
+     ]
+    }
+   }
+  ],
+  "trainings": [],
+  "techniques": [
+   {
+    "name": "Golpe Firme",
+    "rank": "D",
+    "costPA": "2",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Finta",
+    "rank": "D",
+    "costPA": "3",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Avanço Rápido",
+    "rank": "D",
+    "costPA": "3",
+    "costMP": "0",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   }
+  ],
+  "spells": [
+   {
+    "name": "Barreira de Vento",
+    "rank": "C",
+    "element": "Vento",
+    "costPA": "2",
+    "costMP": "2",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 2
+   },
+   {
+    "name": "Aura de Vento",
+    "rank": "D",
+    "element": "Vento",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Bênção de Vento",
+    "rank": "D",
+    "element": "Vento",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Purificação",
+    "rank": "D",
+    "element": "Vento",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Toque Restaurador",
+    "rank": "D",
+    "element": "Vento",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Renovação",
+    "rank": "D",
+    "element": "Vento",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   },
+   {
+    "name": "Barreira de Vento 2",
+    "rank": "D",
+    "element": "Vento",
+    "costPA": "3",
+    "costMP": "3",
+    "sources": "",
+    "icon": "",
+    "desc": "Criada automaticamente pelo Gerador — defina o efeito exato com o Mestre.",
+    "complexity": 2,
+    "power": 1
+   }
+  ],
+  "inventory": "",
+  "inventoryData": {
+   "carryAttr": "FOR",
+   "freeSlotsUsed": 0,
+   "freeSlotsMax": 5,
+   "coins": "",
+   "bagWeight": "",
+   "freeItems": [],
+   "weightedItems": [],
+   "extraBags": []
+  },
+  "notes": "Gerado automaticamente (Suporte / Curandeiro / Utilidade) — Nascença: Resistência(s) [Vento] / Fraqueza(s) [Água / Gelo].\nNíveis 2–13 aplicados pelas regras do Level Up (dados rolados).\nSubclasses adquiridas: Arcane Warrior (Nv 6), Avenger (Nv 9), Paladin (Nv 13).\nArcane Warrior: Vestuário Arcano [D]\nArcane Warrior: +1 Misticismo\nArcane Warrior: +1 Aeróbico\nAvenger: Possuir uma cicatriz / trauma (combinar com o Mestre)\nAvenger: Last Breath [B]\nAvenger: The Avenger [C]\nAvenger: Amplifier [D]\nAvenger: +1 Intuição\nAvenger: +1 Percepção\nAvenger: DEF +1, PP +1,5\nAvenger: +200 EXP de Maestria\nAvenger: +2 × MEN = +34 MP Máx\nAvenger: HP/MP retroativo +8 HP / +8 MP\nPaladin: Escolher o código moral de um Deus para seguir (combinar com o Mestre)\nPaladin: Inquisitor's Punishment [C]\nPaladin: Evangelize [D]\nPaladin: +1 Natureza\nPaladin: +1 Fortitude\nPaladin: DEF +0,5, PP +1\nPaladin: Vantagem Milagre\nPaladin: +200 EXP de Maestria\nPaladin: HP/MP retroativo +6 HP / +12 MP\nPontos de Maestria (EXP acumulada) distribuídos: Catalisador Mágico +802, Combate Desarmado +266, Arma Marcial Corpo a Corpo +266, Armas de Fogo Simples +266.\nPontos de Habilidade — skills criadas (1 pt cada): Golpe Firme (Técnica E), Finta (Técnica D), Avanço Rápido (Técnica D), Barreira de Vento (Magia E), Aura de Vento (Magia D), Bênção de Vento (Magia D), Purificação (Magia D), Toque Restaurador (Magia D), Renovação (Magia D), Barreira de Vento 2 (Magia D).\nSlots evoluídos: Golpe Firme E→D (1 pt), Barreira de Vento E→D (1 pt), Barreira de Vento D→C (1 pt).",
+  "background": "",
+  "progression": {
+   "points": {
+    "tech": 0,
+    "spell": 0,
+    "free": 0
+   },
+   "manualSlots": {
+    "tech": 0,
+    "spell": 0
+   },
+   "bonusSlots": [
+    {
+     "kind": "spell",
+     "rank": "D",
+     "from": "Arcane Warrior"
+    },
+    {
+     "kind": "spell",
+     "rank": "D",
+     "from": "Avenger"
+    },
+    {
+     "kind": "spell",
+     "rank": "D",
+     "from": "Paladin"
+    }
+   ],
+   "log": [
+    {
+     "from": 1,
+     "to": 2,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d10",
+      "faces": [
+       3
+      ],
+      "mod": -1,
+      "total": 2
+     },
+     "mp": {
+      "label": "1d10",
+      "faces": [
+       6
+      ],
+      "mod": 3,
+      "total": 9
+     },
+     "points": [
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Anti-mage"
+      },
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Anti-mage"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d10",
+      "faces": [
+       2
+      ],
+      "mod": -1,
+      "total": 1
+     },
+     "mp": {
+      "label": "1d10",
+      "faces": [
+       8
+      ],
+      "mod": 3,
+      "total": 11
+     },
+     "points": [],
+     "subclass": ""
+    },
+    {
+     "from": 3,
+     "to": 4,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d10",
+      "faces": [
+       10
+      ],
+      "mod": -1,
+      "total": 9
+     },
+     "mp": {
+      "label": "1d10",
+      "faces": [
+       6
+      ],
+      "mod": 3,
+      "total": 9
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Anti-mage"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 4,
+     "to": 5,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d10",
+      "faces": [
+       4
+      ],
+      "mod": -1,
+      "total": 3
+     },
+     "mp": {
+      "label": "1d10",
+      "faces": [
+       1
+      ],
+      "mod": 3,
+      "total": 4
+     },
+     "points": [
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Anti-mage"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 5,
+     "to": 6,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       2,
+       1
+      ],
+      "mod": -1,
+      "total": 2
+     },
+     "mp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       1,
+       4
+      ],
+      "mod": 3,
+      "total": 8
+     },
+     "points": [
+      {
+       "kind": "free",
+       "amount": 1,
+       "source": "Arcane Warrior"
+      }
+     ],
+     "subclass": "Arcane Warrior"
+    },
+    {
+     "from": 6,
+     "to": 7,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       5,
+       1
+      ],
+      "mod": -1,
+      "total": 5
+     },
+     "mp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       1,
+       3
+      ],
+      "mod": 3,
+      "total": 7
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Anti-mage"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 7,
+     "to": 8,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       6,
+       1
+      ],
+      "mod": -1,
+      "total": 6
+     },
+     "mp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       3,
+       4
+      ],
+      "mod": 3,
+      "total": 10
+     },
+     "points": [
+      {
+       "kind": "free",
+       "amount": 1,
+       "source": "Arcane Warrior"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 8,
+     "to": 9,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       1,
+       1
+      ],
+      "mod": 0,
+      "total": 10
+     },
+     "mp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       2,
+       2
+      ],
+      "mod": 4,
+      "total": 50
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Avenger"
+      }
+     ],
+     "subclass": "Avenger"
+    },
+    {
+     "from": 9,
+     "to": 10,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       5,
+       1
+      ],
+      "mod": 0,
+      "total": 6
+     },
+     "mp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       2,
+       3
+      ],
+      "mod": 4,
+      "total": 9
+     },
+     "points": [
+      {
+       "kind": "free",
+       "amount": 1,
+       "source": "Arcane Warrior"
+      },
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Avenger"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 10,
+     "to": 11,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       3,
+       4
+      ],
+      "mod": 0,
+      "total": 7
+     },
+     "mp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       6,
+       2
+      ],
+      "mod": 4,
+      "total": 12
+     },
+     "points": [
+      {
+       "kind": "tech",
+       "amount": 1,
+       "source": "Avenger"
+      }
+     ],
+     "subclass": ""
+    },
+    {
+     "from": 11,
+     "to": 12,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       5,
+       1
+      ],
+      "mod": 0,
+      "total": 6
+     },
+     "mp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       2,
+       1
+      ],
+      "mod": 4,
+      "total": 7
+     },
+     "points": [],
+     "subclass": ""
+    },
+    {
+     "from": 12,
+     "to": 13,
+     "date": "22/12/2026",
+     "generated": true,
+     "hp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       4,
+       4
+      ],
+      "mod": 0.5,
+      "total": 14.5
+     },
+     "mp": {
+      "label": "1d6 + 1d4",
+      "faces": [
+       5,
+       2
+      ],
+      "mod": 5,
+      "total": 24
+     },
+     "points": [
+      {
+       "kind": "spell",
+       "amount": 1,
+       "source": "Paladin"
+      }
+     ],
+     "subclass": "Paladin"
+    }
+   ],
+   "masteryPoints": 0,
+   "classes": [
+    {
+     "title": "Anti-mage",
+     "kind": "main",
+     "level": 1
+    },
+    {
+     "title": "Arcane Warrior",
+     "kind": "sub",
+     "level": 6,
+     "slotChoice": "spell"
+    },
+    {
+     "title": "Avenger",
+     "kind": "sub",
+     "level": 9,
+     "slotChoice": "spell"
+    },
+    {
+     "title": "Paladin",
+     "kind": "sub",
+     "level": 13,
+     "slotChoice": "spell"
+    }
+   ],
+   "subclassValue": 0,
+   "subclassNeed": 3,
+   "valueEstimated": false,
+   "diceSource": "Arcane Warrior"
+  }
+ }
+]

@@ -7,7 +7,7 @@
   <meta name="description" content="Bit's World RPG v1.0: ficha de personagem, livro de regras, compêndio, grimório, simulador de dados 3d6, linha do tempo e treino." />
   <title>Bit's World RPG v1.0</title>
   <!-- Etiqueta da versão publicada (const SITE_VER), gravada pelo build -->
-  <script>const SITE_VER = "5c95641d2e34";</script>
+  <script>const SITE_VER = "83a7c69bc485";</script>
   <!-- Ícone BW (src/marca.svg), embutido pelo build -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctitle%3EBit%27s%20World%3C%2Ftitle%3E%3Cpath%20d%3D%22M12%201H52L63%2012V52L52%2063H12L1%2052V12Z%22%20fill%3D%22%230a0318%22%2F%3E%3Cpath%20d%3D%22M12%203.5H52L60.5%2012V52L52%2060.5H12L3.5%2052V12Z%22%20fill%3D%22%231f1140%22%20stroke%3D%22%23ffd23f%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M13%208H51L56%2013%22%20fill%3D%22none%22%20stroke%3D%22%236e52b0%22%20stroke-width%3D%221.5%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%225.5%22%20stroke-linejoin%3D%22miter%22%20stroke-miterlimit%3D%223%22%20stroke-linecap%3D%22square%22%3E%3Cg%20stroke%3D%22%230a0318%22%20transform%3D%22translate(0%202.5)%22%3E%3Cpath%20d%3D%22M12%2017H24L28%2021V27L25%2031L29%2035V43L25%2047H12ZM12%2031H24%22%2F%3E%3Cpath%20d%3D%22M33.5%2017L38%2046L44%2029L50%2046L54.5%2017%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23ffd23f%22%3E%3Cpath%20d%3D%22M12%2017H24L28%2021V27L25%2031L29%2035V43L25%2047H12ZM12%2031H24%22%2F%3E%3Cpath%20d%3D%22M33.5%2017L38%2046L44%2029L50%2046L54.5%2017%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <meta name="theme-color" content="#1f1140" />
@@ -841,7 +841,6 @@ button.cristais__item:hover { opacity: .9; }
    .gaveta               painel; aberto com .is-aberta
      .gaveta__topo       título + fechar
      .gaveta__corpo      conteúdo com rolagem própria
-     .gaveta__rodape     ações fixas no pé
      .gaveta__bloco      grupo com título
    .gaveta-fundo         escurece a página atrás (aberto com .is-aberta)
    .capitulo             linha de capítulo do livro dentro da gaveta
@@ -889,13 +888,6 @@ button.cristais__item:hover { opacity: .9; }
   gap: var(--e-4);
   padding: var(--e-3);
   overflow-y: auto;
-}
-.gaveta__rodape {
-  display: grid;
-  gap: var(--e-2);
-  padding: var(--e-3);
-  border-top: 2px solid var(--roxo-600);
-  background: var(--roxo-950);
 }
 .gaveta__bloco { display: grid; gap: var(--e-2); }
 .gaveta__bloco-titulo {
@@ -3393,7 +3385,6 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 .registro__sub > .registro__campos { flex: 1 1 280px; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }
 /* Fontes (último campo do slot) leva o dobro: "Kan + Golpeador" cabe inteiro */
 .registro__sub > .registro__campos > :last-child { grid-column: span 2; }
-.registro__corpo { display: grid; gap: var(--e-2); min-width: 0; }
 /* Complexidade e Poder (ficha-blocos.js, BW.core.skillNivel)
    .nivel-skill[data-estado=ok|falta|sobra]  caixinha compacta · __item __aviso __evoluir __custo
    .nivel-skill--opcional                     habilidades de raça/classe: "C/P" que abre os dois campos
@@ -9287,7 +9278,7 @@ function bwDiagLog(area, msg, err, level = 'erro') {
   bwDiagEntries.sort((a, b) => String(b.last).localeCompare(String(a.last)));
   if (bwDiagEntries.length > BW_DIAG_MAX) bwDiagEntries.length = BW_DIAG_MAX;
   bwDiagSaveSoon();
-  if (typeof bwDiagUpdateBadge === 'function') bwDiagUpdateBadge();
+  bwDiagUpdateBadge();
 }
 
 function bwDiagUnseenErrors() {
@@ -9633,6 +9624,74 @@ window.BW = {
     const cmp = COMPARA[modo];
     return lista.sort((a, b) => (!nome(a) - !nome(b)) || cmp(a, b));
   };
+})();
+
+</script>
+
+<script>
+// === core/guardar.js ===
+// =========================================================================
+// GUARDAR (BW.core.guardar): preferências pequenas no localStorage, em JSON.
+//   guardar.ler(chave, padrão, { area, msg })    valor guardado, ou o padrão se faltar/ilegível
+//   guardar.gravar(chave, valor, { area, msg, nivel })   true se gravou
+//   guardar.apagar(chave, { area, msg, nivel })
+// Com "area", uma falha vai para o Diagnóstico (bwDiagLog); sem ela, fica quieta.
+// O livro e as fichas (storage.js) têm tratamento próprio (espaço cheio, avisos) e não passam aqui.
+// =========================================================================
+(() => {
+  const G = BW.core.guardar = {};
+  const avisa = (o, padrao, e) => { if (o.area) bwDiagLog(o.area, o.msg || padrao, e, o.nivel || 'aviso'); };
+  G.ler = (chave, padrao = null, o = {}) => {
+    try { return JSON.parse(localStorage.getItem(chave) || 'null') ?? padrao; }
+    catch (e) { avisa(o, 'Dado guardado ilegível; usando o padrão', e); return padrao; }
+  };
+  G.gravar = (chave, valor, o = {}) => {
+    try { localStorage.setItem(chave, JSON.stringify(valor)); return true; }
+    catch (e) { avisa(o, 'Não consegui guardar', e); return false; }
+  };
+  G.apagar = (chave, o = {}) => {
+    try { localStorage.removeItem(chave); }
+    catch (e) { avisa(o, 'Não consegui apagar', e); }
+  };
+})();
+
+</script>
+
+<script>
+// === core/texto.js ===
+// =========================================================================
+// TEXTO (BW.core.texto), sem DOM: comparar e buscar sem acento.
+//   texto.semAcento(s)  "Água" → "Agua"
+//   texto.norm(s)       sem acento e minúsculo: "Água" → "agua" (busca)
+//   texto.chave(s)      norm + sem espaços nas pontas (comparar nomes)
+// Os nomes antigos (wizNorm, r20Norm, bwElNorm, normClassTitle,
+// BW.ui.seletor.normalizar…) continuam valendo e usam estes.
+// =========================================================================
+(() => {
+  const T = BW.core.texto = {};
+  T.semAcento = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  T.norm = s => T.semAcento(s).toLowerCase();
+  T.chave = s => T.norm(s).trim();
+})();
+
+</script>
+
+<script>
+// === core/sorteio.js ===
+// =========================================================================
+// SORTEIO DE DADOS (BW.core.sorteio), sem DOM: um lugar só para rolar dados.
+//   sorteio.d(lados)     um dado: 1..lados (Math.random, como sempre foi)
+//   sorteio.r3d6()       [a, b, c] — o 3d6 dos testes
+//   sorteio.soma(dados)  soma de uma lista
+// Ordem e quantidade de sorteios iguais às de antes: com Math.random fixo
+// (testes), os resultados não mudam. Dados de Level Up e criação continuam
+// em rollDie (levelup.js), que usa crypto quando existe.
+// =========================================================================
+(() => {
+  const S = BW.core.sorteio = {};
+  S.d = lados => Math.floor(Math.random() * lados) + 1;
+  S.r3d6 = () => [S.d(6), S.d(6), S.d(6)];
+  S.soma = dados => dados.reduce((a, b) => a + b, 0);
 })();
 
 </script>
@@ -10136,12 +10195,14 @@ window.BW = {
     if (acoes.has(nome)) throw new Error(`Ação repetida: ${nome}`);
     acoes.set(nome, fn);
   };
+  // Só leitura (testes): a ação tem registro?
+  BW.ui.acao.existe = nome => acoes.has(nome);
 
   function disparar(el, atributo, ev) {
     const nome = el.getAttribute(atributo);
     const fn = acoes.get(nome);
     if (!fn) {
-      if (typeof bwDiagLog === 'function') bwDiagLog('ações', `Ação sem registro: ${nome}`, null, 'aviso');
+      bwDiagLog('ações', `Ação sem registro: ${nome}`, null, 'aviso');
       return;
     }
     fn(el.dataset.arg, el, ev);
@@ -10476,7 +10537,7 @@ window.BW = {
   const registro = {};   // id → { opcoes, aoEscolher }
   let ativo = null;      // { id, campo, filtradas, destaque }
 
-  S.normalizar = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  S.normalizar = t => BW.core.texto.norm(t);
 
   S.html = (id, opcoes, aoEscolher, { dica = '🔍 Clique ou digite para buscar...', classe = '' } = {}) => {
     registro[id] = { opcoes: opcoes || [], aoEscolher };
@@ -10965,9 +11026,7 @@ window.BW = {
 //   BW.ui.efeitos.editor()                    janela de um efeito ativo (#bw-fx-modal)
 //
 // Regras, catálogo e estado: legacy/effects.js (resolveActiveEffects,
-// addEffectToSheet, tickSheetEffects, fxEditor*…). Os nomes antigos
-// renderEffectChipsHTML, renderSheetEffectsHTML e renderEffectEditor repassam
-// para cá (o Modo Mesa continua chamando por eles).
+// addEffectToSheet, tickSheetEffects, fxEditor*…).
 // =========================================================================
 (() => {
   const { html, cru } = BW.ui;
@@ -11243,7 +11302,7 @@ window.BW = {
     { id: 'gaveta-mestre', nome: 'Mestre', icone: 'mestre', titulo: 'Modo Mestre: senha, edição do livro e exportações' },
     { id: 'gaveta-dados', nome: 'Dados', icone: 'salvar', titulo: 'Backup, carregar JSON e guia de estilo' }
   ];
-  const VIEW_PARA_ROTA = { MENU: 'menu', SHEET: 'ficha', SIMULATOR: 'simulador', TABLE: 'mesa', TIMELINE: 'tempo', TRAINING: 'treino', ESTILO: 'estilo' };
+  const VIEW_PARA_ROTA = { MENU: 'menu', SHEET: 'ficha', SIMULATOR: 'simulador', TIMELINE: 'tempo', TRAINING: 'treino', ESTILO: 'estilo' };
 
   function desenharTrilho() {
     const med = (it, i) => html`<button type="button" class="medalhao" data-acao="casca.medalhao" data-arg="${it.id}" data-rota="${it.id}"
@@ -11270,7 +11329,7 @@ window.BW = {
     g.querySelectorAll('[data-gaveta]').forEach(b => { b.hidden = !b.dataset.gaveta.split(' ').includes(modo); });
     $('gaveta-titulo').textContent = NOME_GAVETA[modo] || (modo === 'mestre' ? 'Modo Mestre' : 'Dados & Backup');
     g.dataset.capitulos = LAYOUTS_DO_MEDALHAO[modo] ? '1' : '';
-    if (LAYOUTS_DO_MEDALHAO[modo] && typeof renderSidebar === 'function') renderSidebar();
+    if (LAYOUTS_DO_MEDALHAO[modo]) renderSidebar();
     g.classList.add('is-aberta');
     $('sidebar-backdrop').classList.add('is-aberta');
     sincronizarTrilho();
@@ -11657,15 +11716,14 @@ window.BW = {
   // À vista: ficha ativa, Desfazer/Refazer e Mesa. O resto fica no "Mais".
   // Validar sai do menu (ao lado da ficha) só quando a ficha tem erro ou atenção.
   function barraFerramentas(s) {
-    const temValidador = typeof renderValidatorBadge === 'function';
-    const problemas = temValidador ? BW.telas.paineis.problemas(s) : 0;
+    const problemas = BW.telas.paineis.problemas(s);
     return html`<div class="ficha-barra no-print">
       <div class="ficha-barra__grupo">
         <select id="sheet-slot-selector" class="entrada ficha-barra__fichas" aria-label="Ficha ativa" data-acao-mudar="ficha.trocar">
           ${sheetsStore.sheets.map(slot => html`<option value="${slot.id}" ${slot.id === sheetsStore.activeId ? 'selected' : ''}>${slot.data?.info?.name || 'Sem Nome'} (Nv ${slot.data?.info?.level || 1})</option>`)}
         </select>
         ${problemas ? BW.telas.paineis.seloValidador(s) : ''}
-        ${typeof renderUndoButtonsHTML === 'function' ? cru(renderUndoButtonsHTML()) : ''}
+        ${cru(renderUndoButtonsHTML())}
       </div>
       <div class="ficha-barra__grupo">
         <span class="modo-ficha" role="group" aria-label="Modo da ficha">
@@ -11676,7 +11734,7 @@ window.BW = {
           <summary class="btn btn--pequeno" title="Fichas, validar, imprimir, Roll20, criar e arquivos">☰ Mais</summary>
           <div class="ficha-mais__menu">
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.fichas">${BW.ui.icone('pasta')} Fichas (${sheetsStore.sheets.length})</button>
-            ${temValidador && !problemas ? BW.telas.paineis.seloValidador(s, 'btn--bloco') : ''}
+            ${!problemas ? BW.telas.paineis.seloValidador(s, 'btn--bloco') : ''}
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.roll20" title="Macros prontas para o Roll20">${BW.ui.icone('dados')} Roll20</button>
             <span class="ficha-mais__secao" title="Ficha em A4 para imprimir ou salvar em PDF">${BW.ui.icone('impressora')} Imprimir</span>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="cheia" title="Tudo como está na ficha agora">${BW.ui.icone('nota')} Ficha completa</button>
@@ -12367,8 +12425,8 @@ window.BW = {
   // Janelas que o jogador pode recolher (Habilidades e Slots): lembradas neste navegador,
   // fora da ficha (não vão para o JSON nem mudam o que é impresso)
   const RECOLHIDAS = 'bw_ficha_recolhidas_v1';
-  const recolhidas = () => { try { return new Set(JSON.parse(localStorage.getItem(RECOLHIDAS) || '[]')); } catch (e) { return new Set(); } };
-  const guardarRecolhidas = conjunto => { try { localStorage.setItem(RECOLHIDAS, JSON.stringify([...conjunto])); } catch (e) { bwDiagLog('ficha', 'Não consegui guardar as janelas recolhidas', e, 'info'); } };
+  const recolhidas = () => { const v = BW.core.guardar.ler(RECOLHIDAS, []); return new Set(Array.isArray(v) ? v : []); };
+  const guardarRecolhidas = conjunto => BW.core.guardar.gravar(RECOLHIDAS, [...conjunto], { area: 'ficha', msg: 'Não consegui guardar as janelas recolhidas', nivel: 'info' });
 
   // Janela com título, contador e botões; com "chave", o título vira botão de recolher/abrir
   const janela = (titulo, conta, acoes, corpo, extra = '', chave = '') => {
@@ -13005,11 +13063,11 @@ window.BW = {
     const carry = calcCarryCapacityKg(s);
     const bags = inv.extraBags || [];
     const acoes = html`<button type="button" class="btn btn--pequeno" data-acao="ficha.mochilaNova" title="Adicionar outra bolsa, baú, veículo ou casa">＋ Nova Mochila / Local</button>
-      ${typeof openShopModal === 'function' ? html`<button type="button" class="btn btn--pequeno btn--primario" data-acao="ficha.loja" title="Comprar itens com as moedas da ficha">${BW.ui.icone('loja')} Loja</button>` : ''}`;
+      <button type="button" class="btn btn--pequeno btn--primario" data-acao="ficha.loja" title="Comprar itens com as moedas da ficha">${BW.ui.icone('loja')} Loja</button>`;
     return html`<section id="sheet-sec-inventory" class="janela">
         <h3 class="janela__titulo"><span>${BW.ui.icone('mochila')} Inventário &amp; Mochilas</span><span class="janela__acoes no-print">${acoes}</span></h3>
         <div class="janela__corpo ficha-lista">
-          ${typeof renderEffectsDatalist === 'function' ? cru(renderEffectsDatalist()) : ''}
+          ${cru(renderEffectsDatalist())}
           <div class="carga">
             ${seloCarga(carry)}
             <label class="objeto__mini"><span class="campo__rotulo">Moedas</span>
@@ -13478,7 +13536,7 @@ h2 span { color: var(--ouro); }
       ...(inv.freeItems || []).map(it => ({ ...it, onde: 'Livre' })),
       ...(inv.extraBags || []).flatMap(b => (b.items || []).map(it => ({ ...it, onde: b.name || 'Mochila' })))
     ].filter(it => String(it.name || '').trim());
-    const efeitos = !semAtuais && typeof resolveActiveEffects === 'function' ? resolveActiveEffects(s) : [];
+    const efeitos = !semAtuais ? resolveActiveEffects(s) : [];
     const energia = getEnergyStateInfo(Number(vt.energy ?? 3));
     const humor = getMoodStateInfo(Number(vt.mood ?? 3));
     const bolinhas = (n, classe) => html`<span>${[0, 1, 2, 3, 4].map(i => html`<i class="${!semAtuais && i < (Number(n) || 0) ? classe : ''}"></i>`)}</span>`;
@@ -13772,7 +13830,7 @@ h2 span { color: var(--ouro); }
       <b class="jogo-mini__rotulo">${rotulo}</b><span class="jogo-mini__barra"><i style="width:${pct(cur, max)}%"></i></span><span class="jogo-mini__valor">${num(cur)}/${num(max)}</span>
     </button>`;
   function efeitosMini(s) {
-    const ativos = typeof resolveActiveEffects === 'function' ? resolveActiveEffects(s) : [];
+    const ativos = resolveActiveEffects(s);
     if (!ativos.length) return '';
     return html`<button type="button" class="jogo-faixa__efeitos" data-acao="jogo.aba" data-arg="status" aria-label="${ativos.length} efeito(s) ativo(s): abrir Status" title="${ativos.map(({ def }) => def.name).join(', ')}">
       ${ativos.slice(0, 3).map(({ def }) => cru(renderIconHTML(def.icon, '✨', 18)))}${ativos.length > 3 ? html`<small>+${ativos.length - 3}</small>` : ''}
@@ -13834,7 +13892,9 @@ h2 span { color: var(--ouro); }
     if (!celular()) { t.style.height = ''; return; }
     t.scrollLeft = painelDa(abaCel)?.offsetLeft || 0;
     marcarAba(abaCel);
-    // deslizar com o dedo troca a aba
+    // deslizar com o dedo troca a aba (liga uma vez por trilho: girar a tela chama J.depois de novo)
+    if (t.dataset.rolagemLigada) return ligarAltura(t);
+    t.dataset.rolagemLigada = '1';
     let quadro = 0;
     t.addEventListener('scroll', () => {
       cancelAnimationFrame(quadro);
@@ -13843,12 +13903,14 @@ h2 span { color: var(--ouro); }
         if (perto.dataset.jogoAba !== abaCel) marcarAba(perto.dataset.jogoAba);
       });
     }, { passive: true });
-    // a altura acompanha a aba aberta (recolher, abrir detalhes…)
-    if (window.ResizeObserver) {
-      observador = new ResizeObserver(() => { const p = painelDa(abaCel); if (p && celular()) t.style.height = p.offsetHeight + 'px'; });
-      t.querySelectorAll('[data-jogo-aba]').forEach(p => observador.observe(p));
-    }
+    ligarAltura(t);
   };
+  // a altura acompanha a aba aberta (recolher, abrir detalhes…)
+  function ligarAltura(t) {
+    if (!window.ResizeObserver) return;
+    observador = new ResizeObserver(() => { const p = painelDa(abaCel); if (p && celular()) t.style.height = p.offsetHeight + 'px'; });
+    t.querySelectorAll('[data-jogo-aba]').forEach(p => observador.observe(p));
+  }
   window.matchMedia('(max-width: 760px)').addEventListener?.('change', () => { if (document.querySelector('.jogo')) J.depois(); });
 
   // ---- Histórico da sessão ----
@@ -14350,7 +14412,7 @@ h2 span { color: var(--ouro); }
   const X = BW.codex = {};
   const ID_BUSCA = 'bw-codex-busca';
 
-  const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const norm = s => BW.core.texto.norm(s).replace(/\s+/g, ' ').trim();
   // "Kan |F|", "Fenda de Magma (Rank D)" → "kan", "fenda de magma"
   const nucleo = s => norm(String(s || '').replace(/\|[^|]*\|/g, '').replace(/\([^)]*\)/g, ''));
 
@@ -15440,7 +15502,7 @@ h2 span { color: var(--ouro); }
   }
 
   function passo5(catalog, raceObj, baseRaceObj, classObj, regras) {
-    const { subraceObj } = getWizardSelectedRaceObjects(catalog);
+    const { subraceObj } = resolveCreationRaces(catalog, wizardData);
     const rl = getRaceSkillLists(raceObj, subraceObj, baseRaceObj);
     const cl = getClassSkillLists(classObj);
     // índice que ficou de outra raça/classe volta a "não escolhido" (a validação pede a escolha)
@@ -15508,7 +15570,7 @@ h2 span { color: var(--ouro); }
     const corpo = $('wizard-body');
     if (!corpo || !wizardData) return;
     const catalog = getGrimoireCatalog();
-    const { raceObj, baseRaceObj } = getWizardSelectedRaceObjects(catalog);
+    const { raceObj, baseRaceObj } = resolveCreationRaces(catalog, wizardData);
     const classObj = catalog.classes.find(c => c.id === wizardData.classId) || catalog.classes[0];
     const raceBonuses = getCombinedRaceBonuses(raceObj, wizardData.subraceIdx, baseRaceObj);
     const classBonuses = getParsedClassBonuses(classObj);
@@ -15605,7 +15667,7 @@ h2 span { color: var(--ouro); }
     const catalog = getGrimoireCatalog();
     const raca = cfg.raceId !== 'RANDOM' ? catalog.races.find(r => r.id === cfg.raceId) : null;
     const ativo = GENERATOR_ARCHETYPES.find(a => a.id === cfg.archetypeId) || GENERATOR_ARCHETYPES[0];
-    const subclasses = catalog.subclasses.filter(sc => !/regra/i.test(sc.category || '') && !isDraftClass(sc) && String(sc.stats || '').trim().length > 20);
+    const subclasses = catalog.subclasses.filter(sc => isPlayableSubclass(sc));
     corpo.innerHTML = String(html`
       <section class="janela criacao__bloco" data-tom="roxo">
         <div class="janela__corpo criacao__corpo">
@@ -16072,6 +16134,8 @@ h2 span { color: var(--ouro); }
       c.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp Alt+ArrowDown');
       c.title = 'Arraste para reordenar (ou Alt+↑/↓). Clique para abrir.';
     });
+    if (quadro.dataset.arrasteLigado) return; // o mesmo quadro não liga duas vezes (o arrasto andaria em dobro)
+    quadro.dataset.arrasteLigado = '1';
     quadro.addEventListener('pointerdown', aoApertar);
     quadro.addEventListener('keydown', aoTeclar);
     // celular: depois de segurar, o dedo arrasta o cartão em vez de rolar a página
@@ -16685,7 +16749,7 @@ h2 span { color: var(--ouro); }
   // Atalhos: [chave, ícone, rótulo, abrir]
   const ATALHOS = () => {
     const lvl = Number(playerSheet.info?.level) || 1;
-    const pend = typeof bookUpdatePendingCount === 'function' ? bookUpdatePendingCount() : 0;
+    const pend = bookUpdatePendingCount();
     return [
       ['ficha', '📜', 'Ficha', () => openCharacterSheetView()],
       ['simulador', '🎲', 'Simulador', () => openDiceSimulatorView()],
@@ -16795,7 +16859,7 @@ h2 span { color: var(--ouro); }
   }
 
   function atalhos() {
-    const erros = typeof bwDiagUnseenErrors === 'function' ? bwDiagUnseenErrors() : 0;
+    const erros = bwDiagUnseenErrors();
     return janela('🧭 Atalhos', html`<div class="menu-atalhos">${ATALHOS().map(([k, ic, rot]) => html`
       <button type="button" class="menu-atalho" data-acao="menu.atalho" data-arg="${k}">
         <span class="menu-atalho__icone" aria-hidden="true">${BW.ui.rotulo(ic)}</span><span>${rot}</span>
@@ -17404,7 +17468,7 @@ h2 span { color: var(--ouro); }
   // ------------------------------------------------------------------ 3. Benefícios da subclasse
   function passoBeneficios(s, pend) {
     const modo = getSubclassSkillMode(pend.obj);
-    const opcoes = luSkillOptions(pend.obj);
+    const opcoes = luSkillOptionsFor(playerSheet, pend.obj);
     const attrs = parseSubclassAttrs(pend.obj);
     const gastos = Object.values(luState.freeAttr).reduce((a, b) => a + b, 0);
     const regras = getSubclassRules(pend.obj);
@@ -18174,7 +18238,7 @@ h2 span { color: var(--ouro); }
   const B = BW.telas.backups = {};
   const TIPO_REGISTRO = 'bitsworld-registro';
 
-  const nomeArquivo = txt => String(txt || 'registro').normalize('NFD').replace(/[̀-ͯ]/g, '')
+  const nomeArquivo = txt => BW.core.texto.semAcento(txt || 'registro')
     .replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'registro';
 
   // Lê o JSON escolhido no <input type="file"> (e limpa o campo para poder escolher o mesmo de novo)
@@ -18266,12 +18330,12 @@ let bwA11yPrefs = { ...BW_A11Y_DEFAULTS };
 const BW_A11Y_NATIVE = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY|DETAILS|OPTION)$/;
 
 function loadA11yPrefs() {
-  try { bwA11yPrefs = { ...BW_A11Y_DEFAULTS, ...(JSON.parse(localStorage.getItem(BW_A11Y_KEY) || '{}') || {}) }; } catch (e) { bwDiagLog('acessibilidade', 'Preferências ilegíveis; usando o padrão', e, 'aviso'); }
+  bwA11yPrefs = { ...BW_A11Y_DEFAULTS, ...BW.core.guardar.ler(BW_A11Y_KEY, {}, { area: 'acessibilidade', msg: 'Preferências ilegíveis; usando o padrão' }) };
   applyA11yPrefs();
 }
 
 function saveA11yPrefs() {
-  try { localStorage.setItem(BW_A11Y_KEY, JSON.stringify(bwA11yPrefs)); } catch (e) { bwDiagLog('acessibilidade', 'Não consegui salvar as preferências', e, 'aviso'); }
+  BW.core.guardar.gravar(BW_A11Y_KEY, bwA11yPrefs, { area: 'acessibilidade', msg: 'Não consegui salvar as preferências' });
 }
 
 function applyA11yPrefs() {
@@ -18494,7 +18558,10 @@ window.addEventListener('DOMContentLoaded', () => {
 // =========================================================================
 // ARMAZENAMENTO, INDEXEDDB DE MÍDIA, MÚLTIPLAS FICHAS & UTILITÁRIOS
 // =========================================================================
-const STORAGE_KEY = 'bits_world_rpg_custom_v44';
+// Chave do livro salvo. Um .html exportado pelo Mestre ("Salvar App Atualizado") traz a própria chave
+// em <meta name="bw-storage-key">, para não misturar o livro dele com o do site. Arquivos exportados
+// antes de dez/2026 têm a chave escrita direto nesta linha e continuam funcionando do mesmo jeito.
+const STORAGE_KEY = document.querySelector('meta[name="bw-storage-key"]')?.content || 'bits_world_rpg_custom_v44';
 const CUSTOM_DEFAULT_KEY = 'bits_world_rpg_custom_book_default_v43';
 const LEGACY_SHEET_STORAGE_KEY = 'bits_world_rpg_player_sheet_v2';
 const SHEETS_STORE_KEY = 'bits_world_rpg_sheets_store_v1';
@@ -18676,16 +18743,6 @@ function esc(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-function escJs(str) {
-  if (str === null || str === undefined) return '';
-  const jsSafe = String(str)
-    .replace(/\\/g, '\\\\')
-    .replace(/'/g, "\\'")
-    .replace(/\r/g, '\\r')
-    .replace(/\n/g, '\\n');
-  return esc(jsSafe);
 }
 
 function sanitizeImageSrc(src) {
@@ -18912,7 +18969,7 @@ function applyRulesPatches(data) {
   }
 
   // v5.4 — Efeitos & Condições no capítulo de Elementos (uma vez; o Mestre pode editar depois)
-  if (typeof patchEffectsIntoBook === 'function' && patchEffectsIntoBook(data)) changed = true;
+  if (patchEffectsIntoBook(data)) changed = true;
   return changed;
 }
 
@@ -18924,7 +18981,7 @@ function loadInitialData() {
     saved0 = !!saved;
     appData = saved ? JSON.parse(saved) : defaultData;
     // Livro novo neste navegador: já nasce "em dia" com o padrão deste arquivo
-    if (!saved && typeof markBookAsCurrent === 'function') { const emb = getEmbeddedBookData(); if (emb) markBookAsCurrent(emb); }
+    if (!saved) { const emb = getEmbeddedBookData(); if (emb) markBookAsCurrent(emb); }
     if (!saved) saveDataToLocal();
   } catch (e) {
     bwDiagLog('livro', 'Livro salvo ilegível; abrindo o livro padrão', e);
@@ -18933,7 +18990,7 @@ function loadInitialData() {
   ensureTimelineData(appData);
   if (applyRulesPatches(appData)) saveDataToLocal();
   // Livro salvo antigo: completa a mecânica que falta (efeitos, afinidades...) a partir do padrão, sem apagar nada
-  if (typeof fillMissingBookMechanics === 'function' && fillMissingBookMechanics(appData, getEmbeddedBookData())) saveDataToLocal();
+  if (fillMissingBookMechanics(appData, getEmbeddedBookData())) saveDataToLocal();
   loadSheetsStore();
   loadSimState();
 }
@@ -18965,7 +19022,7 @@ const BASE_ELEMENTS_LIST = [
 // Acha o elemento básico citado num texto ("Água", "agua", "Gelo", "Controle Elemental (Gelo)", "dano de Trovão").
 // Gelo é o mesmo elemento que Água (livro, Elementos Básicos). Sem acento e sem diferença de maiúsculas.
 const BASE_ELEMENT_ALIASES = { gelo: 'agua' };
-function bwElNorm(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+function bwElNorm(t) { return BW.core.texto.norm(t); }
 function findBaseElementInText(text) {
   const low = bwElNorm(text);
   if (!low) return null;
@@ -19107,7 +19164,7 @@ function ensureSheetStructure(sheet) {
     merged.migArcaneWarriorComps = true;
   }
   // EXP de maestria é acumulada: fichas antigas (0/700 no Amador) passam para o mínimo do nível (350/700)
-  if (typeof normalizeMasteryExp === 'function') merged.masteries.forEach(m => { if (m && typeof m === 'object') normalizeMasteryExp(m); });
+  merged.masteries.forEach(m => { if (m && typeof m === 'object') normalizeMasteryExp(m); });
   if (!Array.isArray(merged.advantages)) merged.advantages = [];
   if (!Array.isArray(merged.sourceSkills)) merged.sourceSkills = [];
   if (!Array.isArray(merged.raceSkills)) merged.raceSkills = [];
@@ -19142,7 +19199,7 @@ function ensureSheetStructure(sheet) {
   [...merged.inventoryData.weightedItems, ...merged.inventoryData.freeItems].forEach(it => {
     if (it && it.roll && it.equipped === undefined) it.equipped = true;
   });
-  if (typeof ensureSheetProgression === 'function') ensureSheetProgression(merged);
+  ensureSheetProgression(merged);
   return merged;
 }
 
@@ -19225,7 +19282,7 @@ function persistSheetsStore(replaceAll = false) {
   } catch (e) {
     bwDiagLog('fichas', 'Não consegui salvar as fichas no navegador (armazenamento cheio?)', e); showToast('⚠️ Armazenamento local cheio ao salvar ficha.', 'warning');
   }
-  if (typeof undoTrackSheet === 'function') undoTrackSheet();
+  undoTrackSheet();
 }
 
 function savePlayerSheet() {
@@ -19240,8 +19297,8 @@ function switchSheetSlot(slotId) {
   persistSheetsStore();
   if (currentView === 'SHEET') renderCharacterSheetView();
   else if (currentView === 'SIMULATOR') renderDiceSimulatorView();
-  else if (currentView === 'TRAINING' && typeof renderTrainingView === 'function') renderTrainingView();
-  if (typeof r20OnSheetSwitch === 'function') r20OnSheetSwitch();
+  else if (currentView === 'TRAINING') renderTrainingView();
+  r20OnSheetSwitch();
   showToast(`📜 Ficha ativa: "${playerSheet.info.name || 'Sem Nome'}"`, 'info');
 }
 
@@ -19455,8 +19512,7 @@ function pickElementIcon(elId) {
     if (!appData.elementIcons) appData.elementIcons = {};
     appData.elementIcons[elId] = { icon };
     saveDataToLocal();
-    if (typeof refreshCurrentView === 'function') refreshCurrentView();
-    else if (currentView === 'SHEET') renderCharacterSheetView();
+    refreshCurrentView();
     showToast('🖼️ Ícone do elemento atualizado!', 'success');
   });
 }
@@ -19465,8 +19521,7 @@ function clearElementIcon(elId) {
   if (typeof isGMMode === 'undefined' || !isGMMode || !appData.elementIcons) return;
   delete appData.elementIcons[elId];
   saveDataToLocal();
-  if (typeof refreshCurrentView === 'function') refreshCurrentView();
-  else if (currentView === 'SHEET') renderCharacterSheetView();
+  refreshCurrentView();
 }
 
 function renderIconHTML(icon, fallback = '📜', size = 20, extraCls = '') {
@@ -19735,7 +19790,6 @@ function renderSearchPicker(id, options, onPick, { placeholder = '🔍 Clique ou
   return String(BW.ui.seletor.html(id, options, onPick, { dica: placeholder, classe: inputCls }));
 }
 
-function closeBwPicker() { BW.ui.seletor.fechar(); }
 
 </script>
 
@@ -20068,11 +20122,7 @@ function wakeEffectsOnHit(sheet) {
 // =========================================================================
 let fxAddRounds = '';
 
-// Desenho: js/ui/efeitos.js (BW.ui.efeitos). Estes nomes continuam valendo.
-function renderEffectChipsHTML(sheet, { editable = true } = {}) {
-  return String(BW.ui.efeitos.chips(sheet, { editavel: editable }));
-}
-
+// Desenho: js/ui/efeitos.js (BW.ui.efeitos).
 function effectPickerOptions(sheet) {
   const owned = new Set(ensureSheetEffects(sheet).map(x => x.id));
   return getEffectsCatalog().map(e => ({
@@ -20081,14 +20131,10 @@ function effectPickerOptions(sheet) {
   }));
 }
 
-function renderSheetEffectsHTML(s) {
-  return String(BW.ui.efeitos.bloco(s));
-}
-
 function refreshEffectsUI() {
   const box = document.getElementById('sheet-effects-box');
-  if (box && currentView === 'SHEET') box.outerHTML = renderSheetEffectsHTML(playerSheet);
-  else if (typeof simAfterChange === 'function') simAfterChange();
+  if (box && currentView === 'SHEET') box.outerHTML = String(BW.ui.efeitos.bloco(playerSheet));
+  else simAfterChange();
 }
 
 function addEffectFromPicker(id) {
@@ -20124,7 +20170,7 @@ function openEffectEditor(uid, getSheet, onSave) {
   fxEditorUid = uid;
   fxEditorSheetGetter = typeof getSheet === 'function' ? getSheet : null;
   fxEditorSave = typeof onSave === 'function' ? onSave : null;
-  renderEffectEditor();
+  BW.ui.efeitos.editor();
 }
 
 function fxEditorSheet() {
@@ -20146,10 +20192,6 @@ function closeEffectEditor() {
   fxEditorUid = '';
 }
 
-function renderEffectEditor() {
-  BW.ui.efeitos.editor();
-}
-
 function fxEditorEntry() {
   return ensureSheetEffects(fxEditorSheet()).find(x => x.uid === fxEditorUid);
 }
@@ -20163,7 +20205,7 @@ function fxEditorRounds(delta) {
     a.rounds = Math.max(1, cur + delta);
   }
   fxEditorCommit();
-  renderEffectEditor();
+  BW.ui.efeitos.editor();
 }
 
 function fxEditorIntensity(v) {
@@ -20190,7 +20232,7 @@ function fxEditorRemove() {
 }
 
 function rollConfusionTable() {
-  const r = Math.floor(Math.random() * 4) + 1;
+  const r = BW.core.sorteio.d(4);
   const out = document.getElementById('fx-confusion-out');
   const txt = `${r} — ${CONFUSION_TABLE[r - 1]}`;
   if (out) out.textContent = txt;
@@ -20370,7 +20412,7 @@ function bwDeathAfterHpChange(sheet, before, amount, opts = {}) {
       else { v.hpCur = 0; msg = `💚 Cura na Porta da Morte: +${healSucc} sucesso${healSucc > 1 ? 's' : ''} (${succ()}/5).`; }
     } else v.hpCur = 0;
   }
-  if (typeof playerSheet !== 'undefined' && sheet === playerSheet && typeof bwDeathRefreshSheetBox === 'function') setTimeout(bwDeathRefreshSheetBox, 0);
+  if (typeof playerSheet !== 'undefined' && sheet === playerSheet) setTimeout(bwDeathRefreshSheetBox, 0);
   return msg;
 }
 
@@ -20400,8 +20442,8 @@ function bwDeathCombatEnd(sheet) {
 function bwDeathRollTest(sheet, dice = null) {
   const v = sheet && sheet.vitals;
   if (!v || bwDeathSync(sheet) !== 'down') return null;
-  const d = Array.isArray(dice) && dice.length === 3 ? dice.map(Number) : [0, 0, 0].map(() => 1 + Math.floor(Math.random() * 6));
-  const mod = typeof calcBitsWorldModifier === 'function' ? calcBitsWorldModifier(Number(sheet.attributes?.VIT ?? 5)) : 0;
+  const d = Array.isArray(dice) && dice.length === 3 ? dice.map(Number) : BW.core.sorteio.r3d6();
+  const mod = calcBitsWorldModifier(Number(sheet.attributes?.VIT ?? 5));
   const fort = Number(((sheet.competencies || []).find(c => /^fortitude$/i.test(String(c.name || '').trim())) || {}).level) || 0;
   const total = d[0] + d[1] + d[2] + mod + fort;
   const ok = total >= 11;
@@ -20726,6 +20768,12 @@ function isDraftClass(obj) {
   return Boolean(obj && obj.mechanicalData && obj.mechanicalData.draft);
 }
 
+// Subclasse que dá para pegar: não é verbete de regra, não está em rascunho e tem regras escritas.
+// minTexto: o Gerador e a tela do Gerador pedem mais de 20 letras de regras; a lista "ao alcance" do Level Up, mais de 4.
+function isPlayableSubclass(sc, minTexto = 20) {
+  return !/regra/i.test(sc.category || '') && !isDraftClass(sc) && String(sc.stats || '').trim().length > minTexto;
+}
+
 function isUndeadRace(raceObj) {
   if (!raceObj) return false;
   return Boolean(raceObj.mechanicalData && raceObj.mechanicalData.isUndead); // "Undead (Base)" no editor da raça
@@ -20923,7 +20971,7 @@ function getRaceDefEsqBonus(raceObj, subraceObj) {
 // effectiveRace = a que vale para deslocamento/PP (a original, no Morto-Vivo).
 function findSheetRaces(sheet) {
   const cat = getGrimoireCatalog();
-  const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  const norm = BW.core.texto.chave;
   const txt = norm(sheet?.info?.race);
   const empty = { raceObj: null, baseRaceObj: null, subraceObj: null, undead: false, effectiveRace: null };
   if (!txt) return empty;
@@ -20934,7 +20982,7 @@ function findSheetRaces(sheet) {
   if (!raceObj && m) { raceObj = byTitle(m[1]); baseRaceObj = byTitle(m[2]); }
   if (!raceObj) raceObj = cat.races.find(r => norm(r.title) && txt.includes(norm(r.title))) || null;
   if (!raceObj) return empty;
-  const undead = typeof isUndeadRace === 'function' && isUndeadRace(raceObj);
+  const undead = isUndeadRace(raceObj);
   const sub = norm(sheet?.info?.subrace);
   const subraceObj = sub ? ((raceObj.subraces || []).find(x => norm(x.name).includes(sub)) || null) : null;
   return { raceObj, baseRaceObj, subraceObj, undead, effectiveRace: undead ? (baseRaceObj || null) : raceObj };
@@ -20957,8 +21005,8 @@ function computeSheetBaseSecondary(sheet, classObj) {
 }
 
 function getSheetCompLevel(sheet, name) {
-  const n = String(name).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const c = (sheet?.competencies || []).find(x => String(x.name || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim() === n);
+  const n = BW.core.texto.norm(String(name));
+  const c = (sheet?.competencies || []).find(x => BW.core.texto.chave(x.name) === n);
   return Number(c?.level) || 0;
 }
 
@@ -21002,7 +21050,7 @@ function getFirstClassBonus(classObj) {
 }
 
 function getSheetFirstClassBonus(sheet) {
-  const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  const norm = BW.core.texto.chave;
   const t = norm(sheet?.info?.mainClass);
   if (!t) return getFirstClassBonus(null);
   const cls = getGrimoireCatalog().classes.find(c => norm(c.title) === t) || null;
@@ -21628,7 +21676,6 @@ function refreshCurrentView() {
   else if (currentView === 'TRAINING') renderTrainingView();
   else if (currentView === 'TIMELINE') renderTimelineView();
   else if (currentView === 'MENU') renderMenuView();
-  else if (currentView === 'TABLE') renderTableModeView();
   else if (currentView === 'ESTILO') BW.telas.estilo.render();
   else renderMainContent();
 }
@@ -21753,7 +21800,6 @@ function renderMainContent() {
   if (currentView === 'ESTILO') { BW.telas.estilo.render(); return; }
   if (currentView === 'TIMELINE') { renderTimelineView(); return; }
   if (currentView === 'MENU') { renderMenuView(); return; }
-  if (currentView === 'TABLE') { renderTableModeView(); return; }
 
   BW.telas.livro.render(); // capítulo aberto ou resultado da busca (screens/livro.js)
 }
@@ -22178,14 +22224,14 @@ function exportUpdatedAppHTML(forPlayers = false) {
       dbScript.textContent = '\n' + JSON.stringify(portableData, null, 2).replace(/<\//g, '<\\/') + '\n';
     }
 
-    const scripts = docClone.querySelectorAll('script:not(#bits-world-database)');
-    const buildKey = `bits_world_rpg_custom_${Date.now()}`;
-    scripts.forEach(sc => {
-      if (sc.textContent.includes('const STORAGE_KEY =')) {
-        // Âncora no início da linha: evita que a exportação reescreva esta própria linha de código
-        sc.textContent = sc.textContent.replace(/^const STORAGE_KEY = '[^']+';/m, `const STORAGE_KEY = '${buildKey}';`);
-      }
-    });
+    // Chave própria do arquivo exportado (lida por storage.js): o livro dele não se mistura com o do site
+    let chave = docClone.querySelector('meta[name="bw-storage-key"]');
+    if (!chave) {
+      chave = document.createElement('meta');
+      chave.setAttribute('name', 'bw-storage-key');
+      docClone.querySelector('head').prepend(chave);
+    }
+    chave.setAttribute('content', `bits_world_rpg_custom_${Date.now()}`);
 
     const finalHTML = '<!DOCTYPE html>\n' + docClone.outerHTML;
     const blob = new Blob([finalHTML], { type: 'text/html;charset=utf-8' });
@@ -22243,7 +22289,7 @@ function importJSON(event) {
         showToast(doBackup
           ? '📥 Livro do Backup Completo carregado! As fichas não mudaram (para restaurá-las, use Restaurar backup no Menu).'
           : '📥 Dados importados e sincronizados com a ficha!', 'success');
-      } else if (typeof isPlayerSheetData === 'function' && isPlayerSheetData(parsed)) {
+      } else if (isPlayerSheetData(parsed)) {
         // Ficha de personagem carregada pelo botão do livro: importa como ficha, num slot novo
         await importPlayerSheetData(parsed);
       } else {
@@ -23185,7 +23231,7 @@ function setSheetSkillIconLink(listKey, idx, value) {
   const raw = String(value || '').trim();
   if (!raw) { item.icon = ''; savePlayerSheet(); renderCharacterSheetView(); return; }
   if (!/^https?:\/\//i.test(raw)) { showToast('🔗 O link precisa começar com http:// ou https://', 'warning'); return; }
-  const link = typeof r20ImgLink === 'function' ? r20ImgLink(raw) : { url: raw, problem: '' };
+  const link = r20ImgLink(raw);
   if (!link.url) { showToast(link.problem === 'album' ? '🔗 Isso é um álbum do Imgur: abra a imagem e copie o link dela.' : '🔗 Link inválido.', 'warning'); return; }
   item.icon = link.url;
   savePlayerSheet();
@@ -23480,11 +23526,7 @@ function resetPlayerSheet() {
 
 function autoResizeTextarea(el) {
   if (!el) return;
-  if (typeof autoSizeTextarea === 'function') autoSizeTextarea(el);
-  else {
-    el.style.height = 'auto';
-    el.style.height = `${Math.max(el.scrollHeight, 44)}px`;
-  }
+  autoSizeTextarea(el);
   const mirror = el.nextElementSibling;
   if (mirror && mirror.classList.contains('print-only-mirror')) {
     mirror.textContent = el.value || '';
@@ -23499,11 +23541,6 @@ function autoResizeAllTextareas() {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeprint', autoResizeAllTextareas);
-}
-
-function printCharacterSheet() {
-  autoResizeAllTextareas();
-  window.print();
 }
 
 // =========================================================================
@@ -23603,7 +23640,7 @@ function setSheetCoins(value, sheet = playerSheet) {
 // ---------- usar / durabilidade ----------
 function resolveEffectRef(txt) {
   const t = normalizeSearchText(txt).trim();
-  if (!t || typeof getEffectsCatalog !== 'function') return null;
+  if (!t) return null;
   const cat = getEffectsCatalog();
   return cat.find(e => normalizeSearchText(e.id) === t || normalizeSearchText(e.name) === t)
     || cat.find(e => normalizeSearchText(e.name).startsWith(t)) || null;
@@ -23632,7 +23669,7 @@ function applyItemUse(sheet, it) {
     v.paCur = Math.max(0, Math.min(Number(v.paMax) || 20, before + r.total));
     out.push(`${v.paCur - before >= 0 ? '+' : ''}${v.paCur - before} PA`);
   }
-  if (u.removeEffects && typeof ensureSheetEffects === 'function') {
+  if (u.removeEffects) {
     String(u.removeEffects).split(/[,;]+/).map(x => x.trim()).filter(Boolean).forEach(name => {
       const def = resolveEffectRef(name);
       if (!def) return;
@@ -23641,7 +23678,7 @@ function applyItemUse(sheet, it) {
       if (sheet.effects.length < before) out.push(`removeu ${def.name}`);
     });
   }
-  if (u.addEffect && typeof addEffectToSheet === 'function') {
+  if (u.addEffect) {
     const def = resolveEffectRef(u.addEffect);
     if (def) {
       addEffectToSheet(sheet, def.id, { rounds: u.addRounds, source: it.name });
@@ -23667,7 +23704,7 @@ function useInventoryItem(ref, idx) {
   const msg = `🧪 ${it.name || 'Item'}: ${res.join(' • ') || 'usado'}${gone ? ' (acabou)' : ''}`;
   showToast(msg, 'success');
   if (currentView === 'SHEET') renderCharacterSheetView();
-  else if (typeof simAfterChange === 'function') simAfterChange();
+  else simAfterChange();
 }
 
 function adjustItemDurability(ref, idx, delta) {
@@ -23699,7 +23736,6 @@ function updateItemMech(ref, idx, prop, value) {
 }
 
 function renderEffectsDatalist() {
-  if (typeof getEffectsCatalog !== 'function') return '';
   return `<datalist id="bw-effects-datalist">${getEffectsCatalog().map(e => `<option value="${esc(e.name)}"></option>`).join('')}</datalist>`;
 }
 
@@ -23825,7 +23861,7 @@ function validateSheet(s) {
   if (n(s.info?.exp) >= (typeof EXP_PER_LEVEL !== 'undefined' ? EXP_PER_LEVEL : 100) && lvl < (typeof MAX_CHAR_LEVEL !== 'undefined' ? MAX_CHAR_LEVEL : 20)) {
     add('info', 'Progressão', `EXP ${n(s.info.exp)}: dá para subir para o Nível ${lvl + 1} (botão ⬆️ Subir de Nível).`, 'sheet-sec-progress');
   }
-  if (typeof p.subclassValue === 'number' && typeof subclassesInReach === 'function' && subclassesInReach(s, p.subclassValue).length) {
+  if (typeof p.subclassValue === 'number' && subclassesInReach(s, p.subclassValue).length) {
     add('info', 'Progressão', `Valor de Subclasse ${p.subclassValue}: já paga ${subclassesInReach(s, p.subclassValue).length} subclasse(s) no próximo Level Up.`, 'sheet-sec-progress');
   }
   const pts = p.points || {};
@@ -23841,18 +23877,16 @@ function validateSheet(s) {
   if (n(v.mpCur) > n(v.mpMax)) add('error', 'Vitais', `MP atual (${v.mpCur}) acima do máximo (${v.mpMax}).`, 'sheet-sec-vitals', clampFix('Limitar ao máximo', 'vitals.mpCur', 'vitals.mpMax'));
   if (n(v.mpCur) < 0) add('error', 'Vitais', 'MP atual negativo.', 'sheet-sec-vitals', { label: 'Zerar', run: sh => { sh.vitals.mpCur = 0; } });
   if (n(v.paCur) > n(v.paMax)) add('error', 'Vitais', `PA atual (${v.paCur}) acima do máximo (${v.paMax}).`, 'sheet-sec-vitals', clampFix('Limitar ao máximo', 'vitals.paCur', 'vitals.paMax'));
-  if (typeof paFormulas === 'function') {
-    const f = paFormulas(s.attributes || {});
-    const fcPA = typeof getSheetFirstClassBonus === 'function' ? getSheetFirstClassBonus(s).paMax : 0; // ex.: Antimago +1 PA Máx
-    if (fcPA) f.paMax += fcPA;
-    const diffs = [['paMax', 'PA Máx'], ['paInit', 'PA Inicial'], ['paRegen', 'PA Regen']].filter(([k]) => n(v[k]) !== f[k]);
-    if (diffs.length) {
-      add('info', 'Vitais', `${diffs.map(([k, l]) => `${l} ${v[k]} (fórmula: ${f[k]})`).join(' • ')} — confira se é bônus de raça/classe.`, 'sheet-sec-vitals',
-        { label: 'Usar a fórmula', run: sh => { const g = paFormulas(sh.attributes || {}); Object.assign(sh.vitals, { paMax: g.paMax + fcPA, paInit: g.paInit, paRegen: g.paRegen }); } });
-    }
+  const f = paFormulas(s.attributes || {});
+  const fcPA = getSheetFirstClassBonus(s).paMax; // ex.: Antimago +1 PA Máx
+  if (fcPA) f.paMax += fcPA;
+  const diffs = [['paMax', 'PA Máx'], ['paInit', 'PA Inicial'], ['paRegen', 'PA Regen']].filter(([k]) => n(v[k]) !== f[k]);
+  if (diffs.length) {
+    add('info', 'Vitais', `${diffs.map(([k, l]) => `${l} ${v[k]} (fórmula: ${f[k]})`).join(' • ')} — confira se é bônus de raça/classe.`, 'sheet-sec-vitals',
+      { label: 'Usar a fórmula', run: sh => { const g = paFormulas(sh.attributes || {}); Object.assign(sh.vitals, { paMax: g.paMax + fcPA, paInit: g.paInit, paRegen: g.paRegen }); } });
   }
   const hasIncap = (s.effects || []).some(e => e.id === 'incapacitado');
-  if (n(v.hpCur) === 0 && n(v.hpMax) > 0 && !hasIncap && typeof addEffectToSheet === 'function') {
+  if (n(v.hpCur) === 0 && n(v.hpMax) > 0 && !hasIncap) {
     add('info', 'Efeitos', 'HP em 0 sem o efeito Incapacitado.', 'sheet-sec-vitals', { label: 'Aplicar Incapacitado', run: sh => addEffectToSheet(sh, 'incapacitado', {}) });
   }
   if (n(v.hpCur) > 0 && hasIncap) {
@@ -23898,19 +23932,17 @@ function validateSheet(s) {
   Object.entries(compNames).filter(([, c]) => c > 1).forEach(([k, c]) => add('warn', 'Competências', `"${k}" aparece ${c} vezes.`, 'sheet-sec-comp'));
 
   // ---------- Slots de Técnica / Magia ----------
-  if (typeof computeExpectedSlots === 'function') {
-    try {
-      const exp = computeExpectedSlots(s);
-      const anyN = exp.any.length;
-      [['tech', 'techniques', 'Técnicas'], ['spell', 'spells', 'Magias']].forEach(([k, list, label]) => {
-        const filled = countFilledSlots(s[list]);
-        const total = exp[k].length;
-        if (filled > total + anyN) {
-          add('error', 'Slots', `${label}: ${filled} preenchidas para ${total}${anyN ? ` (+${anyN} livre)` : ''} slot(s). Confira os slots manuais ou as subclasses.`, 'sheet-sec-slots');
-        }
-      });
-    } catch (e) { /* catálogo incompleto: ignora */ }
-  }
+  try {
+    const exp = computeExpectedSlots(s);
+    const anyN = exp.any.length;
+    [['tech', 'techniques', 'Técnicas'], ['spell', 'spells', 'Magias']].forEach(([k, list, label]) => {
+      const filled = countFilledSlots(s[list]);
+      const total = exp[k].length;
+      if (filled > total + anyN) {
+        add('error', 'Slots', `${label}: ${filled} preenchidas para ${total}${anyN ? ` (+${anyN} livre)` : ''} slot(s). Confira os slots manuais ou as subclasses.`, 'sheet-sec-slots');
+      }
+    });
+  } catch (e) { /* catálogo incompleto: ignora */ }
   (s.spells || []).forEach((sp, i) => {
     if (String(sp.name || '').trim() && !String(sp.element || '').trim()) add('info', 'Slots', `Magia "${sp.name}" sem elemento.`, 'sheet-sec-slots');
   });
@@ -23927,10 +23959,8 @@ function validateSheet(s) {
   });
 
   // ---------- Inventário ----------
-  if (typeof calcCarryCapacityKg === 'function') {
-    const c = calcCarryCapacityKg(s);
-    if (c.overloaded) add('warn', 'Inventário', `Carga ${c.usedKg} / ${c.maxKg} kg: sobrecarregado.`, 'sheet-sec-inventory');
-  }
+  const c = calcCarryCapacityKg(s);
+  if (c.overloaded) add('warn', 'Inventário', `Carga ${c.usedKg} / ${c.maxKg} kg: sobrecarregado.`, 'sheet-sec-inventory');
   const inv = s.inventoryData || {};
   const lists = [['freeItems', 'Inventário livre'], ['weightedItems', 'Equipamentos']];
   (inv.extraBags || []).forEach((b, bi) => lists.push([`bag:${bi}`, b.name || `Mochila ${bi + 1}`]));
@@ -23944,11 +23974,11 @@ function validateSheet(s) {
           if (L && L[i] === it) L.splice(i, 1);
         }
       });
-      const d = typeof parseDurability === 'function' ? parseDurability(it.durability) : null;
+      const d = parseDurability(it.durability);
       if (d && d.cur <= 0) add(it.equipped ? 'warn' : 'info', 'Inventário', `"${it.name}" está quebrado (durabilidade 0)${it.equipped ? ' e equipado' : ''}.`, 'sheet-sec-inventory');
     });
   });
-  if (String(inv.coins || '').trim() && typeof parseCoins === 'function' && parseCoins(inv.coins).value < 0) add('error', 'Inventário', 'Moedas negativas.', 'sheet-sec-inventory');
+  if (String(inv.coins || '').trim() && parseCoins(inv.coins).value < 0) add('error', 'Inventário', 'Moedas negativas.', 'sheet-sec-inventory');
 
   return out;
 }
@@ -23985,10 +24015,6 @@ function runValidatorFix(i) {
   showToast(`🔧 ${fix.label}: feito.`, 'success');
 }
 
-// Selo pequeno para a barra da ficha
-function renderValidatorBadge(s) {
-  return String(BW.telas.paineis.seloValidador(s));
-}
 
 </script>
 
@@ -24120,9 +24146,7 @@ function roundHalf(x) {
 
 // ---------- utilidades ----------
 function normClassTitle(t) {
-  return String(t || '')
-    .toLowerCase()
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+  return BW.core.texto.norm(t)
     .replace(/\(.*?\)/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -24135,7 +24159,7 @@ function rollDie(sides) {
     crypto.getRandomValues(buf);
     return (buf[0] % n) + 1;
   } catch (e) {
-    return Math.floor(Math.random() * n) + 1;
+    return BW.core.sorteio.d(n);
   }
 }
 
@@ -24377,7 +24401,7 @@ function parseSubclassCompLine(obj) {
 
 function getSubclassCompOptions(obj) {
   const cl = getSubclassRules(obj).compLine;
-  if (!cl || typeof parseCompetencyChoiceList !== 'function') return { count: 0, options: [] };
+  if (!cl) return { count: 0, options: [] };
   return { count: cl.count, options: parseCompetencyChoiceList(cl.text, getGrimoireCatalog()) };
 }
 
@@ -24478,7 +24502,7 @@ function applySubclassAcquisition(sheet, obj, ch, L) {
     }
     notes.push(`+1 ${op.name}`);
   });
-  if ((ch.compPicks || []).some(k => String(k).startsWith('ctrl:')) && typeof syncElementalControlCompetencies === 'function') syncElementalControlCompetencies(sheet);
+  if ((ch.compPicks || []).some(k => String(k).startsWith('ctrl:'))) syncElementalControlCompetencies(sheet);
 
   // DEF/ESQ/PP/Deslocamento acompanham os atributos e a Percepção novos
   const sec = applySecondaryStatsDelta(sheet, attrsBefore, percBefore);
@@ -24538,9 +24562,7 @@ function subclassValueAfter(sheet, obj) {
 // Subclasses do grimório que um Valor já paga (sem rascunho, sem as que não se repetem e já tem)
 function subclassesInReach(sheet, valor) {
   const tem = t => (sheet.progression?.classes || []).some(c => normClassTitle(c.title) === normClassTitle(t));
-  return getGrimoireCatalog().subclasses.filter(sc => !/regra/i.test(sc.category || '')
-    && !(typeof isDraftClass === 'function' && isDraftClass(sc))
-    && String(sc.stats || '').trim().length > 4
+  return getGrimoireCatalog().subclasses.filter(sc => isPlayableSubclass(sc, 4)
     && !(tem(sc.title) && !getSubclassRules(sc).repeatable)
     && getClassScore(sc) <= valor);
 }
@@ -24567,7 +24589,7 @@ function ensureSheetProgression(sheet) {
   if (typeof p.masteryPoints !== 'number') p.masteryPoints = 0;
   delete p.subclassTrainExp;
 
-  const canReadCatalog = typeof getGrimoireCatalog === 'function' && typeof appData !== 'undefined' && appData && Array.isArray(appData.sections);
+  const canReadCatalog = typeof appData !== 'undefined' && appData && Array.isArray(appData.sections);
   if (!Array.isArray(p.classes)) {
     p.classes = [];
     if (sheet.info.mainClass) p.classes.push({ title: sheet.info.mainClass, kind: 'main', level: 1 });
@@ -24576,6 +24598,8 @@ function ensureSheetProgression(sheet) {
       p.classes.push({ title: t.replace(/\(.*?\)/g, '').trim(), kind: 'sub', level: lv ? Number(lv[1]) : null });
     });
   }
+  // subclassNeed não decide mais nada (cada subclasse tem o próprio custo), mas a falta dele marca
+  // uma ficha de antes do Valor de Subclasse: só então o Valor é estimado. Por isso continua sendo gravado.
   if (typeof p.subclassValue !== 'number' || typeof p.subclassNeed !== 'number') {
     if (!canReadCatalog) return sheet;
     const lvl = Math.max(1, Number(sheet.info.level) || 1);
@@ -24800,7 +24824,7 @@ function luValidateStep(step) {
   if (step === 'benefits') {
     const pend = luPendingSub();
     const mode = getSubclassSkillMode(pend.obj);
-    const opts = luSkillOptions(pend.obj);
+    const opts = luSkillOptionsFor(playerSheet, pend.obj);
     if ((mode.mode === 'choose' || mode.mode === 'chooseOrUpgrade') && opts.some(o => !o.auto) && luState.skillPicks.length < Math.min(mode.count, opts.filter(o => !o.auto).length)) {
       return `Escolha ${mode.count} habilidade(s) da subclasse.`;
     }
@@ -24833,15 +24857,18 @@ function luValidateStep(step) {
 }
 
 // ctx (opcional) = { hpMaxAfter } para os requisitos conferidos depois da rolagem
-function luEligibility(obj, ctx) {
-  const s = playerSheet;
+// Pode pegar esta subclasse? Regra única do Level Up e do Gerador.
+//   valor: Valor de Subclasse disponível na aquisição · ctx: { hpMaxAfter } para os testes "depois do nível"
+//   → { ok, reasons, pending, jaPossui, semValor }
+function subclassEligibility(s, obj, { valor = Number(s.progression.subclassValue) || 0, ctx = null } = {}) {
   const reasons = [];
   const pending = [];
   const rules = getSubclassRules(obj);
   const owned = (s.progression.classes || []).some(c => normClassTitle(c.title) === normClassTitle(obj.title));
-  if (owned && !rules.repeatable) reasons.push('já possui esta subclasse');
-  const valor = (Number(s.progression.subclassValue) || 0) + (luState ? 1 : 0);
-  if (getClassScore(obj) > valor) reasons.push(`custa ${getClassScore(obj)} de Valor de Subclasse (você terá ${valor})`);
+  const jaPossui = owned && !rules.repeatable;
+  if (jaPossui) reasons.push('já possui esta subclasse');
+  const semValor = getClassScore(obj) > valor;
+  if (semValor) reasons.push(`custa ${getClassScore(obj)} de Valor de Subclasse (você terá ${valor})`);
   if (isDraftClass(obj)) reasons.push('regras em escrita (rascunho)');
   const raceObj = findSheetRaces(s).raceObj;
   if (raceObj && isClassForbiddenForRace(obj, raceObj)) reasons.push(`${raceObj.title} não pode ser ${obj.title}`);
@@ -24854,7 +24881,13 @@ function luEligibility(obj, ctx) {
     if (chk.after && !ctx) { pending.push(chk.label); return; }
     if (!chk.test(s, ctx)) reasons.push(chk.label);
   });
-  return { ok: reasons.length === 0, reasons, pending };
+  return { ok: reasons.length === 0, reasons, pending, jaPossui, semValor };
+}
+
+// Level Up: durante a subida o Valor já conta o nível novo (+1)
+function luEligibility(obj, ctx) {
+  const s = playerSheet;
+  return subclassEligibility(s, obj, { valor: (Number(s.progression.subclassValue) || 0) + (luState ? 1 : 0), ctx });
 }
 
 // HP Máximo que o personagem terá ao fim deste Level Up (dado + VIT retroativo + Divine Resistance)
@@ -24925,7 +24958,7 @@ function luRollDivine() {
 
 function luAdvantageOptions(adv) {
   if (!adv || !adv.category) return [];
-  const strip = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const strip = BW.core.texto.norm;
   const key = strip(adv.category).slice(0, 4);
   return getGrimoireCatalog().advantages.filter(a => strip(a.category).includes(key)
     && !playerSheet.advantages.some(x => x.name === a.name));
@@ -25011,10 +25044,6 @@ function luPendingBonusSlots(pend) {
     if (kind === 'choice' || kind === 'lineage') kind = luResolvedSlotKind(pend.obj);
     return kind ? { kind, rank: sl.rank, from: pend.obj.title } : null;
   }).filter(Boolean);
-}
-
-function luSkillOptions(obj) {
-  return luSkillOptionsFor(playerSheet, obj);
 }
 
 function luToggleSkill(i) {
@@ -25308,7 +25337,7 @@ const SOCIAL_MAX = 6;
 
 // ---------------- utilitários ----------------
 function wizNorm(s) {
-  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  return BW.core.texto.chave(s);
 }
 
 function pickRandom(arr) {
@@ -25326,7 +25355,7 @@ function shuffleCopy(arr) {
   return a;
 }
 
-const d4 = () => Math.floor(Math.random() * 4) + 1;
+const d4 = () => BW.core.sorteio.d(4);
 
 // Atributos sociais iniciais: 5 dados d4; três recebem +1 (1d4+1) e dois −2 (1d4−2).
 // O jogador escolhe quais três são os altos e pode rerrolar 1 dado. Máximo inicial +6.
@@ -26385,7 +26414,7 @@ function genAutoSubclassChoices(sheet, obj, opts) {
 
   const advPicks = [];
   if (rules.advantage && rules.advantage.category) {
-    const strip = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const strip = BW.core.texto.norm;
     const key = strip(rules.advantage.category).slice(0, 4);
     const pool = shuffleCopy(getGrimoireCatalog().advantages.filter(a => strip(a.category).includes(key) && !sheet.advantages.some(x => x.name === a.name)));
     pool.slice(0, rules.advantage.count).forEach(a => advPicks.push(a.name));
@@ -26401,7 +26430,7 @@ function genAutoSubclassChoices(sheet, obj, opts) {
 
 // Subclasses que o Gerador tenta, na ordem
 function genSubclassCandidates(sheet, mode) {
-  const subs = getGrimoireCatalog().subclasses.filter(sc => !/regra/i.test(sc.category || '') && !isDraftClass(sc) && String(sc.stats || '').trim().length > 20);
+  const subs = getGrimoireCatalog().subclasses.filter(sc => isPlayableSubclass(sc));
   if (mode && mode !== 'auto' && mode !== 'none') {
     // A escolhida primeiro; depois de adquirida (e se não for repetível), as próximas são automáticas
     const chosen = subs.filter(sc => sc.id === mode);
@@ -26420,18 +26449,15 @@ function genVarietyOrder(sheet, list) {
 const GEN_SEM_VALOR = 'Valor de Subclasse insuficiente';
 
 // Pré-requisitos conferíveis antes de rolar (manuais ficam como "combinado com o Mestre")
+// Mesma regra do Level Up (subclassEligibility), com o Valor do nível que está subindo (+1).
+// "já possui" e GEN_SEM_VALOR vêm como marcas fixas: a subclasse escolhida passa por cima do resto, nunca delas.
 function genPreEligible(sheet, obj) {
-  const rules = getSubclassRules(obj);
-  const owned = (sheet.progression.classes || []).some(c => normClassTitle(c.title) === normClassTitle(obj.title));
-  const reasons = [];
-  if (owned && !rules.repeatable) reasons.push('já possui');
-  if (getClassScore(obj) > (Number(sheet.progression.subclassValue) || 0) + 1) reasons.push(GEN_SEM_VALOR);
-  if (rules.skillsFromClass && rules.requireBase) {
-    const hasBase = (sheet.progression.classes || []).some(c => normClassTitle(c.title) === rules.skillsFromClass) || normClassTitle(sheet.info.mainClass) === rules.skillsFromClass;
-    if (!hasBase) reasons.push(`precisa ter ${rules.skillsFromClass}`);
-  }
-  rules.prereqChecks.filter(c => !c.after).forEach(c => { if (!c.test(sheet)) reasons.push(c.label); });
-  return reasons;
+  const e = subclassEligibility(sheet, obj, { valor: (Number(sheet.progression.subclassValue) || 0) + 1 });
+  return [
+    ...(e.jaPossui ? ['já possui'] : []),
+    ...(e.semValor ? [GEN_SEM_VALOR] : []),
+    ...e.reasons.slice((e.jaPossui ? 1 : 0) + (e.semValor ? 1 : 0))
+  ];
 }
 
 function advanceSheetLevels(sheet, targetLevel, diceMode = 'media', opts = {}) {
@@ -26567,18 +26593,16 @@ function saveWizardDraft() {
     if (wizardStep === 1) return;
     wizardDraftOffer = null;
   }
-  try { localStorage.setItem(WIZARD_DRAFT_KEY, JSON.stringify({ step: wizardStep, data: wizardData, at: Date.now() })); } catch (e) { bwDiagLog('wizard', 'Não consegui salvar o rascunho do Wizard', e, 'aviso'); }
+  BW.core.guardar.gravar(WIZARD_DRAFT_KEY, { step: wizardStep, data: wizardData, at: Date.now() }, { area: 'wizard', msg: 'Não consegui salvar o rascunho do Wizard' });
 }
 
 function loadWizardDraft() {
-  try {
-    const d = JSON.parse(localStorage.getItem(WIZARD_DRAFT_KEY) || 'null');
-    return d && d.data && (String(d.data.name || '').trim() || d.step > 1) ? d : null;
-  } catch (e) { return null; }
+  const d = BW.core.guardar.ler(WIZARD_DRAFT_KEY);
+  return d && d.data && (String(d.data.name || '').trim() || d.step > 1) ? d : null;
 }
 
 function clearWizardDraft() {
-  try { localStorage.removeItem(WIZARD_DRAFT_KEY); } catch (e) { bwDiagLog('wizard', 'Não consegui apagar o rascunho do Wizard', e, 'info'); }
+  BW.core.guardar.apagar(WIZARD_DRAFT_KEY, { area: 'wizard', msg: 'Não consegui apagar o rascunho do Wizard', nivel: 'info' });
   wizardDraftOffer = null;
 }
 
@@ -26770,10 +26794,6 @@ function setWizardSocialBonus(i, k) {
   renderWizardStep();
 }
 
-function getWizardSelectedRaceObjects(catalog) {
-  return resolveCreationRaces(catalog, wizardData);
-}
-
 function syncWizardBirthArrays(raceObj, subraceIdx, baseRaceObj) {
   const counts = getRaceBirthRollCounts(raceObj, subraceIdx, baseRaceObj);
   if (!Array.isArray(wizardData.birthResists)) wizardData.birthResists = [];
@@ -26795,7 +26815,7 @@ function syncWizardBirthArrays(raceObj, subraceIdx, baseRaceObj) {
 
 function rollWizardBirthElements() {
   const catalog = getGrimoireCatalog();
-  const { raceObj, baseRaceObj } = getWizardSelectedRaceObjects(catalog);
+  const { raceObj, baseRaceObj } = resolveCreationRaces(catalog, wizardData);
   const counts = getRaceBirthRollCounts(raceObj, wizardData.subraceIdx, baseRaceObj);
 
   wizardData.birthResists = [];
@@ -27476,12 +27496,10 @@ function quickRollAttribute(attrKey) {
 // (ex.: Motivado), Vantagem/Desvantagem e Ponto Heroico. Não mexe no estado do Simulador.
 function quickRollSocial(label, val) {
   const social = Number(val) || 0;
-  const fx = typeof effectRollContext === 'function'
-    ? effectRollContext(playerSheet, 'test', { attrs: [] })
-    : { flat: 0, terms: [], forceDisadv: false, warnings: [] };
+  const fx = effectRollContext(playerSheet, 'test', { attrs: [] });
   fx.warnings.forEach(w => showToast(`⚠️ ${w}`, 'warning'));
   const advMode = fx.forceDisadv ? 'disadvantage' : simState.advantageMode;
-  const rollSet = () => [1, 2, 3].map(() => Math.floor(Math.random() * 6) + 1);
+  const rollSet = BW.core.sorteio.r3d6;
   const soma = d => d.reduce((a, b) => a + b, 0);
   let dice;
   let altInfo = '';
@@ -27608,7 +27626,7 @@ function rollDiceFormula(formulaStr) {
       const sides = parseInt(match[2], 10);
       const sign = count < 0 ? -1 : 1;
       for (let i = 0; i < Math.abs(count); i++) {
-        const r = Math.floor(Math.random() * sides) + 1;
+        const r = BW.core.sorteio.d(sides);
         total += sign * r;
         rolls.push(`${sign < 0 ? '-' : ''}${r}(d${sides})`);
         faces.push({ v: r, s: sides, neg: sign < 0 });
@@ -27623,23 +27641,20 @@ function rollDiceFormula(formulaStr) {
 // Redesenha a tela onde a rolagem foi feita (Simulador, Ficha, Modo Mesa...)
 function simAfterChange() {
   if (currentView === 'SIMULATOR') renderDiceSimulatorView();
-  else if (currentView === 'TABLE' && typeof renderTableModeView === 'function') renderTableModeView();
   else if (currentView === 'SHEET') {
     renderCharacterSheetView();
     // rolagem feita na Ficha: dados e resultado no painel, sem sair da Ficha
     if (simAnimatePending) { simAnimatePending = false; BW.ui.rolagem.mostrar(simState.history[0]); }
   }
-  else if (currentView === 'MENU' && typeof renderMenuView === 'function') renderMenuView();
+  else if (currentView === 'MENU') renderMenuView();
 }
 
 function execute3d6Simulation(customLabel = '') {
   const s = playerSheet;
-  const rollSet = () => [1, 2, 3].map(() => Math.floor(Math.random() * 6) + 1);
+  const rollSet = BW.core.sorteio.r3d6;
   let chosenDice = [];
   let altInfo = '';
-  const fx = typeof effectRollContext === 'function'
-    ? effectRollContext(s, 'test', { attrs: [simState.attrKey] })
-    : { flat: 0, terms: [], dice: [], forceDisadv: false, warnings: [] };
+  const fx = effectRollContext(s, 'test', { attrs: [simState.attrKey] });
   const advMode = fx.forceDisadv && simState.advantageMode === 'advantage' ? 'normal'
     : fx.forceDisadv ? 'disadvantage' : simState.advantageMode;
   fx.warnings.forEach(w => showToast(`⚠️ ${w}`, 'warning'));
@@ -27786,7 +27801,7 @@ function advanceSimulatorRound() {
   const regen = Number(playerSheet.vitals.paRegen) || 4;
   const maxPA = Number(playerSheet.vitals.paMax) || 8;
   playerSheet.vitals.paCur = Math.min(maxPA, (Number(playerSheet.vitals.paCur) || 0) + regen);
-  const tick = typeof tickSheetEffects === 'function' ? tickSheetEffects(playerSheet) : null;
+  const tick = tickSheetEffects(playerSheet);
   savePlayerSheet();
   saveSimState();
   simAfterChange();
@@ -27868,7 +27883,6 @@ function getSimSources(sheet = playerSheet) {
 // Os perfis podem ser editados no simulador ou no painel de Ataques Básicos da ficha
 function simRerender() {
   if (typeof currentView !== 'undefined' && currentView === 'SHEET') renderCharacterSheetView();
-  else if (typeof currentView !== 'undefined' && currentView === 'TABLE' && typeof renderTableModeView === 'function') renderTableModeView();
   else renderDiceSimulatorView();
 }
 
@@ -27980,7 +27994,7 @@ function simGuessMastery(itemName) {
   // Procura a arma na descrição das maestrias do grimório (ex.: "Arma Versátil: Espada curta, espada longa...")
   const words = wizNorm(itemName).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !['arma', 'armas', 'equipamento', 'inicial'].includes(w));
   if (!words.length) return '';
-  const catalog = typeof getGrimoireCatalog === 'function' ? getGrimoireCatalog() : { masteries: [] };
+  const catalog = getGrimoireCatalog();
   const own = (playerSheet.masteries || []).filter(x => x.name);
   const hit = own.find(x => {
     const def = (catalog.masteries || []).find(c => wizNorm(c.name) === wizNorm(x.name));
@@ -28225,7 +28239,7 @@ function computeSimAction() {
 }
 
 function simRollTestDice(modeOverride) {
-  const rollSet = () => [1, 2, 3].map(() => Math.floor(Math.random() * 6) + 1);
+  const rollSet = BW.core.sorteio.r3d6;
   if (simState.useHeroPoint) return { dice: [6, 6, 5], altInfo: 'Ponto Heroico ativo: 3d6 garantido como [6, 6, 5] (17)' };
   const mode = modeOverride || simState.advantageMode;
   const set1 = rollSet();
@@ -28272,9 +28286,7 @@ function executeSimAction() {
 
   // Efeitos ativos na ficha (Exausto, Motivado, Eufórico, Nauseado, Silenciado...)
   const isSkill = ['techniques', 'spells', 'classSkills', 'raceSkills', 'sourceSkills'].includes(act.main.listKey);
-  const fx = typeof effectRollContext === 'function'
-    ? effectRollContext(s, 'action', { attrs: act.profs[0].pr.hitAttrs || [], isSkill })
-    : { flat: 0, terms: [], dice: [], forceDisadv: false, warnings: [] };
+  const fx = effectRollContext(s, 'action', { attrs: act.profs[0].pr.hitAttrs || [], isSkill });
   const fxDice = fx.dice.length ? rollEffectDice(fx) : { total: 0, parts: [] };
   const rollMode = fx.forceDisadv && simState.advantageMode === 'advantage' ? 'normal'
     : fx.forceDisadv ? 'disadvantage' : simState.advantageMode;
@@ -29115,7 +29127,7 @@ function rollCategoryExpGain(target, enInfo) {
   const rolls = [];
   let rawSum = 0;
   for (let i = 0; i < cat.numDice; i++) {
-    const r = Math.floor(Math.random() * cat.sides) + 1;
+    const r = BW.core.sorteio.d(cat.sides);
     rolls.push(r);
     rawSum += r;
   }
@@ -29229,7 +29241,7 @@ function executeSingleTrainingHour() {
   }
 
   // Etapa de treino real: rola 3d6 + MOD + Bônus + Humor vs Dificuldade Efetiva
-  const dice = [1, 2, 3].map(() => Math.floor(Math.random() * 6) + 1);
+  const dice = BW.core.sorteio.r3d6();
   const rawSum = dice.reduce((a, b) => a + b, 0);
   const attrMod = calcBitsWorldModifier(playerSheet.attributes[trainingSession.attrKey] ?? 5);
   const bonusExtra = (Number(trainingSession.bonusExtra) || 0) + getTrainingAidTotals().testBonus;
@@ -29936,7 +29948,7 @@ function undoApply(json, label) {
     undoState.applying = false;
   }
   undoState.last = json;
-  if (typeof refreshCurrentView === 'function') refreshCurrentView();
+  refreshCurrentView();
   refreshUndoButtons();
   showToast(label, 'info');
 }
@@ -29975,7 +29987,7 @@ document.addEventListener('keydown', (e) => {
   const el = document.activeElement;
   // Caixas de texto têm o próprio desfazer do navegador
   if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
-  if (!['SHEET', 'SIMULATOR', 'TABLE', 'TRAINING', 'MENU'].includes(currentView)) return;
+  if (!['SHEET', 'SIMULATOR', 'TRAINING', 'MENU'].includes(currentView)) return;
   if (document.querySelector('.modal:not(.hidden)')) return; // alguma janela aberta
   e.preventDefault();
   if (k === 'y' || (k === 'z' && e.shiftKey)) redoSheet();
@@ -29986,17 +29998,13 @@ document.addEventListener('keydown', (e) => {
 const BACKUP_META_KEY = 'bits_world_backup_meta_v1';
 
 function getBackupMeta() {
-  try {
-    const m = JSON.parse(localStorage.getItem(BACKUP_META_KEY) || '{}');
-    return { lastBackupAt: Number(m.lastBackupAt) || 0, intervalDays: m.intervalDays === 0 ? 0 : (Number(m.intervalDays) || 7), snoozeUntil: Number(m.snoozeUntil) || 0 };
-  } catch (e) {
-    return { lastBackupAt: 0, intervalDays: 7, snoozeUntil: 0 };
-  }
+  const m = BW.core.guardar.ler(BACKUP_META_KEY, {});
+  return { lastBackupAt: Number(m.lastBackupAt) || 0, intervalDays: m.intervalDays === 0 ? 0 : (Number(m.intervalDays) || 7), snoozeUntil: Number(m.snoozeUntil) || 0 };
 }
 
 function setBackupMeta(patch) {
   const m = { ...getBackupMeta(), ...patch };
-  try { localStorage.setItem(BACKUP_META_KEY, JSON.stringify(m)); } catch (e) { bwDiagLog('backup', 'Não consegui salvar o lembrete de backup', e, 'aviso'); }
+  BW.core.guardar.gravar(BACKUP_META_KEY, m, { area: 'backup', msg: 'Não consegui salvar o lembrete de backup' });
   return m;
 }
 
@@ -30042,7 +30050,7 @@ function downloadFullBackup(silentToast = false) {
   setBackupMeta({ lastBackupAt: Date.now(), snoozeUntil: 0 });
   hideBackupReminder();
   if (!silentToast) showToast(`💾 Backup completo baixado: ${sheetsStore.sheets.length} ficha(s) + livro + simulador.`, 'success');
-  if (currentView === 'MENU' && typeof renderMenuView === 'function') renderMenuView();
+  if (currentView === 'MENU') renderMenuView();
 }
 
 function importFullBackup(event) {
@@ -30099,7 +30107,7 @@ function importFullBackup(event) {
 function setBackupInterval(days) {
   setBackupMeta({ intervalDays: Number(days) });
   showToast(Number(days) ? `🔔 Lembrete de backup a cada ${days} dia(s).` : '🔕 Lembrete de backup desligado.', 'info');
-  if (currentView === 'MENU' && typeof renderMenuView === 'function') renderMenuView();
+  if (currentView === 'MENU') renderMenuView();
 }
 
 function snoozeBackupReminder() {
@@ -30153,36 +30161,10 @@ function printCharacterSheetPretty(opcoes = {}) {
 }
 
 // ------------------------------------------------------------------ 4) MODO MESA (celular)
-let tableCompIdx = -1;
-
 // O Modo Mesa virou o modo Jogar da Ficha (UI/UX 2.1): #mesa e os atalhos antigos abrem a Ficha nele.
 function openTableModeView() {
   BW.telas.ficha.definirModo('jogar');
   openCharacterSheetView();
-}
-
-function tableRollSource(uid) {
-  rollSimSourceInPlace(uid);
-}
-
-function tableRollAttr(k) {
-  simState.rollType = 'attribute';
-  simState.attrKey = k;
-  simState.compIndex = -1;
-  simState.masteryIndex = -1;
-  saveSimState();
-  execute3d6Simulation(`Teste de ${k}`);
-}
-
-function tableRollComp() {
-  const c = playerSheet.competencies[tableCompIdx];
-  if (!c) { showToast('Escolha uma competência.', 'info'); return; }
-  simState.rollType = 'competency';
-  simState.attrKey = c.attr;
-  simState.compIndex = tableCompIdx;
-  simState.masteryIndex = -1;
-  saveSimState();
-  execute3d6Simulation(`Competência: ${c.name}`);
 }
 
 function tableRollInitiative() {
@@ -30193,26 +30175,17 @@ function tableRollInitiative() {
 
 // Iniciativa: 3d6 + AGI (+0,5 por nível de Reflexos)
 function rollInitiativeFor(sheet) {
-  const dice = [1, 2, 3].map(() => Math.floor(Math.random() * 6) + 1);
+  const dice = BW.core.sorteio.r3d6();
   const sum = dice.reduce((a, b) => a + b, 0);
   const agi = calcBitsWorldModifier(sheet.attributes?.AGI ?? 5);
   const refl = (sheet.competencies || []).find(c => /reflexo/i.test(c.name || ''));
   const reflB = refl ? (Number(refl.level) || 0) * 0.5 : 0;
-  const fx = typeof effectRollContext === 'function' ? effectRollContext(sheet, 'init', {}) : { flat: 0 };
-  const cls = typeof getSheetFirstClassBonus === 'function' ? getSheetFirstClassBonus(sheet).init : 0; // ex.: Olhos Místicos +1
+  const fx = effectRollContext(sheet, 'init', {});
+  const cls = getSheetFirstClassBonus(sheet).init; // ex.: Olhos Místicos +1
   const total = sum + agi + reflB + cls + (fx.flat || 0);
   return { total, dice, text: `3d6 [${dice.join(',')}] ${formatMod(agi)} AGI${reflB ? ` +${reflB} Reflexos` : ''}${cls ? ` ${formatMod(cls)} classe` : ''}${fx.flat ? ` ${formatMod(fx.flat)} efeitos` : ''}` };
 }
 
-function tableAdjust(kind, delta) {
-  adjustSheetVital(kind, delta);
-  if (currentView === 'TABLE') renderTableModeView();
-}
-
-// Nome antigo: redesenha a Ficha (o Modo Mesa agora é o modo Jogar dela).
-function renderTableModeView() {
-  renderCharacterSheetView();
-}
 
 </script>
 
@@ -30228,14 +30201,12 @@ function renderTableModeView() {
 // aba Attributes do Roll20. O resto (dados, competências, bônus) fica fixo na macro.
 // =========================================================================
 const R20_KEY = 'bits_world_roll20_opts_v1';
-const r20State = Object.assign({ charName: '', refMode: 'auto', askAdv: true, askBonus: true, whisper: false, desc: true, filter: 'all', view: 'bio', skillIcons: false, portrait: true, npc: false }, (() => {
-  try { return JSON.parse(localStorage.getItem(R20_KEY) || '{}'); } catch (e) { return {}; }
-})());
+const r20State = Object.assign({ charName: '', refMode: 'auto', askAdv: true, askBonus: true, whisper: false, desc: true, filter: 'all', view: 'bio', skillIcons: false, portrait: true, npc: false }, BW.core.guardar.ler(R20_KEY, {}));
 let r20Cache = [];
 
 function r20SaveOpts() {
   const { refMode, askAdv, askBonus, whisper, desc, view, skillIcons, portrait, npc } = r20State;
-  try { localStorage.setItem(R20_KEY, JSON.stringify({ refMode, askAdv, askBonus, whisper, desc, view, skillIcons, portrait, npc })); } catch (e) { bwDiagLog('roll20', 'Não consegui salvar as opções do Roll20', e, 'aviso'); }
+  BW.core.guardar.gravar(R20_KEY, { refMode, askAdv, askBonus, whisper, desc, view, skillIcons, portrait, npc }, { area: 'roll20', msg: 'Não consegui salvar as opções do Roll20', nivel: 'aviso' });
 }
 
 // ---------- texto seguro para o Roll20 ----------
@@ -30253,7 +30224,7 @@ function r20Term(v, label) {
   return ` ${n < 0 ? '-' : '+'} ${Math.abs(n)}[${r20Label(label)}]`;
 }
 function r20Slug(name, used) {
-  const base = 'BW-' + (String(name || 'acao').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28) || 'acao');
+  const base = 'BW-' + (BW.core.texto.semAcento(name || 'acao').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28) || 'acao');
   let slug = base;
   let i = 2;
   while (used.has(slug)) slug = `${base}-${i++}`;
@@ -30551,7 +30522,7 @@ function r20DownloadAll() {
   const blob = new Blob([r20AllText()], { type: 'text/plain;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `roll20_${String(r20CharName()).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_') || 'personagem'}.txt`;
+  a.download = `roll20_${BW.core.texto.semAcento(String(r20CharName())).replace(/[^A-Za-z0-9]+/g, '_') || 'personagem'}.txt`;
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -30605,7 +30576,7 @@ function r20Mod(n) { const v = Number(n) || 0; return (v >= 0 ? '+' : '') + v; }
 function r20Html(s) { return esc(String(s ?? '').trim()).replace(/\r?\n/g, '<br>'); }
 function r20Head(title, mono) { return `<div style="${mono ? R20S.headMono : R20S.head}">${esc(title)}</div>`; }
 function r20Named(list) { return (list || []).filter(x => String(x?.name || '').trim() || String(x?.desc || '').trim()); }
-function r20Norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
+function r20Norm(s) { return BW.core.texto.chave(s); }
 function r20Rank(x) { return String(x?.rank || '').trim().toUpperCase(); }
 // "Nome |E|", ou só o rank quando a habilidade não tem nome
 function r20NameRank(x) {
@@ -30656,7 +30627,7 @@ const R20_IMG_HOSTS = /^(i\.imgur\.com|files\.d20\.io|s3\.amazonaws\.com|cdn\.di
 function r20ImgLink(raw) {
   let s = String(raw || '').trim();
   if (!s) return { url: '', problem: '' };
-  if (/^(data:|idb:|blob:)/i.test(s) || (typeof isImageIcon === 'function' && isImageIcon(s) && !/^https?:\/\//i.test(s))) return { url: '', problem: 'embedded' };
+  if (/^(data:|idb:|blob:)/i.test(s) || (isImageIcon(s) && !/^https?:\/\//i.test(s))) return { url: '', problem: 'embedded' };
   if (!/^https?:\/\//i.test(s)) return { url: '', problem: 'notlink' };
   s = s.replace(/^http:\/\//i, 'https://'); // o Roll20 é https: imagem http é bloqueada
   if (/^https:\/\/(www\.|m\.)?imgur\.com\/(a|gallery|t)\//i.test(s)) return { url: '', problem: 'album' };
@@ -31143,7 +31114,7 @@ function r20SetSheetField(path, value) {
   if (path === 'portraitUrl') s.r20 = Object.assign({}, s.r20, { portraitUrl: String(value || '').trim() });
   else if (['weight', 'places'].includes(path)) s.info[path] = value;
   else return;
-  if (typeof savePlayerSheet === 'function') savePlayerSheet();
+  savePlayerSheet();
   r20RefreshBio();
 }
 
@@ -31302,7 +31273,6 @@ keepViewOnRerender('renderDiceSimulatorView', 'page', () => `SIM:${currentView}`
 keepViewOnRerender('renderTrainingView', 'page', () => `TRAIN:${currentView}`);
 keepViewOnRerender('renderTimelineView', 'page', () => `TL:${currentView}`);
 keepViewOnRerender('renderMenuView', 'page', () => `MENU:${currentView}`);
-keepViewOnRerender('renderTableModeView', 'page', () => `TABLE:${currentView}:${sheetsStore?.activeId || ''}`);
 keepViewOnRerender('renderWizardStep', 'wiz', () => `WIZ:${typeof wizardStep !== 'undefined' ? wizardStep : ''}`);
 keepViewOnRerender('renderGeneratorModal', 'gen', () => 'GEN');
 keepViewOnRerender('renderLevelUpModal', 'lu', () => `LU:${typeof luState !== 'undefined' && luState ? luState.stepIdx : ''}`);
@@ -31338,8 +31308,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   renderSidebar();
   renderMainContent();
   BW.shell.iniciar(); // v1.0: trilho, atalhos e rota do endereço (#ficha, #livro…)
-  if (typeof undoInit === 'function') undoInit();
-  if (typeof checkBackupReminder === 'function') setTimeout(checkBackupReminder, 4000);
+  undoInit();
+  setTimeout(checkBackupReminder, 4000);
   // Livro padrão deste arquivo trouxe correções? Oferece trazer para o livro salvo
   setTimeout(() => { try { checkBookUpdateOnStartup(); } catch (e) { bwDiagLog('livro', 'Falha ao verificar a atualização do livro', e); } }, 700);
 
@@ -31479,7 +31449,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   // Redesenha as conexões da Linha do Tempo ao redimensionar a janela
   window.addEventListener('resize', () => {
     if (currentView === 'TIMELINE') drawTimelineLinks();
-    if (typeof syncStickyHeaderOffset === 'function') syncStickyHeaderOffset();
+    syncStickyHeaderOffset();
   });
 
   // Busca global
@@ -31518,7 +31488,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       }
       // Janela de efeito (ui/efeitos.js)
       if (document.getElementById('bw-fx-modal')) { closeEffectEditor(); return; }
-      closeBwPicker();
+      BW.ui.seletor.fechar();
       closeMoveItemModal();
       closeTimelineModal();
       closeGMPasswordModal();

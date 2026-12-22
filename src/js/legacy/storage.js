@@ -1,7 +1,10 @@
 // =========================================================================
 // ARMAZENAMENTO, INDEXEDDB DE MÍDIA, MÚLTIPLAS FICHAS & UTILITÁRIOS
 // =========================================================================
-const STORAGE_KEY = 'bits_world_rpg_custom_v44';
+// Chave do livro salvo. Um .html exportado pelo Mestre ("Salvar App Atualizado") traz a própria chave
+// em <meta name="bw-storage-key">, para não misturar o livro dele com o do site. Arquivos exportados
+// antes de dez/2026 têm a chave escrita direto nesta linha e continuam funcionando do mesmo jeito.
+const STORAGE_KEY = document.querySelector('meta[name="bw-storage-key"]')?.content || 'bits_world_rpg_custom_v44';
 const CUSTOM_DEFAULT_KEY = 'bits_world_rpg_custom_book_default_v43';
 const LEGACY_SHEET_STORAGE_KEY = 'bits_world_rpg_player_sheet_v2';
 const SHEETS_STORE_KEY = 'bits_world_rpg_sheets_store_v1';
@@ -183,16 +186,6 @@ function esc(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-function escJs(str) {
-  if (str === null || str === undefined) return '';
-  const jsSafe = String(str)
-    .replace(/\\/g, '\\\\')
-    .replace(/'/g, "\\'")
-    .replace(/\r/g, '\\r')
-    .replace(/\n/g, '\\n');
-  return esc(jsSafe);
 }
 
 function sanitizeImageSrc(src) {
@@ -419,7 +412,7 @@ function applyRulesPatches(data) {
   }
 
   // v5.4 — Efeitos & Condições no capítulo de Elementos (uma vez; o Mestre pode editar depois)
-  if (typeof patchEffectsIntoBook === 'function' && patchEffectsIntoBook(data)) changed = true;
+  if (patchEffectsIntoBook(data)) changed = true;
   return changed;
 }
 
@@ -431,7 +424,7 @@ function loadInitialData() {
     saved0 = !!saved;
     appData = saved ? JSON.parse(saved) : defaultData;
     // Livro novo neste navegador: já nasce "em dia" com o padrão deste arquivo
-    if (!saved && typeof markBookAsCurrent === 'function') { const emb = getEmbeddedBookData(); if (emb) markBookAsCurrent(emb); }
+    if (!saved) { const emb = getEmbeddedBookData(); if (emb) markBookAsCurrent(emb); }
     if (!saved) saveDataToLocal();
   } catch (e) {
     bwDiagLog('livro', 'Livro salvo ilegível; abrindo o livro padrão', e);
@@ -440,7 +433,7 @@ function loadInitialData() {
   ensureTimelineData(appData);
   if (applyRulesPatches(appData)) saveDataToLocal();
   // Livro salvo antigo: completa a mecânica que falta (efeitos, afinidades...) a partir do padrão, sem apagar nada
-  if (typeof fillMissingBookMechanics === 'function' && fillMissingBookMechanics(appData, getEmbeddedBookData())) saveDataToLocal();
+  if (fillMissingBookMechanics(appData, getEmbeddedBookData())) saveDataToLocal();
   loadSheetsStore();
   loadSimState();
 }
@@ -472,7 +465,7 @@ const BASE_ELEMENTS_LIST = [
 // Acha o elemento básico citado num texto ("Água", "agua", "Gelo", "Controle Elemental (Gelo)", "dano de Trovão").
 // Gelo é o mesmo elemento que Água (livro, Elementos Básicos). Sem acento e sem diferença de maiúsculas.
 const BASE_ELEMENT_ALIASES = { gelo: 'agua' };
-function bwElNorm(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+function bwElNorm(t) { return BW.core.texto.norm(t); }
 function findBaseElementInText(text) {
   const low = bwElNorm(text);
   if (!low) return null;
@@ -614,7 +607,7 @@ function ensureSheetStructure(sheet) {
     merged.migArcaneWarriorComps = true;
   }
   // EXP de maestria é acumulada: fichas antigas (0/700 no Amador) passam para o mínimo do nível (350/700)
-  if (typeof normalizeMasteryExp === 'function') merged.masteries.forEach(m => { if (m && typeof m === 'object') normalizeMasteryExp(m); });
+  merged.masteries.forEach(m => { if (m && typeof m === 'object') normalizeMasteryExp(m); });
   if (!Array.isArray(merged.advantages)) merged.advantages = [];
   if (!Array.isArray(merged.sourceSkills)) merged.sourceSkills = [];
   if (!Array.isArray(merged.raceSkills)) merged.raceSkills = [];
@@ -649,7 +642,7 @@ function ensureSheetStructure(sheet) {
   [...merged.inventoryData.weightedItems, ...merged.inventoryData.freeItems].forEach(it => {
     if (it && it.roll && it.equipped === undefined) it.equipped = true;
   });
-  if (typeof ensureSheetProgression === 'function') ensureSheetProgression(merged);
+  ensureSheetProgression(merged);
   return merged;
 }
 
@@ -732,7 +725,7 @@ function persistSheetsStore(replaceAll = false) {
   } catch (e) {
     bwDiagLog('fichas', 'Não consegui salvar as fichas no navegador (armazenamento cheio?)', e); showToast('⚠️ Armazenamento local cheio ao salvar ficha.', 'warning');
   }
-  if (typeof undoTrackSheet === 'function') undoTrackSheet();
+  undoTrackSheet();
 }
 
 function savePlayerSheet() {
@@ -747,8 +740,8 @@ function switchSheetSlot(slotId) {
   persistSheetsStore();
   if (currentView === 'SHEET') renderCharacterSheetView();
   else if (currentView === 'SIMULATOR') renderDiceSimulatorView();
-  else if (currentView === 'TRAINING' && typeof renderTrainingView === 'function') renderTrainingView();
-  if (typeof r20OnSheetSwitch === 'function') r20OnSheetSwitch();
+  else if (currentView === 'TRAINING') renderTrainingView();
+  r20OnSheetSwitch();
   showToast(`📜 Ficha ativa: "${playerSheet.info.name || 'Sem Nome'}"`, 'info');
 }
 

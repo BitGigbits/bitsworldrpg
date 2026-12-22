@@ -124,9 +124,7 @@ function roundHalf(x) {
 
 // ---------- utilidades ----------
 function normClassTitle(t) {
-  return String(t || '')
-    .toLowerCase()
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+  return BW.core.texto.norm(t)
     .replace(/\(.*?\)/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -139,7 +137,7 @@ function rollDie(sides) {
     crypto.getRandomValues(buf);
     return (buf[0] % n) + 1;
   } catch (e) {
-    return Math.floor(Math.random() * n) + 1;
+    return BW.core.sorteio.d(n);
   }
 }
 
@@ -381,7 +379,7 @@ function parseSubclassCompLine(obj) {
 
 function getSubclassCompOptions(obj) {
   const cl = getSubclassRules(obj).compLine;
-  if (!cl || typeof parseCompetencyChoiceList !== 'function') return { count: 0, options: [] };
+  if (!cl) return { count: 0, options: [] };
   return { count: cl.count, options: parseCompetencyChoiceList(cl.text, getGrimoireCatalog()) };
 }
 
@@ -482,7 +480,7 @@ function applySubclassAcquisition(sheet, obj, ch, L) {
     }
     notes.push(`+1 ${op.name}`);
   });
-  if ((ch.compPicks || []).some(k => String(k).startsWith('ctrl:')) && typeof syncElementalControlCompetencies === 'function') syncElementalControlCompetencies(sheet);
+  if ((ch.compPicks || []).some(k => String(k).startsWith('ctrl:'))) syncElementalControlCompetencies(sheet);
 
   // DEF/ESQ/PP/Deslocamento acompanham os atributos e a Percepção novos
   const sec = applySecondaryStatsDelta(sheet, attrsBefore, percBefore);
@@ -542,9 +540,7 @@ function subclassValueAfter(sheet, obj) {
 // Subclasses do grimório que um Valor já paga (sem rascunho, sem as que não se repetem e já tem)
 function subclassesInReach(sheet, valor) {
   const tem = t => (sheet.progression?.classes || []).some(c => normClassTitle(c.title) === normClassTitle(t));
-  return getGrimoireCatalog().subclasses.filter(sc => !/regra/i.test(sc.category || '')
-    && !(typeof isDraftClass === 'function' && isDraftClass(sc))
-    && String(sc.stats || '').trim().length > 4
+  return getGrimoireCatalog().subclasses.filter(sc => isPlayableSubclass(sc, 4)
     && !(tem(sc.title) && !getSubclassRules(sc).repeatable)
     && getClassScore(sc) <= valor);
 }
@@ -571,7 +567,7 @@ function ensureSheetProgression(sheet) {
   if (typeof p.masteryPoints !== 'number') p.masteryPoints = 0;
   delete p.subclassTrainExp;
 
-  const canReadCatalog = typeof getGrimoireCatalog === 'function' && typeof appData !== 'undefined' && appData && Array.isArray(appData.sections);
+  const canReadCatalog = typeof appData !== 'undefined' && appData && Array.isArray(appData.sections);
   if (!Array.isArray(p.classes)) {
     p.classes = [];
     if (sheet.info.mainClass) p.classes.push({ title: sheet.info.mainClass, kind: 'main', level: 1 });
@@ -580,6 +576,8 @@ function ensureSheetProgression(sheet) {
       p.classes.push({ title: t.replace(/\(.*?\)/g, '').trim(), kind: 'sub', level: lv ? Number(lv[1]) : null });
     });
   }
+  // subclassNeed não decide mais nada (cada subclasse tem o próprio custo), mas a falta dele marca
+  // uma ficha de antes do Valor de Subclasse: só então o Valor é estimado. Por isso continua sendo gravado.
   if (typeof p.subclassValue !== 'number' || typeof p.subclassNeed !== 'number') {
     if (!canReadCatalog) return sheet;
     const lvl = Math.max(1, Number(sheet.info.level) || 1);
@@ -804,7 +802,7 @@ function luValidateStep(step) {
   if (step === 'benefits') {
     const pend = luPendingSub();
     const mode = getSubclassSkillMode(pend.obj);
-    const opts = luSkillOptions(pend.obj);
+    const opts = luSkillOptionsFor(playerSheet, pend.obj);
     if ((mode.mode === 'choose' || mode.mode === 'chooseOrUpgrade') && opts.some(o => !o.auto) && luState.skillPicks.length < Math.min(mode.count, opts.filter(o => !o.auto).length)) {
       return `Escolha ${mode.count} habilidade(s) da subclasse.`;
     }
@@ -837,15 +835,18 @@ function luValidateStep(step) {
 }
 
 // ctx (opcional) = { hpMaxAfter } para os requisitos conferidos depois da rolagem
-function luEligibility(obj, ctx) {
-  const s = playerSheet;
+// Pode pegar esta subclasse? Regra única do Level Up e do Gerador.
+//   valor: Valor de Subclasse disponível na aquisição · ctx: { hpMaxAfter } para os testes "depois do nível"
+//   → { ok, reasons, pending, jaPossui, semValor }
+function subclassEligibility(s, obj, { valor = Number(s.progression.subclassValue) || 0, ctx = null } = {}) {
   const reasons = [];
   const pending = [];
   const rules = getSubclassRules(obj);
   const owned = (s.progression.classes || []).some(c => normClassTitle(c.title) === normClassTitle(obj.title));
-  if (owned && !rules.repeatable) reasons.push('já possui esta subclasse');
-  const valor = (Number(s.progression.subclassValue) || 0) + (luState ? 1 : 0);
-  if (getClassScore(obj) > valor) reasons.push(`custa ${getClassScore(obj)} de Valor de Subclasse (você terá ${valor})`);
+  const jaPossui = owned && !rules.repeatable;
+  if (jaPossui) reasons.push('já possui esta subclasse');
+  const semValor = getClassScore(obj) > valor;
+  if (semValor) reasons.push(`custa ${getClassScore(obj)} de Valor de Subclasse (você terá ${valor})`);
   if (isDraftClass(obj)) reasons.push('regras em escrita (rascunho)');
   const raceObj = findSheetRaces(s).raceObj;
   if (raceObj && isClassForbiddenForRace(obj, raceObj)) reasons.push(`${raceObj.title} não pode ser ${obj.title}`);
@@ -858,7 +859,13 @@ function luEligibility(obj, ctx) {
     if (chk.after && !ctx) { pending.push(chk.label); return; }
     if (!chk.test(s, ctx)) reasons.push(chk.label);
   });
-  return { ok: reasons.length === 0, reasons, pending };
+  return { ok: reasons.length === 0, reasons, pending, jaPossui, semValor };
+}
+
+// Level Up: durante a subida o Valor já conta o nível novo (+1)
+function luEligibility(obj, ctx) {
+  const s = playerSheet;
+  return subclassEligibility(s, obj, { valor: (Number(s.progression.subclassValue) || 0) + (luState ? 1 : 0), ctx });
 }
 
 // HP Máximo que o personagem terá ao fim deste Level Up (dado + VIT retroativo + Divine Resistance)
@@ -929,7 +936,7 @@ function luRollDivine() {
 
 function luAdvantageOptions(adv) {
   if (!adv || !adv.category) return [];
-  const strip = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const strip = BW.core.texto.norm;
   const key = strip(adv.category).slice(0, 4);
   return getGrimoireCatalog().advantages.filter(a => strip(a.category).includes(key)
     && !playerSheet.advantages.some(x => x.name === a.name));
@@ -1015,10 +1022,6 @@ function luPendingBonusSlots(pend) {
     if (kind === 'choice' || kind === 'lineage') kind = luResolvedSlotKind(pend.obj);
     return kind ? { kind, rank: sl.rank, from: pend.obj.title } : null;
   }).filter(Boolean);
-}
-
-function luSkillOptions(obj) {
-  return luSkillOptionsFor(playerSheet, obj);
 }
 
 function luToggleSkill(i) {

@@ -142,7 +142,6 @@ function refreshCurrentView() {
   else if (currentView === 'TRAINING') renderTrainingView();
   else if (currentView === 'TIMELINE') renderTimelineView();
   else if (currentView === 'MENU') renderMenuView();
-  else if (currentView === 'TABLE') renderTableModeView();
   else if (currentView === 'ESTILO') BW.telas.estilo.render();
   else renderMainContent();
 }
@@ -267,7 +266,6 @@ function renderMainContent() {
   if (currentView === 'ESTILO') { BW.telas.estilo.render(); return; }
   if (currentView === 'TIMELINE') { renderTimelineView(); return; }
   if (currentView === 'MENU') { renderMenuView(); return; }
-  if (currentView === 'TABLE') { renderTableModeView(); return; }
 
   BW.telas.livro.render(); // capítulo aberto ou resultado da busca (screens/livro.js)
 }
@@ -692,14 +690,14 @@ function exportUpdatedAppHTML(forPlayers = false) {
       dbScript.textContent = '\n' + JSON.stringify(portableData, null, 2).replace(/<\//g, '<\\/') + '\n';
     }
 
-    const scripts = docClone.querySelectorAll('script:not(#bits-world-database)');
-    const buildKey = `bits_world_rpg_custom_${Date.now()}`;
-    scripts.forEach(sc => {
-      if (sc.textContent.includes('const STORAGE_KEY =')) {
-        // Âncora no início da linha: evita que a exportação reescreva esta própria linha de código
-        sc.textContent = sc.textContent.replace(/^const STORAGE_KEY = '[^']+';/m, `const STORAGE_KEY = '${buildKey}';`);
-      }
-    });
+    // Chave própria do arquivo exportado (lida por storage.js): o livro dele não se mistura com o do site
+    let chave = docClone.querySelector('meta[name="bw-storage-key"]');
+    if (!chave) {
+      chave = document.createElement('meta');
+      chave.setAttribute('name', 'bw-storage-key');
+      docClone.querySelector('head').prepend(chave);
+    }
+    chave.setAttribute('content', `bits_world_rpg_custom_${Date.now()}`);
 
     const finalHTML = '<!DOCTYPE html>\n' + docClone.outerHTML;
     const blob = new Blob([finalHTML], { type: 'text/html;charset=utf-8' });
@@ -757,7 +755,7 @@ function importJSON(event) {
         showToast(doBackup
           ? '📥 Livro do Backup Completo carregado! As fichas não mudaram (para restaurá-las, use Restaurar backup no Menu).'
           : '📥 Dados importados e sincronizados com a ficha!', 'success');
-      } else if (typeof isPlayerSheetData === 'function' && isPlayerSheetData(parsed)) {
+      } else if (isPlayerSheetData(parsed)) {
         // Ficha de personagem carregada pelo botão do livro: importa como ficha, num slot novo
         await importPlayerSheetData(parsed);
       } else {

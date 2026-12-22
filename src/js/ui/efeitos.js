@@ -6,9 +6,7 @@
 //   BW.ui.efeitos.editor()                    janela de um efeito ativo (#bw-fx-modal)
 //
 // Regras, catálogo e estado: legacy/effects.js (resolveActiveEffects,
-// addEffectToSheet, tickSheetEffects, fxEditor*…). Os nomes antigos
-// renderEffectChipsHTML, renderSheetEffectsHTML e renderEffectEditor repassam
-// para cá (o Modo Mesa continua chamando por eles).
+// addEffectToSheet, tickSheetEffects, fxEditor*…).
 // =========================================================================
 (() => {
   const { html, cru } = BW.ui;

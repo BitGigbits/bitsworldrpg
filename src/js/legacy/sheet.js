@@ -907,7 +907,7 @@ function setSheetSkillIconLink(listKey, idx, value) {
   const raw = String(value || '').trim();
   if (!raw) { item.icon = ''; savePlayerSheet(); renderCharacterSheetView(); return; }
   if (!/^https?:\/\//i.test(raw)) { showToast('🔗 O link precisa começar com http:// ou https://', 'warning'); return; }
-  const link = typeof r20ImgLink === 'function' ? r20ImgLink(raw) : { url: raw, problem: '' };
+  const link = r20ImgLink(raw);
   if (!link.url) { showToast(link.problem === 'album' ? '🔗 Isso é um álbum do Imgur: abra a imagem e copie o link dela.' : '🔗 Link inválido.', 'warning'); return; }
   item.icon = link.url;
   savePlayerSheet();
@@ -1202,11 +1202,7 @@ function resetPlayerSheet() {
 
 function autoResizeTextarea(el) {
   if (!el) return;
-  if (typeof autoSizeTextarea === 'function') autoSizeTextarea(el);
-  else {
-    el.style.height = 'auto';
-    el.style.height = `${Math.max(el.scrollHeight, 44)}px`;
-  }
+  autoSizeTextarea(el);
   const mirror = el.nextElementSibling;
   if (mirror && mirror.classList.contains('print-only-mirror')) {
     mirror.textContent = el.value || '';
@@ -1221,11 +1217,6 @@ function autoResizeAllTextareas() {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeprint', autoResizeAllTextareas);
-}
-
-function printCharacterSheet() {
-  autoResizeAllTextareas();
-  window.print();
 }
 
 // =========================================================================

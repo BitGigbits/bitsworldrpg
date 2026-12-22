@@ -62,7 +62,7 @@
     { id: 'gaveta-mestre', nome: 'Mestre', icone: 'mestre', titulo: 'Modo Mestre: senha, edição do livro e exportações' },
     { id: 'gaveta-dados', nome: 'Dados', icone: 'salvar', titulo: 'Backup, carregar JSON e guia de estilo' }
   ];
-  const VIEW_PARA_ROTA = { MENU: 'menu', SHEET: 'ficha', SIMULATOR: 'simulador', TABLE: 'mesa', TIMELINE: 'tempo', TRAINING: 'treino', ESTILO: 'estilo' };
+  const VIEW_PARA_ROTA = { MENU: 'menu', SHEET: 'ficha', SIMULATOR: 'simulador', TIMELINE: 'tempo', TRAINING: 'treino', ESTILO: 'estilo' };
 
   function desenharTrilho() {
     const med = (it, i) => html`<button type="button" class="medalhao" data-acao="casca.medalhao" data-arg="${it.id}" data-rota="${it.id}"
@@ -89,7 +89,7 @@
     g.querySelectorAll('[data-gaveta]').forEach(b => { b.hidden = !b.dataset.gaveta.split(' ').includes(modo); });
     $('gaveta-titulo').textContent = NOME_GAVETA[modo] || (modo === 'mestre' ? 'Modo Mestre' : 'Dados & Backup');
     g.dataset.capitulos = LAYOUTS_DO_MEDALHAO[modo] ? '1' : '';
-    if (LAYOUTS_DO_MEDALHAO[modo] && typeof renderSidebar === 'function') renderSidebar();
+    if (LAYOUTS_DO_MEDALHAO[modo]) renderSidebar();
     g.classList.add('is-aberta');
     $('sidebar-backdrop').classList.add('is-aberta');
     sincronizarTrilho();

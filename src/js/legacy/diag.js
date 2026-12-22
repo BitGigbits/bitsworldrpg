@@ -34,7 +34,7 @@ function bwDiagLog(area, msg, err, level = 'erro') {
   bwDiagEntries.sort((a, b) => String(b.last).localeCompare(String(a.last)));
   if (bwDiagEntries.length > BW_DIAG_MAX) bwDiagEntries.length = BW_DIAG_MAX;
   bwDiagSaveSoon();
-  if (typeof bwDiagUpdateBadge === 'function') bwDiagUpdateBadge();
+  bwDiagUpdateBadge();
 }
 
 function bwDiagUnseenErrors() {

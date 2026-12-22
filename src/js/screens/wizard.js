@@ -288,7 +288,7 @@
   }
 
   function passo5(catalog, raceObj, baseRaceObj, classObj, regras) {
-    const { subraceObj } = getWizardSelectedRaceObjects(catalog);
+    const { subraceObj } = resolveCreationRaces(catalog, wizardData);
     const rl = getRaceSkillLists(raceObj, subraceObj, baseRaceObj);
     const cl = getClassSkillLists(classObj);
     // índice que ficou de outra raça/classe volta a "não escolhido" (a validação pede a escolha)
@@ -356,7 +356,7 @@
     const corpo = $('wizard-body');
     if (!corpo || !wizardData) return;
     const catalog = getGrimoireCatalog();
-    const { raceObj, baseRaceObj } = getWizardSelectedRaceObjects(catalog);
+    const { raceObj, baseRaceObj } = resolveCreationRaces(catalog, wizardData);
     const classObj = catalog.classes.find(c => c.id === wizardData.classId) || catalog.classes[0];
     const raceBonuses = getCombinedRaceBonuses(raceObj, wizardData.subraceIdx, baseRaceObj);
     const classBonuses = getParsedClassBonuses(classObj);

@@ -16,11 +16,14 @@ export function checkBook(bookData) {
     console,
     __book: bookData || JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/database.json'), 'utf8')),
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-    document: { getElementById: () => null, querySelectorAll: () => [], addEventListener() {} },
+    document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} },
+    BW: { core: {}, ui: {} },
     window: { addEventListener() {}, removeEventListener() {} }
   };
   vm.createContext(ctx);
   // Junta os arquivos num script só para que as declarações de topo (const/let) se enxerguem
+  // utilitários do BW.core que essas regras usam (texto: comparar sem acento)
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/js/core/texto.js'), 'utf8'), ctx, { filename: 'core/texto.js' });
   vm.runInContext(['storage.js', 'catalog.js', 'charbuild.js'].map(src).join('\n;\n') + '\n;appData = globalThis.__book;\nglobalThis.__bw = { getGrimoireCatalog, getRaceCompetencyRules, getCreationClassRules };', ctx, { filename: 'book-check' });
   const { getGrimoireCatalog, getRaceCompetencyRules, getCreationClassRules } = ctx.__bw;
   const catalog = getGrimoireCatalog();

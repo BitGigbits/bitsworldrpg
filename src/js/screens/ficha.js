@@ -67,15 +67,14 @@
   // À vista: ficha ativa, Desfazer/Refazer e Mesa. O resto fica no "Mais".
   // Validar sai do menu (ao lado da ficha) só quando a ficha tem erro ou atenção.
   function barraFerramentas(s) {
-    const temValidador = typeof renderValidatorBadge === 'function';
-    const problemas = temValidador ? BW.telas.paineis.problemas(s) : 0;
+    const problemas = BW.telas.paineis.problemas(s);
     return html`<div class="ficha-barra no-print">
       <div class="ficha-barra__grupo">
         <select id="sheet-slot-selector" class="entrada ficha-barra__fichas" aria-label="Ficha ativa" data-acao-mudar="ficha.trocar">
           ${sheetsStore.sheets.map(slot => html`<option value="${slot.id}" ${slot.id === sheetsStore.activeId ? 'selected' : ''}>${slot.data?.info?.name || 'Sem Nome'} (Nv ${slot.data?.info?.level || 1})</option>`)}
         </select>
         ${problemas ? BW.telas.paineis.seloValidador(s) : ''}
-        ${typeof renderUndoButtonsHTML === 'function' ? cru(renderUndoButtonsHTML()) : ''}
+        ${cru(renderUndoButtonsHTML())}
       </div>
       <div class="ficha-barra__grupo">
         <span class="modo-ficha" role="group" aria-label="Modo da ficha">
@@ -86,7 +85,7 @@
           <summary class="btn btn--pequeno" title="Fichas, validar, imprimir, Roll20, criar e arquivos">☰ Mais</summary>
           <div class="ficha-mais__menu">
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.fichas">${BW.ui.icone('pasta')} Fichas (${sheetsStore.sheets.length})</button>
-            ${temValidador && !problemas ? BW.telas.paineis.seloValidador(s, 'btn--bloco') : ''}
+            ${!problemas ? BW.telas.paineis.seloValidador(s, 'btn--bloco') : ''}
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.roll20" title="Macros prontas para o Roll20">${BW.ui.icone('dados')} Roll20</button>
             <span class="ficha-mais__secao" title="Ficha em A4 para imprimir ou salvar em PDF">${BW.ui.icone('impressora')} Imprimir</span>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="cheia" title="Tudo como está na ficha agora">${BW.ui.icone('nota')} Ficha completa</button>

@@ -240,6 +240,12 @@ function isDraftClass(obj) {
   return Boolean(obj && obj.mechanicalData && obj.mechanicalData.draft);
 }
 
+// Subclasse que dá para pegar: não é verbete de regra, não está em rascunho e tem regras escritas.
+// minTexto: o Gerador e a tela do Gerador pedem mais de 20 letras de regras; a lista "ao alcance" do Level Up, mais de 4.
+function isPlayableSubclass(sc, minTexto = 20) {
+  return !/regra/i.test(sc.category || '') && !isDraftClass(sc) && String(sc.stats || '').trim().length > minTexto;
+}
+
 function isUndeadRace(raceObj) {
   if (!raceObj) return false;
   return Boolean(raceObj.mechanicalData && raceObj.mechanicalData.isUndead); // "Undead (Base)" no editor da raça
@@ -437,7 +443,7 @@ function getRaceDefEsqBonus(raceObj, subraceObj) {
 // effectiveRace = a que vale para deslocamento/PP (a original, no Morto-Vivo).
 function findSheetRaces(sheet) {
   const cat = getGrimoireCatalog();
-  const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  const norm = BW.core.texto.chave;
   const txt = norm(sheet?.info?.race);
   const empty = { raceObj: null, baseRaceObj: null, subraceObj: null, undead: false, effectiveRace: null };
   if (!txt) return empty;
@@ -448,7 +454,7 @@ function findSheetRaces(sheet) {
   if (!raceObj && m) { raceObj = byTitle(m[1]); baseRaceObj = byTitle(m[2]); }
   if (!raceObj) raceObj = cat.races.find(r => norm(r.title) && txt.includes(norm(r.title))) || null;
   if (!raceObj) return empty;
-  const undead = typeof isUndeadRace === 'function' && isUndeadRace(raceObj);
+  const undead = isUndeadRace(raceObj);
   const sub = norm(sheet?.info?.subrace);
   const subraceObj = sub ? ((raceObj.subraces || []).find(x => norm(x.name).includes(sub)) || null) : null;
   return { raceObj, baseRaceObj, subraceObj, undead, effectiveRace: undead ? (baseRaceObj || null) : raceObj };
@@ -471,8 +477,8 @@ function computeSheetBaseSecondary(sheet, classObj) {
 }
 
 function getSheetCompLevel(sheet, name) {
-  const n = String(name).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const c = (sheet?.competencies || []).find(x => String(x.name || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim() === n);
+  const n = BW.core.texto.norm(String(name));
+  const c = (sheet?.competencies || []).find(x => BW.core.texto.chave(x.name) === n);
   return Number(c?.level) || 0;
 }
 
@@ -516,7 +522,7 @@ function getFirstClassBonus(classObj) {
 }
 
 function getSheetFirstClassBonus(sheet) {
-  const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  const norm = BW.core.texto.chave;
   const t = norm(sheet?.info?.mainClass);
   if (!t) return getFirstClassBonus(null);
   const cls = getGrimoireCatalog().classes.find(c => norm(c.title) === t) || null;

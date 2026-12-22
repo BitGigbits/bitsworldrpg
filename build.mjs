@@ -31,6 +31,9 @@ const jsOrder = [
   'ui/bw.js',           // cria o objeto BW
   'ui/atualizacao.js',  // GitHub Pages: confere versao.json e leva à versão nova (sem Ctrl+F5)
   'core/ficha.js',      // regras puras da ficha (BW.core)
+  'core/guardar.js',    // preferências pequenas no localStorage
+  'core/texto.js',      // comparar sem acento: norm(), chave()
+  'core/sorteio.js',    // dados: d(lados), r3d6()
   'core/skill-nivel.js', // Complexidade e Poder das habilidades criadas
   'core/moldes.js',     // moldes dos registros do livro (Geral, Raça, Classe)
   'core/linha-tempo.js', // auto-organizador da Linha do Tempo
@@ -58,14 +61,14 @@ const jsOrder = [
   'screens/linha-do-tempo.js', // Linha do Tempo: ordem manual e arrastar
   'screens/simulador.js', // Simulador de rolagens, dano e custos
   'screens/roll20.js',  // janela de exportação para o Roll20
-  'screens/menu.js',    // Menu: busca, avisos, atalhos e backup
+  'screens/menu.js',    // Menu: Primeiros Passos, atalhos e campanhas
   'screens/treino.js',         // Centro de Treinamento
   'screens/levelup.js',        // janela de Level Up (regras em legacy/levelup.js)
   'screens/paineis.js',        // Validador, Diagnóstico, Acessibilidade, Atualização do Livro, Mecânicas
   'screens/loja.js',           // janela da Loja (regras em legacy/inventory.js)
   'screens/utilidades.js',     // botões Desfazer/Refazer e lembrete de backup
   'screens/janelas-ficha.js',  // Fichas salvas, troca de skills, enquadrar imagem
-  'screens/backups.js',        // backup por partes: Quadro de Avisos e um registro do livro
+  'screens/backups.js',        // backup por partes: um registro do livro
   // ---- código antigo, migrado tela a tela nas fases F2–F6 ----
   'legacy/a11y.js',     // acessibilidade: observa a página desde o início
   'legacy/storage.js',

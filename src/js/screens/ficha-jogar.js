@@ -180,7 +180,7 @@
       <b class="jogo-mini__rotulo">${rotulo}</b><span class="jogo-mini__barra"><i style="width:${pct(cur, max)}%"></i></span><span class="jogo-mini__valor">${num(cur)}/${num(max)}</span>
     </button>`;
   function efeitosMini(s) {
-    const ativos = typeof resolveActiveEffects === 'function' ? resolveActiveEffects(s) : [];
+    const ativos = resolveActiveEffects(s);
     if (!ativos.length) return '';
     return html`<button type="button" class="jogo-faixa__efeitos" data-acao="jogo.aba" data-arg="status" aria-label="${ativos.length} efeito(s) ativo(s): abrir Status" title="${ativos.map(({ def }) => def.name).join(', ')}">
       ${ativos.slice(0, 3).map(({ def }) => cru(renderIconHTML(def.icon, '✨', 18)))}${ativos.length > 3 ? html`<small>+${ativos.length - 3}</small>` : ''}
@@ -242,7 +242,9 @@
     if (!celular()) { t.style.height = ''; return; }
     t.scrollLeft = painelDa(abaCel)?.offsetLeft || 0;
     marcarAba(abaCel);
-    // deslizar com o dedo troca a aba
+    // deslizar com o dedo troca a aba (liga uma vez por trilho: girar a tela chama J.depois de novo)
+    if (t.dataset.rolagemLigada) return ligarAltura(t);
+    t.dataset.rolagemLigada = '1';
     let quadro = 0;
     t.addEventListener('scroll', () => {
       cancelAnimationFrame(quadro);
@@ -251,12 +253,14 @@
         if (perto.dataset.jogoAba !== abaCel) marcarAba(perto.dataset.jogoAba);
       });
     }, { passive: true });
-    // a altura acompanha a aba aberta (recolher, abrir detalhes…)
-    if (window.ResizeObserver) {
-      observador = new ResizeObserver(() => { const p = painelDa(abaCel); if (p && celular()) t.style.height = p.offsetHeight + 'px'; });
-      t.querySelectorAll('[data-jogo-aba]').forEach(p => observador.observe(p));
-    }
+    ligarAltura(t);
   };
+  // a altura acompanha a aba aberta (recolher, abrir detalhes…)
+  function ligarAltura(t) {
+    if (!window.ResizeObserver) return;
+    observador = new ResizeObserver(() => { const p = painelDa(abaCel); if (p && celular()) t.style.height = p.offsetHeight + 'px'; });
+    t.querySelectorAll('[data-jogo-aba]').forEach(p => observador.observe(p));
+  }
   window.matchMedia('(max-width: 760px)').addEventListener?.('change', () => { if (document.querySelector('.jogo')) J.depois(); });
 
   // ---- Histórico da sessão ----

@@ -14,7 +14,7 @@
   const B = BW.telas.backups = {};
   const TIPO_REGISTRO = 'bitsworld-registro';
 
-  const nomeArquivo = txt => String(txt || 'registro').normalize('NFD').replace(/[̀-ͯ]/g, '')
+  const nomeArquivo = txt => BW.core.texto.semAcento(txt || 'registro')
     .replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'registro';
 
   // Lê o JSON escolhido no <input type="file"> (e limpa o campo para poder escolher o mesmo de novo)

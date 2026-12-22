@@ -3,7 +3,6 @@
    .gaveta               painel; aberto com .is-aberta
      .gaveta__topo       título + fechar
      .gaveta__corpo      conteúdo com rolagem própria
-     .gaveta__rodape     ações fixas no pé
      .gaveta__bloco      grupo com título
    .gaveta-fundo         escurece a página atrás (aberto com .is-aberta)
    .capitulo             linha de capítulo do livro dentro da gaveta
@@ -51,13 +50,6 @@
   gap: var(--e-4);
   padding: var(--e-3);
   overflow-y: auto;
-}
-.gaveta__rodape {
-  display: grid;
-  gap: var(--e-2);
-  padding: var(--e-3);
-  border-top: 2px solid var(--roxo-600);
-  background: var(--roxo-950);
 }
 .gaveta__bloco { display: grid; gap: var(--e-2); }
 .gaveta__bloco-titulo {

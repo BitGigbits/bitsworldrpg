@@ -31,7 +31,7 @@ const SOCIAL_MAX = 6;
 
 // ---------------- utilitários ----------------
 function wizNorm(s) {
-  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  return BW.core.texto.chave(s);
 }
 
 function pickRandom(arr) {
@@ -49,7 +49,7 @@ function shuffleCopy(arr) {
   return a;
 }
 
-const d4 = () => Math.floor(Math.random() * 4) + 1;
+const d4 = () => BW.core.sorteio.d(4);
 
 // Atributos sociais iniciais: 5 dados d4; três recebem +1 (1d4+1) e dois −2 (1d4−2).
 // O jogador escolhe quais três são os altos e pode rerrolar 1 dado. Máximo inicial +6.
@@ -1108,7 +1108,7 @@ function genAutoSubclassChoices(sheet, obj, opts) {
 
   const advPicks = [];
   if (rules.advantage && rules.advantage.category) {
-    const strip = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const strip = BW.core.texto.norm;
     const key = strip(rules.advantage.category).slice(0, 4);
     const pool = shuffleCopy(getGrimoireCatalog().advantages.filter(a => strip(a.category).includes(key) && !sheet.advantages.some(x => x.name === a.name)));
     pool.slice(0, rules.advantage.count).forEach(a => advPicks.push(a.name));
@@ -1124,7 +1124,7 @@ function genAutoSubclassChoices(sheet, obj, opts) {
 
 // Subclasses que o Gerador tenta, na ordem
 function genSubclassCandidates(sheet, mode) {
-  const subs = getGrimoireCatalog().subclasses.filter(sc => !/regra/i.test(sc.category || '') && !isDraftClass(sc) && String(sc.stats || '').trim().length > 20);
+  const subs = getGrimoireCatalog().subclasses.filter(sc => isPlayableSubclass(sc));
   if (mode && mode !== 'auto' && mode !== 'none') {
     // A escolhida primeiro; depois de adquirida (e se não for repetível), as próximas são automáticas
     const chosen = subs.filter(sc => sc.id === mode);
@@ -1143,18 +1143,15 @@ function genVarietyOrder(sheet, list) {
 const GEN_SEM_VALOR = 'Valor de Subclasse insuficiente';
 
 // Pré-requisitos conferíveis antes de rolar (manuais ficam como "combinado com o Mestre")
+// Mesma regra do Level Up (subclassEligibility), com o Valor do nível que está subindo (+1).
+// "já possui" e GEN_SEM_VALOR vêm como marcas fixas: a subclasse escolhida passa por cima do resto, nunca delas.
 function genPreEligible(sheet, obj) {
-  const rules = getSubclassRules(obj);
-  const owned = (sheet.progression.classes || []).some(c => normClassTitle(c.title) === normClassTitle(obj.title));
-  const reasons = [];
-  if (owned && !rules.repeatable) reasons.push('já possui');
-  if (getClassScore(obj) > (Number(sheet.progression.subclassValue) || 0) + 1) reasons.push(GEN_SEM_VALOR);
-  if (rules.skillsFromClass && rules.requireBase) {
-    const hasBase = (sheet.progression.classes || []).some(c => normClassTitle(c.title) === rules.skillsFromClass) || normClassTitle(sheet.info.mainClass) === rules.skillsFromClass;
-    if (!hasBase) reasons.push(`precisa ter ${rules.skillsFromClass}`);
-  }
-  rules.prereqChecks.filter(c => !c.after).forEach(c => { if (!c.test(sheet)) reasons.push(c.label); });
-  return reasons;
+  const e = subclassEligibility(sheet, obj, { valor: (Number(sheet.progression.subclassValue) || 0) + 1 });
+  return [
+    ...(e.jaPossui ? ['já possui'] : []),
+    ...(e.semValor ? [GEN_SEM_VALOR] : []),
+    ...e.reasons.slice((e.jaPossui ? 1 : 0) + (e.semValor ? 1 : 0))
+  ];
 }
 
 function advanceSheetLevels(sheet, targetLevel, diceMode = 'media', opts = {}) {

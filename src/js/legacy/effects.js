@@ -325,11 +325,7 @@ function wakeEffectsOnHit(sheet) {
 // =========================================================================
 let fxAddRounds = '';
 
-// Desenho: js/ui/efeitos.js (BW.ui.efeitos). Estes nomes continuam valendo.
-function renderEffectChipsHTML(sheet, { editable = true } = {}) {
-  return String(BW.ui.efeitos.chips(sheet, { editavel: editable }));
-}
-
+// Desenho: js/ui/efeitos.js (BW.ui.efeitos).
 function effectPickerOptions(sheet) {
   const owned = new Set(ensureSheetEffects(sheet).map(x => x.id));
   return getEffectsCatalog().map(e => ({
@@ -338,14 +334,10 @@ function effectPickerOptions(sheet) {
   }));
 }
 
-function renderSheetEffectsHTML(s) {
-  return String(BW.ui.efeitos.bloco(s));
-}
-
 function refreshEffectsUI() {
   const box = document.getElementById('sheet-effects-box');
-  if (box && currentView === 'SHEET') box.outerHTML = renderSheetEffectsHTML(playerSheet);
-  else if (typeof simAfterChange === 'function') simAfterChange();
+  if (box && currentView === 'SHEET') box.outerHTML = String(BW.ui.efeitos.bloco(playerSheet));
+  else simAfterChange();
 }
 
 function addEffectFromPicker(id) {
@@ -381,7 +373,7 @@ function openEffectEditor(uid, getSheet, onSave) {
   fxEditorUid = uid;
   fxEditorSheetGetter = typeof getSheet === 'function' ? getSheet : null;
   fxEditorSave = typeof onSave === 'function' ? onSave : null;
-  renderEffectEditor();
+  BW.ui.efeitos.editor();
 }
 
 function fxEditorSheet() {
@@ -403,10 +395,6 @@ function closeEffectEditor() {
   fxEditorUid = '';
 }
 
-function renderEffectEditor() {
-  BW.ui.efeitos.editor();
-}
-
 function fxEditorEntry() {
   return ensureSheetEffects(fxEditorSheet()).find(x => x.uid === fxEditorUid);
 }
@@ -420,7 +408,7 @@ function fxEditorRounds(delta) {
     a.rounds = Math.max(1, cur + delta);
   }
   fxEditorCommit();
-  renderEffectEditor();
+  BW.ui.efeitos.editor();
 }
 
 function fxEditorIntensity(v) {
@@ -447,7 +435,7 @@ function fxEditorRemove() {
 }
 
 function rollConfusionTable() {
-  const r = Math.floor(Math.random() * 4) + 1;
+  const r = BW.core.sorteio.d(4);
   const out = document.getElementById('fx-confusion-out');
   const txt = `${r} — ${CONFUSION_TABLE[r - 1]}`;
   if (out) out.textContent = txt;

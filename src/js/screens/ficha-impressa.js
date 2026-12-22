@@ -174,7 +174,7 @@ h2 span { color: var(--ouro); }
       ...(inv.freeItems || []).map(it => ({ ...it, onde: 'Livre' })),
       ...(inv.extraBags || []).flatMap(b => (b.items || []).map(it => ({ ...it, onde: b.name || 'Mochila' })))
     ].filter(it => String(it.name || '').trim());
-    const efeitos = !semAtuais && typeof resolveActiveEffects === 'function' ? resolveActiveEffects(s) : [];
+    const efeitos = !semAtuais ? resolveActiveEffects(s) : [];
     const energia = getEnergyStateInfo(Number(vt.energy ?? 3));
     const humor = getMoodStateInfo(Number(vt.mood ?? 3));
     const bolinhas = (n, classe) => html`<span>${[0, 1, 2, 3, 4].map(i => html`<i class="${!semAtuais && i < (Number(n) || 0) ? classe : ''}"></i>`)}</span>`;

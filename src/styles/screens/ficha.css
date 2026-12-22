@@ -450,7 +450,6 @@
 .registro__sub > .registro__campos { flex: 1 1 280px; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }
 /* Fontes (último campo do slot) leva o dobro: "Kan + Golpeador" cabe inteiro */
 .registro__sub > .registro__campos > :last-child { grid-column: span 2; }
-.registro__corpo { display: grid; gap: var(--e-2); min-width: 0; }
 /* Complexidade e Poder (ficha-blocos.js, BW.core.skillNivel)
    .nivel-skill[data-estado=ok|falta|sobra]  caixinha compacta · __item __aviso __evoluir __custo
    .nivel-skill--opcional                     habilidades de raça/classe: "C/P" que abre os dois campos

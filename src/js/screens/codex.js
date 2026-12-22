@@ -16,7 +16,7 @@
   const X = BW.codex = {};
   const ID_BUSCA = 'bw-codex-busca';
 
-  const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const norm = s => BW.core.texto.norm(s).replace(/\s+/g, ' ').trim();
   // "Kan |F|", "Fenda de Magma (Rank D)" → "kan", "fenda de magma"
   const nucleo = s => norm(String(s || '').replace(/\|[^|]*\|/g, '').replace(/\([^)]*\)/g, ''));
 

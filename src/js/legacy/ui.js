@@ -111,8 +111,7 @@ function pickElementIcon(elId) {
     if (!appData.elementIcons) appData.elementIcons = {};
     appData.elementIcons[elId] = { icon };
     saveDataToLocal();
-    if (typeof refreshCurrentView === 'function') refreshCurrentView();
-    else if (currentView === 'SHEET') renderCharacterSheetView();
+    refreshCurrentView();
     showToast('🖼️ Ícone do elemento atualizado!', 'success');
   });
 }
@@ -121,8 +120,7 @@ function clearElementIcon(elId) {
   if (typeof isGMMode === 'undefined' || !isGMMode || !appData.elementIcons) return;
   delete appData.elementIcons[elId];
   saveDataToLocal();
-  if (typeof refreshCurrentView === 'function') refreshCurrentView();
-  else if (currentView === 'SHEET') renderCharacterSheetView();
+  refreshCurrentView();
 }
 
 function renderIconHTML(icon, fallback = '📜', size = 20, extraCls = '') {
@@ -391,4 +389,3 @@ function renderSearchPicker(id, options, onPick, { placeholder = '🔍 Clique ou
   return String(BW.ui.seletor.html(id, options, onPick, { dica: placeholder, classe: inputCls }));
 }
 
-function closeBwPicker() { BW.ui.seletor.fechar(); }

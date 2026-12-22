@@ -8,6 +8,8 @@
 | `node tests/run-all.mjs` | Roda o build e todos os testes. |
 | `node tests/golden.test.mjs` | Compara as fórmulas com a "foto" em `tests/fixtures/golden.json`. |
 | `node tests/golden.test.mjs --gravar` | Grava a foto de novo. Use só quando uma regra mudar de propósito. |
+| `node tests/golden-fichas.test.mjs` | Foto ampliada: 6 fichas fixas (`fixtures/golden-fichas.json`, níveis 1–20, subclasses, efeitos), elegibilidade de todas as subclasses e as funções de texto sobre o livro inteiro. `--gravar` também. |
+| `node tests/carga.test.mjs` | Abre cada tela, modo da gaveta e janela: nenhum erro e todo `data-acao` com registro. |
 | `node tools/fetch-fonts.mjs` | Baixa as fontes do Google Fonts para `src/fonts`. Rode só se a lista de fontes mudar. |
 
 ## Pastas
@@ -52,7 +54,7 @@ tests/                  testes (navegador sem janela) e a foto das regras
   3. Mostre um exemplo no guia de estilo (`#estilo`).
 - **Mexer na Ficha:** a tela é `js/screens/ficha.js` (abas na lista `ABAS`, conteúdo em `CONTEUDO_ABA`). Os ids `sheet-sec-*`, `vital-*`, `input-*Cur` e `attr-mod-*` são usados pelo validador e pelas atualizações sem redesenho: não renomeie.
 - **Abas de lista e de equipamento da Ficha:** `js/screens/ficha-blocos.js` (Perícias, Habilidades, Slots) e `js/screens/ficha-equipo.js` (Inventário, Ataques Básicos, Progressão, galeria da História). As peças comuns (janela, ▲▼, ✕, caixa de texto) ficam em `BW.telas.ficha.blocos.pecas`.
-- **Mexer no Modo Mesa:** `js/screens/mesa.js`. As rolagens continuam em `qol.js` (`tableRollSource`, `tableRollAttr`…).
+- **Mexer no Modo Mesa:** virou o modo Jogar da Ficha (`js/screens/ficha-jogar.js`); a rota `#mesa` e `openTableModeView` só abrem a Ficha nele. A iniciativa continua em `qol.js` (`tableRollInitiative`, `rollInitiativeFor`).
 - **CSS de tela:** os arquivos de `styles/screens/` entram em ordem alfabética, e `ficha-equipo.css` vem antes de `ficha.css` ("-" antes de "."). Para sobrescrever uma regra de `ficha.css` num desses arquivos, use um seletor mais forte (ex.: `.ficha-colunas.ficha-colunas--3`).
 - **Mudar uma fórmula:** edite `js/core/ficha.js`, rode `node tests/golden.test.mjs` (vai acusar a mudança) e, se ela for de propósito, grave a foto de novo com `--gravar`.
 - **Mexer na ficha impressa:** `js/screens/ficha-impressa.js` gera o documento A4 inteiro (CSS próprio, tema claro). `buildPrintableSheetHTML` continua existindo porque a Sala do Mestre usa.
@@ -93,6 +95,11 @@ tests/                  testes (navegador sem janela) e a foto das regras
 - **Ficha impressa:** `BW.telas.fichaImpressa.html(ficha, { branca, maximos })`. `maximos` é o modo para a mesa presencial: preenche só o que é fixo, e o que muda na sessão sai como linha para o lápis (`.lapis`). Os dois modos de mesa usam o CSS econômico (`CSS_ECONOMICO`). A ação é `ficha.imprimir` com `data-arg` = `cheia`, `maximos` ou `branca`.
 - **Teste Social:** `quickRollSocial` (`legacy/simulator.js`) rola 3d6 + o social e mais nada: só entram efeitos com `testMod` (que valem em todo teste 3d6), Vantagem/Desvantagem e Ponto Heroico. Não mexe no `simState`.
 - **Macros do Roll20:** os modificadores de atributo e os sociais vão como `@{FOR}` e `@{Lábia}`, e a vida e os recursos do cartão como `@{HP}` e `@{HP|max}`. Os nomes têm de existir na aba Atributos (`r20AttrRows`), onde o Current dos modificadores é número puro. O teste `mesa-roll20` confere isso.
+- **Utilitários do `BW.core`** (sem DOM): `BW.core.sorteio` (`d(lados)`, `r3d6()`, `soma`) para todo dado com `Math.random` (o Level Up e a criação seguem em `rollDie`, com crypto); `BW.core.texto` (`semAcento`, `norm`, `chave`) para comparar sem acento — `normClassTitle`, `wizNorm`, `r20Norm`, `bwElNorm` e `BW.ui.seletor.normalizar` usam ele; `BW.core.guardar` (`ler`, `gravar`, `apagar`) para preferências pequenas no `localStorage` (livro e fichas ficam em `storage.js`, com tratamento próprio).
+- **Pode pegar a subclasse?** Uma regra só: `subclassEligibility(ficha, obj, { valor, ctx })` em `legacy/levelup.js` (→ `ok`, `reasons`, `pending`, `jaPossui`, `semValor`). `luEligibility` (Level Up, Valor + 1 durante a subida) e `genPreEligible` (Gerador) chamam ela. Subclasse que dá para pegar: `isPlayableSubclass(sc, minTexto)` (`legacy/catalog.js`).
+- **Chave do livro no HTML exportado:** "Salvar App Atualizado" grava `<meta name="bw-storage-key">` no arquivo, e `STORAGE_KEY` (`storage.js`) lê dela; sem a meta (o site), vale `bits_world_rpg_custom_v44`.
+- **Nomes antigos que não são só apelido:** `renderCharacterSheetView`, `renderDiceSimulatorView`, `renderTrainingView`, `renderTimelineView`, `renderMenuView`, `renderWizardStep`, `renderGeneratorModal`, `renderLevelUpModal` são embrulhados por `keepViewOnRerender` (`legacy/app.js`) para manter a rolagem ao redesenhar. Chame por eles, não direto pela tela nova.
+- **`progression.subclassNeed`:** não decide mais nada, mas a falta dele marca ficha de antes do Valor de Subclasse (`ensureSheetProgression` estima o Valor só então). Continue gravando.
 - **Mudar onde um capítulo aparece** (Livro, Compêndio ou Grimório): no Modo Mestre, edite o capítulo e use o campo "Aparece em". Sem escolha, vale o mapa em `js/shell/shell.js` (`LAYOUT_PADRAO`).
 
 ## Compatibilidade

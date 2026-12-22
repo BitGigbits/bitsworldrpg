@@ -134,11 +134,11 @@
     const carry = calcCarryCapacityKg(s);
     const bags = inv.extraBags || [];
     const acoes = html`<button type="button" class="btn btn--pequeno" data-acao="ficha.mochilaNova" title="Adicionar outra bolsa, baú, veículo ou casa">＋ Nova Mochila / Local</button>
-      ${typeof openShopModal === 'function' ? html`<button type="button" class="btn btn--pequeno btn--primario" data-acao="ficha.loja" title="Comprar itens com as moedas da ficha">${BW.ui.icone('loja')} Loja</button>` : ''}`;
+      <button type="button" class="btn btn--pequeno btn--primario" data-acao="ficha.loja" title="Comprar itens com as moedas da ficha">${BW.ui.icone('loja')} Loja</button>`;
     return html`<section id="sheet-sec-inventory" class="janela">
         <h3 class="janela__titulo"><span>${BW.ui.icone('mochila')} Inventário &amp; Mochilas</span><span class="janela__acoes no-print">${acoes}</span></h3>
         <div class="janela__corpo ficha-lista">
-          ${typeof renderEffectsDatalist === 'function' ? cru(renderEffectsDatalist()) : ''}
+          ${cru(renderEffectsDatalist())}
           <div class="carga">
             ${seloCarga(carry)}
             <label class="objeto__mini"><span class="campo__rotulo">Moedas</span>

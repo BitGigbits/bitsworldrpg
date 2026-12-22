@@ -15,18 +15,16 @@ function saveWizardDraft() {
     if (wizardStep === 1) return;
     wizardDraftOffer = null;
   }
-  try { localStorage.setItem(WIZARD_DRAFT_KEY, JSON.stringify({ step: wizardStep, data: wizardData, at: Date.now() })); } catch (e) { bwDiagLog('wizard', 'Não consegui salvar o rascunho do Wizard', e, 'aviso'); }
+  BW.core.guardar.gravar(WIZARD_DRAFT_KEY, { step: wizardStep, data: wizardData, at: Date.now() }, { area: 'wizard', msg: 'Não consegui salvar o rascunho do Wizard' });
 }
 
 function loadWizardDraft() {
-  try {
-    const d = JSON.parse(localStorage.getItem(WIZARD_DRAFT_KEY) || 'null');
-    return d && d.data && (String(d.data.name || '').trim() || d.step > 1) ? d : null;
-  } catch (e) { return null; }
+  const d = BW.core.guardar.ler(WIZARD_DRAFT_KEY);
+  return d && d.data && (String(d.data.name || '').trim() || d.step > 1) ? d : null;
 }
 
 function clearWizardDraft() {
-  try { localStorage.removeItem(WIZARD_DRAFT_KEY); } catch (e) { bwDiagLog('wizard', 'Não consegui apagar o rascunho do Wizard', e, 'info'); }
+  BW.core.guardar.apagar(WIZARD_DRAFT_KEY, { area: 'wizard', msg: 'Não consegui apagar o rascunho do Wizard', nivel: 'info' });
   wizardDraftOffer = null;
 }
 
@@ -218,10 +216,6 @@ function setWizardSocialBonus(i, k) {
   renderWizardStep();
 }
 
-function getWizardSelectedRaceObjects(catalog) {
-  return resolveCreationRaces(catalog, wizardData);
-}
-
 function syncWizardBirthArrays(raceObj, subraceIdx, baseRaceObj) {
   const counts = getRaceBirthRollCounts(raceObj, subraceIdx, baseRaceObj);
   if (!Array.isArray(wizardData.birthResists)) wizardData.birthResists = [];
@@ -243,7 +237,7 @@ function syncWizardBirthArrays(raceObj, subraceIdx, baseRaceObj) {
 
 function rollWizardBirthElements() {
   const catalog = getGrimoireCatalog();
-  const { raceObj, baseRaceObj } = getWizardSelectedRaceObjects(catalog);
+  const { raceObj, baseRaceObj } = resolveCreationRaces(catalog, wizardData);
   const counts = getRaceBirthRollCounts(raceObj, wizardData.subraceIdx, baseRaceObj);
 
   wizardData.birthResists = [];

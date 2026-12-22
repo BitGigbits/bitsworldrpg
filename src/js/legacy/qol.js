@@ -47,7 +47,7 @@ function undoApply(json, label) {
     undoState.applying = false;
   }
   undoState.last = json;
-  if (typeof refreshCurrentView === 'function') refreshCurrentView();
+  refreshCurrentView();
   refreshUndoButtons();
   showToast(label, 'info');
 }
@@ -86,7 +86,7 @@ document.addEventListener('keydown', (e) => {
   const el = document.activeElement;
   // Caixas de texto têm o próprio desfazer do navegador
   if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
-  if (!['SHEET', 'SIMULATOR', 'TABLE', 'TRAINING', 'MENU'].includes(currentView)) return;
+  if (!['SHEET', 'SIMULATOR', 'TRAINING', 'MENU'].includes(currentView)) return;
   if (document.querySelector('.modal:not(.hidden)')) return; // alguma janela aberta
   e.preventDefault();
   if (k === 'y' || (k === 'z' && e.shiftKey)) redoSheet();
@@ -97,17 +97,13 @@ document.addEventListener('keydown', (e) => {
 const BACKUP_META_KEY = 'bits_world_backup_meta_v1';
 
 function getBackupMeta() {
-  try {
-    const m = JSON.parse(localStorage.getItem(BACKUP_META_KEY) || '{}');
-    return { lastBackupAt: Number(m.lastBackupAt) || 0, intervalDays: m.intervalDays === 0 ? 0 : (Number(m.intervalDays) || 7), snoozeUntil: Number(m.snoozeUntil) || 0 };
-  } catch (e) {
-    return { lastBackupAt: 0, intervalDays: 7, snoozeUntil: 0 };
-  }
+  const m = BW.core.guardar.ler(BACKUP_META_KEY, {});
+  return { lastBackupAt: Number(m.lastBackupAt) || 0, intervalDays: m.intervalDays === 0 ? 0 : (Number(m.intervalDays) || 7), snoozeUntil: Number(m.snoozeUntil) || 0 };
 }
 
 function setBackupMeta(patch) {
   const m = { ...getBackupMeta(), ...patch };
-  try { localStorage.setItem(BACKUP_META_KEY, JSON.stringify(m)); } catch (e) { bwDiagLog('backup', 'Não consegui salvar o lembrete de backup', e, 'aviso'); }
+  BW.core.guardar.gravar(BACKUP_META_KEY, m, { area: 'backup', msg: 'Não consegui salvar o lembrete de backup' });
   return m;
 }
 
@@ -153,7 +149,7 @@ function downloadFullBackup(silentToast = false) {
   setBackupMeta({ lastBackupAt: Date.now(), snoozeUntil: 0 });
   hideBackupReminder();
   if (!silentToast) showToast(`💾 Backup completo baixado: ${sheetsStore.sheets.length} ficha(s) + livro + simulador.`, 'success');
-  if (currentView === 'MENU' && typeof renderMenuView === 'function') renderMenuView();
+  if (currentView === 'MENU') renderMenuView();
 }
 
 function importFullBackup(event) {
@@ -210,7 +206,7 @@ function importFullBackup(event) {
 function setBackupInterval(days) {
   setBackupMeta({ intervalDays: Number(days) });
   showToast(Number(days) ? `🔔 Lembrete de backup a cada ${days} dia(s).` : '🔕 Lembrete de backup desligado.', 'info');
-  if (currentView === 'MENU' && typeof renderMenuView === 'function') renderMenuView();
+  if (currentView === 'MENU') renderMenuView();
 }
 
 function snoozeBackupReminder() {
@@ -264,36 +260,10 @@ function printCharacterSheetPretty(opcoes = {}) {
 }
 
 // ------------------------------------------------------------------ 4) MODO MESA (celular)
-let tableCompIdx = -1;
-
 // O Modo Mesa virou o modo Jogar da Ficha (UI/UX 2.1): #mesa e os atalhos antigos abrem a Ficha nele.
 function openTableModeView() {
   BW.telas.ficha.definirModo('jogar');
   openCharacterSheetView();
-}
-
-function tableRollSource(uid) {
-  rollSimSourceInPlace(uid);
-}
-
-function tableRollAttr(k) {
-  simState.rollType = 'attribute';
-  simState.attrKey = k;
-  simState.compIndex = -1;
-  simState.masteryIndex = -1;
-  saveSimState();
-  execute3d6Simulation(`Teste de ${k}`);
-}
-
-function tableRollComp() {
-  const c = playerSheet.competencies[tableCompIdx];
-  if (!c) { showToast('Escolha uma competência.', 'info'); return; }
-  simState.rollType = 'competency';
-  simState.attrKey = c.attr;
-  simState.compIndex = tableCompIdx;
-  simState.masteryIndex = -1;
-  saveSimState();
-  execute3d6Simulation(`Competência: ${c.name}`);
 }
 
 function tableRollInitiative() {
@@ -304,23 +274,14 @@ function tableRollInitiative() {
 
 // Iniciativa: 3d6 + AGI (+0,5 por nível de Reflexos)
 function rollInitiativeFor(sheet) {
-  const dice = [1, 2, 3].map(() => Math.floor(Math.random() * 6) + 1);
+  const dice = BW.core.sorteio.r3d6();
   const sum = dice.reduce((a, b) => a + b, 0);
   const agi = calcBitsWorldModifier(sheet.attributes?.AGI ?? 5);
   const refl = (sheet.competencies || []).find(c => /reflexo/i.test(c.name || ''));
   const reflB = refl ? (Number(refl.level) || 0) * 0.5 : 0;
-  const fx = typeof effectRollContext === 'function' ? effectRollContext(sheet, 'init', {}) : { flat: 0 };
-  const cls = typeof getSheetFirstClassBonus === 'function' ? getSheetFirstClassBonus(sheet).init : 0; // ex.: Olhos Místicos +1
+  const fx = effectRollContext(sheet, 'init', {});
+  const cls = getSheetFirstClassBonus(sheet).init; // ex.: Olhos Místicos +1
   const total = sum + agi + reflB + cls + (fx.flat || 0);
   return { total, dice, text: `3d6 [${dice.join(',')}] ${formatMod(agi)} AGI${reflB ? ` +${reflB} Reflexos` : ''}${cls ? ` ${formatMod(cls)} classe` : ''}${fx.flat ? ` ${formatMod(fx.flat)} efeitos` : ''}` };
 }
 
-function tableAdjust(kind, delta) {
-  adjustSheetVital(kind, delta);
-  if (currentView === 'TABLE') renderTableModeView();
-}
-
-// Nome antigo: redesenha a Ficha (o Modo Mesa agora é o modo Jogar dela).
-function renderTableModeView() {
-  renderCharacterSheetView();
-}

@@ -376,6 +376,8 @@
       c.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp Alt+ArrowDown');
       c.title = 'Arraste para reordenar (ou Alt+↑/↓). Clique para abrir.';
     });
+    if (quadro.dataset.arrasteLigado) return; // o mesmo quadro não liga duas vezes (o arrasto andaria em dobro)
+    quadro.dataset.arrasteLigado = '1';
     quadro.addEventListener('pointerdown', aoApertar);
     quadro.addEventListener('keydown', aoTeclar);
     // celular: depois de segurar, o dedo arrasta o cartão em vez de rolar a página

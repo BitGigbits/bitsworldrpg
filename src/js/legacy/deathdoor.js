@@ -100,7 +100,7 @@ function bwDeathAfterHpChange(sheet, before, amount, opts = {}) {
       else { v.hpCur = 0; msg = `💚 Cura na Porta da Morte: +${healSucc} sucesso${healSucc > 1 ? 's' : ''} (${succ()}/5).`; }
     } else v.hpCur = 0;
   }
-  if (typeof playerSheet !== 'undefined' && sheet === playerSheet && typeof bwDeathRefreshSheetBox === 'function') setTimeout(bwDeathRefreshSheetBox, 0);
+  if (typeof playerSheet !== 'undefined' && sheet === playerSheet) setTimeout(bwDeathRefreshSheetBox, 0);
   return msg;
 }
 
@@ -130,8 +130,8 @@ function bwDeathCombatEnd(sheet) {
 function bwDeathRollTest(sheet, dice = null) {
   const v = sheet && sheet.vitals;
   if (!v || bwDeathSync(sheet) !== 'down') return null;
-  const d = Array.isArray(dice) && dice.length === 3 ? dice.map(Number) : [0, 0, 0].map(() => 1 + Math.floor(Math.random() * 6));
-  const mod = typeof calcBitsWorldModifier === 'function' ? calcBitsWorldModifier(Number(sheet.attributes?.VIT ?? 5)) : 0;
+  const d = Array.isArray(dice) && dice.length === 3 ? dice.map(Number) : BW.core.sorteio.r3d6();
+  const mod = calcBitsWorldModifier(Number(sheet.attributes?.VIT ?? 5));
   const fort = Number(((sheet.competencies || []).find(c => /^fortitude$/i.test(String(c.name || '').trim())) || {}).level) || 0;
   const total = d[0] + d[1] + d[2] + mod + fort;
   const ok = total >= 11;

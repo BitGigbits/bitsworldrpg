@@ -83,7 +83,7 @@ function setSheetCoins(value, sheet = playerSheet) {
 // ---------- usar / durabilidade ----------
 function resolveEffectRef(txt) {
   const t = normalizeSearchText(txt).trim();
-  if (!t || typeof getEffectsCatalog !== 'function') return null;
+  if (!t) return null;
   const cat = getEffectsCatalog();
   return cat.find(e => normalizeSearchText(e.id) === t || normalizeSearchText(e.name) === t)
     || cat.find(e => normalizeSearchText(e.name).startsWith(t)) || null;
@@ -112,7 +112,7 @@ function applyItemUse(sheet, it) {
     v.paCur = Math.max(0, Math.min(Number(v.paMax) || 20, before + r.total));
     out.push(`${v.paCur - before >= 0 ? '+' : ''}${v.paCur - before} PA`);
   }
-  if (u.removeEffects && typeof ensureSheetEffects === 'function') {
+  if (u.removeEffects) {
     String(u.removeEffects).split(/[,;]+/).map(x => x.trim()).filter(Boolean).forEach(name => {
       const def = resolveEffectRef(name);
       if (!def) return;
@@ -121,7 +121,7 @@ function applyItemUse(sheet, it) {
       if (sheet.effects.length < before) out.push(`removeu ${def.name}`);
     });
   }
-  if (u.addEffect && typeof addEffectToSheet === 'function') {
+  if (u.addEffect) {
     const def = resolveEffectRef(u.addEffect);
     if (def) {
       addEffectToSheet(sheet, def.id, { rounds: u.addRounds, source: it.name });
@@ -147,7 +147,7 @@ function useInventoryItem(ref, idx) {
   const msg = `🧪 ${it.name || 'Item'}: ${res.join(' • ') || 'usado'}${gone ? ' (acabou)' : ''}`;
   showToast(msg, 'success');
   if (currentView === 'SHEET') renderCharacterSheetView();
-  else if (typeof simAfterChange === 'function') simAfterChange();
+  else simAfterChange();
 }
 
 function adjustItemDurability(ref, idx, delta) {
@@ -179,7 +179,6 @@ function updateItemMech(ref, idx, prop, value) {
 }
 
 function renderEffectsDatalist() {
-  if (typeof getEffectsCatalog !== 'function') return '';
   return `<datalist id="bw-effects-datalist">${getEffectsCatalog().map(e => `<option value="${esc(e.name)}"></option>`).join('')}</datalist>`;
 }
 

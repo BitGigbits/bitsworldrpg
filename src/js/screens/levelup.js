@@ -113,7 +113,7 @@
   // ------------------------------------------------------------------ 3. Benefícios da subclasse
   function passoBeneficios(s, pend) {
     const modo = getSubclassSkillMode(pend.obj);
-    const opcoes = luSkillOptions(pend.obj);
+    const opcoes = luSkillOptionsFor(playerSheet, pend.obj);
     const attrs = parseSubclassAttrs(pend.obj);
     const gastos = Object.values(luState.freeAttr).reduce((a, b) => a + b, 0);
     const regras = getSubclassRules(pend.obj);

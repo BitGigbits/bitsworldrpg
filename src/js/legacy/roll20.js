@@ -8,14 +8,12 @@
 // aba Attributes do Roll20. O resto (dados, competências, bônus) fica fixo na macro.
 // =========================================================================
 const R20_KEY = 'bits_world_roll20_opts_v1';
-const r20State = Object.assign({ charName: '', refMode: 'auto', askAdv: true, askBonus: true, whisper: false, desc: true, filter: 'all', view: 'bio', skillIcons: false, portrait: true, npc: false }, (() => {
-  try { return JSON.parse(localStorage.getItem(R20_KEY) || '{}'); } catch (e) { return {}; }
-})());
+const r20State = Object.assign({ charName: '', refMode: 'auto', askAdv: true, askBonus: true, whisper: false, desc: true, filter: 'all', view: 'bio', skillIcons: false, portrait: true, npc: false }, BW.core.guardar.ler(R20_KEY, {}));
 let r20Cache = [];
 
 function r20SaveOpts() {
   const { refMode, askAdv, askBonus, whisper, desc, view, skillIcons, portrait, npc } = r20State;
-  try { localStorage.setItem(R20_KEY, JSON.stringify({ refMode, askAdv, askBonus, whisper, desc, view, skillIcons, portrait, npc })); } catch (e) { bwDiagLog('roll20', 'Não consegui salvar as opções do Roll20', e, 'aviso'); }
+  BW.core.guardar.gravar(R20_KEY, { refMode, askAdv, askBonus, whisper, desc, view, skillIcons, portrait, npc }, { area: 'roll20', msg: 'Não consegui salvar as opções do Roll20', nivel: 'aviso' });
 }
 
 // ---------- texto seguro para o Roll20 ----------
@@ -33,7 +31,7 @@ function r20Term(v, label) {
   return ` ${n < 0 ? '-' : '+'} ${Math.abs(n)}[${r20Label(label)}]`;
 }
 function r20Slug(name, used) {
-  const base = 'BW-' + (String(name || 'acao').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28) || 'acao');
+  const base = 'BW-' + (BW.core.texto.semAcento(name || 'acao').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28) || 'acao');
   let slug = base;
   let i = 2;
   while (used.has(slug)) slug = `${base}-${i++}`;
@@ -331,7 +329,7 @@ function r20DownloadAll() {
   const blob = new Blob([r20AllText()], { type: 'text/plain;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `roll20_${String(r20CharName()).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_') || 'personagem'}.txt`;
+  a.download = `roll20_${BW.core.texto.semAcento(String(r20CharName())).replace(/[^A-Za-z0-9]+/g, '_') || 'personagem'}.txt`;
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);

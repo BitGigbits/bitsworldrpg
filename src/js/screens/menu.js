@@ -15,7 +15,7 @@
   // Atalhos: [chave, ícone, rótulo, abrir]
   const ATALHOS = () => {
     const lvl = Number(playerSheet.info?.level) || 1;
-    const pend = typeof bookUpdatePendingCount === 'function' ? bookUpdatePendingCount() : 0;
+    const pend = bookUpdatePendingCount();
     return [
       ['ficha', '📜', 'Ficha', () => openCharacterSheetView()],
       ['simulador', '🎲', 'Simulador', () => openDiceSimulatorView()],
@@ -125,7 +125,7 @@
   }
 
   function atalhos() {
-    const erros = typeof bwDiagUnseenErrors === 'function' ? bwDiagUnseenErrors() : 0;
+    const erros = bwDiagUnseenErrors();
     return janela('🧭 Atalhos', html`<div class="menu-atalhos">${ATALHOS().map(([k, ic, rot]) => html`
       <button type="button" class="menu-atalho" data-acao="menu.atalho" data-arg="${k}">
         <span class="menu-atalho__icone" aria-hidden="true">${BW.ui.rotulo(ic)}</span><span>${rot}</span>

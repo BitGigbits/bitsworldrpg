@@ -53,7 +53,6 @@ function getSimSources(sheet = playerSheet) {
 // Os perfis podem ser editados no simulador ou no painel de Ataques Básicos da ficha
 function simRerender() {
   if (typeof currentView !== 'undefined' && currentView === 'SHEET') renderCharacterSheetView();
-  else if (typeof currentView !== 'undefined' && currentView === 'TABLE' && typeof renderTableModeView === 'function') renderTableModeView();
   else renderDiceSimulatorView();
 }
 
@@ -165,7 +164,7 @@ function simGuessMastery(itemName) {
   // Procura a arma na descrição das maestrias do grimório (ex.: "Arma Versátil: Espada curta, espada longa...")
   const words = wizNorm(itemName).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !['arma', 'armas', 'equipamento', 'inicial'].includes(w));
   if (!words.length) return '';
-  const catalog = typeof getGrimoireCatalog === 'function' ? getGrimoireCatalog() : { masteries: [] };
+  const catalog = getGrimoireCatalog();
   const own = (playerSheet.masteries || []).filter(x => x.name);
   const hit = own.find(x => {
     const def = (catalog.masteries || []).find(c => wizNorm(c.name) === wizNorm(x.name));
@@ -410,7 +409,7 @@ function computeSimAction() {
 }
 
 function simRollTestDice(modeOverride) {
-  const rollSet = () => [1, 2, 3].map(() => Math.floor(Math.random() * 6) + 1);
+  const rollSet = BW.core.sorteio.r3d6;
   if (simState.useHeroPoint) return { dice: [6, 6, 5], altInfo: 'Ponto Heroico ativo: 3d6 garantido como [6, 6, 5] (17)' };
   const mode = modeOverride || simState.advantageMode;
   const set1 = rollSet();
@@ -457,9 +456,7 @@ function executeSimAction() {
 
   // Efeitos ativos na ficha (Exausto, Motivado, Eufórico, Nauseado, Silenciado...)
   const isSkill = ['techniques', 'spells', 'classSkills', 'raceSkills', 'sourceSkills'].includes(act.main.listKey);
-  const fx = typeof effectRollContext === 'function'
-    ? effectRollContext(s, 'action', { attrs: act.profs[0].pr.hitAttrs || [], isSkill })
-    : { flat: 0, terms: [], dice: [], forceDisadv: false, warnings: [] };
+  const fx = effectRollContext(s, 'action', { attrs: act.profs[0].pr.hitAttrs || [], isSkill });
   const fxDice = fx.dice.length ? rollEffectDice(fx) : { total: 0, parts: [] };
   const rollMode = fx.forceDisadv && simState.advantageMode === 'advantage' ? 'normal'
     : fx.forceDisadv ? 'disadvantage' : simState.advantageMode;

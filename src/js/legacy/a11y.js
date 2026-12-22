@@ -16,12 +16,12 @@ let bwA11yPrefs = { ...BW_A11Y_DEFAULTS };
 const BW_A11Y_NATIVE = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY|DETAILS|OPTION)$/;
 
 function loadA11yPrefs() {
-  try { bwA11yPrefs = { ...BW_A11Y_DEFAULTS, ...(JSON.parse(localStorage.getItem(BW_A11Y_KEY) || '{}') || {}) }; } catch (e) { bwDiagLog('acessibilidade', 'Preferências ilegíveis; usando o padrão', e, 'aviso'); }
+  bwA11yPrefs = { ...BW_A11Y_DEFAULTS, ...BW.core.guardar.ler(BW_A11Y_KEY, {}, { area: 'acessibilidade', msg: 'Preferências ilegíveis; usando o padrão' }) };
   applyA11yPrefs();
 }
 
 function saveA11yPrefs() {
-  try { localStorage.setItem(BW_A11Y_KEY, JSON.stringify(bwA11yPrefs)); } catch (e) { bwDiagLog('acessibilidade', 'Não consegui salvar as preferências', e, 'aviso'); }
+  BW.core.guardar.gravar(BW_A11Y_KEY, bwA11yPrefs, { area: 'acessibilidade', msg: 'Não consegui salvar as preferências' });
 }
 
 function applyA11yPrefs() {

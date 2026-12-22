@@ -20,7 +20,7 @@
   const registro = {};   // id → { opcoes, aoEscolher }
   let ativo = null;      // { id, campo, filtradas, destaque }
 
-  S.normalizar = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  S.normalizar = t => BW.core.texto.norm(t);
 
   S.html = (id, opcoes, aoEscolher, { dica = '🔍 Clique ou digite para buscar...', classe = '' } = {}) => {
     registro[id] = { opcoes: opcoes || [], aoEscolher };

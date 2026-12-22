@@ -20,7 +20,7 @@
     const catalog = getGrimoireCatalog();
     const raca = cfg.raceId !== 'RANDOM' ? catalog.races.find(r => r.id === cfg.raceId) : null;
     const ativo = GENERATOR_ARCHETYPES.find(a => a.id === cfg.archetypeId) || GENERATOR_ARCHETYPES[0];
-    const subclasses = catalog.subclasses.filter(sc => !/regra/i.test(sc.category || '') && !isDraftClass(sc) && String(sc.stats || '').trim().length > 20);
+    const subclasses = catalog.subclasses.filter(sc => isPlayableSubclass(sc));
     corpo.innerHTML = String(html`
       <section class="janela criacao__bloco" data-tom="roxo">
         <div class="janela__corpo criacao__corpo">

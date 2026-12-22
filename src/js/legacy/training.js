@@ -710,7 +710,7 @@ function rollCategoryExpGain(target, enInfo) {
   const rolls = [];
   let rawSum = 0;
   for (let i = 0; i < cat.numDice; i++) {
-    const r = Math.floor(Math.random() * cat.sides) + 1;
+    const r = BW.core.sorteio.d(cat.sides);
     rolls.push(r);
     rawSum += r;
   }
@@ -824,7 +824,7 @@ function executeSingleTrainingHour() {
   }
 
   // Etapa de treino real: rola 3d6 + MOD + Bônus + Humor vs Dificuldade Efetiva
-  const dice = [1, 2, 3].map(() => Math.floor(Math.random() * 6) + 1);
+  const dice = BW.core.sorteio.r3d6();
   const rawSum = dice.reduce((a, b) => a + b, 0);
   const attrMod = calcBitsWorldModifier(playerSheet.attributes[trainingSession.attrKey] ?? 5);
   const bonusExtra = (Number(trainingSession.bonusExtra) || 0) + getTrainingAidTotals().testBonus;
