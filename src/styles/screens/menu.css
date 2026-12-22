@@ -2,9 +2,9 @@
    TELA: MENU (js/screens/menu.js)
    .menu                     a tela
    .menu-busca __linha       busca no livro e na ficha · .menu-achados / .menu-achado __icone __textos
-   .menu-colunas / .menu-coluna   quadro de avisos | personagem, atalhos, backup
-   .menu-janela[data-tom=ouro]    janela da tela · .menu-quadro (avisos)
-   .menu-avisos / .aviso[data-cor=gold|ruby|sky|jade|violet](.is-fixado) __topo __texto __editar __acoes
+   .menu-colunas / .menu-coluna   primeiros passos | personagem, atalhos, backup
+   .menu-janela[data-tom=ouro]    janela da tela · .menu-quadro (coluna larga: Primeiros Passos)
+   .menu-passos / .menu-passo __numero __corpo __titulo __texto · .menu-passos__mestre
    .menu-heroi __retrato __dados __nome __origem · .menu-nivel
    .menu-atalhos / .menu-atalho __icone · .menu-selo (erros novos do Diagnóstico)
    .menu-rolagens · .menu-capitulos / .menu-capitulo(.is-trancado) __icone
@@ -37,20 +37,14 @@
 .menu-lembrete { width: auto; }
 .menu-atrasado { color: var(--ouro-300); font-weight: 700; }
 
-/* ---- avisos ---- */
-.menu-avisos { display: grid; gap: var(--e-3); }
-.aviso { --aviso: var(--ouro-500); display: grid; gap: var(--e-2); padding: var(--e-3); border: 1px solid var(--roxo-linha); border-left: 5px solid var(--aviso); border-radius: var(--r-2); background: var(--roxo-950); }
-.aviso[data-cor="ruby"] { --aviso: var(--perigo); }
-.aviso[data-cor="sky"] { --aviso: #38bdf8; }
-.aviso[data-cor="jade"] { --aviso: var(--sucesso); }
-.aviso[data-cor="violet"] { --aviso: #b98cff; }
-.aviso.is-fixado { box-shadow: inset 0 0 0 1px var(--aviso); }
-.aviso__topo { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e-2); }
-.aviso__topo strong { font: 700 var(--t-corpo)/1.25 var(--f-hud); color: var(--tinta); }
-.aviso__topo small { flex: none; font: 600 var(--t-rotulo)/1 var(--f-hud); color: var(--tinta-3); }
-.aviso__texto { margin: 0; white-space: pre-wrap; font: 400 var(--t-rotulo)/1.55 var(--f-texto); color: var(--tinta-2); }
-.aviso__editar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--e-2); }
-.aviso__acoes { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+/* ---- primeiros passos ---- */
+.menu-passos { display: grid; gap: var(--e-3); margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.menu-passo { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: var(--e-3); align-items: start; padding: var(--e-3); border: 1px solid var(--roxo-linha); border-left: 4px solid var(--ouro-500); border-radius: var(--r-2); background: var(--roxo-950); }
+.menu-passo__numero { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--roxo-700); box-shadow: inset 0 0 0 2px var(--ouro-500); font: 700 var(--t-corpo)/1 var(--f-hud); color: var(--ouro-300); }
+.menu-passo__corpo { display: grid; gap: var(--e-2); min-width: 0; }
+.menu-passo__titulo { margin: 0; font: 700 var(--t-corpo)/1.25 var(--f-hud); color: var(--tinta); }
+.menu-passo__texto { margin: 0; font: 400 var(--t-rotulo)/1.55 var(--f-texto); color: var(--tinta-2); }
+.menu-passos__mestre { font-style: italic; color: var(--tinta-3); }
 
 /* ---- personagem ---- */
 .menu-nivel { font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--ouro-300); text-transform: uppercase; letter-spacing: .06em; }

@@ -308,7 +308,7 @@ function applyRulesPatches(data) {
   // Valor de Subclasse
   const sub = findItem('regras-subclasses');
   if (sub && typeof sub.stats === 'string' && !/Valor de Subclasse/i.test(sub.stats)) {
-    sub.stats += '\n• Valor de Subclasse: contador da ficha que sobe +1 a cada nível. Cada subclasse tem o seu próprio custo ("Valor de Subclasse: 2" no registro dela); no Level Up, se o Valor alcança o custo, dá para adquiri-la: o custo é gasto e o que sobra fica guardado. Escolher é opcional.' +
+    sub.stats += '\n• Valor de Subclasse: contador da ficha que sobe +1 a cada nível. Cada subclasse tem o seu próprio custo ("Valor de Subclasse: 3" no registro dela); no Level Up, se o Valor alcança o custo, dá para adquiri-la: o custo é gasto e o que sobra fica guardado. Escolher é opcional.' +
       '\n• Classes Míticas: quem começa com Classe Mítica inicia com Valor −1. Pegar uma subclasse Mítica tira mais 1 do Valor depois do custo.';
     changed = true;
   }
@@ -441,12 +441,6 @@ function loadInitialData() {
   if (applyRulesPatches(appData)) saveDataToLocal();
   // Livro salvo antigo: completa a mecânica que falta (efeitos, afinidades...) a partir do padrão, sem apagar nada
   if (typeof fillMissingBookMechanics === 'function' && fillMissingBookMechanics(appData, getEmbeddedBookData())) saveDataToLocal();
-  // Avisos novos do livro padrão entram no quadro (Menu) de quem já tem livro salvo
-  if (typeof syncNoticesFromDefault === 'function') {
-    const av = syncNoticesFromDefault(appData, getEmbeddedBookData());
-    if (av.mudou) saveDataToLocal();
-    if (av.novos && saved0) setTimeout(() => showToast(`📌 ${av.novos === 1 ? '1 aviso novo' : av.novos + ' avisos novos'} no Quadro de Avisos (Menu).`, 'info'), 900);
-  }
   loadSheetsStore();
   loadSimState();
 }

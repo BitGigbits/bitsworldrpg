@@ -1,20 +1,16 @@
 // =========================================================================
-// TELA: MENU (início) — busca rápida, Quadro de Avisos, personagem ativo,
+// TELA: MENU (início) — busca rápida, Primeiros Passos, personagem ativo,
 // atalhos, backup, últimas rolagens e capítulos.
 //   BW.telas.menu.render()      desenha a tela (renderMenuView repassa)
 //   BW.telas.menu.achados()     só a lista da busca (redesenha ao digitar)
 //
-// Regras e dados: legacy/menu.js (avisos em appData.notices, busca
-// menuSearchResults) e legacy/qol.js (backup completo).
+// Regras e dados: legacy/menu.js (busca menuSearchResults) e legacy/qol.js (backup completo).
 // =========================================================================
 (() => {
   const { html, cru } = BW.ui;
   const C = BW.ui.c;
   const $ = id => document.getElementById(id);
   const T = BW.telas.menu = {};
-
-  // Cores dos avisos: o nome fica no aviso salvo (gold, ruby, sky, jade, violet)
-  const CORES = [['gold', 'Dourado'], ['ruby', 'Urgente'], ['sky', 'Informação'], ['jade', 'Sessão'], ['violet', 'Lore']];
 
   // Atalhos: [chave, ícone, rótulo, abrir]
   const ATALHOS = () => {
@@ -74,42 +70,34 @@
     </section>`;
   }
 
-  // ------------------------------------------------------------------ avisos
-  function aviso(n) {
-    const editando = isGMMode && menuEditingNoticeId === n.id;
-    const cor = CORES.some(([k]) => k === n.color) ? n.color : 'gold';
-    return html`<article class="aviso ${n.pinned ? 'is-fixado' : ''}" data-cor="${cor}">
-      ${editando ? html`
-        <div class="aviso__editar">
-          <input type="text" class="entrada" value="${n.title}" placeholder="Título" aria-label="Título do aviso" data-acao-digitar="menu.aviso" data-arg="${n.id}|title">
-          <select class="entrada" aria-label="Cor do aviso" data-acao-mudar="menu.avisoCor" data-arg="${n.id}">
-            ${CORES.map(([k, l]) => html`<option value="${k}" ${cor === k ? 'selected' : ''}>${l}</option>`)}
-          </select>
-        </div>
-        <textarea class="entrada entrada--texto" rows="4" placeholder="Texto do aviso (data da sessão, regra nova, recado…)" aria-label="Texto do aviso" data-acao-digitar="menu.aviso" data-arg="${n.id}|text">${n.text}</textarea>`
-      : html`
-        <header class="aviso__topo"><strong>${n.pinned ? BW.ui.rotulo('📌 ') : ''}${n.title || 'Aviso'}</strong><small>${n.date || ''}</small></header>
-        ${n.text ? html`<p class="aviso__texto">${n.text}</p>` : ''}`}
-      ${isGMMode ? html`<div class="aviso__acoes no-print">
-        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="menu.avisoEditar" data-arg="${n.id}">${editando ? '✓ Pronto' : BW.ui.rotulo('✏️ Editar')}</button>
-        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="menu.avisoFixar" data-arg="${n.id}" aria-pressed="${n.pinned ? 'true' : 'false'}">${n.pinned ? 'Desafixar' : BW.ui.rotulo('📌 Fixar')}</button>
-        <button type="button" class="btn btn--pequeno btn--perigo" data-acao="menu.avisoApagar" data-arg="${n.id}" aria-label="Apagar aviso">${BW.ui.icone('lixo')}</button>
-      </div>` : ''}
-    </article>`;
-  }
+  // ------------------------------------------------------------------ primeiros passos
+  // Cada passo: [ícone, título, texto, botões [ação, arg, rótulo]]
+  const PASSOS = [
+    ['🧙', 'Crie seu personagem', 'O Wizard guia raça, classe, atributos e competências pelas regras do livro. Com pressa? O Gerador monta um personagem ou NPC inteiro.',
+      [['menu.atalho', 'wizard', 'Wizard de Criação'], ['menu.atalho', 'gerador', 'Gerador']]],
+    ['📜', 'Use a Ficha', 'Modo Editar para montar e ajustar. Modo Jogar para a mesa: testes e ataques num toque, HP, MP e PA, e o custo de cada ação.',
+      [['menu.atalho', 'ficha', 'Abrir a Ficha']]],
+    ['📚', 'Consulte as regras', 'Livro de Regras, Compêndio e Grimório ficam no trilho à esquerda. Ctrl+K abre o Códex, que busca tudo; nomes de habilidade na ficha abrem a regra ao lado.',
+      [['codex.buscar', '', 'Abrir o Códex']]],
+    ['⬆️', 'Suba de nível', 'Com 100 de EXP e um Descanso Longo, o Level Up rola HP e MP, dá pontos de habilidade e oferece subclasses quando o Valor de Subclasse paga o custo delas.',
+      [['menu.atalho', 'levelup', 'Level Up']]],
+    ['💾', 'Guarde seu progresso', 'Tudo fica salvo neste navegador. Baixe um Backup Completo de vez em quando (aqui ao lado) e use Fichas Salvas para trocar de personagem.',
+      [['menu.atalho', 'fichas', 'Fichas Salvas']]],
+    ['🎲', 'Jogue online', 'Na Ficha, o botão Roll20 gera a Bio, os atributos e as macros prontas para colar. Para NPC, marque "Gerar para NPC".',
+      []]
+  ];
 
-  function quadro() {
-    const lista = getNotices().slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-    return janela('📌 Quadro de Avisos', lista.length
-      ? html`<div class="menu-avisos">${lista.map(aviso)}</div>`
-      : html`<p class="menu-vazio">Nenhum aviso por enquanto.${isGMMode ? ' Clique em "＋ Novo aviso".' : ''}</p>`, {
-      classe: 'menu-quadro',
-      acoes: isGMMode
-        ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="backup.avisos" title="Baixa só os avisos, sem o livro inteiro">${BW.ui.icone('salvar')} Backup</button>
-          <label class="btn btn--pequeno btn--fantasma" title="Junta os avisos de um backup ao quadro">${BW.ui.icone('importar')} Importar<input type="file" accept=".json" hidden data-acao-mudar="backup.importarAvisos"></label>
-          <button type="button" class="btn btn--pequeno" data-acao="menu.avisoNovo">＋ Novo aviso</button>`
-        : html`<span class="janela__dica">o Mestre escreve aqui</span>`
-    });
+  function primeirosPassos() {
+    return janela('🧭 Primeiros Passos', html`<ol class="menu-passos">${PASSOS.map(([ic, titulo, texto, botoes], i) => html`
+      <li class="menu-passo">
+        <span class="menu-passo__numero" aria-hidden="true">${i + 1}</span>
+        <div class="menu-passo__corpo">
+          <h4 class="menu-passo__titulo">${BW.ui.rotulo(ic)} ${titulo}</h4>
+          <p class="menu-passo__texto">${texto}</p>
+          ${botoes.length ? html`<div class="menu-linha">${botoes.map(([acao, arg, rot]) => html`<button type="button" class="btn btn--pequeno" data-acao="${acao}" ${arg ? html`data-arg="${arg}"` : ''}>${rot}</button>`)}</div>` : ''}
+        </div>
+      </li>`)}</ol>
+      ${isGMMode ? '' : html`<p class="menu-texto menu-passos__mestre">É o Mestre? Em ☰ Capítulos, o Modo Mestre libera editar o livro e os capítulos trancados.</p>`}`, { classe: 'menu-quadro' });
   }
 
   // ------------------------------------------------------------------ personagem
@@ -179,15 +167,15 @@
   // ------------------------------------------------------------------ tela
   T.render = () => {
     setHeaderIcon('🏰');
-    $('current-section-title').textContent = 'Campanha — Quadro de Avisos';
-    $('current-section-subtitle').textContent = 'Avisos do Mestre, busca rápida e atalhos para todas as telas';
+    $('current-section-title').textContent = 'Campanha — Primeiros Passos';
+    $('current-section-subtitle').textContent = 'Como usar o site, busca rápida e atalhos para todas as telas';
     $('subcategory-tabs').classList.add('hidden');
     $('header-actions-bar').classList.add('hidden');
     const s = playerSheet;
     $('content-area').innerHTML = String(html`<div class="menu">
       ${busca()}
       <div class="menu-colunas">
-        ${quadro()}
+        ${primeirosPassos()}
         <div class="menu-coluna">
           ${personagem(s)}
           ${atalhos()}
@@ -214,12 +202,6 @@
   A('menu.backup', () => downloadFullBackup());
   A('menu.restaurar', (_, el, ev) => importFullBackup(ev));
   A('menu.lembrete', (_, el) => setBackupInterval(el.value));
-  A('menu.avisoNovo', () => addNotice());
-  A('menu.aviso', (a, el) => { const [id, campo] = String(a).split('|'); updateNotice(id, campo, el.value); });
-  A('menu.avisoCor', (id, el) => { updateNotice(id, 'color', el.value); T.render(); });
-  A('menu.avisoEditar', id => toggleNoticeEdit(id));
-  A('menu.avisoFixar', id => toggleNoticePin(id));
-  A('menu.avisoApagar', id => deleteNotice(id));
 
   // Enter na busca abre a busca completa do livro
   document.addEventListener('keydown', e => {

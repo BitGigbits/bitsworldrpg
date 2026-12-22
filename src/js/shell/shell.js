@@ -5,7 +5,7 @@
 //   Jogar       Ficha no modo Jogar (#jogar, #mesa) · Ajustes avançados = Simulador (#simulador)
 //   Ficha       Ficha no modo Editar (#ficha) · Treino (#treino)
 //   Códex       gaveta com Livro de Regras, Compêndio e Grimório (#codex, #livro, #compendio, #grimorio)
-//   Campanha    Quadro de Avisos (#menu) · Linha do Tempo (#tempo)
+//   Campanha    Primeiros Passos (#menu) · Linha do Tempo (#tempo)
 // Rotas (endereço depois do #, dá para salvar nos favoritos):
 //   #jogar #ficha #codex #menu #livro #compendio #grimorio #simulador #mesa #tempo #treino #estilo
 //   #cap-<id do capítulo>      abre um capítulo do livro
@@ -40,13 +40,13 @@
     { id: 'jogar', nome: 'Jogar', icone: 'dados', titulo: 'Jogar: barras, ações com Usar, testes e histórico da sessão', abrir: fichaEm('jogar') },
     { id: 'personagem', nome: 'Ficha', icone: 'ficha', titulo: 'Ficha: a ficha completa para editar e o Treino (entre sessões)', abrir: fichaEm('editar') },
     { id: 'codex', nome: 'Códex', icone: 'livro', capitulos: true, titulo: 'Códex: Livro de Regras, Compêndio e Grimório' },
-    { id: 'campanha', nome: 'Campanha', icone: 'tempo', titulo: 'Campanha: Quadro de Avisos e Linha do Tempo', abrir: () => openMenuView() }
+    { id: 'campanha', nome: 'Campanha', icone: 'tempo', titulo: 'Campanha: Primeiros Passos e Linha do Tempo', abrir: () => openMenuView() }
   ];
   // Telas de cada medalhão (sub-navegação no topo). A 1ª é a que o medalhão abre.
   const SUBTELAS = {
     jogar: [['jogar', 'Jogar', 'dados'], ['simulador', 'Ajustes avançados', 'engrenagem']],
     personagem: [['ficha', 'Ficha', 'ficha'], ['treino', 'Treino', 'treino']],
-    campanha: [['menu', 'Quadro de Avisos', 'alfinete'], ['tempo', 'Linha do Tempo', 'tempo']]
+    campanha: [['menu', 'Primeiros Passos', 'bussola'], ['tempo', 'Linha do Tempo', 'tempo']]
   };
   // Rotas de tela (sem medalhão próprio) → como abrir e qual medalhão acende
   const ROTAS = {
@@ -120,7 +120,7 @@
     if (rota.startsWith('cap-')) return 'codex';
     return rota;
   }
-  // Sub-navegação do medalhão aceso (Ficha · Treino; Quadro de Avisos · Linha do Tempo; Jogar · Ajustes avançados)
+  // Sub-navegação do medalhão aceso (Ficha · Treino; Primeiros Passos · Linha do Tempo; Jogar · Ajustes avançados)
   function desenharSubnav(rota) {
     const nav = $('casca-subnav');
     if (!nav) return;

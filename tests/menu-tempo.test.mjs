@@ -1,5 +1,5 @@
 // F6: Menu (screens/menu.js) e Linha do Tempo (screens/linha-do-tempo.js) em v1.0.
-// Só os casos de borda: busca sem redesenhar, avisos do Mestre, ligar campanhas,
+// Só os casos de borda: busca sem redesenhar, Primeiros Passos, ligar campanhas,
 // editor no padrão .modal (salvar, Esc) e Linha do Tempo trancada.
 import { openApp } from './lib/app.mjs';
 
@@ -8,28 +8,31 @@ const { ev, check, sleep } = app;
 const semInline = sel => ev(`document.querySelectorAll('${sel} [onclick], ${sel} [onchange], ${sel} [oninput], ${sel} [onkeydown]').length`);
 
 // ---- Menu
-await ev(`appData.notices = []; isGMMode = false; updateGMUI(); BW.shell.ir('menu')`); await sleep(300);
+await ev(`isGMMode = false; updateGMUI(); BW.shell.ir('menu')`); await sleep(300);
 check('Menu sem handlers inline', await semInline('#content-area') === 0);
 await ev(`(() => { const i = document.getElementById('menu-search'); window.__i = i; i.value = 'Kan'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`); await sleep(100);
 const busca = await ev(`({ mesmo: document.getElementById('menu-search') === window.__i, achados: document.querySelectorAll('#menu-search-results .menu-achado').length, ficha: [...document.querySelectorAll('#menu-search-results small')].some(s => /Na ficha/.test(s.textContent) || /Fonte/.test(s.textContent)) })`);
 check('busca mostra achados sem redesenhar o campo', busca.mesmo && busca.achados > 0, busca);
 await ev(`(() => { const i = document.getElementById('menu-search'); i.value = 'K'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
 check('busca com 1 letra pede mais letras', await ev(`/2 letras/.test(document.getElementById('menu-search-results').textContent)`));
-check('jogador não vê "Novo aviso"', await ev(`!document.querySelector('[data-acao="menu.avisoNovo"]')`));
-await ev(`menuSearchQuery = ''; isGMMode = true; updateGMUI(); renderMenuView()`); await sleep(100);
-await ev(`document.querySelector('[data-acao="menu.avisoNovo"]').click()`); await sleep(100);
-await ev(`(() => { const i = document.querySelector('[data-acao-digitar="menu.aviso"][data-arg$="|title"]'); i.value = 'Sessão sábado'; i.dispatchEvent(new Event('input', { bubbles: true })); const s = document.querySelector('[data-acao-mudar="menu.avisoCor"]'); s.value = 'ruby'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`); await sleep(100);
-await ev(`document.querySelector('[data-acao="menu.avisoEditar"]').click()`); await sleep(100);
-await ev(`document.querySelector('[data-acao="menu.avisoFixar"]').click()`); await sleep(100);
-const aviso = await ev(`({ salvo: JSON.stringify(JSON.parse(localStorage.getItem(STORAGE_KEY)).notices.map(n => [n.title, n.color, n.pinned])), tela: document.querySelector('.aviso.is-fixado[data-cor="ruby"] .aviso__topo strong')?.textContent.trim(), alfinete: !!document.querySelector('.aviso.is-fixado .aviso__topo strong .ico') })`);
-check('aviso: título, cor e fixar gravam no livro', aviso.salvo === '[["Sessão sábado","ruby",true]]' && aviso.tela === 'Sessão sábado' && aviso.alfinete, aviso);
-await ev(`document.querySelector('[data-acao="menu.avisoApagar"]').click()`); await sleep(100);
-await ev(`document.getElementById('confirm-modal-ok-btn').click()`); await sleep(150);
-check('apagar aviso pede confirmação e apaga', await ev(`appData.notices.length === 0 && !!document.querySelector('.menu-quadro .menu-vazio')`));
+const passos = await ev(`({
+  titulo: document.querySelector('.menu-quadro .janela__titulo')?.textContent.trim(),
+  passos: document.querySelectorAll('.menu-passo').length,
+  botoes: [...document.querySelectorAll('.menu-passo [data-acao]')].map(b => b.dataset.acao + ':' + (b.dataset.arg || '')),
+  semQuadro: !document.querySelector('.aviso, [data-acao^="menu.aviso"], [data-acao="backup.avisos"]'),
+  topo: document.getElementById('current-section-title').textContent
+})`);
+check('Menu: Primeiros Passos no lugar do Quadro de Avisos', /Primeiros Passos/.test(passos.titulo) && passos.passos >= 5 && passos.semQuadro && /Primeiros Passos/.test(passos.topo), passos);
+check('Primeiros Passos: botões levam ao Wizard, Gerador, Ficha, Códex, Level Up e Fichas Salvas',
+  ['menu.atalho:wizard', 'menu.atalho:gerador', 'menu.atalho:ficha', 'codex.buscar:', 'menu.atalho:levelup', 'menu.atalho:fichas'].every(b => passos.botoes.includes(b)), passos.botoes);
+await ev(`document.querySelector('.menu-passo [data-acao="codex.buscar"]').click()`); await sleep(150);
+check('passo do Códex abre a busca', await ev(`!!document.getElementById('bw-codex-busca')`));
+await ev(`BW.ui.janela.fechar('bw-codex-busca'); menuSearchQuery = ''; renderMenuView()`); await sleep(100);
 await ev(`document.querySelector('[data-acao="menu.atalho"][data-arg="tempo"]').click()`); await sleep(300);
 check('atalho abre a Linha do Tempo', await ev(`currentView`) === 'TIMELINE' || await ev(`!!document.getElementById('timeline-board') || !!document.querySelector('.tl')`));
 
 // ---- Linha do Tempo
+await ev(`isGMMode = true; updateGMUI()`);
 await ev(`(() => { const tl = getTimelineData(); tl.entries = [1, 2].map(y => ({ id: 'tl-e' + y, name: 'Camp ' + y, year: y, links: [] })); delete tl.order; tl.restricted = false; saveDataToLocal(); renderTimelineView(); })()`); await sleep(300);
 check('Linha do Tempo sem handlers inline', await semInline('#content-area') === 0);
 await ev(`document.querySelector('[data-acao="tempo.ligar"][data-arg="tl-e1"]').click()`); await sleep(150);

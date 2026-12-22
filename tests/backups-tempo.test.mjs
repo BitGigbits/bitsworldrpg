@@ -13,25 +13,6 @@ await ev(`window.__arquivo = obj => ({ target: { value: 'x', files: [new File([t
 const confirmar = async () => { await ev(`document.getElementById('confirm-modal-ok-btn').click()`); await sleep(250); };
 const confirmacao = () => ev(`document.getElementById('confirm-modal').classList.contains('hidden') ? '' : document.getElementById('confirm-modal').textContent.replace(/\\s+/g, ' ')`);
 
-// ---- Avisos
-await ev(`isGMMode = true; updateGMUI(); appData.notices = [{ id: 'a1', title: 'Sessão', text: 'sábado', date: '01/12/2026', pinned: true, color: 'ruby' }]; BW.shell.ir('menu')`); await sleep(300);
-check('Quadro de Avisos tem 💾 Backup e 📥 Importar no Modo Mestre', await ev(`!!document.querySelector('.menu-quadro [data-acao="backup.avisos"]') && !!document.querySelector('.menu-quadro [data-acao-mudar="backup.importarAvisos"]')`));
-await ev(`document.querySelector('[data-acao="backup.avisos"]').click()`); await sleep(100);
-const bAv = await ev(`window.__baixados[0]`);
-check('backup dos avisos baixa só os avisos', bAv && bAv.obj.type === 'bitsworld-avisos' && bAv.obj.notices.length === 1 && !bAv.obj.sections && /^BitsWorld_Avisos_/.test(bAv.nome), bAv?.nome);
-
-await ev(`BW.telas.backups.importarAvisos(__arquivo({ type: 'bitsworld-avisos', notices: [{ id: 'a1', title: 'Sessão (nova data)', pinned: false }, { id: 'a2', title: 'Regra nova' }] }))`); await sleep(250);
-check('importar avisos mostra 1 novo e 1 substituído', /1 novo e 1 substituído/.test(await confirmacao()), await confirmacao());
-await confirmar();
-const av = await ev(`appData.notices.map(n => n.id + ':' + n.title).join(',')`);
-check('importar avisos substitui o mesmo id e junta o novo', av === 'a1:Sessão (nova data),a2:Regra nova', av);
-await ev(`BW.telas.backups.importarAvisos(__arquivo({ type: 'bitsworld-registro', item: {} }))`); await sleep(200);
-check('arquivo de outro tipo é recusado sem perguntar', (await confirmacao()) === '' && await ev(`appData.notices.length`) === 2);
-await ev(`BW.telas.backups.importarAvisos(__arquivo('{ quebrado'))`); await sleep(200);
-check('JSON quebrado é recusado', (await confirmacao()) === '');
-await ev(`isGMMode = false; updateGMUI(); renderMenuView()`); await sleep(150);
-check('jogador não vê os botões de backup dos avisos', await ev(`!document.querySelector('[data-acao="backup.avisos"]')`));
-
 // ---- Registro
 await ev(`isGMMode = true; updateGMUI(); selectSection('racas')`); await sleep(300);
 check('capítulo tem 📥 Importar registro no Modo Mestre', await ev(`!document.getElementById('import-item-btn').classList.contains('hidden')`));
@@ -57,8 +38,8 @@ check('em outro capítulo: pergunta se adiciona e diz de onde veio', /Adicionar 
 await confirmar();
 const add = await ev(`(() => { const s = appData.sections.find(x => x.id === 'classes'); const novo = s.items[s.items.length - 1]; return { n: s.items.length, t: novo.title, idNovo: novo.id !== '${orig.id}', tela: [...document.querySelectorAll('#content-area .verbete__titulo')].some(e => e.textContent === 'Raça editada') }; })()`);
 check('adiciona com id novo (o original continua em Raças) e mostra na tela', add.n === nCl + 1 && add.t === 'Raça editada' && add.idNovo && add.tela, add);
-await ev(`BW.telas.backups.importarRegistro(__arquivo({ type: 'bitsworld-avisos', notices: [] }))`); await sleep(200);
-check('arquivo de avisos não entra como registro', (await confirmacao()) === '');
+await ev(`BW.telas.backups.importarRegistro(__arquivo({ type: 'outro-tipo', notices: [] }))`); await sleep(200);
+check('arquivo de outro tipo não entra como registro', (await confirmacao()) === '');
 await ev(`BW.shell.ir('menu')`); await sleep(200);
 await ev(`BW.telas.backups.importarRegistro(__arquivo(__reg))`); await sleep(200);
 check('fora de um capítulo: pede para abrir o capítulo', (await confirmacao()) === '');
@@ -102,43 +83,5 @@ await confirmar();
 check('confirmado: aplica a ordem automática', await ev(`getTimelineData().order.join()`) === esperado);
 await ev(`isGMMode = false; updateGMUI(); renderTimelineView()`); await sleep(150);
 check('jogador não vê o Auto-organizar', await ev(`!document.querySelector('[data-acao="tempo.organizar"]')`));
-
-// ---- Avisos do livro padrão chegam a quem já tem livro salvo
-const sync = await ev(`(() => {
-  const n = (id, title) => ({ id, title, text: '', date: '', pinned: false, color: 'gold' });
-  const out = {};
-  // 1ª vez (livro salvo antigo, sem base): os do padrão entram no topo; o escrito aqui fica
-  let b = { notices: [n('meu', 'Meu aviso')] };
-  let def = { notices: [n('p1', 'Padrão 1'), n('p2', 'Padrão 2')] };
-  out.r1 = syncNoticesFromDefault(b, def); out.l1 = b.notices.map(x => x.id).join();
-  // de novo, sem mudança: nada acontece
-  out.r2 = syncNoticesFromDefault(b, def);
-  // padrão edita p1 e tira p2; aqui ninguém mexeu → atualiza e tira
-  def = { notices: [{ ...n('p1', 'Padrão 1 (nova data)') }] };
-  out.r3 = syncNoticesFromDefault(b, def); out.l3 = b.notices.map(x => x.id + ':' + x.title).join();
-  // Mestre apagou p1 aqui e editou outro: padrão muda p1 → não volta
-  b.notices = b.notices.filter(x => x.id !== 'p1');
-  def = { notices: [n('p1', 'Padrão 1 (outra)'), n('p3', 'Padrão 3')] };
-  out.r4 = syncNoticesFromDefault(b, def); out.l4 = b.notices.map(x => x.id).join();
-  // editado aqui: padrão muda o mesmo aviso → fica a versão daqui
-  b.notices.find(x => x.id === 'p3').title = 'Meu p3';
-  def = { notices: [n('p1', 'Padrão 1 (outra)'), n('p3', 'Padrão 3 (mudou)')] };
-  syncNoticesFromDefault(b, def); out.l5 = b.notices.find(x => x.id === 'p3').title;
-  // mesmo id já no quadro (Mestre importou antes): não duplica
-  b = { notices: [n('p1', 'já tenho')] }; syncNoticesFromDefault(b, { notices: [n('p1', 'Padrão 1')] }); out.l6 = b.notices.length + ':' + b.notices[0].title;
-  return out;
-})()`);
-check('avisos do padrão: entram no topo e o aviso escrito aqui fica', sync.r1.novos === 2 && sync.l1 === 'p1,p2,meu', sync);
-check('avisos do padrão: sem mudança, nada acontece', sync.r2.novos === 0 && !sync.r2.mudou, sync.r2);
-check('avisos do padrão: mudou → atualiza; saiu do padrão → sai', sync.l3 === 'p1:Padrão 1 (nova data),meu:Meu aviso', sync.l3);
-check('avisos do padrão: apagado aqui não volta; novo entra', sync.l4 === 'p3,meu', sync.l4);
-check('avisos do padrão: editado aqui fica a versão daqui', sync.l5 === 'Meu p3', sync.l5);
-check('avisos do padrão: mesmo id já no quadro não duplica', sync.l6 === '1:já tenho', sync.l6);
-
-// ponta a ponta: livro salvo antigo sem avisos → recarrega → recebe os do livro padrão
-await ev(`(() => { const b = JSON.parse(localStorage.getItem(STORAGE_KEY)); b.notices = []; delete b.noticesBase; localStorage.setItem(STORAGE_KEY, JSON.stringify(b)); location.reload(); })()`).catch(() => {});
-await sleep(2500);
-const recarga = await ev(`({ ids: appData.notices.map(n => n.id), padrao: (getEmbeddedBookData().notices || []).map(n => n.id), salvo: (JSON.parse(localStorage.getItem(STORAGE_KEY)).notices || []).length, aviso: [...document.querySelectorAll('.aviso-rapido')].some(t => /aviso/.test(t.textContent)) })`);
-check('livro salvo antigo recebe os avisos do padrão ao abrir, com aviso na tela', recarga.padrao.length > 0 && recarga.ids.join() === recarga.padrao.join() && recarga.salvo === recarga.padrao.length && recarga.aviso, recarga);
 
 await app.finish();

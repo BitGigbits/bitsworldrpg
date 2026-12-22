@@ -7,7 +7,7 @@
   <meta name="description" content="Bit's World RPG v1.0: ficha de personagem, livro de regras, compêndio, grimório, simulador de dados 3d6, linha do tempo e treino." />
   <title>Bit's World RPG v1.0</title>
   <!-- Etiqueta da versão publicada (const SITE_VER), gravada pelo build -->
-  <script>const SITE_VER = "bed4e095e7d5";</script>
+  <script>const SITE_VER = "5c95641d2e34";</script>
   <!-- Ícone BW (src/marca.svg), embutido pelo build -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctitle%3EBit%27s%20World%3C%2Ftitle%3E%3Cpath%20d%3D%22M12%201H52L63%2012V52L52%2063H12L1%2052V12Z%22%20fill%3D%22%230a0318%22%2F%3E%3Cpath%20d%3D%22M12%203.5H52L60.5%2012V52L52%2060.5H12L3.5%2052V12Z%22%20fill%3D%22%231f1140%22%20stroke%3D%22%23ffd23f%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M13%208H51L56%2013%22%20fill%3D%22none%22%20stroke%3D%22%236e52b0%22%20stroke-width%3D%221.5%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%225.5%22%20stroke-linejoin%3D%22miter%22%20stroke-miterlimit%3D%223%22%20stroke-linecap%3D%22square%22%3E%3Cg%20stroke%3D%22%230a0318%22%20transform%3D%22translate(0%202.5)%22%3E%3Cpath%20d%3D%22M12%2017H24L28%2021V27L25%2031L29%2035V43L25%2047H12ZM12%2031H24%22%2F%3E%3Cpath%20d%3D%22M33.5%2017L38%2046L44%2029L50%2046L54.5%2017%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23ffd23f%22%3E%3Cpath%20d%3D%22M12%2017H24L28%2021V27L25%2031L29%2035V43L25%2047H12ZM12%2031H24%22%2F%3E%3Cpath%20d%3D%22M33.5%2017L38%2046L44%2029L50%2046L54.5%2017%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <meta name="theme-color" content="#1f1140" />
@@ -1932,7 +1932,7 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 .topo__sub { font-size: var(--t-rotulo); color: var(--tinta-2); } /* só para leitor de tela; o texto vira a dica do título */
 .topo__ajuda { flex: none; order: 99; }
 
-/* Sub-navegação do medalhão aceso (Ficha · Treino; Quadro de Avisos · Linha do Tempo; Jogar · Ajustes avançados) */
+/* Sub-navegação do medalhão aceso (Ficha · Treino; Primeiros Passos · Linha do Tempo; Jogar · Ajustes avançados) */
 .subnav { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); }
 .subnav[hidden] { display: none; }
 .subnav__item {
@@ -2730,7 +2730,10 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 .jogo-vitais__corpo { display: grid; gap: var(--e-3); }
 .jogo-vitais .barra { height: 22px; }
 .jogo-rapidos { display: flex; flex-wrap: wrap; gap: var(--e-2); }
-.jogo-rapidos .btn { flex: 1 1 160px; }
+.jogo-rapidos .btn { flex: 1 1 160px; min-width: 0; white-space: normal; }
+/* "Custo:" e os valores quebram de linha juntos, nunca no meio de um valor */
+.jogo-custo { display: inline-flex; flex-wrap: wrap; justify-content: center; column-gap: .35em; min-width: 0; }
+.jogo-custo > span { white-space: nowrap; }
 
 .jogo-grupo + .jogo-grupo { margin-top: var(--e-3); }
 .cartas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: var(--e-2); margin-top: var(--e-2); }
@@ -4070,7 +4073,9 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
 }
 .verbete__icone { display: grid; place-items: center; flex: none; width: 30px; height: 30px; font-size: 22px; }
 .verbete__titulo { flex: 1; min-width: 0; font: 700 var(--t-corpo)/1.2 var(--f-hud); color: var(--titulo-painel); text-shadow: var(--contorno-texto); overflow-wrap: anywhere; }
-.verbete__imagem { display: block; height: 9rem; overflow: hidden; background: var(--roxo-950); border-bottom: 1px solid var(--roxo-linha); }
+/* A imagem tem a mesma proporção da moldura de "Escolher Área Exibida" (5:2): aparece exatamente o enquadrado */
+.verbete__imagem { display: block; aspect-ratio: 5 / 2; overflow: hidden; background: var(--roxo-950); border-bottom: 1px solid var(--roxo-linha); }
+.verbete__imagem--vazia { display: grid; place-items: center; color: var(--tinta-3); opacity: .7; }
 .verbete__imagem img { display: block; width: 100%; height: 100%; }
 .verbete__texto { display: grid; gap: var(--e-1); padding: var(--e-3); }
 .verbete__capitulo { font: 700 var(--t-rotulo)/1.2 var(--f-hud); color: var(--ouro-400); text-transform: uppercase; letter-spacing: .04em; }
@@ -4212,20 +4217,20 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
 .verbetes--lista { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .verbetes--lista > .verbete { max-width: none; flex-direction: row; align-items: stretch; }
 .verbetes--lista .verbete__abrir { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); grid-template-areas: "topo texto"; align-items: center; flex: 1; min-width: 0; }
-.verbetes--lista .verbete__abrir:has(.verbete__imagem) { grid-template-columns: 112px minmax(220px, 340px) minmax(0, 1fr); grid-template-areas: "img topo texto"; }
+.verbetes--lista .verbete__abrir:has(.verbete__imagem) { grid-template-columns: 150px minmax(220px, 340px) minmax(0, 1fr); grid-template-areas: "img topo texto"; }
 .verbetes--lista .verbete__topo { grid-area: topo; }
 .verbetes--lista .verbete__texto { grid-area: texto; }
 .verbetes--lista .verbete__topo { border-bottom: 0; padding-block: var(--e-2); }
 .verbetes--lista .verbete__titulo { overflow-wrap: normal; }
 /* miniatura com o mesmo recorte (imageFocus) da leitura */
-.verbetes--lista .verbete__imagem { grid-area: img; align-self: stretch; height: auto; min-height: 56px; border-bottom: 0; border-right: 1px solid var(--roxo-linha); }
+.verbetes--lista .verbete__imagem { grid-area: img; align-self: center; width: 100%; border: 1px solid var(--roxo-linha); border-radius: var(--r-1); }
 .verbetes--lista .verbete__texto { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--e-2); padding: var(--e-2) var(--e-3); }
 .verbetes--lista .verbete__sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
 .verbetes--lista .verbete__resumo { -webkit-line-clamp: 1; }
 .verbetes--lista .verbete__rodape { flex-wrap: nowrap; border-top: 0; border-left: 1px solid var(--roxo-linha); }
 @media (max-width: 760px) {
   .verbetes--lista > .verbete { flex-direction: column; }
-  .verbetes--lista .verbete__abrir, .verbetes--lista .verbete__abrir:has(.verbete__imagem) { grid-template-columns: 88px minmax(0, 1fr); grid-template-areas: "img topo" "img texto"; }
+  .verbetes--lista .verbete__abrir, .verbetes--lista .verbete__abrir:has(.verbete__imagem) { grid-template-columns: 120px minmax(0, 1fr); grid-template-areas: "img topo" "img texto"; }
   .verbetes--lista .verbete__abrir:not(:has(.verbete__imagem)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "topo" "texto"; }
   .verbetes--lista .verbete__texto { grid-template-columns: minmax(0, 1fr); padding-top: 0; }
   .verbetes--lista .verbete__sub { max-width: none; }
@@ -4237,9 +4242,9 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
    TELA: MENU (js/screens/menu.js)
    .menu                     a tela
    .menu-busca __linha       busca no livro e na ficha · .menu-achados / .menu-achado __icone __textos
-   .menu-colunas / .menu-coluna   quadro de avisos | personagem, atalhos, backup
-   .menu-janela[data-tom=ouro]    janela da tela · .menu-quadro (avisos)
-   .menu-avisos / .aviso[data-cor=gold|ruby|sky|jade|violet](.is-fixado) __topo __texto __editar __acoes
+   .menu-colunas / .menu-coluna   primeiros passos | personagem, atalhos, backup
+   .menu-janela[data-tom=ouro]    janela da tela · .menu-quadro (coluna larga: Primeiros Passos)
+   .menu-passos / .menu-passo __numero __corpo __titulo __texto · .menu-passos__mestre
    .menu-heroi __retrato __dados __nome __origem · .menu-nivel
    .menu-atalhos / .menu-atalho __icone · .menu-selo (erros novos do Diagnóstico)
    .menu-rolagens · .menu-capitulos / .menu-capitulo(.is-trancado) __icone
@@ -4272,20 +4277,14 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
 .menu-lembrete { width: auto; }
 .menu-atrasado { color: var(--ouro-300); font-weight: 700; }
 
-/* ---- avisos ---- */
-.menu-avisos { display: grid; gap: var(--e-3); }
-.aviso { --aviso: var(--ouro-500); display: grid; gap: var(--e-2); padding: var(--e-3); border: 1px solid var(--roxo-linha); border-left: 5px solid var(--aviso); border-radius: var(--r-2); background: var(--roxo-950); }
-.aviso[data-cor="ruby"] { --aviso: var(--perigo); }
-.aviso[data-cor="sky"] { --aviso: #38bdf8; }
-.aviso[data-cor="jade"] { --aviso: var(--sucesso); }
-.aviso[data-cor="violet"] { --aviso: #b98cff; }
-.aviso.is-fixado { box-shadow: inset 0 0 0 1px var(--aviso); }
-.aviso__topo { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e-2); }
-.aviso__topo strong { font: 700 var(--t-corpo)/1.25 var(--f-hud); color: var(--tinta); }
-.aviso__topo small { flex: none; font: 600 var(--t-rotulo)/1 var(--f-hud); color: var(--tinta-3); }
-.aviso__texto { margin: 0; white-space: pre-wrap; font: 400 var(--t-rotulo)/1.55 var(--f-texto); color: var(--tinta-2); }
-.aviso__editar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--e-2); }
-.aviso__acoes { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+/* ---- primeiros passos ---- */
+.menu-passos { display: grid; gap: var(--e-3); margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.menu-passo { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: var(--e-3); align-items: start; padding: var(--e-3); border: 1px solid var(--roxo-linha); border-left: 4px solid var(--ouro-500); border-radius: var(--r-2); background: var(--roxo-950); }
+.menu-passo__numero { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--roxo-700); box-shadow: inset 0 0 0 2px var(--ouro-500); font: 700 var(--t-corpo)/1 var(--f-hud); color: var(--ouro-300); }
+.menu-passo__corpo { display: grid; gap: var(--e-2); min-width: 0; }
+.menu-passo__titulo { margin: 0; font: 700 var(--t-corpo)/1.25 var(--f-hud); color: var(--tinta); }
+.menu-passo__texto { margin: 0; font: 400 var(--t-rotulo)/1.55 var(--f-texto); color: var(--tinta-2); }
+.menu-passos__mestre { font-style: italic; color: var(--tinta-3); }
 
 /* ---- personagem ---- */
 .menu-nivel { font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--ouro-300); text-transform: uppercase; letter-spacing: .06em; }
@@ -5890,11 +5889,11 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           "title": "Score de Classe, Evolução Básica & Títulos",
           "icon": "📜",
           "badge": "Regras",
-          "subtitle": "Score 2 (Básicas) • Score 3 (Especializações & Títulos) • Grau II",
+          "subtitle": "Valor 3 (Básicas) • Valor 4 (Especializações & Títulos) • Grau II",
           "image": "",
-          "summary": "Como funcionam os níveis mínimos entre subclasses, evolução de classe básica e Títulos divinos.",
+          "summary": "Como o Valor de Subclasse paga cada nova subclasse, a evolução de classe básica e os Títulos divinos.",
           "lore": "A multiclasse é um dos pilares de Bit's World, exigindo coerência narrativa e experiência dedicada.",
-          "stats": "• Valor de Subclasse: contador da ficha que sobe +1 a cada nível (no nível 1 é 0). Cada subclasse tem o seu próprio custo, escrito no registro dela (\"Valor de Subclasse: 2\"); a maioria custa 2, especializações costumam custar 3 e algumas custam só 1. No Level Up, se o Valor alcança o custo de alguma subclasse, você pode adquiri-la: o custo é gasto e o que sobra continua guardado. Escolher é opcional; se não pegar, o Valor continua subindo. Ex.: no nível 3 o Valor é 2, dá para pegar Warrior de novo (custo 2) e o Valor volta a 0.\n• Classes Míticas: quem começa com Classe Mítica inicia com Valor −1. Pegar uma subclasse Mítica tira mais 1 do Valor depois do custo.\n• Evolução de Classe Básica: Escolher a mesma classe novamente eleva seu Grau (ex: Warrior II) para pegar outras habilidades da lista.\n• Ensinamentos: Classes raras aprendidas sob um Mentor ou estudo intenso (ex: Energia Vital Undead, Quantum Coach).\n• Títulos e Bênçãos: Concedidos por deuses ou grandes feitos. Custam 3 de Valor de Subclasse. Cuidado: títulos e bênçãos podem sobrescrever ou tomar o lugar de possíveis futuras subclasses.",
+          "stats": "• Valor de Subclasse: contador da ficha que sobe +1 a cada nível (no nível 1 é 0). Cada subclasse tem o seu próprio custo, escrito no registro dela (\"Valor de Subclasse: 3\"); a maioria custa 3, especializações costumam custar 4 e algumas custam menos. No Level Up, se o Valor alcança o custo de alguma subclasse, você pode adquiri-la: o custo é gasto e o que sobra continua guardado. Escolher é opcional; se não pegar, o Valor continua subindo. Ex.: no nível 4 o Valor é 3, dá para pegar Warrior+ (custo 3) e o Valor volta a 0.\n• Classes Míticas: quem começa com Classe Mítica inicia com Valor −1. Pegar uma subclasse Mítica tira mais 1 do Valor depois do custo.\n• Evolução de Classe Básica: Escolher a mesma classe novamente eleva seu Grau (ex: Warrior II) para pegar outras habilidades da lista.\n• Ensinamentos: Classes raras aprendidas sob um Mentor ou estudo intenso (ex: Energia Vital Undead, Quantum Coach).\n• Títulos e Bênçãos: Concedidos por deuses ou grandes feitos. Custam 4 de Valor de Subclasse. Cuidado: títulos e bênçãos podem sobrescrever ou tomar o lugar de possíveis futuras subclasses.",
           "skillChoiceNote": "",
           "attributesTable": [],
           "skills": [],
@@ -5915,7 +5914,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           },
           "summary": "Une aço e arcano: vincula armas e armaduras em planos dimensionais e infunde feitiços nos golpes.",
           "lore": "Combatentes raros que dominam tanto o rigor físico quanto o fluxo arcano, invocando armamentos elementais e infundindo magias diretamente em suas lâminas.",
-          "stats": "• Maestria: Recebe Catalisador Mágico gratuitamente (ou +1 maestria de arma se já possuir).\n• Atributos Extras: +2 FOR, +2 INT.\n• Competências (escolha 2): +1 Aeróbico, +1 Fortitude, +2 Controle Elemental, +1 Misticismo.\n• Slots & Pontos: Se veio de linhagem Física ganha +1 Slot de Magia Rank D (e vice-versa), +1 ponto de habilidade imediato e +1 a cada 2 níveis (máx. 3).\n• Crescimento de HP e MP: 1d6 + 1d4 para ambos.",
+          "stats": "• Valor de Subclasse: 4\n• Maestria: Recebe Catalisador Mágico gratuitamente (ou +1 maestria de arma se já possuir).\n• Atributos Extras: +2 FOR, +2 INT.\n• Competências (escolha 2): +1 Aeróbico, +1 Fortitude, +2 Controle Elemental, +1 Misticismo.\n• Slots & Pontos: Se veio de linhagem Física ganha +1 Slot de Magia Rank D (e vice-versa), +1 ponto de habilidade imediato e +1 a cada 2 níveis (máx. 3).\n• Crescimento de HP e MP: 1d6 + 1d4 para ambos.",
           "skillChoiceNote": "Escolha 1 Habilidade de Subclasse ao adquirir Guerreiro Arcano (entre as 3 opções abaixo).",
           "attributesTable": [],
           "skills": [
@@ -5958,7 +5957,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           },
           "summary": "A evolução da classe básica: Warrior.",
           "lore": "Essa subclasse pode ser acessada por aqueles que não eram Warrior, mas decidiram também trilhar seu caminho.\nOu, um Warrior que deseja se tornar um especialista nas suas artes aprendidas.",
-          "stats": "• Valor de Subclasse: 2\n• Pré-requisitos: ter vindo de qualquer outra classe física, ou declarar desde o início a vontade de adquirir esta classe.\n• Maestria: ganha 250 de EXP para colocar em qualquer maestria. Caso venha de uma classe mágica, recebe +1 maestria de categoria de arma.\n• Atributos Extras: +2 pontos livres pra distribuir e +1 FOR\n• Competências (escolha 2): +1 Impulso, +1 Aeróbico, +1 Fortitude, +1 Direção, +1 Reflexos, +1 Sobrevivência e +1 Intuição\n• Slots & Pontos: ganha +1 slot de Técnica Rank D. Ganha +2 pontos de técnica, uma ao adquirir a classe a próxima 2 níveis depois.\n• Crescimento de HP e MP: você pode trocar seus dados por níveis para 1d12 + VIT de HP e 1d8 + MEN de MP, incluindo ao adquirir esta subclasse.\n\nAcesse a classe do guerreiro fora desta área para olhar suas habilidades de classe. Caso você ainda não tenha, você pode escolher uma de suas habilidades de classe. Caso você já possua alguma delas, você pode melhorar alguma existente. Ao melhorar uma habilidade do guerreiro, ela sobe 2 Ranks de uma vez, e não apenas um.",
+          "stats": "• Valor de Subclasse: 3\n• Pré-requisitos: ter vindo de qualquer outra classe física, ou declarar desde o início a vontade de adquirir esta classe.\n• Maestria: ganha 250 de EXP para colocar em qualquer maestria. Caso venha de uma classe mágica, recebe +1 maestria de categoria de arma.\n• Atributos Extras: +2 pontos livres pra distribuir e +1 FOR\n• Competências (escolha 2): +1 Impulso, +1 Aeróbico, +1 Fortitude, +1 Direção, +1 Reflexos, +1 Sobrevivência e +1 Intuição\n• Slots & Pontos: ganha +1 slot de Técnica Rank D. Ganha +2 pontos de técnica, uma ao adquirir a classe a próxima 2 níveis depois.\n• Crescimento de HP e MP: você pode trocar seus dados por níveis para 1d12 + VIT de HP e 1d8 + MEN de MP, incluindo ao adquirir esta subclasse.\n\nAcesse a classe do guerreiro fora desta área para olhar suas habilidades de classe. Caso você ainda não tenha, você pode escolher uma de suas habilidades de classe. Caso você já possua alguma delas, você pode melhorar alguma existente. Ao melhorar uma habilidade do guerreiro, ela sobe 2 Ranks de uma vez, e não apenas um.",
           "skillChoiceNote": "",
           "attributesTable": [],
           "skills": [],
@@ -5979,7 +5978,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           },
           "summary": "É o risco de se aproximar da morte que dá mais força a um Avenger, transforme a fúria em arcanismo e combata até sobrar apenas seus restos mortais.",
           "lore": "Avenger é uma subclasse especialização que nasceu do Berserker, como se fosse o seu lado oposto. Combatentes que se especializaram nesta subclasse, normalmente, possuem um senso de justiça deturpado, ou pelo menos, pretendem atingir seus objetivos com métodos considerados esquisitos e desleais. Mesmo assim, Avenger foi uma classe muito procurada nos últimos séculos por pessoas que não tem haver com estas características, pois seu potencial mágico é maior do que a de um Berserker e, como muitas vezes em um combate uma pessoa chega a ficar muito ferida, ela ajudava a virar a maré de um combate por si só.\nA classe Avenger por si só pode mudar a personalidade de um personagem, quanto mais tempo você usufruir de suas técnicas de combate, então cuidado.",
-          "stats": "• Valor de Subclasse: 2\n• Classe Mítica: após adquirir esta subclasse, seu score de subclasse diminui em 1.\n• Pré-requisitos: ter INT e MEN de valor 9 ou mais, sua última classe não pode ser mítica, e deve possuir HP maior que 35 no momento de aquisição desta classe, deve possuir uma cicatriz/trauma.\n• Maestria: recebe 200 de EXP para distribuir em suas maestrias ou em uma nova maestria.\n• Atributos Extras: o MP máximo aumenta em (2 * MEN[max]), +1 MEN, +1 AGI, +2 pontos de atributo livre.\n• Competências (escolha 2): +1 Percepção, +1 Religião, +1 Intuição, +1 Reflexos e +1 Fortitude.\n• Slots: recebe +1 slot de Técnica ou de Magia de Rank D, à escolha do jogador.\n• Crescimento de HP e MP: 1d10 de HP e MP.\n• Pontos de Habilidade: a",
+          "stats": "• Valor de Subclasse: 3\n• Classe Mítica: após adquirir esta subclasse, seu score de subclasse diminui em 1.\n• Pré-requisitos: ter INT e MEN de valor 9 ou mais, sua última classe não pode ser mítica, e deve possuir HP maior que 35 no momento de aquisição desta classe, deve possuir uma cicatriz/trauma.\n• Maestria: recebe 200 de EXP para distribuir em suas maestrias ou em uma nova maestria.\n• Atributos Extras: o MP máximo aumenta em (2 * MEN[max]), +1 MEN, +1 AGI, +2 pontos de atributo livre.\n• Competências (escolha 2): +1 Percepção, +1 Religião, +1 Intuição, +1 Reflexos e +1 Fortitude.\n• Slots: recebe +1 slot de Técnica ou de Magia de Rank D, à escolha do jogador.\n• Crescimento de HP e MP: 1d10 de HP e MP.\n• Pontos de Habilidade: a",
           "skillChoiceNote": "Recebe todas as 3 habilidades inatas abaixo.",
           "attributesTable": [],
           "skills": [
@@ -6033,7 +6032,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           "image": "https://wallpaper-a-day.com/wp-content/uploads/2025/12/wallpaper2114.png?w=1024",
           "summary": "Lançamentos imparáveis, velozes e certeiros.",
           "lore": "Pitchers são especializados em arremessar suas armas, ou objetos. Possuem mobilidade o suficiente para conseguir lançar sempre que possível, e se aproveita de distâncias enormes para potencializar ainda mais suas jogadas.",
-          "stats": "• Pré-requisitos: Maestria em Armas de Arremesso nível 1 ou mais e 10 de FOR e DES.\n• Valor de Subclasse: 2\n• Crescimento: 1d10 de HP e MP\n• Base de DEF: 10 e 11 de ESQ.\n• Maestrias: +250 de EXP de maestria livre.\n• Atributos Adicionais: +1 FOR, +1 DES, +1 AGI\n• Competências (escolha 2): +1 Aeróbico, +1 Impulso, +1 Acrobacia, +1 Reflexos, +1 Ladinagem, +1 Furtividade\n• Espaços (Slots): +1 Slot de técnica Rank D\n• Pontos de Habilidade: +1 ponto de Técnica no momento de aquisição desta classe. Depois, +1 ponto livre no segundo nível e quarto nível após adquirir esta classe.\n• Habilidades Fonte: +1 Habilidade fonte à escolha do jogador, livre.",
+          "stats": "• Pré-requisitos: Maestria em Armas de Arremesso nível 1 ou mais e 10 de FOR e DES.\n• Valor de Subclasse: 3\n• Crescimento: 1d10 de HP e MP\n• Base de DEF: 10 e 11 de ESQ.\n• Maestrias: +250 de EXP de maestria livre.\n• Atributos Adicionais: +1 FOR, +1 DES, +1 AGI\n• Competências (escolha 2): +1 Aeróbico, +1 Impulso, +1 Acrobacia, +1 Reflexos, +1 Ladinagem, +1 Furtividade\n• Espaços (Slots): +1 Slot de técnica Rank D\n• Pontos de Habilidade: +1 ponto de Técnica no momento de aquisição desta classe. Depois, +1 ponto livre no segundo nível e quarto nível após adquirir esta classe.\n• Habilidades Fonte: +1 Habilidade fonte à escolha do jogador, livre.",
           "skillChoiceNote": "Escolha 2 habilidades de Pitcher.",
           "attributesTable": [],
           "skills": [
@@ -6088,7 +6087,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           },
           "summary": "Siga o código divino escolhido, e aproveite os poderes divinos concedidos",
           "lore": "Seguindo uma determinada crença, os paladinos são guerreiros especializados, utilizando poderes divinos concedidos pela especialização, lutam pelos seus ideias e protegem seu código de honra.\nTodavia, quebrar o código divino de um Paladino pode custar a própria subclasse. Em contrapartida, isso é justamente o que algumas pessoas buscam no Paladino.",
-          "stats": "• Valor de Subclasse: 2\n• Pré-requisitos: ter vindo de White Mage, Warrior ou ser a terceira subclasse, ter 11 de INT e MEN, e escolher o código moral de um Deus para seguir.\n• Maestria: recebe 200 de EXP para distribuir em suas maestrias ou em uma nova maestria.\n• Vantagens: recebe uma vantagem do devoto adicional.\n• Atributos Extras: +1 VIT e MEN, +2 pontos livres.\n• Competências (escolha 2): +1 Fortitude, +1 História, +1 Local, +1 Natureza, +1 Religião e +1 Misticismo\n• Slots: caso a classe anterior seja física, receba +1 slot de técnica, caso seja classe mágica, receba +1 slot de magia, caso seja mítica, escolha livremente.\n• Pontos: +1 ponto de skill baseado no slot escolhido acima no momento de aquisição desta subclasse, +1 ponto de magia no segundo nível, e +1 ponto de técnica no terceiro nível.\n• Crescimento de HP e MP: 1d12 de HP e 1d10 de MP.",
+          "stats": "• Valor de Subclasse: 3\n• Pré-requisitos: ter vindo de White Mage, Warrior ou ser a terceira subclasse, ter 11 de INT e MEN, e escolher o código moral de um Deus para seguir.\n• Maestria: recebe 200 de EXP para distribuir em suas maestrias ou em uma nova maestria.\n• Vantagens: recebe uma vantagem do devoto adicional.\n• Atributos Extras: +1 VIT e MEN, +2 pontos livres.\n• Competências (escolha 2): +1 Fortitude, +1 História, +1 Local, +1 Natureza, +1 Religião e +1 Misticismo\n• Slots: caso a classe anterior seja física, receba +1 slot de técnica, caso seja classe mágica, receba +1 slot de magia, caso seja mítica, escolha livremente.\n• Pontos: +1 ponto de skill baseado no slot escolhido acima no momento de aquisição desta subclasse, +1 ponto de magia no segundo nível, e +1 ponto de técnica no terceiro nível.\n• Crescimento de HP e MP: 1d12 de HP e 1d10 de MP.",
           "skillChoiceNote": "A habilidade \"Punição do Inquisidor\" é uma habilidade Inata. Escolha mais uma habilidade além dela para melhorar. Toda vez que essa subclasse é adquirida, Punição do Inquisidor é melhorada em 1 Rank, até o Rank máximo de A.",
           "attributesTable": [],
           "skills": [
@@ -9245,7 +9244,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
   },
   "layoutV53": true,
   "effectsV54": true,
-  "bookRevision": 8
+  "bookRevision": 9
 }
 
   </script>
@@ -11187,7 +11186,7 @@ window.BW = {
 //   Jogar       Ficha no modo Jogar (#jogar, #mesa) · Ajustes avançados = Simulador (#simulador)
 //   Ficha       Ficha no modo Editar (#ficha) · Treino (#treino)
 //   Códex       gaveta com Livro de Regras, Compêndio e Grimório (#codex, #livro, #compendio, #grimorio)
-//   Campanha    Quadro de Avisos (#menu) · Linha do Tempo (#tempo)
+//   Campanha    Primeiros Passos (#menu) · Linha do Tempo (#tempo)
 // Rotas (endereço depois do #, dá para salvar nos favoritos):
 //   #jogar #ficha #codex #menu #livro #compendio #grimorio #simulador #mesa #tempo #treino #estilo
 //   #cap-<id do capítulo>      abre um capítulo do livro
@@ -11222,13 +11221,13 @@ window.BW = {
     { id: 'jogar', nome: 'Jogar', icone: 'dados', titulo: 'Jogar: barras, ações com Usar, testes e histórico da sessão', abrir: fichaEm('jogar') },
     { id: 'personagem', nome: 'Ficha', icone: 'ficha', titulo: 'Ficha: a ficha completa para editar e o Treino (entre sessões)', abrir: fichaEm('editar') },
     { id: 'codex', nome: 'Códex', icone: 'livro', capitulos: true, titulo: 'Códex: Livro de Regras, Compêndio e Grimório' },
-    { id: 'campanha', nome: 'Campanha', icone: 'tempo', titulo: 'Campanha: Quadro de Avisos e Linha do Tempo', abrir: () => openMenuView() }
+    { id: 'campanha', nome: 'Campanha', icone: 'tempo', titulo: 'Campanha: Primeiros Passos e Linha do Tempo', abrir: () => openMenuView() }
   ];
   // Telas de cada medalhão (sub-navegação no topo). A 1ª é a que o medalhão abre.
   const SUBTELAS = {
     jogar: [['jogar', 'Jogar', 'dados'], ['simulador', 'Ajustes avançados', 'engrenagem']],
     personagem: [['ficha', 'Ficha', 'ficha'], ['treino', 'Treino', 'treino']],
-    campanha: [['menu', 'Quadro de Avisos', 'alfinete'], ['tempo', 'Linha do Tempo', 'tempo']]
+    campanha: [['menu', 'Primeiros Passos', 'bussola'], ['tempo', 'Linha do Tempo', 'tempo']]
   };
   // Rotas de tela (sem medalhão próprio) → como abrir e qual medalhão acende
   const ROTAS = {
@@ -11302,7 +11301,7 @@ window.BW = {
     if (rota.startsWith('cap-')) return 'codex';
     return rota;
   }
-  // Sub-navegação do medalhão aceso (Ficha · Treino; Quadro de Avisos · Linha do Tempo; Jogar · Ajustes avançados)
+  // Sub-navegação do medalhão aceso (Ficha · Treino; Primeiros Passos · Linha do Tempo; Jogar · Ajustes avançados)
   function desenharSubnav(rota) {
     const nav = $('casca-subnav');
     if (!nav) return;
@@ -13670,7 +13669,7 @@ h2 span { color: var(--ouro); }
         <div class="jogo-rapidos no-print">
           <button type="button" class="btn" data-acao="jogo.rodada" title="Próxima rodada: soma o PA Regen e passa os efeitos">${BW.ui.icone('proximo')} Rodada (+${num(v.paRegen) || 4} PA)</button>
           <button type="button" class="btn" data-acao="jogo.iniciativa" title="3d6 + AGI (+ Reflexos, classe e efeitos)">${BW.ui.icone('bandeira')} Iniciativa</button>
-          <button type="button" class="btn" data-acao="jogo.custo" ${temCusto ? '' : 'disabled'} title="Desconta da ficha o custo da última ação">${BW.ui.icone('raio')} Custo: −${custos.finalPA} PA · −${custos.finalMP} MP${custos.finalATP ? ` · −${custos.finalATP} ATP` : ''}</button>
+          <button type="button" class="btn" data-acao="jogo.custo" ${temCusto ? '' : 'disabled'} title="Desconta da ficha o custo da última ação">${BW.ui.icone('raio')} <span class="jogo-custo"><span>Custo:</span> <span>−${custos.finalPA} PA · −${custos.finalMP} MP${custos.finalATP ? ` · −${custos.finalATP} ATP` : ''}</span></span></button>
         </div>
         <div id="sheet-death-door" class="ficha-morte">${cru(bwDeathBoxInner(s))}</div>
         ${BW.ui.efeitos.bloco(s)}
@@ -13972,7 +13971,8 @@ h2 span { color: var(--ouro); }
   };
 
   // ------------------------------------------------------------------ verbete (cartão)
-  function verbete(sec, item, mostrarCapitulo) {
+  // vaga = na lista, registro sem imagem ganha uma moldura do mesmo tamanho (com o ícone) para as linhas alinharem
+  function verbete(sec, item, mostrarCapitulo, vaga = false) {
     const img = sanitizeImageSrc(item.image);
     const nHab = (item.skills || []).length;
     const nSub = (item.subraces || []).length;
@@ -13984,7 +13984,8 @@ h2 span { color: var(--ouro); }
           <span class="verbete__titulo">${item.title}</span>
           ${item.badge ? html`<span class="chip chip--bonus">${item.badge}</span>` : ''}
         </span>
-        ${img ? html`<span class="verbete__imagem"><img src="${img}" alt="" loading="lazy" style="${getImageFocusStyle(item.imageFocus)}"></span>` : ''}
+        ${img ? html`<span class="verbete__imagem"><img src="${img}" alt="" loading="lazy" style="${getImageFocusStyle(item.imageFocus)}"></span>`
+          : vaga ? html`<span class="verbete__imagem verbete__imagem--vazia" aria-hidden="true">${cru(renderIconHTML(item.icon, '📜', 30))}</span>` : ''}
         <span class="verbete__texto">
           ${mostrarCapitulo ? html`<span class="verbete__capitulo">${sec.title} • ${item.category || 'Geral'}</span>` : ''}
           ${item.subtitle ? html`<span class="verbete__sub">${item.subtitle}</span>` : ''}
@@ -14075,15 +14076,16 @@ h2 span { color: var(--ouro); }
       return;
     }
 
+    const vaga = denso && itens.some(i => sanitizeImageSrc(i.image));
     area.innerHTML = String(currentSubcategory === 'ALL' && categorias.length > 1
       ? html`${categorias.map(c => {
           const doGrupo = itens.filter(i => categoria(i) === c);
           return html`<section class="livro-grupo" aria-label="${c}">
             <h3 class="livro-grupo__titulo"><span aria-hidden="true">✦</span> ${c} <span class="janela__conta">${doGrupo.length}</span></h3>
-            ${grade(doGrupo.map(i => verbete(sec, i, false)), denso)}
+            ${grade(doGrupo.map(i => verbete(sec, i, false, vaga)), denso)}
           </section>`;
         })}`
-      : grade(itens.map(i => verbete(sec, i, false)), denso));
+      : grade(itens.map(i => verbete(sec, i, false, vaga)), denso));
   };
 
   // ------------------------------------------------------------------ leitura
@@ -14272,9 +14274,17 @@ h2 span { color: var(--ouro); }
   const form = $('gm-password-form');
   if (form) form.addEventListener('submit', ev => submitGMPassword(ev));
 
-  // Fundo escuro fecha a janela de leitura (só o fundo, não a caixa)
+  // Clicar fora do painel de leitura fecha o painel. O fundo não recebe cliques (a ficha ao lado continua
+  // usável), então quem escuta é o documento. Ficam de fora: outra janela aberta por cima, avisos e os
+  // links do Códex (que só trocam o verbete).
   const leitura = $('detail-modal');
-  if (leitura) leitura.addEventListener('mousedown', ev => { if (ev.target === leitura) closeDetailModal(); });
+  if (leitura) document.addEventListener('pointerdown', ev => {
+    if (leitura.classList.contains('hidden') || ev.button > 0) return;
+    const alvo = ev.target;
+    if (!(alvo instanceof Element) || !alvo.isConnected || leitura.querySelector('.modal__caixa').contains(alvo)) return;
+    if (alvo.closest('.modal:not(#detail-modal), [role="dialog"]:not(#detail-modal), .toast, #toast-container, [data-acao="codex.abrir"], .codex-link')) return;
+    closeDetailModal();
+  }, true);
 
   // Painel lateral redimensionável: arrastar a borda esquerda muda a largura
   // (guardada em localStorage; duplo clique volta ao padrão). Teclado: ← → no puxador.
@@ -14376,7 +14386,7 @@ h2 span { color: var(--ouro); }
   // ---- Busca única ----
   const TELAS = [
     ['jogar', 'Jogar', 'dados', 'Ficha em modo de jogo'], ['ficha', 'Personagem · Ficha', 'ficha', 'Editar a ficha'],
-    ['treino', 'Personagem · Treino', 'treino', 'Centro de Treinamento'], ['menu', 'Campanha · Quadro de Avisos', 'alfinete', 'Avisos do Mestre'],
+    ['treino', 'Personagem · Treino', 'treino', 'Centro de Treinamento'], ['menu', 'Campanha · Primeiros Passos', 'bussola', 'Como usar o site'],
     ['tempo', 'Campanha · Linha do Tempo', 'tempo', 'Campanhas em ordem'], ['simulador', 'Ajustes avançados (Simulador)', 'engrenagem', 'Afinidade do alvo, multiplicadores, Combo Link']
   ];
   const ABA_DA_FICHA = { techniques: 'habilidades', spells: 'habilidades', classSkills: 'habilidades', raceSkills: 'habilidades', sourceSkills: 'habilidades', advantages: 'pericias', competencies: 'pericias', masteries: 'pericias', itens: 'inventario' };
@@ -16659,22 +16669,18 @@ h2 span { color: var(--ouro); }
 <script>
 // === screens/menu.js ===
 // =========================================================================
-// TELA: MENU (início) — busca rápida, Quadro de Avisos, personagem ativo,
+// TELA: MENU (início) — busca rápida, Primeiros Passos, personagem ativo,
 // atalhos, backup, últimas rolagens e capítulos.
 //   BW.telas.menu.render()      desenha a tela (renderMenuView repassa)
 //   BW.telas.menu.achados()     só a lista da busca (redesenha ao digitar)
 //
-// Regras e dados: legacy/menu.js (avisos em appData.notices, busca
-// menuSearchResults) e legacy/qol.js (backup completo).
+// Regras e dados: legacy/menu.js (busca menuSearchResults) e legacy/qol.js (backup completo).
 // =========================================================================
 (() => {
   const { html, cru } = BW.ui;
   const C = BW.ui.c;
   const $ = id => document.getElementById(id);
   const T = BW.telas.menu = {};
-
-  // Cores dos avisos: o nome fica no aviso salvo (gold, ruby, sky, jade, violet)
-  const CORES = [['gold', 'Dourado'], ['ruby', 'Urgente'], ['sky', 'Informação'], ['jade', 'Sessão'], ['violet', 'Lore']];
 
   // Atalhos: [chave, ícone, rótulo, abrir]
   const ATALHOS = () => {
@@ -16734,42 +16740,34 @@ h2 span { color: var(--ouro); }
     </section>`;
   }
 
-  // ------------------------------------------------------------------ avisos
-  function aviso(n) {
-    const editando = isGMMode && menuEditingNoticeId === n.id;
-    const cor = CORES.some(([k]) => k === n.color) ? n.color : 'gold';
-    return html`<article class="aviso ${n.pinned ? 'is-fixado' : ''}" data-cor="${cor}">
-      ${editando ? html`
-        <div class="aviso__editar">
-          <input type="text" class="entrada" value="${n.title}" placeholder="Título" aria-label="Título do aviso" data-acao-digitar="menu.aviso" data-arg="${n.id}|title">
-          <select class="entrada" aria-label="Cor do aviso" data-acao-mudar="menu.avisoCor" data-arg="${n.id}">
-            ${CORES.map(([k, l]) => html`<option value="${k}" ${cor === k ? 'selected' : ''}>${l}</option>`)}
-          </select>
-        </div>
-        <textarea class="entrada entrada--texto" rows="4" placeholder="Texto do aviso (data da sessão, regra nova, recado…)" aria-label="Texto do aviso" data-acao-digitar="menu.aviso" data-arg="${n.id}|text">${n.text}</textarea>`
-      : html`
-        <header class="aviso__topo"><strong>${n.pinned ? BW.ui.rotulo('📌 ') : ''}${n.title || 'Aviso'}</strong><small>${n.date || ''}</small></header>
-        ${n.text ? html`<p class="aviso__texto">${n.text}</p>` : ''}`}
-      ${isGMMode ? html`<div class="aviso__acoes no-print">
-        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="menu.avisoEditar" data-arg="${n.id}">${editando ? '✓ Pronto' : BW.ui.rotulo('✏️ Editar')}</button>
-        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="menu.avisoFixar" data-arg="${n.id}" aria-pressed="${n.pinned ? 'true' : 'false'}">${n.pinned ? 'Desafixar' : BW.ui.rotulo('📌 Fixar')}</button>
-        <button type="button" class="btn btn--pequeno btn--perigo" data-acao="menu.avisoApagar" data-arg="${n.id}" aria-label="Apagar aviso">${BW.ui.icone('lixo')}</button>
-      </div>` : ''}
-    </article>`;
-  }
+  // ------------------------------------------------------------------ primeiros passos
+  // Cada passo: [ícone, título, texto, botões [ação, arg, rótulo]]
+  const PASSOS = [
+    ['🧙', 'Crie seu personagem', 'O Wizard guia raça, classe, atributos e competências pelas regras do livro. Com pressa? O Gerador monta um personagem ou NPC inteiro.',
+      [['menu.atalho', 'wizard', 'Wizard de Criação'], ['menu.atalho', 'gerador', 'Gerador']]],
+    ['📜', 'Use a Ficha', 'Modo Editar para montar e ajustar. Modo Jogar para a mesa: testes e ataques num toque, HP, MP e PA, e o custo de cada ação.',
+      [['menu.atalho', 'ficha', 'Abrir a Ficha']]],
+    ['📚', 'Consulte as regras', 'Livro de Regras, Compêndio e Grimório ficam no trilho à esquerda. Ctrl+K abre o Códex, que busca tudo; nomes de habilidade na ficha abrem a regra ao lado.',
+      [['codex.buscar', '', 'Abrir o Códex']]],
+    ['⬆️', 'Suba de nível', 'Com 100 de EXP e um Descanso Longo, o Level Up rola HP e MP, dá pontos de habilidade e oferece subclasses quando o Valor de Subclasse paga o custo delas.',
+      [['menu.atalho', 'levelup', 'Level Up']]],
+    ['💾', 'Guarde seu progresso', 'Tudo fica salvo neste navegador. Baixe um Backup Completo de vez em quando (aqui ao lado) e use Fichas Salvas para trocar de personagem.',
+      [['menu.atalho', 'fichas', 'Fichas Salvas']]],
+    ['🎲', 'Jogue online', 'Na Ficha, o botão Roll20 gera a Bio, os atributos e as macros prontas para colar. Para NPC, marque "Gerar para NPC".',
+      []]
+  ];
 
-  function quadro() {
-    const lista = getNotices().slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-    return janela('📌 Quadro de Avisos', lista.length
-      ? html`<div class="menu-avisos">${lista.map(aviso)}</div>`
-      : html`<p class="menu-vazio">Nenhum aviso por enquanto.${isGMMode ? ' Clique em "＋ Novo aviso".' : ''}</p>`, {
-      classe: 'menu-quadro',
-      acoes: isGMMode
-        ? html`<button type="button" class="btn btn--pequeno btn--fantasma" data-acao="backup.avisos" title="Baixa só os avisos, sem o livro inteiro">${BW.ui.icone('salvar')} Backup</button>
-          <label class="btn btn--pequeno btn--fantasma" title="Junta os avisos de um backup ao quadro">${BW.ui.icone('importar')} Importar<input type="file" accept=".json" hidden data-acao-mudar="backup.importarAvisos"></label>
-          <button type="button" class="btn btn--pequeno" data-acao="menu.avisoNovo">＋ Novo aviso</button>`
-        : html`<span class="janela__dica">o Mestre escreve aqui</span>`
-    });
+  function primeirosPassos() {
+    return janela('🧭 Primeiros Passos', html`<ol class="menu-passos">${PASSOS.map(([ic, titulo, texto, botoes], i) => html`
+      <li class="menu-passo">
+        <span class="menu-passo__numero" aria-hidden="true">${i + 1}</span>
+        <div class="menu-passo__corpo">
+          <h4 class="menu-passo__titulo">${BW.ui.rotulo(ic)} ${titulo}</h4>
+          <p class="menu-passo__texto">${texto}</p>
+          ${botoes.length ? html`<div class="menu-linha">${botoes.map(([acao, arg, rot]) => html`<button type="button" class="btn btn--pequeno" data-acao="${acao}" ${arg ? html`data-arg="${arg}"` : ''}>${rot}</button>`)}</div>` : ''}
+        </div>
+      </li>`)}</ol>
+      ${isGMMode ? '' : html`<p class="menu-texto menu-passos__mestre">É o Mestre? Em ☰ Capítulos, o Modo Mestre libera editar o livro e os capítulos trancados.</p>`}`, { classe: 'menu-quadro' });
   }
 
   // ------------------------------------------------------------------ personagem
@@ -16839,15 +16837,15 @@ h2 span { color: var(--ouro); }
   // ------------------------------------------------------------------ tela
   T.render = () => {
     setHeaderIcon('🏰');
-    $('current-section-title').textContent = 'Campanha — Quadro de Avisos';
-    $('current-section-subtitle').textContent = 'Avisos do Mestre, busca rápida e atalhos para todas as telas';
+    $('current-section-title').textContent = 'Campanha — Primeiros Passos';
+    $('current-section-subtitle').textContent = 'Como usar o site, busca rápida e atalhos para todas as telas';
     $('subcategory-tabs').classList.add('hidden');
     $('header-actions-bar').classList.add('hidden');
     const s = playerSheet;
     $('content-area').innerHTML = String(html`<div class="menu">
       ${busca()}
       <div class="menu-colunas">
-        ${quadro()}
+        ${primeirosPassos()}
         <div class="menu-coluna">
           ${personagem(s)}
           ${atalhos()}
@@ -16874,12 +16872,6 @@ h2 span { color: var(--ouro); }
   A('menu.backup', () => downloadFullBackup());
   A('menu.restaurar', (_, el, ev) => importFullBackup(ev));
   A('menu.lembrete', (_, el) => setBackupInterval(el.value));
-  A('menu.avisoNovo', () => addNotice());
-  A('menu.aviso', (a, el) => { const [id, campo] = String(a).split('|'); updateNotice(id, campo, el.value); });
-  A('menu.avisoCor', (id, el) => { updateNotice(id, 'color', el.value); T.render(); });
-  A('menu.avisoEditar', id => toggleNoticeEdit(id));
-  A('menu.avisoFixar', id => toggleNoticePin(id));
-  A('menu.avisoApagar', id => deleteNotice(id));
 
   // Enter na busca abre a busca completa do livro
   document.addEventListener('keydown', e => {
@@ -18169,9 +18161,6 @@ h2 span { color: var(--ouro); }
 // =========================================================================
 // BACKUP POR PARTES (Modo Mestre): sem baixar o livro inteiro
 //
-//   Quadro de Avisos   💾 Backup  → BitsWorld_Avisos_<data>.json
-//                      📥 Importar → junta ao quadro: aviso com o mesmo id é
-//                                    substituído, os outros entram
 //   Registro do livro  💾 no cartão → BitsWorld_Registro_<título>.json
 //                      📥 Importar registro (topo do capítulo) → entra no
 //                                    capítulo aberto; se ele já tem esse
@@ -18179,21 +18168,14 @@ h2 span { color: var(--ouro); }
 //
 // Imagens guardadas no navegador (idb://) vão embutidas no arquivo e voltam
 // para o navegador ao importar, como no backup completo.
-// Ações: backup.avisos, backup.importarAvisos, backup.registro,
-//        backup.importarRegistro
+// Ações: backup.registro, backup.importarRegistro
 // =========================================================================
 (() => {
   const B = BW.telas.backups = {};
-  const TIPO_AVISOS = 'bitsworld-avisos';
   const TIPO_REGISTRO = 'bitsworld-registro';
 
-  const carimbo = () => {
-    const d = new Date(), p = n => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
-  };
   const nomeArquivo = txt => String(txt || 'registro').normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'registro';
-  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
   // Lê o JSON escolhido no <input type="file"> (e limpa o campo para poder escolher o mesmo de novo)
   function lerArquivo(ev) {
@@ -18205,46 +18187,6 @@ h2 span { color: var(--ouro); }
       try { return JSON.parse(txt); } catch { showToast('❌ Este arquivo não é um JSON válido.', 'error'); return null; }
     });
   }
-
-  // ------------------------------------------------------------------ avisos
-  B.exportarAvisos = () => {
-    if (!isGMMode) return;
-    const avisos = getNotices();
-    if (!avisos.length) { showToast('📌 O Quadro de Avisos está vazio: nada para salvar.', 'info'); return; }
-    downloadJSONFile({ type: TIPO_AVISOS, createdAt: new Date().toISOString(), notices: inlineMediaRefsForExport(avisos) }, `BitsWorld_Avisos_${carimbo()}.json`);
-    showToast(`💾 Backup de ${plural(avisos.length, 'aviso', 'avisos')} baixado.`, 'success');
-  };
-
-  B.importarAvisos = async ev => {
-    if (!isGMMode) return;
-    const dados = await lerArquivo(ev);
-    if (!dados) return;
-    if (dados.type !== TIPO_AVISOS || !Array.isArray(dados.notices)) {
-      showToast('❌ Este arquivo não é um backup do Quadro de Avisos.', 'error');
-      return;
-    }
-    const novos = dados.notices.filter(n => n && typeof n === 'object').map(n => ({
-      id: String(n.id || 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)),
-      title: String(n.title ?? ''), text: String(n.text ?? ''), date: String(n.date ?? ''),
-      pinned: !!n.pinned, color: String(n.color || 'gold')
-    }));
-    const lista = getNotices();
-    const trocados = novos.filter(n => lista.some(x => x.id === n.id)).length;
-    showConfirmModal({
-      title: '📥 Importar avisos',
-      message: `${plural(novos.length, 'aviso', 'avisos')} no arquivo: ${plural(novos.length - trocados, 'novo', 'novos')} e ${plural(trocados, 'substituído', 'substituídos')} (mesmo aviso já no quadro). Os outros avisos do quadro continuam.`,
-      confirmText: 'Importar',
-      onConfirm: () => {
-        novos.forEach(n => {
-          const i = lista.findIndex(x => x.id === n.id);
-          if (i >= 0) lista[i] = n; else lista.push(n);
-        });
-        saveDataToLocal();
-        if (currentView === 'MENU') renderMenuView();
-        showToast(`📥 ${plural(novos.length, 'aviso importado', 'avisos importados')}.`, 'success');
-      }
-    });
-  };
 
   // ------------------------------------------------------------------ registro
   B.exportarRegistro = (secId, itemId) => {
@@ -18298,8 +18240,6 @@ h2 span { color: var(--ouro); }
 
   // ------------------------------------------------------------------ ações
   const A = BW.ui.acao;
-  A('backup.avisos', () => B.exportarAvisos());
-  A('backup.importarAvisos', (_, el, ev) => B.importarAvisos(ev));
   A('backup.registro', arg => { const [s, i] = String(arg).split('|'); B.exportarRegistro(s, i); });
   A('backup.importarRegistro', (_, el, ev) => B.importarRegistro(ev));
 })();
@@ -18861,7 +18801,7 @@ function applyRulesPatches(data) {
   // Valor de Subclasse
   const sub = findItem('regras-subclasses');
   if (sub && typeof sub.stats === 'string' && !/Valor de Subclasse/i.test(sub.stats)) {
-    sub.stats += '\n• Valor de Subclasse: contador da ficha que sobe +1 a cada nível. Cada subclasse tem o seu próprio custo ("Valor de Subclasse: 2" no registro dela); no Level Up, se o Valor alcança o custo, dá para adquiri-la: o custo é gasto e o que sobra fica guardado. Escolher é opcional.' +
+    sub.stats += '\n• Valor de Subclasse: contador da ficha que sobe +1 a cada nível. Cada subclasse tem o seu próprio custo ("Valor de Subclasse: 3" no registro dela); no Level Up, se o Valor alcança o custo, dá para adquiri-la: o custo é gasto e o que sobra fica guardado. Escolher é opcional.' +
       '\n• Classes Míticas: quem começa com Classe Mítica inicia com Valor −1. Pegar uma subclasse Mítica tira mais 1 do Valor depois do custo.';
     changed = true;
   }
@@ -18994,12 +18934,6 @@ function loadInitialData() {
   if (applyRulesPatches(appData)) saveDataToLocal();
   // Livro salvo antigo: completa a mecânica que falta (efeitos, afinidades...) a partir do padrão, sem apagar nada
   if (typeof fillMissingBookMechanics === 'function' && fillMissingBookMechanics(appData, getEmbeddedBookData())) saveDataToLocal();
-  // Avisos novos do livro padrão entram no quadro (Menu) de quem já tem livro salvo
-  if (typeof syncNoticesFromDefault === 'function') {
-    const av = syncNoticesFromDefault(appData, getEmbeddedBookData());
-    if (av.mudou) saveDataToLocal();
-    if (av.novos && saved0) setTimeout(() => showToast(`📌 ${av.novos === 1 ? '1 aviso novo' : av.novos + ' avisos novos'} no Quadro de Avisos (Menu).`, 'info'), 900);
-  }
   loadSheetsStore();
   loadSimState();
 }
@@ -21545,39 +21479,6 @@ function ignoreBookUpdate() {
   applyBookUpdate();
 }
 
-// =========================================================================
-// AVISOS DO LIVRO PADRÃO: chegam sozinhos a quem já tem um livro salvo
-// (jogador não edita aviso, então não há o que perguntar). appData.noticesBase
-// guarda a impressão digital de cada aviso recebido do padrão:
-//   • aviso novo no padrão           → entra no topo do quadro
-//   • padrão mudou e ninguém mexeu   → atualiza
-//   • padrão tirou e ninguém mexeu   → sai
-//   • apagado neste navegador        → não volta
-// Avisos escritos aqui (que não vieram do padrão) nunca são tocados.
-// =========================================================================
-function syncNoticesFromDefault(book, def) {
-  if (!book || !def || !Array.isArray(def.notices)) return { novos: 0, mudou: false };
-  if (!Array.isArray(book.notices)) book.notices = [];
-  const hash = n => bwHashString(bwStableString(n));
-  const base = book.noticesBase && typeof book.noticesBase === 'object' ? book.noticesBase : {};
-  const doPadrao = def.notices.filter(n => n && n.id);
-  const novaBase = Object.fromEntries(doPadrao.map(n => [n.id, hash(n)]));
-  const clone = o => JSON.parse(JSON.stringify(o));
-  let novos = 0, mudou = false;
-  // atualiza ou tira o que veio do padrão antes
-  book.notices = book.notices.map(n => {
-    if (!n || !base[n.id] || hash(n) !== base[n.id]) return n; // escrito aqui ou editado aqui
-    const d = doPadrao.find(x => x.id === n.id);
-    if (!d) { mudou = true; return null; }
-    if (novaBase[n.id] !== base[n.id]) { mudou = true; return clone(d); }
-    return n;
-  }).filter(n => n !== null);
-  // novos: no topo, na ordem do padrão
-  const entrar = doPadrao.filter(d => !base[d.id] && !book.notices.some(n => n && n.id === d.id));
-  if (entrar.length) { book.notices.unshift(...entrar.map(clone)); novos = entrar.length; mudou = true; }
-  if (bwStableString(base) !== bwStableString(novaBase)) { book.noticesBase = novaBase; mudou = true; }
-  return { novos, mudou };
-}
 
 </script>
 
@@ -24371,15 +24272,16 @@ function parseMainClassSlots(obj) {
 }
 
 function getClassScore(obj) {
-  if (!obj) return 2;
+  // Sem "Valor de Subclasse: N" escrito: Especialização/Título/Bênção 4, as outras 3 (dez/2026: +1 em todas)
+  if (!obj) return 3;
   const md = obj.mechanicalData?.progression;
   if (md && typeof md.score === 'number') return md.score;
   const st = obj.stats || '';
   const m = st.match(/Valor de Subclasse:\s*(\d+)/i) || st.match(/\bScore(?: de Classe)?:\s*(\d+)/i);
   if (m) return Number(m[1]);
   const txt = `${obj.category || ''} ${obj.badge || ''}`;
-  if (/especializa|t[ií]tulo|b[êe]n[çc][ãa]o/i.test(txt)) return 3;
-  return 2;
+  if (/especializa|t[ií]tulo|b[êe]n[çc][ãa]o/i.test(txt)) return 4;
+  return 3;
 }
 
 function parseSubclassAttrs(obj) {
@@ -26504,10 +26406,18 @@ function genSubclassCandidates(sheet, mode) {
     // A escolhida primeiro; depois de adquirida (e se não for repetível), as próximas são automáticas
     const chosen = subs.filter(sc => sc.id === mode);
     const ownedChosen = chosen.some(sc => (sheet.progression.classes || []).some(c => normClassTitle(c.title) === normClassTitle(sc.title)) && !getSubclassRules(sc).repeatable);
-    return ownedChosen ? shuffleCopy(subs.filter(sc => sc.id !== mode)) : chosen;
+    return ownedChosen ? genVarietyOrder(sheet, subs.filter(sc => sc.id !== mode)) : chosen;
   }
-  return shuffleCopy(subs);
+  return genVarietyOrder(sheet, subs);
 }
+
+// Sorteio com variedade: primeiro as subclasses que a ficha ainda não tem; repetir (Warrior+, Paladin) fica por último
+function genVarietyOrder(sheet, list) {
+  const tem = sc => (sheet.progression?.classes || []).some(c => normClassTitle(c.title) === normClassTitle(sc.title));
+  return [...shuffleCopy(list.filter(sc => !tem(sc))), ...shuffleCopy(list.filter(tem))];
+}
+
+const GEN_SEM_VALOR = 'Valor de Subclasse insuficiente';
 
 // Pré-requisitos conferíveis antes de rolar (manuais ficam como "combinado com o Mestre")
 function genPreEligible(sheet, obj) {
@@ -26515,7 +26425,7 @@ function genPreEligible(sheet, obj) {
   const owned = (sheet.progression.classes || []).some(c => normClassTitle(c.title) === normClassTitle(obj.title));
   const reasons = [];
   if (owned && !rules.repeatable) reasons.push('já possui');
-  if (getClassScore(obj) > (Number(sheet.progression.subclassValue) || 0) + 1) reasons.push('Valor de Subclasse insuficiente');
+  if (getClassScore(obj) > (Number(sheet.progression.subclassValue) || 0) + 1) reasons.push(GEN_SEM_VALOR);
   if (rules.skillsFromClass && rules.requireBase) {
     const hasBase = (sheet.progression.classes || []).some(c => normClassTitle(c.title) === rules.skillsFromClass) || normClassTitle(sheet.info.mainClass) === rules.skillsFromClass;
     if (!hasBase) reasons.push(`precisa ter ${rules.skillsFromClass}`);
@@ -26526,7 +26436,7 @@ function genPreEligible(sheet, obj) {
 
 function advanceSheetLevels(sheet, targetLevel, diceMode = 'media', opts = {}) {
   ensureSheetProgression(sheet);
-  const p = sheet.progression;
+  let p = sheet.progression; // desfazer uma tentativa troca o objeto: reatribuído lá embaixo
   const target = Math.min(MAX_CHAR_LEVEL, Math.max(1, Number(targetLevel) || 1));
   const mode = opts.subclassMode || 'none';
   const forced = mode !== 'auto' && mode !== 'none';
@@ -26554,8 +26464,10 @@ function advanceSheetLevels(sheet, targetLevel, diceMode = 'media', opts = {}) {
     if (mode !== 'none' && subclassesInReach(sheet, (Number(p.subclassValue) || 0) + 1).length) {
       for (const obj of genSubclassCandidates(sheet, mode)) {
         const pre = genPreEligible(sheet, obj);
-        const isChosen = forced && obj.id === mode;
-        if (pre.length && (!isChosen || pre.includes('já possui'))) continue;
+        // Só a 1ª aquisição da escolhida é "pedida": repetir (Warrior+, Paladin) segue as regras normais
+        const isChosen = forced && obj.id === mode && !(p.classes || []).some(c => normClassTitle(c.title) === normClassTitle(obj.title));
+        // A escolhida passa por cima dos pré-requisitos (fica nas notas), mas nunca do Valor nem de "já possui"
+        if (pre.length && (!isChosen || pre.includes('já possui') || pre.includes(GEN_SEM_VALOR))) continue;
         const snapshot = JSON.stringify(sheet);
         const ch = genAutoSubclassChoices(sheet, obj, opts);
         const pendGains = computeLevelGains(sheet, L, { obj, slotChoice: ch.slotChoice });
@@ -26574,6 +26486,7 @@ function advanceSheetLevels(sheet, targetLevel, diceMode = 'media', opts = {}) {
           const restored = JSON.parse(snapshot);
           Object.keys(sheet).forEach(k => delete sheet[k]);
           Object.assign(sheet, restored);
+          p = sheet.progression;
           report.skipped.push(`${obj.title} no Nv ${L} (HP ficaria ${hpAfter})`);
           roll = null;
           continue;
@@ -27149,12 +27062,16 @@ function preferredIndexOrder(list, matches) {
   return [...good, ...rest];
 }
 
+// true = sorteia entre todas as classes permitidas (sem a preferência do arquétipo).
+// Usado quando a subclasse escolhida pede uma classe de origem que o arquétipo não costuma ter.
+let genAnyClass = false;
+
 function pickGeneratorClass(catalog, arch, raceObj) {
   if (generatorConfig.classId !== 'RANDOM') return catalog.classes.find(c => c.id === generatorConfig.classId) || catalog.classes[0];
   // Classes que a raça não pode ter ("Não podem ser White Mage..." no livro) ficam fora do sorteio
   const allowed = catalog.classes.filter(c => !isClassForbiddenForRace(c, raceObj) && !isDraftClass(c));
   const pool = allowed.length ? allowed : catalog.classes;
-  const pref = GENERATOR_ARCH_CLASSES[arch.id];
+  const pref = genAnyClass ? null : GENERATOR_ARCH_CLASSES[arch.id];
   if (!pref) return pickRandom(pool);
   const byId = pool.filter(c => pref.ids.includes(c.id));
   if (byId.length) return pickRandom(byId);
@@ -27418,18 +27335,67 @@ function makeGeneratorSkillNamer(arch, elementName) {
   };
 }
 
-function executeCharacterGenerator() {
+// Ajusta as escolhas da criação aos pré-requisitos da subclasse escolhida, sem sair das regras:
+// "FOR 10 ou mais" troca de lugar os valores do pool de atributos; "Maestria em X nível N" põe X
+// entre as maestrias iniciais (nível 1). Mexe em ch e devolve ch.
+function genFitSubclassPrereqs(ch, obj, catalog) {
+  const labels = getSubclassRules(obj).prereqChecks.filter(c => !c.after).map(c => c.label);
+  const classObj = resolveCreationClass(catalog, ch);
+  const races = resolveCreationRaces(catalog, ch);
+  const needs = labels.map(l => l.match(/^(FOR|VIT|AGI|DES|INT|MEN|CON|SOR) (\d+) ou mais$/)).filter(Boolean).map(m => ({ k: m[1], min: Number(m[2]) }));
+  const locked = new Set(needs.map(n => n.k));
+  needs.forEach(({ k, min }) => {
+    const fin = computeFinalCreationAttributes(ch, races, classObj);
+    const falta = min - Number(fin[k]);
+    if (falta <= 0) return;
+    const atual = ch.allocations[k];
+    // o menor valor do pool que já basta, vindo de um atributo que não é pedido
+    const troca = CHAR_ATTR_KEYS.filter(x => !locked.has(x) && ch.allocations[x] - atual >= falta)
+      .sort((a, b) => ch.allocations[a] - ch.allocations[b])[0];
+    if (troca) [ch.allocations[k], ch.allocations[troca]] = [ch.allocations[troca], atual];
+  });
+  labels.map(l => l.match(/^Maestria em (.+?) n[íi]vel (\d+)/i)).filter(Boolean).forEach(m => {
+    const idx = catalog.masteries.findIndex(x => wizNorm(x.name) === wizNorm(m[1]));
+    const sel = ch.selectedMasteries || [];
+    if (idx < 0 || sel.includes(idx) || !sel.length) return;
+    sel[sel.length - 1] = idx;
+  });
+  return ch;
+}
+
+// Monta a ficha gerada com a configuração atual (generatorConfig), sem salvar nem mexer na tela.
+// Devolve { sheet, arch, issues }. Usado pelo botão Gerar e pelos testes.
+function buildGeneratedCharacter() {
   const catalog = getGrimoireCatalog();
   const arch = GENERATOR_ARCHETYPES.find(a => a.id === generatorConfig.archetypeId) || GENERATOR_ARCHETYPES[0];
 
   // Gera as escolhas e confere com as MESMAS regras do Wizard (algumas tentativas, caso o sorteio caia num beco)
+  // Subclasse escolhida: tenta montar um personagem que cumpra os pré-requisitos dela (classe de origem,
+  // atributos, maestria…) já no nível 1. Só se nenhuma tentativa der, o Gerador libera e anota.
+  const targetLvl = Math.min(MAX_CHAR_LEVEL, Math.max(1, Number(generatorConfig.level) || 1));
+  const mode = generatorConfig.subclassMode || 'auto';
+  const forcedObj = targetLvl > 1 && mode !== 'auto' && mode !== 'none' ? catalog.subclasses.find(sc => sc.id === mode) : null;
+  const preFails = ch => {
+    const trial = buildCharacterSheetFromChoices(JSON.parse(JSON.stringify(ch)));
+    ensureSheetProgression(trial);
+    trial.progression.subclassValue = 99; // aqui só importam os pré-requisitos, não o Valor
+    return genPreEligible(trial, forcedObj).filter(r => r !== GEN_SEM_VALOR).length;
+  };
   let choices = null;
   let issues = [];
-  for (let attempt = 0; attempt < 8; attempt++) {
-    choices = generateCreationChoices(catalog, arch);
-    issues = getCreationAllIssues(choices);
-    if (!issues.length) break;
+  let best = null;
+  for (let attempt = 0; attempt < (forcedObj ? 80 : 8); attempt++) {
+    genAnyClass = !!forcedObj && attempt >= 40;
+    const ch = generateCreationChoices(catalog, arch);
+    if (forcedObj) genFitSubclassPrereqs(ch, forcedObj, catalog);
+    const iss = getCreationAllIssues(ch);
+    const score = iss.length * 100 + (forcedObj ? preFails(ch) : 0);
+    if (!best || score < best.score) best = { ch, iss, score };
+    if (score === 0) break;
   }
+  genAnyClass = false;
+  choices = best.ch;
+  issues = best.iss;
 
   const targetLevel = Math.min(MAX_CHAR_LEVEL, Math.max(1, Number(generatorConfig.level) || 1));
   const newSheet = buildCharacterSheetFromChoices(choices);
@@ -27474,7 +27440,13 @@ function executeCharacterGenerator() {
     ptsTxt ? `Pontos sem slot livre (guardados): ${ptsTxt}.` : '',
     issues.length ? `⚠️ Fora das regras: ${issues.map(i => i.msg).join(' ')}` : ''
   ].filter(Boolean).join('\n');
+  newSheet.__genSummary = { report: genReport, createdSkills };
+  return { sheet: newSheet, arch, issues };
+}
 
+function executeCharacterGenerator() {
+  const { sheet: newSheet, arch, issues } = buildGeneratedCharacter();
+  delete newSheet.__genSummary;
   commitCreatedSheet(newSheet, generatorConfig.createInNewSlot);
   closeGeneratorModal();
   renderCharacterSheetView();
@@ -29859,18 +29831,11 @@ function deleteTimelineEntryFromModal() {
 <script>
 // === legacy/menu.js ===
 // =========================================================================
-// MENU: painel inicial com Quadro de Avisos, busca, atalhos e o personagem ativo.
-// Os avisos ficam no próprio livro (appData.notices): o Mestre escreve,
-// todos leem — e vão junto no "Salvar App Atualizado" / Backup JSON.
-// O desenho da tela é de screens/menu.js; aqui ficam os avisos e a busca.
+// MENU: painel inicial com Primeiros Passos, busca, atalhos e o personagem ativo.
+// O desenho da tela é de screens/menu.js; aqui fica a busca.
+// (O Quadro de Avisos saiu em dez/2026; avisos antigos continuam em appData.notices, só não aparecem.)
 // =========================================================================
 let menuSearchQuery = '';
-let menuEditingNoticeId = '';
-
-function getNotices() {
-  if (!Array.isArray(appData.notices)) appData.notices = [];
-  return appData.notices;
-}
 
 function openMenuView() {
   currentView = 'MENU';
@@ -29878,51 +29843,6 @@ function openMenuView() {
   BW.shell.fecharGaveta();
   renderSidebar();
   renderMenuView();
-}
-
-function addNotice() {
-  if (!isGMMode) return;
-  const n = { id: 'n' + Date.now().toString(36), title: 'Novo aviso', text: '', date: new Date().toLocaleDateString('pt-BR'), pinned: false, color: 'gold' };
-  getNotices().unshift(n);
-  menuEditingNoticeId = n.id;
-  saveDataToLocal();
-  renderMenuView();
-}
-
-function updateNotice(id, prop, value) {
-  if (!isGMMode) return;
-  const n = getNotices().find(x => x.id === id);
-  if (!n) return;
-  n[prop] = value;
-  saveDataToLocal();
-}
-
-function toggleNoticeEdit(id) {
-  menuEditingNoticeId = menuEditingNoticeId === id ? '' : id;
-  renderMenuView();
-}
-
-function toggleNoticePin(id) {
-  if (!isGMMode) return;
-  const n = getNotices().find(x => x.id === id);
-  if (!n) return;
-  n.pinned = !n.pinned;
-  saveDataToLocal();
-  renderMenuView();
-}
-
-function deleteNotice(id) {
-  if (!isGMMode) return;
-  showConfirmModal({
-    title: '🗑️ Apagar aviso',
-    message: 'Apagar este aviso do quadro?',
-    confirmText: 'Apagar',
-    onConfirm: () => {
-      appData.notices = getNotices().filter(x => x.id !== id);
-      saveDataToLocal();
-      renderMenuView();
-    }
-  });
 }
 
 // Busca no grimório + na ficha ativa (skills, itens, vantagens)

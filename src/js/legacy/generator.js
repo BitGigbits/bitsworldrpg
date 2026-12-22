@@ -215,12 +215,16 @@ function preferredIndexOrder(list, matches) {
   return [...good, ...rest];
 }
 
+// true = sorteia entre todas as classes permitidas (sem a preferência do arquétipo).
+// Usado quando a subclasse escolhida pede uma classe de origem que o arquétipo não costuma ter.
+let genAnyClass = false;
+
 function pickGeneratorClass(catalog, arch, raceObj) {
   if (generatorConfig.classId !== 'RANDOM') return catalog.classes.find(c => c.id === generatorConfig.classId) || catalog.classes[0];
   // Classes que a raça não pode ter ("Não podem ser White Mage..." no livro) ficam fora do sorteio
   const allowed = catalog.classes.filter(c => !isClassForbiddenForRace(c, raceObj) && !isDraftClass(c));
   const pool = allowed.length ? allowed : catalog.classes;
-  const pref = GENERATOR_ARCH_CLASSES[arch.id];
+  const pref = genAnyClass ? null : GENERATOR_ARCH_CLASSES[arch.id];
   if (!pref) return pickRandom(pool);
   const byId = pool.filter(c => pref.ids.includes(c.id));
   if (byId.length) return pickRandom(byId);
@@ -484,18 +488,67 @@ function makeGeneratorSkillNamer(arch, elementName) {
   };
 }
 
-function executeCharacterGenerator() {
+// Ajusta as escolhas da criação aos pré-requisitos da subclasse escolhida, sem sair das regras:
+// "FOR 10 ou mais" troca de lugar os valores do pool de atributos; "Maestria em X nível N" põe X
+// entre as maestrias iniciais (nível 1). Mexe em ch e devolve ch.
+function genFitSubclassPrereqs(ch, obj, catalog) {
+  const labels = getSubclassRules(obj).prereqChecks.filter(c => !c.after).map(c => c.label);
+  const classObj = resolveCreationClass(catalog, ch);
+  const races = resolveCreationRaces(catalog, ch);
+  const needs = labels.map(l => l.match(/^(FOR|VIT|AGI|DES|INT|MEN|CON|SOR) (\d+) ou mais$/)).filter(Boolean).map(m => ({ k: m[1], min: Number(m[2]) }));
+  const locked = new Set(needs.map(n => n.k));
+  needs.forEach(({ k, min }) => {
+    const fin = computeFinalCreationAttributes(ch, races, classObj);
+    const falta = min - Number(fin[k]);
+    if (falta <= 0) return;
+    const atual = ch.allocations[k];
+    // o menor valor do pool que já basta, vindo de um atributo que não é pedido
+    const troca = CHAR_ATTR_KEYS.filter(x => !locked.has(x) && ch.allocations[x] - atual >= falta)
+      .sort((a, b) => ch.allocations[a] - ch.allocations[b])[0];
+    if (troca) [ch.allocations[k], ch.allocations[troca]] = [ch.allocations[troca], atual];
+  });
+  labels.map(l => l.match(/^Maestria em (.+?) n[íi]vel (\d+)/i)).filter(Boolean).forEach(m => {
+    const idx = catalog.masteries.findIndex(x => wizNorm(x.name) === wizNorm(m[1]));
+    const sel = ch.selectedMasteries || [];
+    if (idx < 0 || sel.includes(idx) || !sel.length) return;
+    sel[sel.length - 1] = idx;
+  });
+  return ch;
+}
+
+// Monta a ficha gerada com a configuração atual (generatorConfig), sem salvar nem mexer na tela.
+// Devolve { sheet, arch, issues }. Usado pelo botão Gerar e pelos testes.
+function buildGeneratedCharacter() {
   const catalog = getGrimoireCatalog();
   const arch = GENERATOR_ARCHETYPES.find(a => a.id === generatorConfig.archetypeId) || GENERATOR_ARCHETYPES[0];
 
   // Gera as escolhas e confere com as MESMAS regras do Wizard (algumas tentativas, caso o sorteio caia num beco)
+  // Subclasse escolhida: tenta montar um personagem que cumpra os pré-requisitos dela (classe de origem,
+  // atributos, maestria…) já no nível 1. Só se nenhuma tentativa der, o Gerador libera e anota.
+  const targetLvl = Math.min(MAX_CHAR_LEVEL, Math.max(1, Number(generatorConfig.level) || 1));
+  const mode = generatorConfig.subclassMode || 'auto';
+  const forcedObj = targetLvl > 1 && mode !== 'auto' && mode !== 'none' ? catalog.subclasses.find(sc => sc.id === mode) : null;
+  const preFails = ch => {
+    const trial = buildCharacterSheetFromChoices(JSON.parse(JSON.stringify(ch)));
+    ensureSheetProgression(trial);
+    trial.progression.subclassValue = 99; // aqui só importam os pré-requisitos, não o Valor
+    return genPreEligible(trial, forcedObj).filter(r => r !== GEN_SEM_VALOR).length;
+  };
   let choices = null;
   let issues = [];
-  for (let attempt = 0; attempt < 8; attempt++) {
-    choices = generateCreationChoices(catalog, arch);
-    issues = getCreationAllIssues(choices);
-    if (!issues.length) break;
+  let best = null;
+  for (let attempt = 0; attempt < (forcedObj ? 80 : 8); attempt++) {
+    genAnyClass = !!forcedObj && attempt >= 40;
+    const ch = generateCreationChoices(catalog, arch);
+    if (forcedObj) genFitSubclassPrereqs(ch, forcedObj, catalog);
+    const iss = getCreationAllIssues(ch);
+    const score = iss.length * 100 + (forcedObj ? preFails(ch) : 0);
+    if (!best || score < best.score) best = { ch, iss, score };
+    if (score === 0) break;
   }
+  genAnyClass = false;
+  choices = best.ch;
+  issues = best.iss;
 
   const targetLevel = Math.min(MAX_CHAR_LEVEL, Math.max(1, Number(generatorConfig.level) || 1));
   const newSheet = buildCharacterSheetFromChoices(choices);
@@ -540,7 +593,13 @@ function executeCharacterGenerator() {
     ptsTxt ? `Pontos sem slot livre (guardados): ${ptsTxt}.` : '',
     issues.length ? `⚠️ Fora das regras: ${issues.map(i => i.msg).join(' ')}` : ''
   ].filter(Boolean).join('\n');
+  newSheet.__genSummary = { report: genReport, createdSkills };
+  return { sheet: newSheet, arch, issues };
+}
 
+function executeCharacterGenerator() {
+  const { sheet: newSheet, arch, issues } = buildGeneratedCharacter();
+  delete newSheet.__genSummary;
   commitCreatedSheet(newSheet, generatorConfig.createInNewSlot);
   closeGeneratorModal();
   renderCharacterSheetView();

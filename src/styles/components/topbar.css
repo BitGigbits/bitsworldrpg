@@ -50,7 +50,7 @@
 .topo__sub { font-size: var(--t-rotulo); color: var(--tinta-2); } /* só para leitor de tela; o texto vira a dica do título */
 .topo__ajuda { flex: none; order: 99; }
 
-/* Sub-navegação do medalhão aceso (Ficha · Treino; Quadro de Avisos · Linha do Tempo; Jogar · Ajustes avançados) */
+/* Sub-navegação do medalhão aceso (Ficha · Treino; Primeiros Passos · Linha do Tempo; Jogar · Ajustes avançados) */
 .subnav { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); }
 .subnav[hidden] { display: none; }
 .subnav__item {

@@ -26,7 +26,7 @@ check('#ficha abre a ficha em Editar e acende Personagem; sub-navegação Ficha 
 await ev(`document.querySelector('#casca-subnav [data-arg="treino"]').click()`); await sleep(300);
 check('Treino pela sub-navegação, Personagem continua aceso', await ev(`currentView === 'TRAINING' && document.querySelector('.medalhao.is-ativo')?.dataset.rota === 'personagem' && document.querySelector('#casca-subnav .is-ativo')?.dataset.arg === 'treino'`));
 await ev(`document.querySelector('.medalhao[data-rota="campanha"]').click()`); await sleep(300);
-check('Campanha abre o Quadro de Avisos; sub-navegação leva à Linha do Tempo', await ev(`currentView === 'MENU' && [...document.querySelectorAll('#casca-subnav .subnav__item')].map(b => b.dataset.arg).join() === 'menu,tempo'`));
+check('Campanha abre os Primeiros Passos; sub-navegação leva à Linha do Tempo', await ev(`currentView === 'MENU' && [...document.querySelectorAll('#casca-subnav .subnav__item')].map(b => b.dataset.arg).join() === 'menu,tempo'`));
 await ev(`document.querySelector('#casca-subnav [data-arg="tempo"]').click()`); await sleep(300);
 check('Linha do Tempo fica dentro da Campanha', await ev(`currentView === 'TIMELINE' && document.querySelector('.medalhao.is-ativo')?.dataset.rota === 'campanha'`));
 await ev(`document.querySelector('.medalhao[data-rota="jogar"]').click()`); await sleep(300);

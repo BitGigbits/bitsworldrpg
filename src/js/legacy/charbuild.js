@@ -1129,10 +1129,18 @@ function genSubclassCandidates(sheet, mode) {
     // A escolhida primeiro; depois de adquirida (e se não for repetível), as próximas são automáticas
     const chosen = subs.filter(sc => sc.id === mode);
     const ownedChosen = chosen.some(sc => (sheet.progression.classes || []).some(c => normClassTitle(c.title) === normClassTitle(sc.title)) && !getSubclassRules(sc).repeatable);
-    return ownedChosen ? shuffleCopy(subs.filter(sc => sc.id !== mode)) : chosen;
+    return ownedChosen ? genVarietyOrder(sheet, subs.filter(sc => sc.id !== mode)) : chosen;
   }
-  return shuffleCopy(subs);
+  return genVarietyOrder(sheet, subs);
 }
+
+// Sorteio com variedade: primeiro as subclasses que a ficha ainda não tem; repetir (Warrior+, Paladin) fica por último
+function genVarietyOrder(sheet, list) {
+  const tem = sc => (sheet.progression?.classes || []).some(c => normClassTitle(c.title) === normClassTitle(sc.title));
+  return [...shuffleCopy(list.filter(sc => !tem(sc))), ...shuffleCopy(list.filter(tem))];
+}
+
+const GEN_SEM_VALOR = 'Valor de Subclasse insuficiente';
 
 // Pré-requisitos conferíveis antes de rolar (manuais ficam como "combinado com o Mestre")
 function genPreEligible(sheet, obj) {
@@ -1140,7 +1148,7 @@ function genPreEligible(sheet, obj) {
   const owned = (sheet.progression.classes || []).some(c => normClassTitle(c.title) === normClassTitle(obj.title));
   const reasons = [];
   if (owned && !rules.repeatable) reasons.push('já possui');
-  if (getClassScore(obj) > (Number(sheet.progression.subclassValue) || 0) + 1) reasons.push('Valor de Subclasse insuficiente');
+  if (getClassScore(obj) > (Number(sheet.progression.subclassValue) || 0) + 1) reasons.push(GEN_SEM_VALOR);
   if (rules.skillsFromClass && rules.requireBase) {
     const hasBase = (sheet.progression.classes || []).some(c => normClassTitle(c.title) === rules.skillsFromClass) || normClassTitle(sheet.info.mainClass) === rules.skillsFromClass;
     if (!hasBase) reasons.push(`precisa ter ${rules.skillsFromClass}`);
@@ -1151,7 +1159,7 @@ function genPreEligible(sheet, obj) {
 
 function advanceSheetLevels(sheet, targetLevel, diceMode = 'media', opts = {}) {
   ensureSheetProgression(sheet);
-  const p = sheet.progression;
+  let p = sheet.progression; // desfazer uma tentativa troca o objeto: reatribuído lá embaixo
   const target = Math.min(MAX_CHAR_LEVEL, Math.max(1, Number(targetLevel) || 1));
   const mode = opts.subclassMode || 'none';
   const forced = mode !== 'auto' && mode !== 'none';
@@ -1179,8 +1187,10 @@ function advanceSheetLevels(sheet, targetLevel, diceMode = 'media', opts = {}) {
     if (mode !== 'none' && subclassesInReach(sheet, (Number(p.subclassValue) || 0) + 1).length) {
       for (const obj of genSubclassCandidates(sheet, mode)) {
         const pre = genPreEligible(sheet, obj);
-        const isChosen = forced && obj.id === mode;
-        if (pre.length && (!isChosen || pre.includes('já possui'))) continue;
+        // Só a 1ª aquisição da escolhida é "pedida": repetir (Warrior+, Paladin) segue as regras normais
+        const isChosen = forced && obj.id === mode && !(p.classes || []).some(c => normClassTitle(c.title) === normClassTitle(obj.title));
+        // A escolhida passa por cima dos pré-requisitos (fica nas notas), mas nunca do Valor nem de "já possui"
+        if (pre.length && (!isChosen || pre.includes('já possui') || pre.includes(GEN_SEM_VALOR))) continue;
         const snapshot = JSON.stringify(sheet);
         const ch = genAutoSubclassChoices(sheet, obj, opts);
         const pendGains = computeLevelGains(sheet, L, { obj, slotChoice: ch.slotChoice });
@@ -1199,6 +1209,7 @@ function advanceSheetLevels(sheet, targetLevel, diceMode = 'media', opts = {}) {
           const restored = JSON.parse(snapshot);
           Object.keys(sheet).forEach(k => delete sheet[k]);
           Object.assign(sheet, restored);
+          p = sheet.progression;
           report.skipped.push(`${obj.title} no Nv ${L} (HP ficaria ${hpAfter})`);
           roll = null;
           continue;

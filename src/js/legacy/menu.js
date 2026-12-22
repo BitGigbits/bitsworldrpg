@@ -1,16 +1,9 @@
 // =========================================================================
-// MENU: painel inicial com Quadro de Avisos, busca, atalhos e o personagem ativo.
-// Os avisos ficam no próprio livro (appData.notices): o Mestre escreve,
-// todos leem — e vão junto no "Salvar App Atualizado" / Backup JSON.
-// O desenho da tela é de screens/menu.js; aqui ficam os avisos e a busca.
+// MENU: painel inicial com Primeiros Passos, busca, atalhos e o personagem ativo.
+// O desenho da tela é de screens/menu.js; aqui fica a busca.
+// (O Quadro de Avisos saiu em dez/2026; avisos antigos continuam em appData.notices, só não aparecem.)
 // =========================================================================
 let menuSearchQuery = '';
-let menuEditingNoticeId = '';
-
-function getNotices() {
-  if (!Array.isArray(appData.notices)) appData.notices = [];
-  return appData.notices;
-}
 
 function openMenuView() {
   currentView = 'MENU';
@@ -18,51 +11,6 @@ function openMenuView() {
   BW.shell.fecharGaveta();
   renderSidebar();
   renderMenuView();
-}
-
-function addNotice() {
-  if (!isGMMode) return;
-  const n = { id: 'n' + Date.now().toString(36), title: 'Novo aviso', text: '', date: new Date().toLocaleDateString('pt-BR'), pinned: false, color: 'gold' };
-  getNotices().unshift(n);
-  menuEditingNoticeId = n.id;
-  saveDataToLocal();
-  renderMenuView();
-}
-
-function updateNotice(id, prop, value) {
-  if (!isGMMode) return;
-  const n = getNotices().find(x => x.id === id);
-  if (!n) return;
-  n[prop] = value;
-  saveDataToLocal();
-}
-
-function toggleNoticeEdit(id) {
-  menuEditingNoticeId = menuEditingNoticeId === id ? '' : id;
-  renderMenuView();
-}
-
-function toggleNoticePin(id) {
-  if (!isGMMode) return;
-  const n = getNotices().find(x => x.id === id);
-  if (!n) return;
-  n.pinned = !n.pinned;
-  saveDataToLocal();
-  renderMenuView();
-}
-
-function deleteNotice(id) {
-  if (!isGMMode) return;
-  showConfirmModal({
-    title: '🗑️ Apagar aviso',
-    message: 'Apagar este aviso do quadro?',
-    confirmText: 'Apagar',
-    onConfirm: () => {
-      appData.notices = getNotices().filter(x => x.id !== id);
-      saveDataToLocal();
-      renderMenuView();
-    }
-  });
 }
 
 // Busca no grimório + na ficha ativa (skills, itens, vantagens)

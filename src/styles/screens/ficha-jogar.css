@@ -74,7 +74,10 @@
 .jogo-vitais__corpo { display: grid; gap: var(--e-3); }
 .jogo-vitais .barra { height: 22px; }
 .jogo-rapidos { display: flex; flex-wrap: wrap; gap: var(--e-2); }
-.jogo-rapidos .btn { flex: 1 1 160px; }
+.jogo-rapidos .btn { flex: 1 1 160px; min-width: 0; white-space: normal; }
+/* "Custo:" e os valores quebram de linha juntos, nunca no meio de um valor */
+.jogo-custo { display: inline-flex; flex-wrap: wrap; justify-content: center; column-gap: .35em; min-width: 0; }
+.jogo-custo > span { white-space: nowrap; }
 
 .jogo-grupo + .jogo-grupo { margin-top: var(--e-3); }
 .cartas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: var(--e-2); margin-top: var(--e-2); }

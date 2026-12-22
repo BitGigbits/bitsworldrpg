@@ -276,15 +276,16 @@ function parseMainClassSlots(obj) {
 }
 
 function getClassScore(obj) {
-  if (!obj) return 2;
+  // Sem "Valor de Subclasse: N" escrito: Especialização/Título/Bênção 4, as outras 3 (dez/2026: +1 em todas)
+  if (!obj) return 3;
   const md = obj.mechanicalData?.progression;
   if (md && typeof md.score === 'number') return md.score;
   const st = obj.stats || '';
   const m = st.match(/Valor de Subclasse:\s*(\d+)/i) || st.match(/\bScore(?: de Classe)?:\s*(\d+)/i);
   if (m) return Number(m[1]);
   const txt = `${obj.category || ''} ${obj.badge || ''}`;
-  if (/especializa|t[ií]tulo|b[êe]n[çc][ãa]o/i.test(txt)) return 3;
-  return 2;
+  if (/especializa|t[ií]tulo|b[êe]n[çc][ãa]o/i.test(txt)) return 4;
+  return 3;
 }
 
 function parseSubclassAttrs(obj) {

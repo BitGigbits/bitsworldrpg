@@ -77,7 +77,7 @@
         <div class="jogo-rapidos no-print">
           <button type="button" class="btn" data-acao="jogo.rodada" title="Próxima rodada: soma o PA Regen e passa os efeitos">${BW.ui.icone('proximo')} Rodada (+${num(v.paRegen) || 4} PA)</button>
           <button type="button" class="btn" data-acao="jogo.iniciativa" title="3d6 + AGI (+ Reflexos, classe e efeitos)">${BW.ui.icone('bandeira')} Iniciativa</button>
-          <button type="button" class="btn" data-acao="jogo.custo" ${temCusto ? '' : 'disabled'} title="Desconta da ficha o custo da última ação">${BW.ui.icone('raio')} Custo: −${custos.finalPA} PA · −${custos.finalMP} MP${custos.finalATP ? ` · −${custos.finalATP} ATP` : ''}</button>
+          <button type="button" class="btn" data-acao="jogo.custo" ${temCusto ? '' : 'disabled'} title="Desconta da ficha o custo da última ação">${BW.ui.icone('raio')} <span class="jogo-custo"><span>Custo:</span> <span>−${custos.finalPA} PA · −${custos.finalMP} MP${custos.finalATP ? ` · −${custos.finalATP} ATP` : ''}</span></span></button>
         </div>
         <div id="sheet-death-door" class="ficha-morte">${cru(bwDeathBoxInner(s))}</div>
         ${BW.ui.efeitos.bloco(s)}

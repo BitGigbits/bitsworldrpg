@@ -35,7 +35,8 @@
   };
 
   // ------------------------------------------------------------------ verbete (cartão)
-  function verbete(sec, item, mostrarCapitulo) {
+  // vaga = na lista, registro sem imagem ganha uma moldura do mesmo tamanho (com o ícone) para as linhas alinharem
+  function verbete(sec, item, mostrarCapitulo, vaga = false) {
     const img = sanitizeImageSrc(item.image);
     const nHab = (item.skills || []).length;
     const nSub = (item.subraces || []).length;
@@ -47,7 +48,8 @@
           <span class="verbete__titulo">${item.title}</span>
           ${item.badge ? html`<span class="chip chip--bonus">${item.badge}</span>` : ''}
         </span>
-        ${img ? html`<span class="verbete__imagem"><img src="${img}" alt="" loading="lazy" style="${getImageFocusStyle(item.imageFocus)}"></span>` : ''}
+        ${img ? html`<span class="verbete__imagem"><img src="${img}" alt="" loading="lazy" style="${getImageFocusStyle(item.imageFocus)}"></span>`
+          : vaga ? html`<span class="verbete__imagem verbete__imagem--vazia" aria-hidden="true">${cru(renderIconHTML(item.icon, '📜', 30))}</span>` : ''}
         <span class="verbete__texto">
           ${mostrarCapitulo ? html`<span class="verbete__capitulo">${sec.title} • ${item.category || 'Geral'}</span>` : ''}
           ${item.subtitle ? html`<span class="verbete__sub">${item.subtitle}</span>` : ''}
@@ -138,15 +140,16 @@
       return;
     }
 
+    const vaga = denso && itens.some(i => sanitizeImageSrc(i.image));
     area.innerHTML = String(currentSubcategory === 'ALL' && categorias.length > 1
       ? html`${categorias.map(c => {
           const doGrupo = itens.filter(i => categoria(i) === c);
           return html`<section class="livro-grupo" aria-label="${c}">
             <h3 class="livro-grupo__titulo"><span aria-hidden="true">✦</span> ${c} <span class="janela__conta">${doGrupo.length}</span></h3>
-            ${grade(doGrupo.map(i => verbete(sec, i, false)), denso)}
+            ${grade(doGrupo.map(i => verbete(sec, i, false, vaga)), denso)}
           </section>`;
         })}`
-      : grade(itens.map(i => verbete(sec, i, false)), denso));
+      : grade(itens.map(i => verbete(sec, i, false, vaga)), denso));
   };
 
   // ------------------------------------------------------------------ leitura
@@ -335,9 +338,17 @@
   const form = $('gm-password-form');
   if (form) form.addEventListener('submit', ev => submitGMPassword(ev));
 
-  // Fundo escuro fecha a janela de leitura (só o fundo, não a caixa)
+  // Clicar fora do painel de leitura fecha o painel. O fundo não recebe cliques (a ficha ao lado continua
+  // usável), então quem escuta é o documento. Ficam de fora: outra janela aberta por cima, avisos e os
+  // links do Códex (que só trocam o verbete).
   const leitura = $('detail-modal');
-  if (leitura) leitura.addEventListener('mousedown', ev => { if (ev.target === leitura) closeDetailModal(); });
+  if (leitura) document.addEventListener('pointerdown', ev => {
+    if (leitura.classList.contains('hidden') || ev.button > 0) return;
+    const alvo = ev.target;
+    if (!(alvo instanceof Element) || !alvo.isConnected || leitura.querySelector('.modal__caixa').contains(alvo)) return;
+    if (alvo.closest('.modal:not(#detail-modal), [role="dialog"]:not(#detail-modal), .toast, #toast-container, [data-acao="codex.abrir"], .codex-link')) return;
+    closeDetailModal();
+  }, true);
 
   // Painel lateral redimensionável: arrastar a borda esquerda muda a largura
   // (guardada em localStorage; duplo clique volta ao padrão). Teclado: ← → no puxador.

@@ -55,9 +55,9 @@ const p = await ev(`(() => {
   s.masteries[0].level = 1;
   r.preOk = regras.prereqChecks.every(c => c.test(s));
   s.progression.subclassValue = 0;
-  r.alcance0 = subclassesInReach(s, 1).some(sc => sc.title === 'Pitcher');
-  r.alcance1 = subclassesInReach(s, 2).some(sc => sc.title === 'Pitcher');
-  s.progression.subclassValue = 2; // no Level Up vira 3; Pitcher custa 2 → sobra 1
+  r.alcance0 = subclassesInReach(s, 2).some(sc => sc.title === 'Pitcher');
+  r.alcance1 = subclassesInReach(s, 3).some(sc => sc.title === 'Pitcher');
+  s.progression.subclassValue = 3; // no Level Up vira 4; Pitcher custa 3 → sobra 1
   r.depois = subclassValueAfter(s, pit);
   const fonte = cat.sourceSkills[0];
   const res = applySubclassAcquisition(s, pit, { skillPicks: [0, 1], srcPicks: [fonte.name], compPicks: [] }, 3);
@@ -67,12 +67,12 @@ const p = await ev(`(() => {
   r.notas = res.notes.join(' | ');
   return r;
 })()`);
-check('Pitcher: custa 2 de Valor, 1d10 de HP e MP, +250 EXP de maestria', p.custo === 2 && p.dados === '1d10/1d10' && p.exp === 250, p);
+check('Pitcher: custa 3 de Valor, 1d10 de HP e MP, +250 EXP de maestria', p.custo === 3 && p.dados === '1d10/1d10' && p.exp === 250, p);
 check('Pitcher: +1 Técnica ao adquirir, +1 livre no 2º e no 4º nível da subclasse', p.pontos === '1:tech 2:free 4:free', p.pontos);
 check('Pitcher: +1 slot de Técnica Rank D e +1 Habilidade Fonte', p.slots === 'techD' && p.fontes === 1, p);
 check('Pitcher: exige Armas de Arremesso nível 1+, FOR 10 e DES 10', !p.preLeigo && p.preOk, p);
-check('Valor de Subclasse: só alcança o Pitcher quando o Valor chega a 2', !p.alcance0 && p.alcance1, p);
-check('adquirir gasta o custo e guarda o resto (3 − 2 = 1)', p.depois === 1 && p.valorFinal === 1, p);
+check('Valor de Subclasse: só alcança o Pitcher quando o Valor chega a 3', !p.alcance0 && p.alcance1, p);
+check('adquirir gasta o custo e guarda o resto (4 − 3 = 1)', p.depois === 1 && p.valorFinal === 1, p);
 check('Fonte escolhida na subclasse entra na ficha', p.fonteNaFicha && p.slotBonus === 'techD', p);
 
 // --- Level Up: Pitcher pede a Fonte ---
@@ -80,7 +80,7 @@ const lu = await ev(`(() => {
   playerSheet = ensureSheetStructure(createDefaultPlayerSheet());
   const s = playerSheet;
   s.info.mainClass = 'Warrior'; s.info.level = 2; s.info.exp = 100; ensureSheetProgression(s);
-  s.progression.subclassValue = 1;
+  s.progression.subclassValue = 2;
   s.attributes.FOR = 10; s.attributes.DES = 10;
   s.masteries = [{ name: 'Armas de Arremesso', category: 'Arma', level: 1 }];
   savePlayerSheet(); openCharacterSheetView(); openLevelUpModal();

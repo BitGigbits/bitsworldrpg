@@ -15,7 +15,7 @@ const esc = () => ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key:
 const passo = () => ev(`document.querySelector('#levelup-modal .lu-passos .is-atual')?.textContent.trim()`);
 
 // ---- Level Up
-await ev(`(() => { const s = playerSheet; s.info.level = 1; s.info.exp = 130; ensureSheetProgression(s); s.progression.subclassValue = 1; s.progression.subclassNeed = 2; savePlayerSheet(); openCharacterSheetView(); openLevelUpModal(); })()`); await sleep(300);
+await ev(`(() => { const s = playerSheet; s.info.level = 1; s.info.exp = 130; ensureSheetProgression(s); s.progression.subclassValue = 2; s.progression.subclassNeed = 3; savePlayerSheet(); openCharacterSheetView(); openLevelUpModal(); })()`); await sleep(300);
 check('Level Up abre como .modal, com passos e sem handlers inline', await ev(`(() => { const m = document.getElementById('levelup-modal'); return !!m && m.classList.contains('modal') && !!m.querySelector('.modal__caixa.lu .lu-passos') && m.querySelectorAll('[onclick],[onchange],[oninput]').length === 0; })()`));
 check('passo 1 mostra 1 ➜ 2 e EXP suficiente', await ev(`document.querySelector('.lu-nivel.is-proximo').textContent === '2' && document.querySelector('.lu-requisito').dataset.tom === 'bom'`));
 

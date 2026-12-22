@@ -198,36 +198,3 @@ function ignoreBookUpdate() {
   applyBookUpdate();
 }
 
-// =========================================================================
-// AVISOS DO LIVRO PADRÃO: chegam sozinhos a quem já tem um livro salvo
-// (jogador não edita aviso, então não há o que perguntar). appData.noticesBase
-// guarda a impressão digital de cada aviso recebido do padrão:
-//   • aviso novo no padrão           → entra no topo do quadro
-//   • padrão mudou e ninguém mexeu   → atualiza
-//   • padrão tirou e ninguém mexeu   → sai
-//   • apagado neste navegador        → não volta
-// Avisos escritos aqui (que não vieram do padrão) nunca são tocados.
-// =========================================================================
-function syncNoticesFromDefault(book, def) {
-  if (!book || !def || !Array.isArray(def.notices)) return { novos: 0, mudou: false };
-  if (!Array.isArray(book.notices)) book.notices = [];
-  const hash = n => bwHashString(bwStableString(n));
-  const base = book.noticesBase && typeof book.noticesBase === 'object' ? book.noticesBase : {};
-  const doPadrao = def.notices.filter(n => n && n.id);
-  const novaBase = Object.fromEntries(doPadrao.map(n => [n.id, hash(n)]));
-  const clone = o => JSON.parse(JSON.stringify(o));
-  let novos = 0, mudou = false;
-  // atualiza ou tira o que veio do padrão antes
-  book.notices = book.notices.map(n => {
-    if (!n || !base[n.id] || hash(n) !== base[n.id]) return n; // escrito aqui ou editado aqui
-    const d = doPadrao.find(x => x.id === n.id);
-    if (!d) { mudou = true; return null; }
-    if (novaBase[n.id] !== base[n.id]) { mudou = true; return clone(d); }
-    return n;
-  }).filter(n => n !== null);
-  // novos: no topo, na ordem do padrão
-  const entrar = doPadrao.filter(d => !base[d.id] && !book.notices.some(n => n && n.id === d.id));
-  if (entrar.length) { book.notices.unshift(...entrar.map(clone)); novos = entrar.length; mudou = true; }
-  if (bwStableString(base) !== bwStableString(novaBase)) { book.noticesBase = novaBase; mudou = true; }
-  return { novos, mudou };
-}
