@@ -53,13 +53,13 @@ const jsOrder = [
   'screens/ficha-equipo.js', // inventário, ataques básicos, progressão e galeria
   'screens/ficha-impressa.js', // ficha A4 para imprimir / PDF
   'screens/ficha-jogar.js', // modo Jogar da Ficha (antigo Modo Mesa, #mesa)
+  'screens/jogar-ajustes.js', // Jogar: modificadores da rolagem, editar perfil e rolagem livre (antigo Simulador)
   'screens/livro.js',   // Livro, Compêndio e Grimório: verbetes e janela de leitura
   'screens/codex.js',   // Códex: busca única (Ctrl+K) e links para os verbetes
   'screens/editor.js',  // Editor do Mestre: mecânica, atributos, habilidades, sub-raças e efeitos
   'screens/wizard.js',  // Wizard de criação: os 6 passos
   'screens/gerador.js', // Gerador de personagem / NPC: opções
   'screens/linha-do-tempo.js', // Linha do Tempo: ordem manual e arrastar
-  'screens/simulador.js', // Simulador de rolagens, dano e custos
   'screens/roll20.js',  // janela de exportação para o Roll20
   'screens/menu.js',    // Menu: Primeiros Passos, atalhos e campanhas
   'screens/treino.js',         // Centro de Treinamento
@@ -79,6 +79,7 @@ const jsOrder = [
   'legacy/mechanics.js',   // mecânica editável no livro (efeitos, verificador)
   'legacy/bookupdate.js',  // atualização do livro salvo a partir do padrão
   'legacy/grimoire.js',
+  'legacy/sheetrules.js', // regras da ficha sem tela (raça, classe, vitais, descansos)
   'legacy/sheet.js',
   'legacy/inventory.js',
   'legacy/validator.js',

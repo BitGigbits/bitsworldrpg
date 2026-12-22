@@ -15,7 +15,7 @@ let appData = null;
 let currentSectionId = 'introducao';
 let currentSubcategory = 'ALL';
 let isGMMode = false;
-let currentView = 'GRIMOIRE'; // 'GRIMOIRE' | 'SHEET' | 'SIMULATOR'
+let currentView = 'GRIMOIRE'; // 'GRIMOIRE' | 'SHEET' | 'TRAINING' | 'TIMELINE' | 'MENU' | 'ESTILO'
 let searchQuery = '';
 let pendingPasswordAction = 'UNLOCK_GM';
 
@@ -204,7 +204,8 @@ function showToast(message, type = 'info') {
   const tom = { success: 'bom', warning: 'aviso', error: 'ruim', info: 'info' }[type] || 'info';
   toast.className = 'aviso-rapido'; // components/toast.css
   toast.dataset.tom = tom;
-  toast.textContent = message;
+  // emoji de interface no começo vira ícone (BW.ui.rotulo); o resto entra escapado
+  toast.innerHTML = String(BW.ui.html`${BW.ui.rotulo(String(message ?? ''))}`);
   container.appendChild(toast);
   setTimeout(() => toast.remove(), 3400);
 }
@@ -575,7 +576,6 @@ function switchSheetSlot(slotId) {
   playerSheet = ensureSheetStructure(found.data);
   persistSheetsStore();
   if (currentView === 'SHEET') renderCharacterSheetView();
-  else if (currentView === 'SIMULATOR') renderDiceSimulatorView();
   else if (currentView === 'TRAINING') renderTrainingView();
   r20OnSheetSwitch();
   showToast(`📜 Ficha ativa: "${playerSheet.info.name || 'Sem Nome'}"`, 'info');

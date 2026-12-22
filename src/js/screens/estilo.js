@@ -107,7 +107,7 @@
       currentView = 'ESTILO';
       searchQuery = '';
       BW.shell.fecharGaveta();
-      $('current-section-icon').textContent = '🎨';
+      setHeaderIcon('🎨', '', { tela: true });
       $('current-section-title').textContent = 'Guia de estilo';
       $('current-section-subtitle').textContent = 'Padrões visuais do Bit\'s World v' + BW.VERSAO;
       $('header-actions-bar').classList.add('hidden');

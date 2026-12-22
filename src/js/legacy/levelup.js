@@ -1206,22 +1206,18 @@ function luBuildPlan() {
   };
 }
 
-function confirmLevelUp() {
-  if (!luState) return;
-  for (const st of luSteps().slice(0, -1)) {
-    const err = luValidateStep(st);
-    if (err) { showToast(err, 'warning'); return; }
-  }
-  const s = playerSheet;
+// Aplica na ficha o plano do Level Up (luBuildPlan): guarda o "desfazer", sobe o nível,
+// pontos, PA, subclasse (ou Valor de Subclasse e atributos), HP/MP e o registro.
+// Só dados: quem chama valida, grava, desenha e avisa.
+// lv: { from, to, rolls, pend, subChoices, diceSwitch, baseDice() → título do dado base }
+function applyLevelUpPlan(s, plan, lv) {
   const p = s.progression;
-  const pend = luPendingSub();
-  const plan = luBuildPlan();
-
+  const pend = lv.pend;
   const snapshot = JSON.parse(JSON.stringify(s));
   if (snapshot.progression) delete snapshot.progression.undo;
-  p.undo = { fromLevel: luState.from, data: snapshot };
+  p.undo = { fromLevel: lv.from, data: snapshot };
 
-  s.info.level = luState.to;
+  s.info.level = lv.to;
   s.info.exp = plan.exp;
   plan.gains.forEach(g => { p.points[g.kind] = (Number(p.points[g.kind]) || 0) + g.amount; });
   plan.paChanges.forEach(c => { s.vitals[c.key] = c.to; });
@@ -1229,7 +1225,7 @@ function confirmLevelUp() {
   let notes = [];
   if (pend) {
     // Mesmo motor do Gerador: classe, slots, skills, atributos, competências, vantagem, maestria, dados
-    const res = applySubclassAcquisition(s, pend.obj, luSubclassChoices(), luState.to);
+    const res = applySubclassAcquisition(s, pend.obj, lv.subChoices, lv.to);
     notes = res.notes;
   } else {
     p.subclassValue = plan.subclassValue;
@@ -1237,7 +1233,7 @@ function confirmLevelUp() {
     p.valueEstimated = false;
     BW_ATTR_KEYS.forEach(k => { s.attributes[k] = plan.newAttrs[k]; });
   }
-  if (!pend || luState.diceSwitch !== true) p.diceSource = luBaseDice().title;
+  if (!pend || lv.diceSwitch !== true) p.diceSource = lv.baseDice(); // lido depois da subclasse entrar na ficha
 
   s.vitals.hpMax = plan.hpMax;
   s.vitals.hpCur = roundHalf((Number(s.vitals.hpCur) || 0) + plan.hpGain);
@@ -1245,13 +1241,28 @@ function confirmLevelUp() {
   s.vitals.mpCur = roundHalf((Number(s.vitals.mpCur) || 0) + plan.mpGain);
 
   p.log.push({
-    from: luState.from, to: luState.to,
+    from: lv.from, to: lv.to,
     date: new Date().toLocaleDateString('pt-BR'),
-    hp: { label: luState.rolls.hp.label, faces: luState.rolls.hp.faces.map(f => f.value), mod: luState.rolls.hp.mod, total: plan.hpGain, roll: plan.hpRoll, retro: plan.retro.hp, divine: plan.divine },
-    mp: { label: luState.rolls.mp.label, faces: luState.rolls.mp.faces.map(f => f.value), mod: luState.rolls.mp.mod, total: plan.mpGain, roll: plan.mpRoll, retro: plan.retro.mp, bonus: plan.mpBonus },
+    hp: { label: lv.rolls.hp.label, faces: lv.rolls.hp.faces.map(f => f.value), mod: lv.rolls.hp.mod, total: plan.hpGain, roll: plan.hpRoll, retro: plan.retro.hp, divine: plan.divine },
+    mp: { label: lv.rolls.mp.label, faces: lv.rolls.mp.faces.map(f => f.value), mod: lv.rolls.mp.mod, total: plan.mpGain, roll: plan.mpRoll, retro: plan.retro.mp, bonus: plan.mpBonus },
     points: plan.gains.map(g => ({ kind: g.kind, amount: g.amount, source: g.source })),
     subclass: pend ? pend.obj.title : '',
     notes
+  });
+}
+
+function confirmLevelUp() {
+  if (!luState) return;
+  for (const st of luSteps().slice(0, -1)) {
+    const err = luValidateStep(st);
+    if (err) { showToast(err, 'warning'); return; }
+  }
+  const s = playerSheet;
+  const pend = luPendingSub();
+  const plan = luBuildPlan();
+  applyLevelUpPlan(s, plan, {
+    from: luState.from, to: luState.to, rolls: luState.rolls, pend,
+    subChoices: pend ? luSubclassChoices() : null, diceSwitch: luState.diceSwitch, baseDice: () => luBaseDice().title
   });
 
   const to = luState.to;

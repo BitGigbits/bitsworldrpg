@@ -50,6 +50,7 @@
     engrenagem: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
     chave: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
     cadeado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    cadeadoAberto: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/>',
     alfinete: '<path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/>',
     impressora: '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
     camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
@@ -88,7 +89,32 @@
     explosao: '<path d="M12 2l2 6 6-2-3 5 5 3-6 1 1 6-5-4-5 4 1-6-6-1 5-3-3-5 6 2z"/>',
     trofeu: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8l-1-3H9z"/>',
     bussola: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
-    acessibilidade: '<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8l7 1.5L19 8M12 9.5V14l-3 6M12 14l3 6"/>'
+    acessibilidade: '<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8l7 1.5L19 8M12 9.5V14l-3 6M12 14l3 6"/>',
+    // ---- mais interface (dez/2026)
+    calculadora: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01M8.5 19h.01M12 19h3.5"/>',
+    enquadrar: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="8" y="8" width="8" height="8" rx="1"/>',
+    pagina: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>',
+    presente: '<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9zM12 9c2-4 6-4 6-1.5S14 9 12 9z"/>',
+    sortear: '<path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c2 0 3-1.5 4-3.5M13 9.5c1-1.5 2-2.5 4-2.5h3"/><path d="M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+    arco: '<path d="M6 3c8 2 12 7 12 15"/><path d="M6 3c0 6 3 12 12 15M4 20L18 6M15 6h3v3"/>',
+    teia: '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/><path d="M12 7l3.5 1.5L17 12l-1.5 3.5L12 17l-3.5-1.5L7 12l1.5-3.5z"/>',
+    mascara: '<path d="M4 6c5 2 11 2 16 0v5c0 5-3.5 9-8 9s-8-4-8-9z"/><path d="M8 11c1-1 2-1 3 0M13 11c1-1 2-1 3 0M9 15.5c2 1.5 4 1.5 6 0"/>',
+    olho: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    olhoFechado: '<path d="M3 4l18 16M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.8 3.6M6.4 7.4C3.9 9.2 2.5 12 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1"/>',
+    bota: '<path d="M7 3h6v9l6 3c1.2.6 2 1.8 2 3v2H4v-4l3-2z"/><path d="M4 18h17M10 8h3"/>',
+    vento: '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+    pena: '<path d="M20 4C11 4 6 10 6 18l-2 2"/><path d="M20 4c0 8-5 13-13 13M10 14h5M13 10h4"/>',
+    mao: '<path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4l-1.8-3a1.5 1.5 0 0 1 2.4-1.8L8 15"/>',
+    texto: '<path d="M4 19L9 5l5 14M6 14h6M15 19l3-8 3 8M16 16.5h4"/>',
+    contraste: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/>',
+    mais: '<path d="M12 5v14M5 12h14"/>',
+    balao: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+    numeros: '<path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/>',
+    losango: '<path d="M12 3l8 9-8 9-8-9z"/>',
+    peca: '<path d="M4 8h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4z"/>',
+    tesoura: '<circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.5 8.5L20 18M8.5 15.5L20 6"/>',
+    sinoMudo: '<path d="M6 16v-5a6 6 0 0 1 9.5-4.9M18 11v5l2 2H8"/><path d="M10 21h4M3 3l18 18"/>',
+    castelo: '<path d="M4 21V8h3v3h3V8h4v3h3V8h3v13z"/><path d="M10 21v-5h4v5M4 8V5M20 8V5"/>'
   };
 
   // Emoji de interface → ícone (rótulos, títulos de janela, abas e atalhos)
@@ -97,7 +123,7 @@
     '💾': 'salvar', '⚠': 'alerta', '✏': 'lapis', '⚡': 'raio', '✅': 'ok', '☑': 'ok', '⏭': 'proximo', '⚙': 'engrenagem',
     '🔧': 'engrenagem', '🛠': 'martelo', '⚒': 'martelo', '🧬': 'raca', '⏳': 'tempo', '⚜': 'emblema', '🔗': 'link',
     '📦': 'caixa', '🧙': 'personagem', '⚔': 'espadas', '📌': 'alfinete', '🗂': 'pasta', '📁': 'pasta', '📥': 'importar',
-    '📤': 'exportar', '🔒': 'cadeado', '🔓': 'cadeado', '📖': 'livro', '📓': 'livro', '📚': 'livro', '⬆': 'subir', '⬇': 'descer',
+    '📤': 'exportar', '🔒': 'cadeado', '🔓': 'cadeadoAberto', '📖': 'livro', '📓': 'livro', '📚': 'livro', '⬆': 'subir', '⬇': 'descer',
     '🎒': 'mochila', '🧳': 'mochila', '🏕': 'descanso', '☕': 'descanso', '🔮': 'orbe', '💀': 'caveira', '💡': 'ideia',
     '🧠': 'ideia', '📐': 'regua', '📏': 'regua', '📊': 'grafico', '📈': 'grafico', '💰': 'moedas', '🪙': 'moedas',
     '🗡': 'espada', '👊': 'espada', '🌟': 'grimorio', '💧': 'gota', '❓': 'ajuda', '🩹': 'curativo', '🏥': 'curativo',
@@ -105,7 +131,14 @@
     '⚖': 'balanca', '📱': 'celular', '🖨': 'impressora', '📷': 'camera', '♻': 'restaurar', '🔄': 'restaurar',
     '🔁': 'restaurar', '🏁': 'bandeira', '🩺': 'validar', '⛔': 'proibido', '🚫': 'proibido', '🛑': 'proibido',
     '❤': 'coracao', '👑': 'mestre', '💥': 'explosao', '🏋': 'treino', '🛡': 'ficha', '🎨': 'paleta', '🚧': 'alerta',
-    '🔔': 'sino', '🏆': 'trofeu', '🧭': 'bussola', '🔎': 'busca', '🔍': 'busca', '♿': 'acessibilidade'
+    '🔔': 'sino', '🏆': 'trofeu', '🧭': 'bussola', '🔎': 'busca', '🔍': 'busca', '♿': 'acessibilidade',
+    '🧮': 'calculadora', '🔲': 'enquadrar', '🃏': 'enquadrar', '⬜': 'pagina', '🎁': 'presente', '🔀': 'sortear',
+    '🏹': 'arco', '🕸': 'teia', '🎭': 'mascara', '👁': 'olho', '🤫': 'olhoFechado', '🥾': 'bota', '💨': 'vento',
+    '🪶': 'pena', '👆': 'mao', '✋': 'mao', '🔠': 'texto', '🌓': 'contraste', '➕': 'mais', '💬': 'balao',
+    '🗣': 'balao', '🔢': 'numeros', '🔹': 'losango', '🧩': 'peca', '✂': 'tesoura', '🔕': 'sinoMudo', '🏰': 'castelo',
+    '❌': 'proibido', '✦': 'brilho', '✔': 'ok', '💚': 'coracao', '☠': 'caveira', '🎉': 'trofeu', '🏅': 'trofeu',
+    '😵': 'caveira', '🎞': 'camera', '⛺': 'descanso', '🍀': 'brilho', '🧝': 'personagem', '👤': 'personagem',
+    '🆕': 'brilho', '🐢': 'tempo', '📶': 'grafico', '💪': 'treino', '🤝': 'sala', '📘': 'livro', '🔰': 'ficha'
   };
   const INICIO = /^((?:\p{Extended_Pictographic}|[\u2600-\u27BF])\uFE0F?)(\s*)/u;
 
@@ -114,6 +147,8 @@
   BW.ui.icone.svg = svg;
   BW.ui.icone.nomes = () => Object.keys(P);
   BW.ui.icone.doEmoji = e => EMOJI[String(e || '').replace(/\uFE0F/g, '')] || '';
+  // Põe o texto num elemento já existente, com o emoji do começo como ícone (títulos e botões fixos do index.html)
+  BW.ui.icone.texto = (el, texto) => { if (el) el.innerHTML = String(BW.ui.html`${BW.ui.rotulo(texto)}`); };
 
   // Texto de rótulo/título: o emoji do começo vira ícone; o resto entra escapado.
   // HTML já montado (html``) e emoji sem ícone passam como estão.

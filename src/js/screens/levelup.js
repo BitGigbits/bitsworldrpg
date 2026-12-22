@@ -19,7 +19,7 @@
   const tomDe = (a, b) => (b > a ? 'bom' : b < a ? 'ruim' : '');
   const marca = (prop, rotulo, redesenha = false) => html`<label class="lu-marca">
     <input type="checkbox" ${luState[prop] ? 'checked' : ''} data-acao-mudar="lu.marcar" data-arg="${prop}|${redesenha ? 1 : 0}">
-    <span>${rotulo}</span>
+    <span>${BW.ui.rotulo(rotulo)}</span>
   </label>`;
   const secao = (titulo, conteudo, extra = '') => html`<section class="lu-secao">
     <h4 class="lu-secao__titulo">${titulo}${extra ? html` <small>${extra}</small>` : ''}</h4>
@@ -43,7 +43,7 @@
           ${chega ? html`<small>Sobra para o próximo nível: ${exp - EXP_PER_LEVEL}</small>` : marca('force', 'Liberado pelo Mestre')}
         </div>
         <div class="lu-requisito" data-tom="${luState.rest ? 'bom' : ''}">
-          ${marca('rest', cru('🏕️ O personagem fez um <strong>Descanso Longo (7h+)</strong>'), true)}
+          ${marca('rest', cru(`${BW.ui.icone.svg('descanso')} O personagem fez um <strong>Descanso Longo (7h+)</strong>`), true)}
           <small>exigido para subir de nível</small>
         </div>
         <div class="lu-nota">
@@ -280,7 +280,7 @@
         <div class="lu-bandeja is-pequena">${divine ? bandejaRolada(divine, 'p') : Array.from({ length: luState.to }, () => dado(4, null, { estado: 'vazio', tamanho: 'p' }))}</div>
         ${divine ? html`<div class="lu-resultado"><strong data-tom="hp">= +${divine.total} HP Máx</strong></div>` : html`<button type="button" class="btn btn--primario" data-acao="lu.rolarDivino" data-lu-trava>${BW.ui.icone('dados')} Rolar ${luState.to}d4</button>`}
       </div>` : ''}
-      ${!hp && !mp && !esperando ? html`<p class="lu-centro"><button type="button" class="btn" data-acao="lu.rolarDois" data-lu-trava>${BW.ui.icone('dados')}🎲 Rolar os dois</button></p>` : ''}
+      ${!hp && !mp && !esperando ? html`<p class="lu-centro"><button type="button" class="btn" data-acao="lu.rolarDois" data-lu-trava>${BW.ui.icone('dados')} Rolar os dois</button></p>` : ''}
       ${final}
       ${falhas.length ? html`<div class="lu-nota" data-tom="aviso">
         ${BW.ui.icone('alerta')} <strong>${pend.obj.title}</strong> pede, no momento da aquisição: ${falhas.join('; ')}.

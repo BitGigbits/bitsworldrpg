@@ -11,7 +11,7 @@
   const opcao = (valor, rotulo, sel) => html`<option value="${valor}" ${sel ? 'selected' : ''}>${rotulo}</option>`;
   // <select> que grava em generatorConfig[chave]; redesenha quando a escolha muda as opções
   const escolha = (chave, opcoes, { redesenha = false, rotulo = '' } = {}) => html`<select class="entrada" data-acao-mudar="gen.valor" data-arg="${chave}|${redesenha ? 1 : ''}" ${rotulo ? html`aria-label="${rotulo}"` : ''}>${opcoes}</select>`;
-  const campo = (rotulo, corpo, classe = '') => html`<label class="campo ${classe}"><span class="campo__rotulo">${rotulo}</span>${corpo}</label>`;
+  const campo = (rotulo, corpo, classe = '') => html`<label class="campo ${classe}"><span class="campo__rotulo">${BW.ui.rotulo(rotulo)}</span>${corpo}</label>`;
 
   G.render = () => {
     const corpo = document.getElementById('generator-body');
@@ -32,18 +32,18 @@
                 <button type="button" class="btn btn--icone" data-acao="gen.sortearNome" title="Sortear nome" aria-label="Sortear nome">${BW.ui.icone('dados')}</button>
               </div>
             </div>
-            ${campo('Gênero', escolha('gender', html`${opcao('RANDOM', '🎲 Aleatório', cfg.gender === 'RANDOM')}${GENERATOR_GENDERS.map(g => opcao(g, g, cfg.gender === g))}`))}
+            ${campo('Gênero', escolha('gender', html`${opcao('RANDOM', 'Aleatório', cfg.gender === 'RANDOM')}${GENERATOR_GENDERS.map(g => opcao(g, g, cfg.gender === g))}`))}
             ${campo(`Nível (1 a ${MAX_CHAR_LEVEL})`, html`<input type="number" class="entrada bw-step criacao__nivel" min="1" max="${MAX_CHAR_LEVEL}" value="${cfg.level}" data-acao-digitar="gen.nivel">`)}
           </div>
           <div id="gen-nivel" class="criacao__pilha ${cfg.level <= 1 ? 'is-apagado' : ''}">
             <div id="gen-level-dice" class="criacao__linha">
               <span class="campo__rotulo">HP/MP por nível (regras do Level Up):</span>
               <label class="marca"><input type="radio" name="gen-level-dice" ${cfg.levelDice !== 'rolar' ? 'checked' : ''} data-acao-mudar="gen.dados" data-arg="media"> Média dos dados</label>
-              <label class="marca"><input type="radio" name="gen-level-dice" ${cfg.levelDice === 'rolar' ? 'checked' : ''} data-acao-mudar="gen.dados" data-arg="rolar"> 🎲 Rolar</label>
+              <label class="marca"><input type="radio" name="gen-level-dice" ${cfg.levelDice === 'rolar' ? 'checked' : ''} data-acao-mudar="gen.dados" data-arg="rolar"> ${BW.ui.icone('dados')} Rolar</label>
             </div>
             <p class="criacao__nota">Pontos de Maestria e de Habilidade são distribuídos automaticamente.</p>
             ${campo('⚜️ Subclasses', escolha('subclassMode', html`
-              ${opcao('auto', '🎲 Automático (quando o Valor de Subclasse permitir)', cfg.subclassMode === 'auto')}
+              ${opcao('auto', 'Automático (quando o Valor de Subclasse permitir)', cfg.subclassMode === 'auto')}
               ${opcao('none', 'Nenhuma', cfg.subclassMode === 'none')}
               ${subclasses.map(sc => opcao(sc.id, `${iconText(sc.icon, '⚜️')} ${sc.title} (${sc.category || ''})`, cfg.subclassMode === sc.id))}`))}
             <p class="criacao__nota">Usa as regras do Level Up: dados, atributos (HP/MP retroativo), skills, slots, competências e pré-requisitos.</p>
@@ -55,7 +55,7 @@
         <section class="janela criacao__bloco" data-tom="roxo">
           <h4 class="janela__titulo">${BW.ui.icone('raca')} Raça</h4>
           <div class="janela__corpo criacao__corpo">
-            ${escolha('raceId', html`${opcao('RANDOM', '🎲 Qualquer raça (aleatória)', cfg.raceId === 'RANDOM')}${catalog.races.map(r => opcao(r.id, `${iconText(r.icon, '🧬')} ${r.title}`, cfg.raceId === r.id))}`, { redesenha: true, rotulo: 'Raça' })}
+            ${escolha('raceId', html`${opcao('RANDOM', 'Qualquer raça (aleatória)', cfg.raceId === 'RANDOM')}${catalog.races.map(r => opcao(r.id, `${iconText(r.icon, '🧬')} ${r.title}`, cfg.raceId === r.id))}`, { redesenha: true, rotulo: 'Raça' })}
             ${raca && isUndeadRace(raca) ? campo('💀 Raça original (base)', escolha('baseRaceId', html`${opcao('RANDOM', '🎲 Aleatória', cfg.baseRaceId === 'RANDOM')}${catalog.races.filter(r => !isUndeadRace(r)).map(r => opcao(r.id, r.title, cfg.baseRaceId === r.id))}`)) : ''}
             ${raca && (raca.subraces || []).length ? campo('Sub-raça / linhagem', escolha('subraceIdx', html`
               ${opcao('RANDOM', '🎲 Aleatória', cfg.subraceIdx === 'RANDOM')}
@@ -66,7 +66,7 @@
         <section class="janela criacao__bloco" data-tom="azul">
           <h4 class="janela__titulo">${BW.ui.icone('espadas')} Classe</h4>
           <div class="janela__corpo criacao__corpo">
-            ${escolha('classId', html`${opcao('RANDOM', '🎲 Coerente com o arquétipo / aleatória', cfg.classId === 'RANDOM')}${catalog.classes.map(c => opcao(c.id, `${iconText(c.icon, '⚔️')} ${c.title}`, cfg.classId === c.id))}`, { redesenha: true, rotulo: 'Classe' })}
+            ${escolha('classId', html`${opcao('RANDOM', 'Coerente com o arquétipo / aleatória', cfg.classId === 'RANDOM')}${catalog.classes.map(c => opcao(c.id, `${iconText(c.icon, '⚔️')} ${c.title}`, cfg.classId === c.id))}`, { redesenha: true, rotulo: 'Classe' })}
             <label class="marca"><input type="checkbox" ${cfg.includeStarterGear ? 'checked' : ''} data-acao-mudar="gen.marca" data-arg="includeStarterGear"> <span>${BW.ui.icone('mochila')} Gerar kit inicial de equipamentos e mochila coerente</span></label>
             <label class="marca"><input type="checkbox" ${cfg.createInNewSlot ? 'checked' : ''} data-acao-mudar="gen.marca" data-arg="createInNewSlot"> <span>${BW.ui.icone('pasta')} Criar em novo slot (não sobrescreve sua ficha atual)</span></label>
           </div>
@@ -77,9 +77,9 @@
         <h4 class="janela__titulo">${BW.ui.icone('alvo')} Arquétipo / estilo de build <span class="janela__dica">define distribuição de atributos, perícias e habilidades</span></h4>
         <div class="janela__corpo criacao__corpo">
           <div class="criacao__arquetipos" role="radiogroup" aria-label="Arquétipo">
-            ${GENERATOR_ARCHETYPES.map(a => html`<button type="button" class="arquetipo ${a.id === cfg.archetypeId ? 'is-ativo' : ''}" role="radio" aria-checked="${a.id === cfg.archetypeId ? 'true' : 'false'}" data-acao="gen.arquetipo" data-arg="${a.id}">${a.icon} ${a.name}</button>`)}
+            ${GENERATOR_ARCHETYPES.map(a => html`<button type="button" class="arquetipo ${a.id === cfg.archetypeId ? 'is-ativo' : ''}" role="radio" aria-checked="${a.id === cfg.archetypeId ? 'true' : 'false'}" data-acao="gen.arquetipo" data-arg="${a.id}">${BW.ui.rotulo(`${a.icon} ${a.name}`)}</button>`)}
           </div>
-          <p class="criacao__resumo"><span><strong class="criacao__sub">${ativo.icon} ${ativo.name}:</strong> ${ativo.desc}</span></p>
+          <p class="criacao__resumo"><span><strong class="criacao__sub">${BW.ui.rotulo(`${ativo.icon} ${ativo.name}:`)}</strong> ${ativo.desc}</span></p>
         </div>
       </section>`);
   };

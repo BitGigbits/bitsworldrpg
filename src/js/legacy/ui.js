@@ -134,9 +134,13 @@ function renderIconHTML(icon, fallback = '📜', size = 20, extraCls = '') {
   return `<span class="${extraCls}">${esc(icon || fallback)}</span>`;
 }
 
-function setHeaderIcon(icon, fallback = '📖') {
+// Ícone do topo. Ícone de capítulo (conteúdo do livro) vai como está; uma tela
+// passa { tela: true } e o emoji vira o ícone da interface.
+function setHeaderIcon(icon, fallback = '📖', { tela = false } = {}) {
   const el = document.getElementById('current-section-icon');
-  if (el) el.innerHTML = renderIconHTML(icon, fallback, 30);
+  if (!el) return;
+  const nome = tela && BW.ui.icone.doEmoji(icon);
+  el.innerHTML = nome ? BW.ui.icone.svg(nome) : renderIconHTML(icon, fallback, 30);
 }
 
 // Atualiza a prévia de um campo de ícone (input de texto + caixa de prévia)

@@ -5,7 +5,7 @@
 // cursor no mesmo lugar. Trocar de tela/passo continua começando do topo.
 // =========================================================================
 // Caixas com rolagem própria (além da página): guardadas por seletor + posição na página
-const KEEP_VIEW_SCROLL_SELECTORS = ['#wizard-body', '#generator-body', '#sheets-manager-body', '.modal__corpo', '.bw-sim-arsenal', '.bw-sim-sticky', '.overflow-y-auto', '.bw-keep-scroll'];
+const KEEP_VIEW_SCROLL_SELECTORS = ['#wizard-body', '#generator-body', '#sheets-manager-body', '.modal__corpo', '.overflow-y-auto', '.bw-keep-scroll'];
 
 function focusSignature(el) {
   if (!el || el === document.body || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return null;
@@ -138,7 +138,6 @@ function forgetViewOnNavigate(fnName, group = 'page') {
 }
 
 keepViewOnRerender('renderCharacterSheetView', 'page', () => `SHEET:${currentView}:${sheetsStore?.activeId || ''}`);
-keepViewOnRerender('renderDiceSimulatorView', 'page', () => `SIM:${currentView}`);
 keepViewOnRerender('renderTrainingView', 'page', () => `TRAIN:${currentView}`);
 keepViewOnRerender('renderTimelineView', 'page', () => `TL:${currentView}`);
 keepViewOnRerender('renderMenuView', 'page', () => `MENU:${currentView}`);

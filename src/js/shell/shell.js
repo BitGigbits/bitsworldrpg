@@ -2,7 +2,7 @@
 // CASCA (v1.0): trilho de medalhões, gaveta, topo (com o "?" da janela de atalhos) e rotas.
 //
 // Navegação por intenção (UI/UX 2.2): Jogar · Ficha · Códex · Campanha.
-//   Jogar       Ficha no modo Jogar (#jogar, #mesa) · Ajustes avançados = Simulador (#simulador)
+//   Jogar       Ficha no modo Jogar (#jogar, #mesa; #simulador abre os Modificadores da rolagem)
 //   Ficha       Ficha no modo Editar (#ficha) · Treino (#treino)
 //   Códex       gaveta com Livro de Regras, Compêndio e Grimório (#codex, #livro, #compendio, #grimorio)
 //   Campanha    Primeiros Passos (#menu) · Linha do Tempo (#tempo)
@@ -44,7 +44,6 @@
   ];
   // Telas de cada medalhão (sub-navegação no topo). A 1ª é a que o medalhão abre.
   const SUBTELAS = {
-    jogar: [['jogar', 'Jogar', 'dados'], ['simulador', 'Ajustes avançados', 'engrenagem']],
     personagem: [['ficha', 'Ficha', 'ficha'], ['treino', 'Treino', 'treino']],
     campanha: [['menu', 'Primeiros Passos', 'bussola'], ['tempo', 'Linha do Tempo', 'tempo']]
   };
@@ -52,7 +51,7 @@
   const ROTAS = {
     jogar: { medalhao: 'jogar', abrir: fichaEm('jogar') },
     mesa: { medalhao: 'jogar', abrir: () => openTableModeView() },
-    simulador: { medalhao: 'jogar', abrir: () => openDiceSimulatorView() },
+    simulador: { medalhao: 'jogar', abrir: () => BW.telas.jogarAjustes.abrirPainel() },
     ficha: { medalhao: 'personagem', abrir: fichaEm('editar') },
     treino: { medalhao: 'personagem', abrir: () => openTrainingView() },
     menu: { medalhao: 'campanha', abrir: () => openMenuView() },
@@ -62,7 +61,7 @@
     { id: 'gaveta-mestre', nome: 'Mestre', icone: 'mestre', titulo: 'Modo Mestre: senha, edição do livro e exportações' },
     { id: 'gaveta-dados', nome: 'Dados', icone: 'salvar', titulo: 'Backup, carregar JSON e guia de estilo' }
   ];
-  const VIEW_PARA_ROTA = { MENU: 'menu', SHEET: 'ficha', SIMULATOR: 'simulador', TIMELINE: 'tempo', TRAINING: 'treino', ESTILO: 'estilo' };
+  const VIEW_PARA_ROTA = { MENU: 'menu', SHEET: 'ficha', TIMELINE: 'tempo', TRAINING: 'treino', ESTILO: 'estilo' };
 
   function desenharTrilho() {
     const med = (it, i) => html`<button type="button" class="medalhao" data-acao="casca.medalhao" data-arg="${it.id}" data-rota="${it.id}"

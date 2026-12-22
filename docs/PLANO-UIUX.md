@@ -14,7 +14,7 @@ Status possíveis: `a fazer`, `em andamento`, `feito`, `feito (com pendência)`.
 
 | # | Item | Status |
 |---|---|---|
-| 1.1 | Ícones únicos no lugar dos emojis da interface | feito (com pendência) |
+| 1.1 | Ícones únicos no lugar dos emojis da interface | feito |
 | 1.2 | Dourado só para o que importa; painéis sem moldura dentro de moldura | feito |
 | 1.3 | Barras de HP/MP/PA: tocar abre Dano / Cura / Definir | feito |
 | 1.4 | Livro ocupando a largura toda; cartão sem rodapé vazio | feito |
@@ -29,6 +29,7 @@ Status possíveis: `a fazer`, `em andamento`, `feito`, `feito (com pendência)`.
 - **Problema:** o trilho usa ícones de linha desenhados, mas os botões usam emoji (📁 🖨️ 🎲 ✨ 🛡️ 📖). Emoji muda de cara em cada sistema (Windows, Android, iPhone), então a mesma tela mostra três estilos de ícone, e nenhum combina com a arte do personagem nem com os ícones de elemento.
 - **Solução:** um único conjunto de ícones, no mesmo traço do trilho, para tudo que é interface. Emoji fica só onde é conteúdo do usuário: ícone de registro, de campanha, de aviso.
 - **Por quê:** o olho para de tropeçar em cada botão, e a interface parece de jogo, não de um site montado com peças soltas.
+- **Feito (dez/2026):** botões, rótulos, títulos de janela, avisos e cabeçalhos de tela usam os ícones de linha (`BW.ui.icone`, `BW.ui.rotulo`). Ficaram como emoji só o conteúdo (raças, classes, capítulos, elementos, efeitos, ícones escolhidos pelo Mestre) e os sinais de texto (☰ ✓ ➜ ✕).
 
 ### 1.2 Dourado
 - **Problema:** o dourado é usado para tudo, e por isso não destaca nada:
@@ -94,7 +95,7 @@ Status possíveis: `a fazer`, `em andamento`, `feito`, `feito (com pendência)`.
 
 | # | Item | Status |
 |---|---|---|
-| 2.1 | Uma ficha só, com "Jogar" e "Editar" (engole Simulador e Modo Mesa) | feito (com pendência) |
+| 2.1 | Uma ficha só, com "Jogar" e "Editar" (engole Simulador e Modo Mesa) | feito |
 | 2.2 | Navegação por intenção: Jogar / Personagem / Códex / Campanha | feito |
 | 2.3 | Códex: busca única (Ctrl+K), leitura em painel lateral, tudo com link | feito |
 | 2.4 | Identidade: uma moldura forte por tela, arte grande, tipografia com papéis | feito |
@@ -111,7 +112,7 @@ Status possíveis: `a fazer`, `em andamento`, `feito`, `feito (com pendência)`.
 - **Por quê:** na sessão ninguém edita ficha, só joga. Um único estado para HP, PA e efeitos, em vez de três telas que podem discordar.
 
 - **Feito (2.1):** a Ficha tem os modos Jogar e Editar; o Modo Mesa virou o Jogar (#mesa abre a Ficha nele).
-- **Pendência:** o Simulador segue como tela de ajustes avançados (afinidade do alvo, multiplicadores, Combo Link, editar o perfil da rolagem), com o link "Ajustes avançados" no Jogar. Sai no 2.2.
+- **Feito (dez/2026):** o Simulador deixou de ser tela. Os ajustes avançados viraram o painel recolhível "Modificadores da rolagem" no topo das Ações do Jogar (condição, bônus, surpresa, Ataque Poderoso, multiplicador, reação, Combo Link, afinidade do alvo). O ✏️ da carta edita o perfil da rolagem e "Rolagem livre" rola sem uma ação. O link #simulador abre o painel.
 
 ### 2.2 Navegação por intenção
 - **Problema:** são 9 medalhões organizados por ferramenta (Simular, Treino, Linha do Tempo…), o que não diz a quem chega para que serve cada um.

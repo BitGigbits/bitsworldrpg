@@ -1,0 +1,65 @@
+/* =========================================================================
+   FICHA — MODO JOGAR: AJUSTES DA ROLAGEM (js/screens/jogar-ajustes.js; o antigo Simulador)
+   .jogo-mods __resumo __ativos __dica __corpo __grupo[data-tom=dano] __condicao __opcao[aria-pressed] __marca __num __rodape
+                             painel "Modificadores da rolagem" no topo das Ações (details)
+   .sim-editor __grupo[data-tom=dano|ligacao] __texto · .sim-chips / .sim-chip(--largo .is-ativo) · .sim-ctrl(.is-desligado)
+                             editor do perfil de rolagem (janela) e rolagem livre
+   .sim-grade(--2|3|4|nome|acerto|dano) · .sim-linha · .sim-num · .sim-dados · .sim-regras · .sim-ajuda
+   ========================================================================= */
+.jogo-mods { margin-bottom: var(--e-3); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-950); }
+.jogo-mods[open] { border-color: var(--ouro-700); }
+.jogo-mods__resumo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-2); min-height: 44px; padding: var(--e-2) var(--e-3); cursor: pointer; font: 700 var(--t-rotulo)/1.2 var(--f-hud); color: var(--ouro-300); list-style: none; }
+.jogo-mods__resumo::-webkit-details-marker { display: none; }
+.jogo-mods__resumo::after { content: "▾"; margin-left: auto; color: var(--tinta-3); transition: transform .15s; }
+.jogo-mods[open] > .jogo-mods__resumo::after { transform: rotate(180deg); }
+.jogo-mods__resumo:focus-visible { outline: none; box-shadow: var(--foco); border-radius: var(--r-2); }
+.jogo-mods__ativos { display: flex; flex-wrap: wrap; gap: 4px; }
+.jogo-mods__dica { font-size: var(--t-rotulo); font-weight: 400; color: var(--tinta-3); }
+.jogo-mods__corpo { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--e-3); padding: 0 var(--e-3) var(--e-3); }
+.jogo-mods__grupo { display: grid; align-content: start; gap: var(--e-2); margin: 0; padding: var(--e-2) var(--e-3) var(--e-3); border: 1px solid var(--roxo-linha); border-radius: var(--r-2); }
+.jogo-mods__grupo legend { display: inline-flex; align-items: center; gap: 6px; padding: 0 var(--e-1); font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--bonus); }
+.jogo-mods__grupo[data-tom="dano"] legend { color: #ffc2c8; }
+.jogo-mods__condicao { display: flex; padding: 2px; border: 1px solid var(--roxo-linha); border-radius: var(--r-2); background: var(--roxo-900); }
+.jogo-mods__opcao { flex: 1; min-height: 34px; padding: 4px 6px; border: 0; border-radius: var(--r-1); background: transparent; color: var(--tinta-2); font: 700 var(--t-rotulo)/1 var(--f-hud); cursor: pointer; }
+.jogo-mods__opcao:hover { color: var(--tinta); }
+.jogo-mods__opcao[aria-pressed="true"] { background: linear-gradient(var(--ouro-300), var(--ouro-500)); color: var(--ouro-tinta); }
+.jogo-mods__opcao:focus-visible { outline: none; box-shadow: var(--foco); }
+.jogo-mods__marca { min-height: 32px; }
+.jogo-mods__marca .ico { color: var(--ouro-400); }
+.jogo-mods__num .entrada { max-width: 200px; }
+.jogo-mods__rodape { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--e-2); justify-content: space-between; }
+.sim-grade { display: grid; gap: var(--e-3); align-items: end; }
+.sim-grade--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.sim-grade--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sim-grade--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sim-grade--nome { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.sim-grade--acerto { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 96px; }
+.sim-grade--dano { grid-template-columns: 120px 96px minmax(0, 1fr); }
+.sim-linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-3); }
+.sim-linha--fim { justify-content: space-between; }
+.sim-num { text-align: center; font-variant-numeric: tabular-nums; }
+.sim-dados { font-weight: 700; color: #ffc2c8; font-family: var(--f-hud); }
+.sim-regras { margin: 0; padding: var(--e-2) var(--e-3); border-radius: var(--r-1); background: var(--roxo-950); font: 600 var(--t-rotulo)/1.5 var(--f-hud); color: #a7f3c4; }
+.sim-ajuda { margin: 0; font: 400 var(--t-rotulo)/1.5 var(--f-hud); color: var(--tinta-3); }
+.sim-ajuda strong { color: var(--ouro-300); }
+.sim-editor { display: grid; gap: var(--e-3); padding: var(--e-3); border: 1px dashed var(--ouro-700); border-radius: var(--r-2); background: var(--roxo-900); }
+.sim-editor__grupo { display: grid; gap: var(--e-2); margin: 0; padding: var(--e-2) var(--e-3) var(--e-3); border: 1px solid var(--bonus); border-radius: var(--r-2); }
+.sim-editor__grupo legend { padding: 0 var(--e-1); font: 700 var(--t-rotulo)/1 var(--f-hud); color: var(--bonus); }
+.sim-editor__grupo[data-tom="dano"] { border-color: var(--perigo); }
+.sim-editor__grupo[data-tom="dano"] legend { color: #ffc2c8; }
+.sim-editor__grupo[data-tom="ligacao"] { border-color: var(--ouro-500); }
+.sim-editor__grupo[data-tom="ligacao"] legend { color: var(--ouro-300); }
+.sim-editor__texto { font-family: var(--f-texto); }
+.sim-chips { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.sim-chip { display: inline-flex; align-items: baseline; gap: 4px; min-height: 32px; padding: 4px var(--e-2); border: 1px solid var(--roxo-500); border-radius: var(--r-1); background: var(--roxo-800); color: var(--tinta-2); font: 700 var(--t-rotulo)/1 var(--f-hud); cursor: pointer; }
+.sim-chip small { font-weight: 600; color: var(--tinta-3); }
+.sim-chip--largo { padding-inline: var(--e-3); }
+.sim-ctrl.is-desligado { opacity: .55; }
+.sim-chip.is-ativo { border-color: var(--ouro-300); color: var(--ouro-300); background: var(--roxo-600); }
+
+@media (max-width: 760px) {
+  .sim-grade--2, .sim-grade--3, .sim-grade--nome { grid-template-columns: minmax(0, 1fr); }
+  .sim-grade--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sim-grade--acerto, .sim-grade--dano { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sim-grade--acerto > :first-child, .sim-grade--dano > :last-child { grid-column: 1 / -1; }
+}

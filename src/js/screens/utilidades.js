@@ -19,7 +19,7 @@
     <div class="util-lembrete__botoes">
       <button type="button" class="btn btn--pequeno btn--primario" data-acao="util.backup">Baixar backup agora</button>
       <button type="button" class="btn btn--pequeno" data-acao="util.adiar">Amanhã</button>
-      <button type="button" class="btn btn--pequeno btn--icone" data-acao="util.semLembrete" title="Desligar o lembrete (dá para religar no Menu)" aria-label="Desligar o lembrete">🔕</button>
+      <button type="button" class="btn btn--pequeno btn--icone" data-acao="util.semLembrete" title="Desligar o lembrete (dá para religar no Menu)" aria-label="Desligar o lembrete">${BW.ui.icone('sinoMudo')}</button>
     </div>`;
 
   const A = BW.ui.acao;

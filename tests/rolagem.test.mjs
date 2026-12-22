@@ -94,8 +94,9 @@ if (atq) {
   const a = await ev(`({ view: currentView, h: simState.history[0], danoNaTela: document.querySelectorAll('#rolagem-hud .rolagem__dados--dano .dado').length })`);
   check('ataque básico rola na Ficha com os dados de dano', a.view === 'SHEET' && a.danoNaTela === (a.h.dmgFaces || []).length && a.danoNaTela > 0, { view: a.view, dano: a.danoNaTela });
 }
-await ev(`document.querySelector('#rolagem-hud [data-acao="rolagem.simulador"]').click()`); await sleep(300);
-check('"Abrir no Simulador" leva a mesma rolagem para lá', await ev(`currentView === 'SIMULATOR' && document.getElementById('rolagem-hud').classList.contains('hidden') && document.querySelectorAll('#sim-dice-test .dado[data-lados="6"]').length === 3`));
+await ev(`document.querySelector('#rolagem-hud [data-acao="rolagem.historico"]').click()`); await sleep(400);
+check('"Ver no histórico" abre o Jogar com a rolagem no Histórico', await ev(`currentView === 'SHEET' && BW.telas.ficha.modo() === 'jogar' && document.getElementById('rolagem-hud').classList.contains('hidden') && document.querySelectorAll('.jogo-historico .historico__item').length === simState.history.length`));
+await ev(`(BW.telas.ficha.definirModo('editar'), BW.shell.ir('ficha'), 1)`); await sleep(200);
 
 // ---------------------------------------------------------------- recolher
 await ev(`localStorage.removeItem('bw_ficha_recolhidas_v1'); BW.shell.ir('ficha')`); await sleep(300);

@@ -217,7 +217,7 @@
           <small>${st.mentorKind === 'pro' ? '+50% de EXP e +nível nos testes' : st.mentorKind === 'amador' ? '+nível nos testes' : 'Profissional: +50% EXP e nível · Amador: só o nível'}</small>
         </div>
         ${TRAINING_AIDS.map(a => html`<label class="treino-apoio__item ${st.aids?.[a.id] ? 'is-ativo' : ''}">
-          <span class="treino-apoio__nome"><input type="checkbox" ${st.aids?.[a.id] ? 'checked' : ''} data-acao-mudar="treino.apoio" data-arg="${a.id}"> ${a.icon} ${a.label}</span>
+          <span class="treino-apoio__nome"><input type="checkbox" ${st.aids?.[a.id] ? 'checked' : ''} data-acao-mudar="treino.apoio" data-arg="${a.id}"> ${BW.ui.rotulo(`${a.icon} ${a.label}`)}</span>
           <small>${a.hint}</small>
         </label>`)}
       </fieldset>
@@ -267,7 +267,7 @@
             </tr>`;
           })}</tbody>
         </table>
-      </div>`, { acoes: selo ? html`<span class="treino-selo" ${selo[1] ? html`data-tom="${selo[1]}"` : ''}>${selo[0]}</span>` : '' });
+      </div>`, { acoes: selo ? html`<span class="treino-selo" ${selo[1] ? html`data-tom="${selo[1]}"` : ''}>${BW.ui.rotulo(selo[0])}</span>` : '' });
   }
 
   function registro() {
@@ -324,7 +324,7 @@
 
   // ------------------------------------------------------------------ tela
   T.render = () => {
-    setHeaderIcon('🏋️');
+    setHeaderIcon('🏋️', '', { tela: true });
     $('current-section-title').textContent = "Centro de Treinamento — Bit's World RPG";
     $('current-section-subtitle').textContent = 'Maestrias, livros, atributos, skills, previsão completa, Energia, Humor e risco de lesão';
     $('subcategory-tabs').classList.add('hidden');

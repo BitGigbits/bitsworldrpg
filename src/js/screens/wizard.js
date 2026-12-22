@@ -32,7 +32,7 @@
   const campo = (rotulo, corpo, classe = '') => html`<label class="campo ${classe}"><span class="campo__rotulo">${rotulo}</span>${corpo}</label>`;
   const texto = (caminho, valor, dica) => html`<input type="text" class="entrada" value="${valor || ''}" placeholder="${dica}" data-acao-digitar="wiz.texto" data-arg="${caminho}">`;
   const bloco = (titulo, corpo, { tom = '', dica = '', acoes = '' } = {}) => html`<section class="janela criacao__bloco" ${tom ? html`data-tom="${tom}"` : ''}>
-    <h4 class="janela__titulo">${titulo}${dica ? html` <span class="janela__dica">${dica}</span>` : ''}${acoes ? html`<span class="criacao__acoes">${acoes}</span>` : ''}</h4>
+    <h4 class="janela__titulo">${BW.ui.rotulo(titulo)}${dica ? html` <span class="janela__dica">${dica}</span>` : ''}${acoes ? html`<span class="criacao__acoes">${acoes}</span>` : ''}</h4>
     <div class="janela__corpo criacao__corpo">${corpo}</div>
   </section>`;
   const nota = (t, tom = '') => html`<p class="criacao__nota" ${tom ? html`data-tom="${tom}"` : ''}>${t}</p>`;
@@ -47,7 +47,7 @@
       <ul>${lista.map(i => html`<li>${passo === 6 ? html`<em>Passo ${i.step}:</em> ` : ''}${i.msg}</li>`)}</ul>
       <label class="marca ${gm ? '' : 'is-desligada'}" title="${gm ? '' : 'Desbloqueie o Modo Mestre para liberar'}">
         <input type="checkbox" ${wizardData.gmOverride ? 'checked' : ''} ${gm ? '' : 'disabled'} data-acao-mudar="wiz.marca" data-arg="gmOverride">
-        👑 Mestre libera seguir mesmo assim ${gm ? '' : '(requer Modo Mestre)'}
+        ${BW.ui.icone('mestre')} Mestre libera seguir mesmo assim ${gm ? '' : '(requer Modo Mestre)'}
       </label>
     </div>`;
   }
@@ -383,7 +383,7 @@
 
     $('wiz-prev-btn').disabled = wizardStep === 1;
     const prox = $('wiz-next-btn');
-    prox.textContent = wizardStep === 6 ? '✨ Finalizar e preencher ficha' : 'Próximo →';
+    BW.ui.icone.texto(prox, wizardStep === 6 ? '✨ Finalizar e preencher ficha' : 'Próximo →');
     const pendente = (wizardStep === 6 ? getWizardAllIssues(5).length : getWizardStepIssues(wizardStep).length) > 0;
     prox.classList.toggle('is-bloqueado', pendente && !wizardData.gmOverride);
     saveWizardDraft();

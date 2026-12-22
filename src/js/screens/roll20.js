@@ -14,7 +14,7 @@
   const R = BW.telas.roll20 = {};
   const ABAS = [['bio', '📄 Ficha (Bio & Info)'], ['attrs', '🔢 Atributos'], ['macros', '🎲 Macros']];
 
-  const opcaoMarca = (acao, chave, rotulo, dica) => html`<label class="marca" title="${dica}"><input type="checkbox" ${r20State[chave] ? 'checked' : ''} data-acao-mudar="${acao}" data-arg="${chave}|check"> <span>${rotulo}</span></label>`;
+  const opcaoMarca = (acao, chave, rotulo, dica) => html`<label class="marca" title="${dica}"><input type="checkbox" ${r20State[chave] ? 'checked' : ''} data-acao-mudar="${acao}" data-arg="${chave}|check"> <span>${BW.ui.rotulo(rotulo)}</span></label>`;
   const campo = (rotulo, controle) => html`<label class="campo"><span class="campo__rotulo">${rotulo}</span>${controle}</label>`;
 
   // ------------------------------------------------------------------ Bio & Info
@@ -169,7 +169,7 @@
         </div>
         <button type="button" class="btn btn--icone btn--fantasma modal__fechar" data-acao="r20.fechar" aria-label="Fechar">✕</button>
       </div>
-      <nav class="abas r20-abas" aria-label="Partes da exportação">${ABAS.map(([k, l]) => html`<button type="button" class="aba ${V === k ? 'is-ativa' : ''}" aria-current="${V === k ? 'page' : 'false'}" data-acao="r20.opt" data-arg="view|${k}">${l}</button>`)}</nav>
+      <nav class="abas r20-abas" aria-label="Partes da exportação">${ABAS.map(([k, l]) => html`<button type="button" class="aba ${V === k ? 'is-ativa' : ''}" aria-current="${V === k ? 'page' : 'false'}" data-acao="r20.opt" data-arg="view|${k}">${BW.ui.rotulo(l)}</button>`)}</nav>
       <div class="modal__corpo r20__corpo">${conteudo}</div>
     </div>`);
     // prévias da Bio acompanham a altura do conteúdo (também quando r20RefreshBio troca o srcdoc)

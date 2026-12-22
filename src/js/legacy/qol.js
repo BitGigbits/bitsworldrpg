@@ -1,7 +1,7 @@
 // =========================================================================
 // QUALIDADE DE VIDA (v5.4)
 //  1) Desfazer / Refazer na ficha (Ctrl+Z / Ctrl+Y) — guarda até 40 passos
-//  2) Backup completo (todas as fichas + livro + simulador) com lembrete
+//  2) Backup completo (todas as fichas + livro + rolagens) com lembrete
 //  3) Impressão da ficha (o layout A4 fica em screens/ficha-impressa.js)
 //  4) Modo Jogar (antigo Modo Mesa): rolagens e ajustes (a tela fica em screens/ficha-jogar.js)
 // =========================================================================
@@ -86,7 +86,7 @@ document.addEventListener('keydown', (e) => {
   const el = document.activeElement;
   // Caixas de texto têm o próprio desfazer do navegador
   if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
-  if (!['SHEET', 'SIMULATOR', 'TRAINING', 'MENU'].includes(currentView)) return;
+  if (!['SHEET', 'TRAINING', 'MENU'].includes(currentView)) return;
   if (document.querySelector('.modal:not(.hidden)')) return; // alguma janela aberta
   e.preventDefault();
   if (k === 'y' || (k === 'z' && e.shiftKey)) redoSheet();

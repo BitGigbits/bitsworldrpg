@@ -14,8 +14,8 @@
 // As regras continuam onde estavam: rollSimSourceInPlace / executeSimAction
 // (simskills.js), quickRollAttribute / quickRollSocial / quickRollCompetency,
 // advanceSimulatorRound, applyCalculatedCostsToSheet, tableRollInitiative.
-// Ajustes avançados (afinidade do alvo, multiplicadores, Combo Link, editar o
-// perfil da rolagem) seguem no Simulador.
+// Modificadores da rolagem, afinidade do alvo, editar o perfil de uma ação e a
+// rolagem livre (o antigo Simulador): screens/jogar-ajustes.js.
 // =========================================================================
 (() => {
   const { html, cru } = BW.ui;
@@ -77,6 +77,7 @@
         <div class="jogo-rapidos no-print">
           <button type="button" class="btn" data-acao="jogo.rodada" title="Próxima rodada: soma o PA Regen e passa os efeitos">${BW.ui.icone('proximo')} Rodada (+${num(v.paRegen) || 4} PA)</button>
           <button type="button" class="btn" data-acao="jogo.iniciativa" title="3d6 + AGI (+ Reflexos, classe e efeitos)">${BW.ui.icone('bandeira')} Iniciativa</button>
+          <button type="button" class="btn" data-acao="jogo.paInicial" title="Voltar o PA atual ao PA inicial (começo do combate)">${BW.ui.icone('restaurar')} PA inicial (${num(v.paInit)})</button>
           <button type="button" class="btn" data-acao="jogo.custo" ${temCusto ? '' : 'disabled'} title="Desconta da ficha o custo da última ação">${BW.ui.icone('raio')} <span class="jogo-custo"><span>Custo:</span> <span>−${custos.finalPA} PA · −${custos.finalMP} MP${custos.finalATP ? ` · −${custos.finalATP} ATP` : ''}</span></span></button>
         </div>
         <div id="sheet-death-door" class="ficha-morte">${cru(bwDeathBoxInner(s))}</div>
@@ -106,6 +107,7 @@
       <div class="carta__acoes no-print">
         <button type="button" class="btn btn--primario btn--pequeno" data-acao="jogo.usar" data-arg="${src.uid}" title="Rola, calcula o dano e registra no histórico">${BW.ui.icone('dados')} Usar</button>
         <button type="button" class="btn btn--pequeno" data-acao="jogo.usarCom" data-arg="${src.uid}" title="Juntar com outras ações (ex.: técnica + arma + encantamento)">${BW.ui.icone('link')} Usar com…</button>
+        <button type="button" class="btn btn--pequeno btn--icone btn--fantasma" data-acao="jogo.editarPerfil" data-arg="${src.uid}" title="Editar a rolagem (atributos, dados, elemento, custo)" aria-label="Editar a rolagem de ${src.obj.name}">${BW.ui.icone('lapis')}</button>
       </div>
     </article>`;
   }
@@ -119,10 +121,8 @@
       </div>` : '';
     }).filter(Boolean);
     return html`<section class="janela jogo-acoes" data-jogo-aba="acoes" aria-label="Ações">
-      <h3 class="janela__titulo">Ações
-        <span class="janela__acoes no-print"><button type="button" class="btn btn--pequeno btn--fantasma" data-acao="jogo.simulador" title="Afinidade do alvo, multiplicadores, Combo Link e editar o perfil da rolagem">${BW.ui.icone('engrenagem')} Ajustes avançados</button></span>
-      </h3>
-      <div class="janela__corpo">${grupos.length ? grupos : html`<p class="ficha-vazio">Nenhuma ação: equipe armas ou dê nome às técnicas e magias (modo Editar).</p>`}</div>
+      <h3 class="janela__titulo">Ações</h3>
+      <div class="janela__corpo">${BW.telas.jogarAjustes.painel(playerSheet)}${grupos.length ? grupos : html`<p class="ficha-vazio">Nenhuma ação: equipe armas ou dê nome às técnicas e magias (modo Editar).</p>`}</div>
     </section>`;
   }
 
@@ -130,7 +130,9 @@
   function testes(s) {
     const comps = s.competencies || [];
     return html`<section class="janela jogo-testes" data-jogo-aba="testes" aria-label="Perícias e testes">
-      <h3 class="janela__titulo">Testes <small class="janela__dica">3d6 + MOD</small></h3>
+      <h3 class="janela__titulo">Testes <small class="janela__dica">3d6 + MOD</small>
+        <span class="janela__acoes no-print"><button type="button" class="btn btn--pequeno btn--fantasma" data-acao="jogo.rolagemLivre" title="Teste com atributo, perícia e maestria escolhidos, e dano por dados">${BW.ui.icone('dados')} Rolagem livre</button></span>
+      </h3>
       <div class="janela__corpo jogo-testes__corpo">
         <div class="jogo-teclas jogo-teclas--atr">
           ${ATRIBUTOS.map(k => html`<button type="button" class="jogo-tecla" data-acao="ficha.rolarAtributo" data-arg="${k}" aria-label="Teste de ${k}"><b>${k}</b><small>${formatMod(calcBitsWorldModifier(s.attributes[k] ?? 5))}</small></button>`)}
@@ -335,7 +337,8 @@
   A('jogo.rodada', () => advanceSimulatorRound());
   A('jogo.iniciativa', () => tableRollInitiative());
   A('jogo.custo', () => applyCalculatedCostsToSheet());
-  A('jogo.simulador', () => openDiceSimulatorView());
+  A('jogo.simulador', () => BW.telas.jogarAjustes.abrirPainel());
+  A('jogo.paInicial', () => resetSheetPAInit());
   A('jogo.aba', id => J.irAba(id));
   A('jogo.inventario', () => { BW.telas.ficha.definirModo('editar'); BW.shell.ir('ficha'); BW.telas.ficha.aba('inventario', true); });
   A('jogo.verRolagem', i => { const e = simState.history[Number(i)]; if (e) BW.ui.rolagem.mostrar(e, { momento: false }); });

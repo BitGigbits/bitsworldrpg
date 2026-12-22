@@ -53,7 +53,7 @@
   const TELAS = [
     ['jogar', 'Jogar', 'dados', 'Ficha em modo de jogo'], ['ficha', 'Personagem · Ficha', 'ficha', 'Editar a ficha'],
     ['treino', 'Personagem · Treino', 'treino', 'Centro de Treinamento'], ['menu', 'Campanha · Primeiros Passos', 'bussola', 'Como usar o site'],
-    ['tempo', 'Campanha · Linha do Tempo', 'tempo', 'Campanhas em ordem'], ['simulador', 'Ajustes avançados (Simulador)', 'engrenagem', 'Afinidade do alvo, multiplicadores, Combo Link']
+    ['tempo', 'Campanha · Linha do Tempo', 'tempo', 'Campanhas em ordem'], ['simulador', 'Jogar · Modificadores da rolagem', 'engrenagem', 'Vantagem, surpresa, reação, afinidade do alvo e rolagem livre']
   ];
   const ABA_DA_FICHA = { techniques: 'habilidades', spells: 'habilidades', classSkills: 'habilidades', raceSkills: 'habilidades', sourceSkills: 'habilidades', advantages: 'pericias', competencies: 'pericias', masteries: 'pericias', itens: 'inventario' };
 

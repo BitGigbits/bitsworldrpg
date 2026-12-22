@@ -119,7 +119,7 @@ function updateGMUI() {
   if (isGMMode) {
     statusEl.textContent = 'Ativo (Acesso Total)';
     statusEl.dataset.ativo = '1';
-    authBtn.textContent = '🔒 Trancar';
+    BW.ui.icone.texto(authBtn, '🔒 Trancar');
     gmExtra.classList.remove('hidden');
     if (setDefBtn) setDefBtn.classList.remove('hidden');
     if (expHtmlBtn) expHtmlBtn.classList.remove('hidden');
@@ -127,7 +127,7 @@ function updateGMUI() {
   } else {
     statusEl.textContent = 'Trancado (Modo Jogador)';
     statusEl.dataset.ativo = '0';
-    authBtn.textContent = '🔑 Desbloquear';
+    BW.ui.icone.texto(authBtn, '🔑 Desbloquear');
     gmExtra.classList.add('hidden');
     if (setDefBtn) setDefBtn.classList.add('hidden');
     if (expHtmlBtn) expHtmlBtn.classList.add('hidden');
@@ -138,7 +138,6 @@ function updateGMUI() {
 
 function refreshCurrentView() {
   if (currentView === 'SHEET') renderCharacterSheetView();
-  else if (currentView === 'SIMULATOR') renderDiceSimulatorView();
   else if (currentView === 'TRAINING') renderTrainingView();
   else if (currentView === 'TIMELINE') renderTimelineView();
   else if (currentView === 'MENU') renderMenuView();
@@ -168,14 +167,14 @@ function renderSidebar() {
         <span class="capitulo__nome">
           <span>${cru(renderIconHTML(sec.icon, '📜', 20))}</span>
           <span>${sec.title}</span>
-          ${sec.restricted ? html`<span aria-label="${isGMMode ? 'Trancado para jogadores' : 'Trancado'}">${isGMMode ? '🔓' : '🔒'}</span>` : ''}
+          ${sec.restricted ? html`<span aria-label="${isGMMode ? 'Trancado para jogadores' : 'Trancado'}">${BW.ui.icone(isGMMode ? 'cadeadoAberto' : 'cadeado')}</span>` : ''}
         </span>
         <span class="capitulo__fim">
           <span class="capitulo__conta">${isLocked ? '•••' : String(sec.items.length)}</span>
           ${isGMMode ? html`
             <span class="capitulo__acoes">
-              <button type="button" data-acao="capitulo.trancar" data-arg="${sec.id}" title="${sec.restricted ? 'Destrancar capítulo (liberar para jogadores)' : 'Trancar capítulo (só Modo Mestre)'}">${sec.restricted ? '🔒' : '🔓'}</button>
-              <button type="button" data-acao="capitulo.editar" data-arg="${sec.id}" title="Editar capítulo (nome, ícone, onde aparece, trancar)">✏️</button>
+              <button type="button" data-acao="capitulo.trancar" data-arg="${sec.id}" title="${sec.restricted ? 'Destrancar capítulo (liberar para jogadores)' : 'Trancar capítulo (só Modo Mestre)'}">${BW.ui.icone(sec.restricted ? 'cadeado' : 'cadeadoAberto')}</button>
+              <button type="button" data-acao="capitulo.editar" data-arg="${sec.id}" title="Editar capítulo (nome, ícone, onde aparece, trancar)">${BW.ui.icone('lapis')}</button>
               ${sec.id !== 'introducao' ? html`<button type="button" data-acao="capitulo.remover" data-arg="${sec.id}" title="Remover capítulo">✕</button>` : ''}
             </span>
           ` : ''}
@@ -227,12 +226,11 @@ function openCharacterSheetView() {
   renderCharacterSheetView();
 }
 
+// O Simulador virou o painel "Modificadores da rolagem" do Jogar
 function openDiceSimulatorView() {
-  currentView = 'SIMULATOR';
   searchQuery = '';
   BW.shell.fecharGaveta();
-  renderSidebar();
-  renderDiceSimulatorView();
+  BW.telas.jogarAjustes.abrirPainel();
 }
 
 function openTrainingView() {
@@ -261,7 +259,6 @@ function selectSubcategory(cat) {
 // =========================================================================
 function renderMainContent() {
   if (currentView === 'SHEET') { renderCharacterSheetView(); return; }
-  if (currentView === 'SIMULATOR') { renderDiceSimulatorView(); return; }
   if (currentView === 'TRAINING') { renderTrainingView(); return; }
   if (currentView === 'ESTILO') { BW.telas.estilo.render(); return; }
   if (currentView === 'TIMELINE') { renderTimelineView(); return; }
@@ -355,7 +352,7 @@ function openEditorModal(sectionId, itemId = null) {
   if (itemId) {
     const item = section.items.find(i => i.id === itemId);
     currentEditingImageFocus = item.imageFocus ? { ...item.imageFocus } : null;
-    document.getElementById('editor-modal-title').textContent = `✏️ Editando: ${item.title}`;
+    BW.ui.icone.texto(document.getElementById('editor-modal-title'), `✏️ Editando: ${item.title}`);
     document.getElementById('field-title').value = item.title || '';
     document.getElementById('field-icon').value = item.icon || '📜';
     document.getElementById('field-category').value = item.category || '';
@@ -393,7 +390,7 @@ function openEditorModal(sectionId, itemId = null) {
     BW.telas.editor.desenhar(sectionId);
     previewEditorImage(item.image || '');
   } else {
-    document.getElementById('editor-modal-title').textContent = `✦ Novo Registro em "${section.title}"`;
+    BW.ui.icone.texto(document.getElementById('editor-modal-title'), `✦ Novo Registro em "${section.title}"`);
     document.getElementById('item-editor-form').reset();
     document.getElementById('edit-section-id').value = sectionId;
     document.getElementById('edit-item-id').value = '';
@@ -501,8 +498,8 @@ function openSectionModal(editSectionId = null) {
   document.getElementById('sec-restricted').checked = sec ? !!sec.restricted : false;
   document.getElementById('sec-layout').value = sec && sec.layout ? sec.layout : '';
   document.getElementById('sec-template').value = sec && sec.template ? sec.template : '';
-  document.getElementById('section-modal-title').textContent = sec ? `✏️ Editar Capítulo: ${sec.title}` : '✦ Novo Capítulo do Grimório';
-  document.getElementById('section-modal-submit').textContent = sec ? '💾 Salvar Capítulo' : 'Criar Capítulo';
+  BW.ui.icone.texto(document.getElementById('section-modal-title'), sec ? `✏️ Editar Capítulo: ${sec.title}` : '✦ Novo Capítulo do Grimório');
+  BW.ui.icone.texto(document.getElementById('section-modal-submit'), sec ? '💾 Salvar Capítulo' : 'Criar Capítulo');
   refreshIconFieldPreview('sec-icon', 'sec-icon-preview', '✨');
   const modal = document.getElementById('section-modal');
   modal.classList.remove('hidden');
@@ -660,7 +657,7 @@ function exportUpdatedAppHTML(forPlayers = false) {
       statusEl.dataset.ativo = '0';
     }
     const authBtn = docClone.querySelector('#gm-auth-btn');
-    if (authBtn) authBtn.textContent = '🔑 Desbloquear';
+    BW.ui.icone.texto(authBtn, '🔑 Desbloquear');
     ['#gm-extra-actions', '#set-default-book-btn', '#export-html-btn', '#reset-db-btn', '#add-item-btn', '#import-item-btn', '#subcategory-tabs'].forEach(sel => {
       const el = docClone.querySelector(sel);
       if (el) el.classList.add('hidden');

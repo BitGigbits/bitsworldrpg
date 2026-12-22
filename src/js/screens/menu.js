@@ -18,7 +18,6 @@
     const pend = bookUpdatePendingCount();
     return [
       ['ficha', '📜', 'Ficha', () => openCharacterSheetView()],
-      ['simulador', '🎲', 'Simulador', () => openDiceSimulatorView()],
       ['treino', '🏋️', 'Treinamento', () => openTrainingView()],
       ['tempo', '⏳', 'Linha do Tempo', () => openTimelineView()],
       ['wizard', '🧙', 'Wizard de Criação', () => openWizardModal()],
@@ -137,12 +136,12 @@
     const st = backupStatus();
     const ultimo = st.lastBackupAt ? `${new Date(st.lastBackupAt).toLocaleDateString('pt-BR')} (${st.days === 0 ? 'hoje' : `há ${st.days} dia(s)`})` : 'nunca';
     return janela('💾 Backup completo', html`
-      <p class="menu-texto">Todas as fichas, o livro (com as suas edições) e o simulador num arquivo só.</p>
+      <p class="menu-texto">Todas as fichas, o livro (com as suas edições) e o histórico de rolagens num arquivo só.</p>
       <div class="menu-linha">
         <button type="button" class="btn btn--pequeno btn--primario" data-acao="menu.backup">${BW.ui.icone('salvar')} Baixar backup</button>
         <label class="btn btn--pequeno">${BW.ui.icone('restaurar')} Restaurar<input type="file" accept=".json" hidden data-acao-mudar="menu.restaurar"></label>
         <select class="entrada entrada--mini menu-lembrete" aria-label="Lembrete de backup" data-acao-mudar="menu.lembrete">
-          ${[[0, '🔕 Sem lembrete'], [3, '🔔 A cada 3 dias'], [7, '🔔 A cada 7 dias'], [14, '🔔 A cada 14 dias'], [30, '🔔 A cada 30 dias']].map(([d, l]) => html`<option value="${d}" ${st.intervalDays === d ? 'selected' : ''}>${l}</option>`)}
+          ${[[0, 'Sem lembrete'], [3, 'A cada 3 dias'], [7, 'A cada 7 dias'], [14, 'A cada 14 dias'], [30, 'A cada 30 dias']].map(([d, l]) => html`<option value="${d}" ${st.intervalDays === d ? 'selected' : ''}>${l}</option>`)}
         </select>
       </div>`, { acoes: html`<span class="janela__dica ${st.due ? 'menu-atrasado' : ''}">último: ${ultimo}</span>` });
   }
@@ -166,7 +165,7 @@
 
   // ------------------------------------------------------------------ tela
   T.render = () => {
-    setHeaderIcon('🏰');
+    setHeaderIcon('🏰', '', { tela: true });
     $('current-section-title').textContent = 'Campanha — Primeiros Passos';
     $('current-section-subtitle').textContent = 'Como usar o site, busca rápida e atalhos para todas as telas';
     $('subcategory-tabs').classList.add('hidden');

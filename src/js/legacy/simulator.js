@@ -159,10 +159,9 @@ function rollDiceFormula(formulaStr) {
   return { total, rolls, faces };
 }
 
-// Redesenha a tela onde a rolagem foi feita (Simulador, Ficha, Modo Mesa...)
+// Redesenha a tela onde a rolagem foi feita (Ficha, Menu)
 function simAfterChange() {
-  if (currentView === 'SIMULATOR') renderDiceSimulatorView();
-  else if (currentView === 'SHEET') {
+  if (currentView === 'SHEET') {
     renderCharacterSheetView();
     // rolagem feita na Ficha: dados e resultado no painel, sem sair da Ficha
     if (simAnimatePending) { simAnimatePending = false; BW.ui.rolagem.mostrar(simState.history[0]); }
@@ -170,38 +169,10 @@ function simAfterChange() {
   else if (currentView === 'MENU') renderMenuView();
 }
 
-function execute3d6Simulation(customLabel = '') {
-  const s = playerSheet;
-  const rollSet = BW.core.sorteio.r3d6;
-  let chosenDice = [];
-  let altInfo = '';
-  const fx = effectRollContext(s, 'test', { attrs: [simState.attrKey] });
-  const advMode = fx.forceDisadv && simState.advantageMode === 'advantage' ? 'normal'
-    : fx.forceDisadv ? 'disadvantage' : simState.advantageMode;
-  fx.warnings.forEach(w => showToast(`⚠️ ${w}`, 'warning'));
-
-  if (simState.useHeroPoint) {
-    chosenDice = [6, 6, 5];
-    altInfo = 'Ponto Heroico ativo: 3d6 garantido como [6, 6, 5] (17)';
-  } else {
-    const set1 = rollSet();
-    const sum1 = set1.reduce((a, b) => a + b, 0);
-    chosenDice = set1;
-
-    if (advMode !== 'normal') {
-      const set2 = rollSet();
-      const sum2 = set2.reduce((a, b) => a + b, 0);
-      if (advMode === 'advantage') {
-        chosenDice = sum2 > sum1 ? set2 : set1;
-        altInfo = `Vantagem: [${set1.join(',')}] (${sum1}) vs [${set2.join(',')}] (${sum2})`;
-      } else {
-        chosenDice = sum2 < sum1 ? set2 : set1;
-        altInfo = `Desvantagem: [${set1.join(',')}] (${sum1}) vs [${set2.join(',')}] (${sum2})`;
-      }
-    }
-  }
-
-  const rawDiceSum = chosenDice.reduce((a, b) => a + b, 0);
+// Rolagem livre: teste 3d6 com o atributo/perícia/maestria escolhidos e dano pelos
+// dados digitados. Partes: simFreeTest (acerto), simFreeDamage (dano) e o registro.
+function simFreeTest(s, fx, dice) {
+  const raw = dice.reduce((a, b) => a + b, 0);
   const attrMod = calcBitsWorldModifier(s.attributes[simState.attrKey] ?? 5);
   const compObj = simState.compIndex >= 0 ? s.competencies[simState.compIndex] : null;
   const compBonus = compObj ? (Number(compObj.level) || 0) : 0;
@@ -209,74 +180,64 @@ function execute3d6Simulation(customLabel = '') {
   const mastBonus = mastObj ? getMasteryBonusFromLevel(mastObj.level) : 0;
   const miscBonus = Number(simState.bonusMisc) || 0;
   const atqPod = getAtaquePoderosoValues(s);
-  const atqPoderosoPenalty = atqPod ? atqPod.hit : 0;
-
+  const penalty = atqPod ? atqPod.hit : 0;
   const hasArauto = simState.arautoCritico || s.advantages.some(a => a.name.toLowerCase().includes('arauto do crítico'));
-  const isCritSuccess = !simState.useHeroPoint && (rawDiceSum === 18 || (hasArauto && rawDiceSum >= 17));
-  const isCritFail = rawDiceSum === 3;
-
-  const totalTest = rawDiceSum + attrMod + compBonus + mastBonus + miscBonus - atqPoderosoPenalty + fx.flat;
-  if (fx.forceDisadv) altInfo = [altInfo, 'Desvantagem por efeito ativo'].filter(Boolean).join(' • ');
-
-  const dmgRoll = rollDiceFormula(simState.damageDice);
-  const dmgAttrMod = calcBitsWorldModifier(s.attributes[simState.damageAttrKey] ?? 5);
-  const dmgMisc = Number(simState.damageBonusMisc) || 0;
-  const atqPoderosoBonus = atqPod ? atqPod.dmg : 0;
-  const ecalATPBonus = simState.isEcalATP ? 3 : 0;
-
-  // Controle Elemental: procura em elementos básicos E elementos superiores da ficha
-  let elemControlBonus = 0;
-  const dmgElLower = (simState.damageElement || '').toLowerCase();
-  const matchedEl = findBaseElementInText(dmgElLower);
-  if (matchedEl && s.elements[matchedEl.id]) {
-    elemControlBonus = Number(s.elements[matchedEl.id].control) || 0;
-  } else if (Array.isArray(s.superiorElements)) {
-    const matchedSup = s.superiorElements.find(sup => sup.name && dmgElLower.includes(sup.name.toLowerCase()));
-    if (matchedSup) {
-      elemControlBonus = Number(matchedSup.control) || 0;
-    }
-  }
-
-  // 1) Dados + todos os modificadores; 2) multiplicadores no valor final; arredonda só no fim
-  const baseDamage = dmgRoll.total + dmgAttrMod + dmgMisc + atqPoderosoBonus + elemControlBonus + ecalATPBonus;
-  const dmgMults = simCollectDamageMults(isCritSuccess, 'ataque');
-  const multTotal = dmgMults.reduce((t, m) => t * m.mult, 1);
-
-  const affMultMap = {
-    'Fraqueza': 1.5,
-    'Neutro': 1.0,
-    'Meia-Resistência': 0.75,
-    'Resistência (Re)': 0.5,
-    'Resistência Superior (Rs)': 0.25,
-    'Nulificação (Nl)': 0,
-    'Absorção (Ab)': -1
+  const breakdown = `${raw} (${simState.useHeroPoint ? 'Heroico: 6,6,5' : '3d6'}) ${formatMod(attrMod)} (${simState.attrKey})${compBonus ? ` ${formatMod(compBonus)} (${compObj.name})` : ''}${mastBonus ? ` ${formatMod(mastBonus)} (Maestria)` : ''}${fx.terms.map(t => ` ${formatMod(t.v)} (${t.label})`).join('')}${miscBonus ? ` ${formatMod(miscBonus)} (Extra)` : ''}${penalty ? ` -${penalty} (Atq.Pod)` : ''}`;
+  return {
+    raw, compObj, mastObj, atqPod, breakdown,
+    total: raw + attrMod + compBonus + mastBonus + miscBonus - penalty + fx.flat,
+    isCritSuccess: !simState.useHeroPoint && (raw === 18 || (hasArauto && raw >= 17)),
+    isCritFail: raw === 3
   };
-  const mult = affMultMap[simState.targetAffinity] ?? 1.0;
-  const finalDamage = mult === -1
-    ? -Math.round(Math.max(0, baseDamage) * multTotal)
-    : Math.round(Math.max(0, baseDamage) * multTotal * mult);
+}
 
-  const costs = computeDynamicCosts();
+// Dano da rolagem livre: 1) dados + modificadores; 2) multiplicadores no valor final;
+// 3) afinidade do alvo. Arredonda só no fim.
+function simFreeDamage(s, isCrit, atqPod) {
+  const roll = rollDiceFormula(simState.damageDice);
+  const attrMod = calcBitsWorldModifier(s.attributes[simState.damageAttrKey] ?? 5);
+  const misc = Number(simState.damageBonusMisc) || 0;
+  const atqBonus = atqPod ? atqPod.dmg : 0;
+  const ecal = simState.isEcalATP ? 3 : 0;
+  const ctrl = getElementControlBonus(simState.damageElement); // elementos básicos e superiores da ficha
+  const base = roll.total + attrMod + misc + atqBonus + ctrl + ecal;
+  const mults = simCollectDamageMults(isCrit, 'ataque');
+  const multTotal = mults.reduce((t, m) => t * m.mult, 1);
+  const aff = SIM_AFFINITY_MULT[simState.targetAffinity] ?? 1.0;
+  const final = aff === -1 ? -Math.round(Math.max(0, base) * multTotal) : Math.round(Math.max(0, base) * multTotal * aff);
+  const breakdown = `${roll.total} [${roll.rolls.join('+')}] + ${formatMod(attrMod)} (${simState.damageAttrKey})${misc ? ` ${formatMod(misc)} (Extra)` : ''}${ctrl ? ` + ${ctrl} (Elem)` : ''}${atqBonus ? ` + ${atqBonus} (Atq.Pod)` : ''}${ecal ? ` + ${ecal} (ATP E-Cal)` : ''} = ${+base.toFixed(2)}${mults.map(m => ` ×${m.mult} ${m.label}`).join('')}${aff !== 1 ? ` × ${simState.targetAffinity}` : ''}`;
+  return { faces: roll.faces, final, breakdown };
+}
+
+function execute3d6Simulation(customLabel = '') {
+  const s = playerSheet;
+  const fx = effectRollContext(s, 'test', { attrs: [simState.attrKey] });
+  const advMode = fx.forceDisadv && simState.advantageMode === 'advantage' ? 'normal'
+    : fx.forceDisadv ? 'disadvantage' : simState.advantageMode;
+  fx.warnings.forEach(w => showToast(`⚠️ ${w}`, 'warning'));
+  const { dice, altInfo } = simRollTestDice(advMode);
+  const t = simFreeTest(s, fx, dice);
+  const d = simFreeDamage(s, t.isCritSuccess, t.atqPod);
 
   simState.history.unshift({
     time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-    label: customLabel || `Teste (${simState.attrKey}${compObj ? ' + ' + compObj.name : ''}${mastObj ? ' + ' + mastObj.name : ''})`,
-    dice: chosenDice,
-    dmgFaces: dmgRoll.faces,
-    rawDiceSum,
-    totalTest,
-    testBreakdown: `${rawDiceSum} (${simState.useHeroPoint ? 'Heroico: 6,6,5' : '3d6'}) ${formatMod(attrMod)} (${simState.attrKey})${compBonus ? ` ${formatMod(compBonus)} (${compObj.name})` : ''}${mastBonus ? ` ${formatMod(mastBonus)} (Maestria)` : ''}${fx.terms.map(t => ` ${formatMod(t.v)} (${t.label})`).join('')}${miscBonus ? ` ${formatMod(miscBonus)} (Extra)` : ''}${atqPoderosoPenalty ? ` -${atqPoderosoPenalty} (Atq.Pod)` : ''}`,
+    label: customLabel || `Teste (${simState.attrKey}${t.compObj ? ' + ' + t.compObj.name : ''}${t.mastObj ? ' + ' + t.mastObj.name : ''})`,
+    dice,
+    dmgFaces: d.faces,
+    rawDiceSum: t.raw,
+    totalTest: t.total,
+    testBreakdown: t.breakdown,
     ...(customLabel ? { mode: 'teste' } : {}),
-    isCritSuccess,
-    isCritFail,
-    altInfo,
-    finalDamage,
-    dmgBreakdown: `${dmgRoll.total} [${dmgRoll.rolls.join('+')}] + ${formatMod(dmgAttrMod)} (${simState.damageAttrKey})${dmgMisc ? ` ${formatMod(dmgMisc)} (Extra)` : ''}${elemControlBonus ? ` + ${elemControlBonus} (Elem)` : ''}${atqPoderosoBonus ? ` + ${atqPoderosoBonus} (Atq.Pod)` : ''}${ecalATPBonus ? ` + ${ecalATPBonus} (ATP E-Cal)` : ''} = ${+baseDamage.toFixed(2)}${dmgMults.map(m => ` ×${m.mult} ${m.label}`).join('')}${mult !== 1 ? ` × ${simState.targetAffinity}` : ''}`,
+    isCritSuccess: t.isCritSuccess,
+    isCritFail: t.isCritFail,
+    altInfo: fx.forceDisadv ? [altInfo, 'Desvantagem por efeito ativo'].filter(Boolean).join(' • ') : altInfo,
+    finalDamage: d.final,
+    dmgBreakdown: d.breakdown,
     targetAffinity: simState.targetAffinity,
-    costs
+    costs: computeDynamicCosts()
   });
   if (simState.history.length > 15) simState.history.pop();
-  if (atqPod) consumeAtaquePoderoso();
+  if (t.atqPod) consumeAtaquePoderoso();
 
   saveSimState();
   simAnimatePending = true;
@@ -330,17 +291,8 @@ function advanceSimulatorRound() {
   showToast(`🔄 Rodada ${simState.roundNumber}: +${regen} PA regenerados (Atual: ${playerSheet.vitals.paCur}/${maxPA})${fxTxt ? ` • Efeitos: ${fxTxt}` : ''}`, 'info');
 }
 
-// A tela é desenhada por screens/simulador.js; este nome continua valendo.
-function renderDiceSimulatorView() {
-  BW.telas.simulador.render();
-}
+// O Simulador virou parte do modo Jogar (screens/jogar-ajustes.js). O nome antigo
+// só redesenha a tela em que a rolagem acontece.
+function renderDiceSimulatorView() { simRerender(); }
 
 let simAnimatePending = false;
-
-// Dados girando: cada dado para em sequência e só então o resultado aparece
-function animateSimulatorDice() {
-  const details = document.getElementById('sim-result-details');
-  BW.ui.dados.animar(document.querySelectorAll('#sim-dice-test .dado, #sim-dice-dmg .dado'), {
-    aoFim: () => { if (details) details.classList.remove('is-escondido'); }
-  });
-}

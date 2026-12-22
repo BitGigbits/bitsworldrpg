@@ -243,7 +243,7 @@ function openTimelineModal(id = null) {
   const e = id ? tl.entries.find(x => x.id === id) : null;
   document.getElementById('timeline-form').reset();
   document.getElementById('tl-edit-id').value = e ? e.id : '';
-  document.getElementById('timeline-modal-title').textContent = e ? `✏️ Editar: ${e.name}` : '⏳ Nova Campanha';
+  BW.ui.icone.texto(document.getElementById('timeline-modal-title'), e ? `✏️ Editar: ${e.name}` : '⏳ Nova Campanha');
   document.getElementById('tl-name').value = e?.name || '';
   document.getElementById('tl-year').value = e ? e.year : '';
   document.getElementById('tl-month').value = e?.month || '';

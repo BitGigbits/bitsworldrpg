@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="version" content="1.0" />
-  <meta name="description" content="Bit's World RPG v1.0: ficha de personagem, livro de regras, compêndio, grimório, simulador de dados 3d6, linha do tempo e treino." />
+  <meta name="description" content="Bit's World RPG v1.0: ficha de personagem, livro de regras, compêndio, grimório, rolagens 3d6 com dano e custos, linha do tempo e treino." />
   <title>Bit's World RPG v1.0</title>
   <!-- Etiqueta da versão publicada (const SITE_VER), gravada pelo build -->
   <!-- BUILD_VERSION_PLACEHOLDER -->
@@ -313,7 +313,7 @@
       <div class="modal__rodape criacao__rodape">
         <button type="button" class="btn" data-acao="gen.fechar">Cancelar</button>
         <span class="criacao__acoes">
-          <button type="button" class="btn" data-acao="gen.sortear" title="Sortear nome, gênero, raça, classe e arquétipo">🔀 Sortear</button>
+          <button type="button" class="btn" data-acao="gen.sortear" title="Sortear nome, gênero, raça, classe e arquétipo"><i data-ico="sortear"></i> Sortear</button>
           <button type="button" class="btn btn--primario" data-acao="gen.gerar"><i data-ico="brilho"></i> Gerar &amp; preencher ficha</button>
         </span>
       </div>
@@ -388,12 +388,12 @@
           </div>
           <label class="campo"><span class="campo__rotulo">Cor da campanha</span>
             <select id="tl-color" class="entrada">
-              <option value="#d4af37">🟡 Dourado</option>
-              <option value="#22d3ee">🔵 Ciano</option>
-              <option value="#34d399">🟢 Esmeralda</option>
-              <option value="#f43f5e">🔴 Rubi</option>
-              <option value="#a855f7">🟣 Púrpura</option>
-              <option value="#94a3b8">⚪ Prata</option>
+              <option value="#d4af37">Dourado</option>
+              <option value="#22d3ee">Ciano</option>
+              <option value="#34d399">Esmeralda</option>
+              <option value="#f43f5e">Rubi</option>
+              <option value="#a855f7">Púrpura</option>
+              <option value="#94a3b8">Prata</option>
             </select></label>
         </div>
         <label class="campo"><span class="campo__rotulo">Resumo da campanha</span>

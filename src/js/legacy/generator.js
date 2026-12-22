@@ -251,7 +251,32 @@ function rollGeneratorAgeHeight(raceObj, subraceObj) {
   return { age: `${age} anos`, height: `${rnd(hMin, hMax).toFixed(2).replace('.', ',')}m` };
 }
 
+// Escolhas de criação do Gerador (mesmo formato do Wizard), na ordem dos sorteios.
+// Cada parte recebe (choices, g): g guarda catálogo, arquétipo, raça, classe, regras e o
+// nível já acumulado por competência (compLvl / lvlOf), para nada passar de +4.
 function generateCreationChoices(catalog, arch) {
+  const { choices, raceObj, baseRaceObj, subraceIdx, classObj } = genChoicesIdentity(catalog, arch);
+  // Habilidades de escolha de raça e de classe primeiro: algumas mudam o resto (Mestre de Armas = +2 maestrias,
+  // Alta Socialização = +2 pontos sociais)
+  const races = resolveCreationRaces(catalog, choices);
+  const raceChoice = getRaceSkillLists(races.raceObj, races.subraceObj, races.baseRaceObj).choice;
+  const classChoice = getClassSkillLists(classObj).choice;
+  choices.selectedRaceChoiceSkillIdx = raceChoice.length ? Math.floor(Math.random() * raceChoice.length) : '';
+  choices.selectedClassChoiceSkillIdx = classChoice.length ? Math.floor(Math.random() * classChoice.length) : '';
+  const rules = getCreationClassRules(classObj, catalog, choices);
+  const elIds = BASE_ELEMENTS_LIST.map(e => e.id);
+  const g = {
+    catalog, arch, races, raceObj, baseRaceObj, subraceIdx, classObj, rules, elIds,
+    prefEls: (arch.preferredElements || []).filter(id => elIds.includes(id)),
+    compLvl: {}, lvlOf: null
+  };
+  [genChoicesAttributes, genChoicesBirth, genChoicesAdvantages, genChoicesCompetencies, genChoicesClassComps,
+    genChoicesFirstClassCtrl, genChoicesMasteries, genChoicesClassExtra, genChoicesSources, genChoicesSocialPoints].forEach(fn => fn(choices, g));
+  return choices;
+}
+
+// Raça (e a original do Morto-Vivo), sub-raça, classe, nome, gênero, idade e altura
+function genChoicesIdentity(catalog, arch) {
   const nonUndead = catalog.races.filter(r => !isUndeadRace(r));
   const raceObj = generatorConfig.raceId === 'RANDOM'
     ? pickRandom(catalog.races)
@@ -283,16 +308,11 @@ function generateCreationChoices(catalog, arch) {
   };
   // Morto-Vivo: +2/−2 aleatórios (traços perdidos ficam a cargo do Mestre: o Gerador não remove nenhum)
   if (hasUndeadAttrSwing(resolveCreationRaces(catalog, choices))) choices.undeadSwing = rollUndeadAttrSwing();
+  return { choices, raceObj, baseRaceObj, subraceIdx, classObj };
+}
 
-  // Habilidades de escolha de raça e de classe primeiro: algumas mudam o resto (Mestre de Armas = +2 maestrias,
-  // Alta Socialização = +2 pontos sociais)
-  const races = resolveCreationRaces(catalog, choices);
-  const raceChoice = getRaceSkillLists(races.raceObj, races.subraceObj, races.baseRaceObj).choice;
-  const classChoice = getClassSkillLists(classObj).choice;
-  choices.selectedRaceChoiceSkillIdx = raceChoice.length ? Math.floor(Math.random() * raceChoice.length) : '';
-  choices.selectedClassChoiceSkillIdx = classChoice.length ? Math.floor(Math.random() * classChoice.length) : '';
-  const rules = getCreationClassRules(classObj, catalog, choices);
-
+function genChoicesAttributes(choices, g) {
+  const { catalog, arch, races, raceObj, baseRaceObj, subraceIdx, classObj, rules, prefEls, elIds } = g;
   // Atributos: o pool oficial (+8/+8/+5/+5/+3/+3/+1/+1) na ordem de prioridade do arquétipo,
   // com leve variação (pares vizinhos às vezes trocam de lugar)
   let order = arch.attrPriority ? [...arch.attrPriority] : shuffleCopy(CHAR_ATTR_KEYS);
@@ -315,14 +335,18 @@ function generateCreationChoices(catalog, arch) {
   const soc = rollCreationSocial(arch.socialPriority);
   choices.socialDice = soc.dice;
   choices.socialHigh = soc.high;
+}
 
+function genChoicesBirth(choices, g) {
+  const { catalog, arch, races, raceObj, baseRaceObj, subraceIdx, classObj, rules, prefEls, elIds } = g;
   // Nascença: a 1ª resistência puxa para um elemento do arquétipo (70%)
   const counts = getRaceBirthRollCounts(raceObj, subraceIdx, baseRaceObj);
-  const elIds = BASE_ELEMENTS_LIST.map(e => e.id);
-  const prefEls = (arch.preferredElements || []).filter(id => elIds.includes(id));
   choices.birthResists = Array.from({ length: counts.resist }, (_, i) => (i === 0 && prefEls.length && Math.random() < 0.7) ? pickRandom(prefEls) : pickRandom(elIds));
   choices.birthWeaknesses = Array.from({ length: counts.weakness }, () => pickRandom(elIds));
+}
 
+function genChoicesAdvantages(choices, g) {
+  const { catalog, arch, races, raceObj, baseRaceObj, subraceIdx, classObj, rules, prefEls, elIds } = g;
   // Vantagens: inicial (preferindo as categorias do arquétipo) + as da classe, sem repetir
   const usedAdv = new Set();
   const advOrder = preferredIndexOrder(catalog.advantages, a => textHasAny(a.category, arch.advCategories));
@@ -334,16 +358,20 @@ function generateCreationChoices(catalog, arch) {
   };
   choices.selectedAdvantageIdx = takeAdv(() => true);
   choices.classAdvantages = rules.advantageSlots.map(slot => takeAdv(a => advantageFitsCats(a, slot.cats)));
+}
 
+function genChoicesCompetencies(choices, g) {
+  const { catalog, arch, races, raceObj, baseRaceObj, subraceIdx, classObj, rules, prefEls, elIds } = g;
   // Competências da criação: 5 diferentes (palavras-chave do arquétipo primeiro) → 2 Amadoras e 3 Iniciantes
   // Nível já acumulado por competência (o Controle Elemental já começa com o que raça e nascença dão): nada passa de +4
   const ctrlNow = applyBirthAffinities(getRaceAutomaticAffinities(raceObj, subraceIdx, baseRaceObj), choices.birthResists, choices.birthWeaknesses);
-  const compLvl = {};
+  const compLvl = g.compLvl;
   const lvlOf = (name, elId) => {
     const k = wizNorm(name);
     if (compLvl[k] === undefined) compLvl[k] = elId ? (Number(ctrlNow[elId]?.control) || 0) : 0;
     return compLvl[k];
   };
+  g.lvlOf = lvlOf;
   // Competências da raça: as fixas já contam no teto; as "à escolha" preferem o arquétipo
   const racesNow = resolveCreationRaces(catalog, choices);
   const raceComp = getRaceCompetencyRules(racesNow, catalog);
@@ -367,7 +395,10 @@ function generateCreationChoices(catalog, arch) {
     choices.selectedComps.push({ idx, level });
     compLvl[wizNorm(catalog.competencies[idx].name)] += level;
   });
+}
 
+function genChoicesClassComps(choices, g) {
+  const { catalog, arch, races, raceObj, baseRaceObj, subraceIdx, classObj, rules, prefEls, elIds, compLvl, lvlOf } = g;
   // Competências da classe: respeita o "até 2x"; prefere as do arquétipo e o Controle dos elementos preferidos
   const compPicks = [];
   const opPref = (op) => op.elementId ? prefEls.includes(op.elementId) : textHasAny(op.name, arch.compKeywords);
@@ -384,7 +415,10 @@ function generateCreationChoices(catalog, arch) {
     compPicks.push(i === undefined ? '' : rules.compOptions[i].key);
   }
   choices.classCompPicks = compPicks;
+}
 
+function genChoicesFirstClassCtrl(choices, g) {
+  const { catalog, arch, races, raceObj, baseRaceObj, subraceIdx, classObj, rules, prefEls, elIds, compLvl, lvlOf } = g;
   // Bônus de 1ª Classe: +1 Controle em N elementos distintos (preferindo os do arquétipo, sem passar de +4)
   const fcN = getFirstClassBonus(classObj).ctrlDistinct;
   choices.firstClassCtrl = [];
@@ -398,7 +432,10 @@ function generateCreationChoices(catalog, arch) {
       choices.firstClassCtrl.push(id);
     });
   }
+}
 
+function genChoicesMasteries(choices, g) {
+  const { catalog, arch, races, raceObj, baseRaceObj, subraceIdx, classObj, rules, prefEls, elIds } = g;
   // Maestrias: Combate Desarmado e as automáticas da classe já vêm; escolhe as outras sem repetir
   const blocked = new Set(['combate desarmado', ...rules.autoMasteries.map(a => wizNorm(a.name))]);
   const mastOrder = preferredIndexOrder(catalog.masteries, m => textHasAny(m.name, arch.masteryKeywords))
@@ -408,7 +445,10 @@ function generateCreationChoices(catalog, arch) {
   const firstPart = mastOrder.slice(0, rules.masteryCount - nWeap);
   const weapPart = mastOrder.filter(i => !firstPart.includes(i) && isWeaponMastery(catalog.masteries[i])).slice(0, nWeap);
   choices.selectedMasteries = [...firstPart, ...weapPart];
+}
 
+function genChoicesClassExtra(choices, g) {
+  const { catalog, arch, races, raceObj, baseRaceObj, subraceIdx, classObj, rules, prefEls, elIds, compLvl, lvlOf } = g;
   // Escolhas da habilidade de classe (controle, resistências, maestria que sobe)
   const classFx = getClassChoiceEffect(choices, races, classObj);
   choices.classChoiceExtra = { ctrl: [], resist: [], masteryUp: '' };
@@ -427,7 +467,10 @@ function generateCreationChoices(catalog, arch) {
     const w = choices.selectedMasteries.map(i => catalog.masteries[i]).find(m => m && isWeaponMastery(m));
     choices.classChoiceExtra.masteryUp = w ? w.name : '';
   }
+}
 
+function genChoicesSources(choices, g) {
+  const { catalog, arch, races, raceObj, baseRaceObj, subraceIdx, classObj, rules, prefEls, elIds } = g;
   // Habilidades Fonte: a obrigatória da classe primeiro, depois as do arquétipo — só as que a ficha
   // cumpre os requisitos (Catalisador, Controle +1, atributo mínimo, classe mágica...)
   choices.selectedSources = [];
@@ -442,8 +485,10 @@ function generateCreationChoices(catalog, arch) {
   }
   srcOrder.forEach(i => { if (srcs.length < rules.sourceCount && !srcs.includes(i)) srcs.push(i); });
   choices.selectedSources = srcs;
+}
 
-
+function genChoicesSocialPoints(choices, g) {
+  const { catalog, arch, races, raceObj, baseRaceObj, subraceIdx, classObj, rules, prefEls, elIds } = g;
   // Pontos sociais da raça: no maior social do arquétipo que ainda não está no +6
   const sp = getRacialSocialPoints(races, getCreationChoiceSkill(choices, races, 'race'));
   const socOrder = [...(arch.socialPriority || []), ...shuffleCopy(CHAR_SOCIAL_KEYS)].filter((k, i, a) => CHAR_SOCIAL_KEYS.includes(k) && a.indexOf(k) === i && !sp.blocked.includes(k));
@@ -454,7 +499,6 @@ function generateCreationChoices(catalog, arch) {
     choices.socialBonusPicks.push(k);
     socNow[k] += 1;
   }
-  return choices;
 }
 
 // Nomes das skills criadas automaticamente nos slots (o Mestre/jogador ajusta o efeito depois)

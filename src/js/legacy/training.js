@@ -583,125 +583,93 @@ function getExpDiceStats(target) {
   };
 }
 
+// Previsão de uma hora de pausa ou de treino. "sim" guarda energia, humor, horas
+// intelectuais e pausas usadas e é atualizado conforme as horas passam.
+function forecastPauseStage(st, idx, sim) {
+  const enBefore = sim.energy;
+  const mdBefore = sim.mood;
+  const pz = resolvePause(enBefore, sim.pauses);
+  sim.pauses = pz.used;
+  sim.energy = pz.energy;
+  return {
+    idx, hourNum: st.hourNum, type: 'pause', enBefore, enAfter: pz.energy, mdBefore, mdAfter: mdBefore,
+    enInfo: getEnergyStateInfo(enBefore), mdInfo: getMoodStateInfo(mdBefore),
+    difEff: null, totalMod: null, chancePct: null, minExp: 0, avgExp: 0, maxExp: 0, note: pz.note
+  };
+}
+
+function forecastTrainStage(st, idx, sim, ctx) {
+  const enBefore = sim.energy;
+  const mdBefore = sim.mood;
+  const enInfo = getEnergyStateInfo(enBefore);
+  const mdInfo = getMoodStateInfo(mdBefore);
+  const difEff = ctx.difBase + enInfo.difDelta;
+  const totalMod = ctx.attrMod + ctx.bonusExtra + mdInfo.testMod;
+  const chancePct = calc3d6SuccessChance(difEff, totalMod);
+  const mult = getTrainingExpMult(enInfo);
+  const p = chancePct / 100;
+
+  // Mín = falha com dado mínimo (25%); Máx = sucesso com dado máximo; Médio pondera a chance de sucesso
+  const succMin = Math.round(ctx.diceStats.minRaw * mult);
+  const succAvg = ctx.diceStats.avgRaw * mult;
+  const minExp = failExpFrom(succMin);
+  const avgExp = Math.max(0, Math.round(p * succAvg + (1 - p) * succAvg * TRAIN_FAIL_EXP_RATE));
+  const maxExp = Math.max(0, Math.round(ctx.diceStats.maxRaw * mult));
+
+  // Evolução prevista em caso de sucesso
+  sim.energy = Math.max(-3, enBefore - 1);
+  let mdAfter = mdBefore;
+  let note = '';
+  if (ctx.intellectual) {
+    sim.intellHours += 1;
+    if (sim.intellHours % 2 === 0) {
+      mdAfter = Math.max(-3, mdBefore - 1);
+      note = 'Atividade intelectual (2h): -1 Humor';
+    }
+  }
+  sim.mood = mdAfter;
+  return { idx, hourNum: st.hourNum, type: 'train', enBefore, enAfter: sim.energy, mdBefore, mdAfter, enInfo, mdInfo, difEff, totalMod, chancePct, minExp, avgExp, maxExp, note };
+}
+
 function computeTrainingForecast() {
   const target = getSelectedTrainingTarget();
   const plan = buildTrainingSchedulePlan();
   const s = playerSheet;
-  let simEnergy = Number(s.vitals.energy ?? 3);
-  let simMood = Number(s.vitals.mood ?? 3);
-  let simIntellHours = trainingSession.intellectualHoursDone || 0;
-  let simPauses = Number(s.vitals.pauseRecoveriesToday) || 0;
-  const attrMod = calcBitsWorldModifier(s.attributes[trainingSession.attrKey] ?? 5);
-  const bonusExtra = (Number(trainingSession.bonusExtra) || 0) + getTrainingAidTotals().testBonus;
-  const difBase = getEffectiveTestDif(target);
-  const diceStats = getExpDiceStats(target);
-  const intellectual = isTrainingIntellectual(target);
-
-  let totalMinExp = 0;
-  let totalAvgExp = 0;
-  let totalMaxExp = 0;
-
-  const stages = plan.map((st, idx) => {
-    const enBefore = simEnergy;
-    const mdBefore = simMood;
-    const enInfo = getEnergyStateInfo(enBefore);
-    const mdInfo = getMoodStateInfo(mdBefore);
-
-    if (st.type === 'pause') {
-      const pz = resolvePause(enBefore, simPauses);
-      const enAfter = pz.energy;
-      simPauses = pz.used;
-      simEnergy = enAfter;
-      return {
-        idx,
-        hourNum: st.hourNum,
-        type: 'pause',
-        enBefore,
-        enAfter,
-        mdBefore,
-        mdAfter: mdBefore,
-        enInfo,
-        mdInfo,
-        difEff: null,
-        totalMod: null,
-        chancePct: null,
-        minExp: 0,
-        avgExp: 0,
-        maxExp: 0,
-        note: pz.note
-      };
-    }
-
-    const difEff = difBase + enInfo.difDelta;
-    const totalMod = attrMod + bonusExtra + mdInfo.testMod;
-    const chancePct = calc3d6SuccessChance(difEff, totalMod);
-    const mult = getTrainingExpMult(enInfo);
-    const p = chancePct / 100;
-
-    // Mín = falha com dado mínimo (25%); Máx = sucesso com dado máximo; Médio pondera a chance de sucesso
-    const succMin = Math.round(diceStats.minRaw * mult);
-    const succAvg = diceStats.avgRaw * mult;
-    const minExp = failExpFrom(succMin);
-    const avgExp = Math.max(0, Math.round(p * succAvg + (1 - p) * succAvg * TRAIN_FAIL_EXP_RATE));
-    const maxExp = Math.max(0, Math.round(diceStats.maxRaw * mult));
-
-    totalMinExp += minExp;
-    totalAvgExp += avgExp;
-    totalMaxExp += maxExp;
-
-    // Evolução prevista em caso de sucesso
-    simEnergy = Math.max(-3, enBefore - 1);
-    let mdAfter = mdBefore;
-    let intellNote = '';
-    if (intellectual) {
-      simIntellHours += 1;
-      if (simIntellHours % 2 === 0) {
-        mdAfter = Math.max(-3, mdBefore - 1);
-        intellNote = 'Atividade intelectual (2h): -1 Humor';
-      }
-    }
-    simMood = mdAfter;
-
-    return {
-      idx,
-      hourNum: st.hourNum,
-      type: 'train',
-      enBefore,
-      enAfter: simEnergy,
-      mdBefore,
-      mdAfter,
-      enInfo,
-      mdInfo,
-      difEff,
-      totalMod,
-      chancePct,
-      minExp,
-      avgExp,
-      maxExp,
-      note: intellNote
-    };
-  });
+  const sim = {
+    energy: Number(s.vitals.energy ?? 3),
+    mood: Number(s.vitals.mood ?? 3),
+    intellHours: trainingSession.intellectualHoursDone || 0,
+    pauses: Number(s.vitals.pauseRecoveriesToday) || 0
+  };
+  const ctx = {
+    attrMod: calcBitsWorldModifier(s.attributes[trainingSession.attrKey] ?? 5),
+    bonusExtra: (Number(trainingSession.bonusExtra) || 0) + getTrainingAidTotals().testBonus,
+    difBase: getEffectiveTestDif(target),
+    diceStats: getExpDiceStats(target),
+    intellectual: isTrainingIntellectual(target)
+  };
+  const stages = plan.map((st, idx) => (st.type === 'pause' ? forecastPauseStage(st, idx, sim) : forecastTrainStage(st, idx, sim, ctx)));
+  const soma = k => stages.reduce((t, x) => t + x[k], 0);
+  const totalMinExp = soma('minExp');
+  const totalAvgExp = soma('avgExp');
+  const totalMaxExp = soma('maxExp');
 
   const curExp = target ? target.exp : 0;
   const maxExp = target ? target.maxExp : 1;
-  const willLevelAvg = (curExp + totalAvgExp) >= maxExp;
-  const willLevelMax = (curExp + totalMaxExp) >= maxExp;
-  const willLevelMin = (curExp + totalMinExp) >= maxExp;
-
   return {
     target,
-    diceStats,
-    difBase,
-    intellectual,
+    diceStats: ctx.diceStats,
+    difBase: ctx.difBase,
+    intellectual: ctx.intellectual,
     stages,
-    finalEnergy: simEnergy,
-    finalMood: simMood,
+    finalEnergy: sim.energy,
+    finalMood: sim.mood,
     totalMinExp,
     totalAvgExp,
     totalMaxExp,
-    willLevelMin,
-    willLevelAvg,
-    willLevelMax
+    willLevelMin: (curExp + totalMinExp) >= maxExp,
+    willLevelAvg: (curExp + totalAvgExp) >= maxExp,
+    willLevelMax: (curExp + totalMaxExp) >= maxExp
   };
 }
 
@@ -774,8 +742,9 @@ function applyExpToTrainingTarget(target, gainedExp) {
   return logs;
 }
 
-function executeSingleTrainingHour() {
-  const target = getSelectedTrainingTarget();
+// Uma hora do plano de treino. Partes: trainingHourBlocked (pode treinar?),
+// trainingPauseHour (pausa), trainingHourSuccess / trainingHourFail (resultado do 3d6).
+function trainingHourBlocked(target) {
   if (!target) {
     showToast('⚠️ Adicione ou selecione um treinamento/maestria primeiro!', 'warning');
     return 'STOP';
@@ -790,6 +759,85 @@ function executeSingleTrainingHour() {
     showToast(target.rules.blocked ? `🚫 ${target.rules.why}.` : '🏆 Este treino já está no nível máximo.', 'warning');
     return 'STOP';
   }
+  return '';
+}
+
+function trainingPauseHour(step, plan, enBefore) {
+  const pz = resolvePause(enBefore, Number(playerSheet.vitals.pauseRecoveriesToday) || 0);
+  playerSheet.vitals.energy = pz.energy;
+  playerSheet.vitals.pauseRecoveriesToday = pz.used;
+  trainingSession.logs.unshift({
+    hourNum: step.hourNum,
+    type: 'pause',
+    outcome: 'PAUSE',
+    summary: `☕ Hora ${step.hourNum} — Energia ${enBefore} → ${pz.energy} • ${pz.note}`
+  });
+  trainingSession.currentStepIndex += 1;
+  if (trainingSession.currentStepIndex >= plan.length) trainingSession.status = 'COMPLETED';
+  return 'OK';
+}
+
+// r: { target, step, plan, enBefore, mdBefore, enInfo, dice, totalRoll, difEff, intellectual, intellMoodLoss }
+function trainingHourSuccess(r) {
+  const expRes = rollCategoryExpGain(r.target, r.enInfo);
+  const levelMsgs = applyExpToTrainingTarget(r.target, expRes.finalExp);
+  const v = playerSheet.vitals;
+  v.energy = Math.max(-3, r.enBefore - 1);
+  v.mood = Math.max(-3, r.mdBefore - r.intellMoodLoss);
+  v.trainingInjuryFails = 0; // sucesso quebra sequência de falhas consecutivas
+
+  trainingSession.logs.unshift({
+    hourNum: r.step.hourNum,
+    type: 'train',
+    outcome: 'SUCCESS',
+    dice: r.dice,
+    totalRoll: r.totalRoll,
+    difEff: r.difEff,
+    expGained: expRes.finalExp,
+    summary: `✅ Hora ${r.step.hourNum} — SUCESSO (${r.totalRoll} vs Dif ${r.difEff}) | +${expRes.finalExp} EXP [${expRes.formulaText}] | Energia ${r.enBefore}→${v.energy}${r.intellMoodLoss ? ` | Humor ${r.mdBefore}→${v.mood} (2h intelectual)` : ''}`,
+    levelMsgs
+  });
+  trainingSession.currentStepIndex += 1;
+  trainingSession.status = trainingSession.currentStepIndex >= r.plan.length ? 'COMPLETED' : 'IDLE';
+  return 'OK';
+}
+
+// Falha: ganha 25% da EXP, perde 1 Energia; Humor: intelectual = toda falha, físico = a partir da 2ª falha do dia
+function trainingHourFail(r) {
+  const expRes = rollCategoryExpGain(r.target, r.enInfo);
+  const failExp = failExpFrom(expRes.finalExp);
+  const levelMsgs = failExp > 0 ? applyExpToTrainingTarget(r.target, failExp) : [];
+  const v = playerSheet.vitals;
+  v.trainingFailsToday = (Number(v.trainingFailsToday) || 0) + 1;
+  const moodLoss = failMoodLoss(r.intellectual, v.trainingFailsToday);
+  v.energy = Math.max(-3, r.enBefore - 1);
+  v.mood = Math.max(-3, r.mdBefore - moodLoss - r.intellMoodLoss);
+  const injuryAdd = r.enInfo.failInjuryWeight;
+  v.trainingInjuryFails = (Number(v.trainingInjuryFails) || 0) + injuryAdd;
+
+  const gotInjured = v.trainingInjuryFails >= 3;
+  if (gotInjured) v.trainingInjured = true;
+  trainingSession.status = gotInjured ? 'STOPPED_INJURY' : 'PAUSED_FAIL';
+
+  trainingSession.logs.unshift({
+    hourNum: r.step.hourNum,
+    type: 'train',
+    outcome: gotInjured ? 'INJURY' : 'FAIL',
+    dice: r.dice,
+    totalRoll: r.totalRoll,
+    difEff: r.difEff,
+    expGained: failExp,
+    summary: `${gotInjured ? '🏥 LESÃO' : '❌ FALHA'} na Hora ${r.step.hourNum} (${r.totalRoll} vs Dif ${r.difEff}) | +${failExp} EXP (25% de ${expRes.finalExp}) | Energia ${r.enBefore}→${v.energy} | Humor ${r.mdBefore}→${v.mood}${r.intellectual ? ' (intelectual)' : ` (falha ${v.trainingFailsToday} do dia)`} | Lesão: +${injuryAdd} (${v.trainingInjuryFails}/3)`,
+    levelMsgs
+  });
+  trainingSession.currentStepIndex += 1;
+  return gotInjured ? 'INJURY' : 'FAIL';
+}
+
+function executeSingleTrainingHour() {
+  const target = getSelectedTrainingTarget();
+  const bloqueio = trainingHourBlocked(target);
+  if (bloqueio) return bloqueio;
 
   const plan = buildTrainingSchedulePlan();
   if (trainingSession.currentStepIndex >= plan.length) {
@@ -801,114 +849,35 @@ function executeSingleTrainingHour() {
   const step = plan[trainingSession.currentStepIndex];
   const enBefore = Number(playerSheet.vitals.energy ?? 3);
   const mdBefore = Number(playerSheet.vitals.mood ?? 3);
-  const enInfo = getEnergyStateInfo(enBefore);
-  const mdInfo = getMoodStateInfo(mdBefore);
+  const res = trainingHourOutcome(target, step, plan, enBefore, mdBefore);
+  savePlayerSheet();
+  renderTrainingView();
+  return res;
+}
 
-  if (step.type === 'pause') {
-    const pz = resolvePause(enBefore, Number(playerSheet.vitals.pauseRecoveriesToday) || 0);
-    playerSheet.vitals.energy = pz.energy;
-    playerSheet.vitals.pauseRecoveriesToday = pz.used;
-    trainingSession.logs.unshift({
-      hourNum: step.hourNum,
-      type: 'pause',
-      outcome: 'PAUSE',
-      summary: `☕ Hora ${step.hourNum} — Energia ${enBefore} → ${pz.energy} • ${pz.note}`
-    });
-    trainingSession.currentStepIndex += 1;
-    if (trainingSession.currentStepIndex >= plan.length) {
-      trainingSession.status = 'COMPLETED';
-    }
-    savePlayerSheet();
-    renderTrainingView();
-    return 'OK';
-  }
+// Regra de uma hora já sorteada: pausa, sucesso ou falha. Muda a ficha e a sessão e
+// devolve 'OK' | 'FAIL' | 'INJURY'; não grava nem desenha (executeSingleTrainingHour faz).
+function trainingHourOutcome(target, step, plan, enBefore, mdBefore) {
+  if (step.type === 'pause') return trainingPauseHour(step, plan, enBefore);
 
   // Etapa de treino real: rola 3d6 + MOD + Bônus + Humor vs Dificuldade Efetiva
+  const enInfo = getEnergyStateInfo(enBefore);
+  const mdInfo = getMoodStateInfo(mdBefore);
   const dice = BW.core.sorteio.r3d6();
-  const rawSum = dice.reduce((a, b) => a + b, 0);
   const attrMod = calcBitsWorldModifier(playerSheet.attributes[trainingSession.attrKey] ?? 5);
   const bonusExtra = (Number(trainingSession.bonusExtra) || 0) + getTrainingAidTotals().testBonus;
-  const totalMod = attrMod + bonusExtra + mdInfo.testMod;
-  const totalRoll = rawSum + totalMod;
+  const totalRoll = dice.reduce((a, b) => a + b, 0) + attrMod + bonusExtra + mdInfo.testMod;
   const difEff = getEffectiveTestDif(target) + enInfo.difDelta;
-  const isSuccess = totalRoll >= difEff;
   const intellectual = isTrainingIntellectual(target);
 
   // Desconto de Humor por atividade intelectual a cada 2h de treino
   let intellMoodLoss = 0;
   if (intellectual) {
     trainingSession.intellectualHoursDone += 1;
-    if (trainingSession.intellectualHoursDone % 2 === 0) {
-      intellMoodLoss = 1;
-    }
+    if (trainingSession.intellectualHoursDone % 2 === 0) intellMoodLoss = 1;
   }
-
-  if (isSuccess) {
-    const expRes = rollCategoryExpGain(target, enInfo);
-    const levelMsgs = applyExpToTrainingTarget(target, expRes.finalExp);
-
-    playerSheet.vitals.energy = Math.max(-3, enBefore - 1);
-    playerSheet.vitals.mood = Math.max(-3, mdBefore - intellMoodLoss);
-    playerSheet.vitals.trainingInjuryFails = 0; // sucesso quebra sequência de falhas consecutivas
-
-    trainingSession.logs.unshift({
-      hourNum: step.hourNum,
-      type: 'train',
-      outcome: 'SUCCESS',
-      dice,
-      totalRoll,
-      difEff,
-      expGained: expRes.finalExp,
-      summary: `✅ Hora ${step.hourNum} — SUCESSO (${totalRoll} vs Dif ${difEff}) | +${expRes.finalExp} EXP [${expRes.formulaText}] | Energia ${enBefore}→${playerSheet.vitals.energy}${intellMoodLoss ? ` | Humor ${mdBefore}→${playerSheet.vitals.mood} (2h intelectual)` : ''}`,
-      levelMsgs
-    });
-
-    trainingSession.currentStepIndex += 1;
-    if (trainingSession.currentStepIndex >= plan.length) {
-      trainingSession.status = 'COMPLETED';
-    } else {
-      trainingSession.status = 'IDLE';
-    }
-    savePlayerSheet();
-    renderTrainingView();
-    return 'OK';
-  } else {
-    // Falha: ganha 25% da EXP, perde 1 Energia; Humor: intelectual = toda falha, físico = a partir da 2ª falha do dia
-    const expRes = rollCategoryExpGain(target, enInfo);
-    const failExp = failExpFrom(expRes.finalExp);
-    const levelMsgs = failExp > 0 ? applyExpToTrainingTarget(target, failExp) : [];
-    playerSheet.vitals.trainingFailsToday = (Number(playerSheet.vitals.trainingFailsToday) || 0) + 1;
-    const moodLoss = failMoodLoss(intellectual, playerSheet.vitals.trainingFailsToday);
-    playerSheet.vitals.energy = Math.max(-3, enBefore - 1);
-    playerSheet.vitals.mood = Math.max(-3, mdBefore - moodLoss - intellMoodLoss);
-    const injuryAdd = enInfo.failInjuryWeight;
-    playerSheet.vitals.trainingInjuryFails = (Number(playerSheet.vitals.trainingInjuryFails) || 0) + injuryAdd;
-
-    const gotInjured = playerSheet.vitals.trainingInjuryFails >= 3;
-    if (gotInjured) {
-      playerSheet.vitals.trainingInjured = true;
-      trainingSession.status = 'STOPPED_INJURY';
-    } else {
-      trainingSession.status = 'PAUSED_FAIL';
-    }
-
-    trainingSession.logs.unshift({
-      hourNum: step.hourNum,
-      type: 'train',
-      outcome: gotInjured ? 'INJURY' : 'FAIL',
-      dice,
-      totalRoll,
-      difEff,
-      expGained: failExp,
-      summary: `${gotInjured ? '🏥 LESÃO' : '❌ FALHA'} na Hora ${step.hourNum} (${totalRoll} vs Dif ${difEff}) | +${failExp} EXP (25% de ${expRes.finalExp}) | Energia ${enBefore}→${playerSheet.vitals.energy} | Humor ${mdBefore}→${playerSheet.vitals.mood}${intellectual ? ' (intelectual)' : ` (falha ${playerSheet.vitals.trainingFailsToday} do dia)`} | Lesão: +${injuryAdd} (${playerSheet.vitals.trainingInjuryFails}/3)`,
-      levelMsgs
-    });
-
-    trainingSession.currentStepIndex += 1;
-    savePlayerSheet();
-    renderTrainingView();
-    return gotInjured ? 'INJURY' : 'FAIL';
-  }
+  const r = { target, step, plan, enBefore, mdBefore, enInfo, dice, totalRoll, difEff, intellectual, intellMoodLoss };
+  return totalRoll >= difEff ? trainingHourSuccess(r) : trainingHourFail(r);
 }
 
 function runTrainingSequence(fromContinue = false) {

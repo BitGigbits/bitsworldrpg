@@ -33,6 +33,11 @@
       pilha.push(id);
     }
     if (fn) aoFechar.set(id, fn); else aoFechar.delete(id);
+    // título que começa com emoji de interface ("📚 Atualização do Livro"): o emoji vira o ícone da janela
+    if (!icone && typeof titulo === 'string') {
+      const m = titulo.match(/^((?:\p{Extended_Pictographic}|[\u2600-\u27BF])\uFE0F?)\s*/u);
+      if (m && BW.ui.icone.doEmoji(m[1])) { icone = m[1]; titulo = titulo.slice(m[0].length); }
+    }
     // redesenho com o foco num botão da janela: devolve o foco ao mesmo botão
     const ativo = m.contains(document.activeElement) ? document.activeElement : null;
     const chave = ativo && ativo.dataset.acao ? `[data-acao="${CSS.escape(ativo.dataset.acao)}"]${ativo.dataset.arg !== undefined ? `[data-arg="${CSS.escape(ativo.dataset.arg)}"]` : ''}` : null;

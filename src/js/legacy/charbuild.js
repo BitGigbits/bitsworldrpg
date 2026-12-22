@@ -440,163 +440,199 @@ function sourceMatchesRequired(src, required) {
 }
 
 // ---------------- validação (passos 1, 2, 4 e 5 do Wizard) ----------------
+// Erros que impedem avançar um passo da criação (Wizard e Gerador). Cada passo tem
+// a sua função; elas recebem (choices, ctx, issues) e acrescentam mensagens em issues.
 function getCreationIssues(choices, step) {
   const catalog = getGrimoireCatalog();
   const races = resolveCreationRaces(catalog, choices);
-  const { raceObj, baseRaceObj } = races;
   const classObj = resolveCreationClass(catalog, choices);
   const rules = getCreationClassRules(classObj, catalog, choices);
   ensureCreationArrays(choices, rules);
   fitRaceCreationArrays(choices, races, catalog);
+  const ctx = { catalog, races, raceObj: races.raceObj, baseRaceObj: races.baseRaceObj, classObj, rules };
   const issues = [];
-
-  if (step === 1) {
-    if (!String(choices.name || '').trim()) issues.push('Dê um nome ao personagem.');
-    if (!raceObj) issues.push('Escolha uma raça.');
-    if (raceObj && isUndeadRace(raceObj) && !baseRaceObj) issues.push('Morto-Vivo precisa de uma Raça Original.');
-    if (raceObj && !isSubraceOptional(raceObj) && (choices.subraceIdx === '' || choices.subraceIdx === undefined)) issues.push(`Escolha uma Sub-Raça de ${raceObj.title}.`);
-    if (!classObj) issues.push('Escolha uma classe.');
-    else if (isClassForbiddenForRace(classObj, raceObj)) issues.push(`${raceObj.title} não pode ser ${classObj.title}.`);
-    else if (isDraftClass(classObj)) issues.push(`${classObj.title} ainda está em escrita (rascunho) e não pode ser escolhida.`);
-  }
-  if (step === 2) {
-    const vals = CHAR_ATTR_KEYS.map(k => Number(choices.allocations?.[k]));
-    const ok = [8, 5, 3, 1].every(v => vals.filter(x => x === v).length === 2);
-    if (!ok) issues.push('Distribua exatamente dois +8, dois +5, dois +3 e dois +1 nos atributos.');
-    else if (raceObj && classObj) {
-      const fin = computeFinalCreationAttributes(choices, races, classObj);
-      CHAR_ATTR_KEYS.filter(k => Number(fin[k]) < 1).forEach(k => issues.push(`${k} ficaria em ${fin[k]} (mínimo 1): ponha mais pontos em ${k}.`));
-    }
-    if (hasUndeadAttrSwing(races) && !getUndeadAttrSwing(choices)) issues.push(`Role o +2/−2 aleatório da raça (${String(races.subraceObj?.name || races.raceObj?.title || '').replace(/^Sub-Raça \d+:\s*/i, '').replace(/\s*\(.*\)$/, '')}).`);
-    const dice = choices.socialDice || {};
-    if (!CHAR_SOCIAL_KEYS.every(k => [1, 2, 3, 4].includes(Number(dice[k])))) issues.push('Role os dados dos atributos sociais.');
-    else {
-      const high = [...new Set((choices.socialHigh || []).filter(k => CHAR_SOCIAL_KEYS.includes(k)))];
-      if (high.length !== 3) issues.push('Escolha os 3 atributos sociais que ficam com 1d4+1 (os outros 2 ficam com 1d4−2).');
-    }
-    const sp = getRacialSocialPoints(races, getCreationChoiceSkill(choices, races, 'race'));
-    const picks = (choices.socialBonusPicks || []).filter(k => CHAR_SOCIAL_KEYS.includes(k) && !sp.blocked.includes(k));
-    if (picks.length < sp.count) issues.push(`Distribua ${sp.count === 1 ? 'o ponto social' : `os ${sp.count} pontos sociais`} da raça/habilidade racial.`);
-    else if (choices.socialDice) {
-      const base = socialFromDice(choices.socialDice, choices.socialHigh);
-      CHAR_SOCIAL_KEYS.forEach(k => {
-        const n = picks.slice(0, sp.count).filter(x => x === k).length;
-        if (n && base[k] + n > SOCIAL_MAX) issues.push(`${CHAR_SOCIAL_LABELS[k]} passaria de +${SOCIAL_MAX} com os pontos da raça: ponha o excedente em outro atributo social.`);
-      });
-    }
-  }
-  if (step === 4) {
-    if (!catalog.advantages[choices.selectedAdvantageIdx]) issues.push('Escolha a Vantagem inicial.');
-    rules.advantageSlots.forEach((slot, i) => {
-      const adv = catalog.advantages[choices.classAdvantages[i]];
-      if (!adv) issues.push(`Escolha a ${slot.label}.`);
-      else if (!advantageFitsCats(adv, slot.cats)) issues.push(`${slot.label}: "${adv.name}" não é de ${slot.cats.join(' ou ')}.`);
-    });
-    const validAdv = [choices.selectedAdvantageIdx, ...choices.classAdvantages].filter(i => i >= 0 && catalog.advantages[i]);
-    if (new Set(validAdv).size !== validAdv.length) issues.push('A mesma Vantagem foi escolhida mais de uma vez.');
-
-    const compIdxs = (choices.selectedComps || []).map(sc => sc.idx);
-    if (compIdxs.some(i => !catalog.competencies[i])) issues.push(`Preencha as ${compIdxs.length} competências da criação.`);
-    if (new Set(compIdxs).size !== compIdxs.length) issues.push('As competências da criação precisam ser diferentes entre si.');
-    const raceComp = getRaceCompetencyRules(races, catalog);
-    raceComp.choices.forEach((rc, i) => {
-      if (!rc.options.some(o => o.key === choices.raceCompPicks[i])) issues.push(`Escolha a competência da raça: ${rc.label}.`);
-    });
-    if (rules.compCount) {
-      const picks = choices.classCompPicks;
-      if (picks.some(p => !p)) issues.push(`Escolha as ${rules.compCount} competências da classe.`);
-      rules.compOptions.forEach(op => {
-        const n = picks.filter(p => p === op.key).length;
-        if (n > op.max) issues.push(`"${op.name}" só pode ser escolhida ${op.max}x pela classe.`);
-      });
-      const groups = {};
-      rules.compOptions.filter(op => op.group).forEach(op => { groups[op.group] = { max: op.groupMax || op.max, n: (groups[op.group]?.n || 0) + picks.filter(p => p === op.key).length }; });
-      Object.entries(groups).forEach(([g, v]) => { if (v.n > v.max) issues.push(`"${g}" só pode ser escolhido ${v.max}x pela classe (somando todos os elementos).`); });
-    }
-    // Teto +4 por competência, somando o que a raça (e a nascença, no Controle) já dá
-    const totals = {};
-    const ctrl = applyBirthAffinities(getRaceAutomaticAffinities(raceObj, choices.subraceIdx, baseRaceObj), choices.birthResists, choices.birthWeaknesses);
-    const raceBase = {};
-    raceComp.fixed.forEach(f => { raceBase[wizNorm(f.name)] = (raceBase[wizNorm(f.name)] || 0) + f.level; });
-    const display = {};
-    const bump = (name, n, elId) => {
-      const k = wizNorm(name);
-      display[k] = name;
-      if (elId && raceBase[k] === undefined) raceBase[k] = Number(ctrl[elId]?.control) || 0;
-      totals[k] = (totals[k] || 0) + n;
-    };
-    (choices.selectedComps || []).forEach(sc => { const c = catalog.competencies[sc.idx]; if (c) bump(c.name, sc.level, findControlElementByCompName(c.name)?.id); });
-    choices.classCompPicks.forEach(k => { const op = rules.compOptions.find(o => o.key === k); if (op) bump(op.name, 1, op.elementId); });
-    raceComp.choices.forEach((rc, i) => { const o = rc.options.find(x => x.key === choices.raceCompPicks[i]); if (o) bump(o.name, rc.level, o.elementId); });
-    // Bônus de 1ª Classe: +1 Controle em N elementos distintos
-    const fcN = getFirstClassBonus(classObj).ctrlDistinct;
-    if (fcN) {
-      const fcPicks = getFirstClassCtrlPicks(choices, classObj);
-      if (fcPicks.length < fcN) issues.push(`Bônus de 1ª Classe: escolha ${fcN} elementos para +1 de Controle.`);
-      else if (new Set(fcPicks).size !== fcPicks.length) issues.push(`Bônus de 1ª Classe: os ${fcN} pontos de Controle vão em elementos diferentes.`);
-      fcPicks.forEach(id => { const el = BASE_ELEMENTS_LIST.find(e => e.id === id); bump(elementControlCompName(el), 1, id); });
-    }
-    Object.entries(totals).forEach(([n, v]) => {
-      const base = raceBase[n] || 0;
-      if (v + base > 4) issues.push(`Competência "${display[n]}" passaria de +4 (máximo)${base ? ` — a raça${ctrl && findControlElementByCompName(display[n]) ? '/nascença' : ''} já dá ${formatMod(base)}` : ''}.`);
-    });
-  }
-  if (step === 5) {
-    const names = choices.selectedMasteries.map(i => catalog.masteries[i]?.name).filter(Boolean);
-    if (names.length < rules.masteryCount) issues.push(`Escolha as ${rules.masteryCount} maestrias iniciais.`);
-    if (new Set(names.map(wizNorm)).size !== names.length) issues.push('As maestrias iniciais precisam ser diferentes.');
-    if (names.some(n => wizNorm(n) === 'combate desarmado')) issues.push('Combate Desarmado já vem de graça; escolha outras maestrias.');
-    const auto = rules.autoMasteries.map(a => wizNorm(a.name));
-    if (names.some(n => auto.includes(wizNorm(n)))) issues.push('Uma maestria escolhida já é dada pela classe.');
-
-    const srcs = choices.selectedSources.map(i => catalog.sourceSkills[i]).filter(Boolean);
-    if (srcs.length < rules.sourceCount) issues.push(`Escolha as ${rules.sourceCount} Habilidades Fonte da classe.`);
-    if (new Set(srcs.map(s => s.name)).size !== srcs.length) issues.push('As Habilidades Fonte precisam ser diferentes.');
-    if (rules.sourceRequired.length && !srcs.some(s => sourceMatchesRequired(s, rules.sourceRequired))) {
-      issues.push(`Pelo menos 1 Habilidade Fonte deve ser de ${rules.sourceRequired.join(' ou ')}.`);
-    }
-
-    const raceChoices = getRaceSkillLists(races.raceObj, races.subraceObj, races.baseRaceObj).choice;
-    if (raceChoices.length && !getCreationChoiceSkill(choices, races, 'race')) issues.push('Escolha a Habilidade Racial.');
-    if (getClassSkillLists(classObj).choice.length && !getCreationChoiceSkill(choices, races, 'class', classObj)) issues.push('Escolha a Habilidade de Classe (especialização).');
-
-    // Escolhas pedidas pela habilidade de classe
-    const fx = getClassChoiceEffect(choices, races, classObj);
-    const xc = getClassChoiceExtra(choices);
-    const skName = fx.skill?.name || '';
-    if (fx.ctrl) {
-      if (xc.ctrl.length < fx.ctrl.n) issues.push(`${skName}: escolha ${fx.ctrl.n === 1 ? 'o elemento' : `os ${fx.ctrl.n} pontos`} de Controle.`);
-      else if (new Set(xc.ctrl.slice(0, fx.ctrl.n)).size > fx.ctrl.maxEls) issues.push(`${skName}: no máximo ${fx.ctrl.maxEls} elementos diferentes.`);
-    }
-    if (fx.resist) {
-      const r = xc.resist.slice(0, fx.resist.n);
-      if (r.length < fx.resist.n) issues.push(`${skName}: escolha ${fx.resist.n === 1 ? 'o elemento' : `os ${fx.resist.n} elementos`} da resistência.`);
-      else if (new Set(r).size !== r.length) issues.push(`${skName}: as resistências precisam ser em elementos diferentes.`);
-    }
-    if (fx.masteryUp) {
-      const picked = choices.selectedMasteries.map(i => catalog.masteries[i]).filter(m => m && isWeaponMastery(m));
-      if (!picked.some(m => wizNorm(m.name) === wizNorm(xc.masteryUp))) issues.push(`${skName}: escolha qual maestria de arma (entre as escolhidas) sobe para o Nível 2.`);
-    }
-    if (rules.weaponMasteryExtra) {
-      const extraSlots = choices.selectedMasteries.slice(-rules.weaponMasteryExtra).map(i => catalog.masteries[i]);
-      if (extraSlots.some(m => m && !isWeaponMastery(m))) issues.push(`${skName}: as ${rules.weaponMasteryExtra} maestrias extras precisam ser de arma.`);
-    }
-    // Conferências na ficha montada: Controle acima de +4 e requisitos das Habilidades Fonte
-    let sheet = null;
-    try { sheet = buildCharacterSheetFromChoices(JSON.parse(JSON.stringify(choices))); } catch (e) { sheet = null; }
-    if (!sheet) return issues;
-    if (fx.ctrl && xc.ctrl.length) {
-      [...new Set(xc.ctrl)].forEach(id => {
-        if ((Number(sheet.elements[id]?.control) || 0) > 4) issues.push(`${skName}: o Controle de ${BASE_ELEMENTS_LIST.find(e => e.id === id)?.name || id} passaria de +4.`);
-      });
-    }
-    srcs.forEach(src => {
-      const unmet = getSourceSkillUnmet(src, sheet, classObj);
-      if (unmet.length) issues.push(`Habilidade Fonte "${src.name}" pede: ${unmet.join(', ')}.`);
-    });
-  }
+  const passos = { 1: [creationIssuesIdentity], 2: [creationIssuesAttributes], 4: [creationIssuesAdvantages, creationIssuesCompetencies, creationIssuesCompetencyCap], 5: [creationIssuesMasteriesSources, creationIssuesClassChoice, creationIssuesBuiltSheet] };
+  (passos[step] || []).forEach(fn => fn(choices, ctx, issues));
   return issues;
 }
+
+// Passo 1: nome, raça, sub-raça e classe
+function creationIssuesIdentity(choices, ctx, issues) {
+  const { catalog, races, raceObj, baseRaceObj, classObj, rules } = ctx;
+  if (!String(choices.name || '').trim()) issues.push('Dê um nome ao personagem.');
+  if (!raceObj) issues.push('Escolha uma raça.');
+  if (raceObj && isUndeadRace(raceObj) && !baseRaceObj) issues.push('Morto-Vivo precisa de uma Raça Original.');
+  if (raceObj && !isSubraceOptional(raceObj) && (choices.subraceIdx === '' || choices.subraceIdx === undefined)) issues.push(`Escolha uma Sub-Raça de ${raceObj.title}.`);
+  if (!classObj) issues.push('Escolha uma classe.');
+  else if (isClassForbiddenForRace(classObj, raceObj)) issues.push(`${raceObj.title} não pode ser ${classObj.title}.`);
+  else if (isDraftClass(classObj)) issues.push(`${classObj.title} ainda está em escrita (rascunho) e não pode ser escolhida.`);
+}
+
+// Passo 2: atributos (8/5/3/1), +2/−2 do Morto-Vivo e atributos sociais
+function creationIssuesAttributes(choices, ctx, issues) {
+  const { catalog, races, raceObj, baseRaceObj, classObj, rules } = ctx;
+  const vals = CHAR_ATTR_KEYS.map(k => Number(choices.allocations?.[k]));
+  const ok = [8, 5, 3, 1].every(v => vals.filter(x => x === v).length === 2);
+  if (!ok) issues.push('Distribua exatamente dois +8, dois +5, dois +3 e dois +1 nos atributos.');
+  else if (raceObj && classObj) {
+    const fin = computeFinalCreationAttributes(choices, races, classObj);
+    CHAR_ATTR_KEYS.filter(k => Number(fin[k]) < 1).forEach(k => issues.push(`${k} ficaria em ${fin[k]} (mínimo 1): ponha mais pontos em ${k}.`));
+  }
+  if (hasUndeadAttrSwing(races) && !getUndeadAttrSwing(choices)) issues.push(`Role o +2/−2 aleatório da raça (${String(races.subraceObj?.name || races.raceObj?.title || '').replace(/^Sub-Raça \d+:\s*/i, '').replace(/\s*\(.*\)$/, '')}).`);
+  const dice = choices.socialDice || {};
+  if (!CHAR_SOCIAL_KEYS.every(k => [1, 2, 3, 4].includes(Number(dice[k])))) issues.push('Role os dados dos atributos sociais.');
+  else {
+    const high = [...new Set((choices.socialHigh || []).filter(k => CHAR_SOCIAL_KEYS.includes(k)))];
+    if (high.length !== 3) issues.push('Escolha os 3 atributos sociais que ficam com 1d4+1 (os outros 2 ficam com 1d4−2).');
+  }
+  const sp = getRacialSocialPoints(races, getCreationChoiceSkill(choices, races, 'race'));
+  const picks = (choices.socialBonusPicks || []).filter(k => CHAR_SOCIAL_KEYS.includes(k) && !sp.blocked.includes(k));
+  if (picks.length < sp.count) issues.push(`Distribua ${sp.count === 1 ? 'o ponto social' : `os ${sp.count} pontos sociais`} da raça/habilidade racial.`);
+  else if (choices.socialDice) {
+    const base = socialFromDice(choices.socialDice, choices.socialHigh);
+    CHAR_SOCIAL_KEYS.forEach(k => {
+      const n = picks.slice(0, sp.count).filter(x => x === k).length;
+      if (n && base[k] + n > SOCIAL_MAX) issues.push(`${CHAR_SOCIAL_LABELS[k]} passaria de +${SOCIAL_MAX} com os pontos da raça: ponha o excedente em outro atributo social.`);
+    });
+  }
+}
+
+// Passo 4: Vantagem inicial e as da classe
+function creationIssuesAdvantages(choices, ctx, issues) {
+  const { catalog, races, raceObj, baseRaceObj, classObj, rules } = ctx;
+  if (!catalog.advantages[choices.selectedAdvantageIdx]) issues.push('Escolha a Vantagem inicial.');
+  rules.advantageSlots.forEach((slot, i) => {
+    const adv = catalog.advantages[choices.classAdvantages[i]];
+    if (!adv) issues.push(`Escolha a ${slot.label}.`);
+    else if (!advantageFitsCats(adv, slot.cats)) issues.push(`${slot.label}: "${adv.name}" não é de ${slot.cats.join(' ou ')}.`);
+  });
+  const validAdv = [choices.selectedAdvantageIdx, ...choices.classAdvantages].filter(i => i >= 0 && catalog.advantages[i]);
+  if (new Set(validAdv).size !== validAdv.length) issues.push('A mesma Vantagem foi escolhida mais de uma vez.');
+}
+
+// Passo 4: competências da criação, da raça e da classe
+function creationIssuesCompetencies(choices, ctx, issues) {
+  const { catalog, races, raceObj, baseRaceObj, classObj, rules } = ctx;
+  const compIdxs = (choices.selectedComps || []).map(sc => sc.idx);
+  if (compIdxs.some(i => !catalog.competencies[i])) issues.push(`Preencha as ${compIdxs.length} competências da criação.`);
+  if (new Set(compIdxs).size !== compIdxs.length) issues.push('As competências da criação precisam ser diferentes entre si.');
+  const raceComp = getRaceCompetencyRules(races, catalog);
+  raceComp.choices.forEach((rc, i) => {
+    if (!rc.options.some(o => o.key === choices.raceCompPicks[i])) issues.push(`Escolha a competência da raça: ${rc.label}.`);
+  });
+  if (rules.compCount) {
+    const picks = choices.classCompPicks;
+    if (picks.some(p => !p)) issues.push(`Escolha as ${rules.compCount} competências da classe.`);
+    rules.compOptions.forEach(op => {
+      const n = picks.filter(p => p === op.key).length;
+      if (n > op.max) issues.push(`"${op.name}" só pode ser escolhida ${op.max}x pela classe.`);
+    });
+    const groups = {};
+    rules.compOptions.filter(op => op.group).forEach(op => { groups[op.group] = { max: op.groupMax || op.max, n: (groups[op.group]?.n || 0) + picks.filter(p => p === op.key).length }; });
+    Object.entries(groups).forEach(([g, v]) => { if (v.n > v.max) issues.push(`"${g}" só pode ser escolhido ${v.max}x pela classe (somando todos os elementos).`); });
+  }
+}
+
+// Passo 4: teto +4 por competência e Bônus de 1ª Classe
+function creationIssuesCompetencyCap(choices, ctx, issues) {
+  const { catalog, races, raceObj, baseRaceObj, classObj, rules } = ctx;
+  const raceComp = getRaceCompetencyRules(races, catalog);
+  // Teto +4 por competência, somando o que a raça (e a nascença, no Controle) já dá
+  const totals = {};
+  const ctrl = applyBirthAffinities(getRaceAutomaticAffinities(raceObj, choices.subraceIdx, baseRaceObj), choices.birthResists, choices.birthWeaknesses);
+  const raceBase = {};
+  raceComp.fixed.forEach(f => { raceBase[wizNorm(f.name)] = (raceBase[wizNorm(f.name)] || 0) + f.level; });
+  const display = {};
+  const bump = (name, n, elId) => {
+    const k = wizNorm(name);
+    display[k] = name;
+    if (elId && raceBase[k] === undefined) raceBase[k] = Number(ctrl[elId]?.control) || 0;
+    totals[k] = (totals[k] || 0) + n;
+  };
+  (choices.selectedComps || []).forEach(sc => { const c = catalog.competencies[sc.idx]; if (c) bump(c.name, sc.level, findControlElementByCompName(c.name)?.id); });
+  choices.classCompPicks.forEach(k => { const op = rules.compOptions.find(o => o.key === k); if (op) bump(op.name, 1, op.elementId); });
+  raceComp.choices.forEach((rc, i) => { const o = rc.options.find(x => x.key === choices.raceCompPicks[i]); if (o) bump(o.name, rc.level, o.elementId); });
+  // Bônus de 1ª Classe: +1 Controle em N elementos distintos
+  const fcN = getFirstClassBonus(classObj).ctrlDistinct;
+  if (fcN) {
+    const fcPicks = getFirstClassCtrlPicks(choices, classObj);
+    if (fcPicks.length < fcN) issues.push(`Bônus de 1ª Classe: escolha ${fcN} elementos para +1 de Controle.`);
+    else if (new Set(fcPicks).size !== fcPicks.length) issues.push(`Bônus de 1ª Classe: os ${fcN} pontos de Controle vão em elementos diferentes.`);
+    fcPicks.forEach(id => { const el = BASE_ELEMENTS_LIST.find(e => e.id === id); bump(elementControlCompName(el), 1, id); });
+  }
+  Object.entries(totals).forEach(([n, v]) => {
+    const base = raceBase[n] || 0;
+    if (v + base > 4) issues.push(`Competência "${display[n]}" passaria de +4 (máximo)${base ? ` — a raça${ctrl && findControlElementByCompName(display[n]) ? '/nascença' : ''} já dá ${formatMod(base)}` : ''}.`);
+  });
+}
+
+// Passo 5: maestrias, Habilidades Fonte e escolhas de raça/classe
+function creationIssuesMasteriesSources(choices, ctx, issues) {
+  const { catalog, races, raceObj, baseRaceObj, classObj, rules } = ctx;
+  const names = choices.selectedMasteries.map(i => catalog.masteries[i]?.name).filter(Boolean);
+  if (names.length < rules.masteryCount) issues.push(`Escolha as ${rules.masteryCount} maestrias iniciais.`);
+  if (new Set(names.map(wizNorm)).size !== names.length) issues.push('As maestrias iniciais precisam ser diferentes.');
+  if (names.some(n => wizNorm(n) === 'combate desarmado')) issues.push('Combate Desarmado já vem de graça; escolha outras maestrias.');
+  const auto = rules.autoMasteries.map(a => wizNorm(a.name));
+  if (names.some(n => auto.includes(wizNorm(n)))) issues.push('Uma maestria escolhida já é dada pela classe.');
+
+  const srcs = choices.selectedSources.map(i => catalog.sourceSkills[i]).filter(Boolean);
+  if (srcs.length < rules.sourceCount) issues.push(`Escolha as ${rules.sourceCount} Habilidades Fonte da classe.`);
+  if (new Set(srcs.map(s => s.name)).size !== srcs.length) issues.push('As Habilidades Fonte precisam ser diferentes.');
+  if (rules.sourceRequired.length && !srcs.some(s => sourceMatchesRequired(s, rules.sourceRequired))) {
+    issues.push(`Pelo menos 1 Habilidade Fonte deve ser de ${rules.sourceRequired.join(' ou ')}.`);
+  }
+
+  const raceChoices = getRaceSkillLists(races.raceObj, races.subraceObj, races.baseRaceObj).choice;
+  if (raceChoices.length && !getCreationChoiceSkill(choices, races, 'race')) issues.push('Escolha a Habilidade Racial.');
+  if (getClassSkillLists(classObj).choice.length && !getCreationChoiceSkill(choices, races, 'class', classObj)) issues.push('Escolha a Habilidade de Classe (especialização).');
+}
+
+// Passo 5: escolhas pedidas pela habilidade de classe (Controle, resistência, maestria)
+function creationIssuesClassChoice(choices, ctx, issues) {
+  const { catalog, races, raceObj, baseRaceObj, classObj, rules } = ctx;
+  const fx = getClassChoiceEffect(choices, races, classObj);
+  const xc = getClassChoiceExtra(choices);
+  const skName = fx.skill?.name || '';
+  if (fx.ctrl) {
+    if (xc.ctrl.length < fx.ctrl.n) issues.push(`${skName}: escolha ${fx.ctrl.n === 1 ? 'o elemento' : `os ${fx.ctrl.n} pontos`} de Controle.`);
+    else if (new Set(xc.ctrl.slice(0, fx.ctrl.n)).size > fx.ctrl.maxEls) issues.push(`${skName}: no máximo ${fx.ctrl.maxEls} elementos diferentes.`);
+  }
+  if (fx.resist) {
+    const r = xc.resist.slice(0, fx.resist.n);
+    if (r.length < fx.resist.n) issues.push(`${skName}: escolha ${fx.resist.n === 1 ? 'o elemento' : `os ${fx.resist.n} elementos`} da resistência.`);
+    else if (new Set(r).size !== r.length) issues.push(`${skName}: as resistências precisam ser em elementos diferentes.`);
+  }
+  if (fx.masteryUp) {
+    const picked = choices.selectedMasteries.map(i => catalog.masteries[i]).filter(m => m && isWeaponMastery(m));
+    if (!picked.some(m => wizNorm(m.name) === wizNorm(xc.masteryUp))) issues.push(`${skName}: escolha qual maestria de arma (entre as escolhidas) sobe para o Nível 2.`);
+  }
+  if (rules.weaponMasteryExtra) {
+    const extraSlots = choices.selectedMasteries.slice(-rules.weaponMasteryExtra).map(i => catalog.masteries[i]);
+    if (extraSlots.some(m => m && !isWeaponMastery(m))) issues.push(`${skName}: as ${rules.weaponMasteryExtra} maestrias extras precisam ser de arma.`);
+  }
+}
+
+// Passo 5: conferências na ficha montada (Controle acima de +4, requisitos das Fontes)
+function creationIssuesBuiltSheet(choices, ctx, issues) {
+  const { catalog, races, raceObj, baseRaceObj, classObj, rules } = ctx;
+  const fx = getClassChoiceEffect(choices, races, classObj);
+  const xc = getClassChoiceExtra(choices);
+  const skName = fx.skill?.name || '';
+  const srcs = choices.selectedSources.map(i => catalog.sourceSkills[i]).filter(Boolean);
+  // Conferências na ficha montada: Controle acima de +4 e requisitos das Habilidades Fonte
+  let sheet = null;
+  try { sheet = buildCharacterSheetFromChoices(JSON.parse(JSON.stringify(choices))); } catch (e) { sheet = null; }
+  if (!sheet) return;
+  if (fx.ctrl && xc.ctrl.length) {
+    [...new Set(xc.ctrl)].forEach(id => {
+      if ((Number(sheet.elements[id]?.control) || 0) > 4) issues.push(`${skName}: o Controle de ${BASE_ELEMENTS_LIST.find(e => e.id === id)?.name || id} passaria de +4.`);
+    });
+  }
+  srcs.forEach(src => {
+    const unmet = getSourceSkillUnmet(src, sheet, classObj);
+    if (unmet.length) issues.push(`Habilidade Fonte "${src.name}" pede: ${unmet.join(', ')}.`);
+  });}
 
 function getCreationAllIssues(choices) {
   const all = [];
@@ -788,19 +824,42 @@ function computeFinalCreationAttributes(choices, races, classObj, pre = {}) {
 // ---------------- montagem da ficha (nível 1) ----------------
 // Função pura: não salva nem desenha nada. Serve para o resultado final
 // e também para a prévia do Wizard (prévia = ficha real).
+// Monta a ficha de nível 1 a partir das escolhas da criação (Wizard e Gerador).
+// Cada parte é uma função que recebe (ficha, choices, ctx) e preenche a ficha, nesta ordem.
 function buildCharacterSheetFromChoices(choices) {
   const catalog = getGrimoireCatalog();
   const races = resolveCreationRaces(catalog, choices);
-  const { raceObj, baseRaceObj, subraceObj, undead } = races;
+  const { raceObj, baseRaceObj } = races;
   const classObj = resolveCreationClass(catalog, choices) || catalog.classes[0];
   const raceBonuses = getCombinedRaceBonuses(raceObj, choices.subraceIdx, baseRaceObj);
   const classBonuses = getParsedClassBonuses(classObj);
   const rules = getCreationClassRules(classObj, catalog, choices);
   ensureCreationArrays(choices, rules);
   fitRaceCreationArrays(choices, races, catalog);
-  const trim = (x) => String(x || '').trim();
 
   const s = createDefaultPlayerSheet();
+  sheetInfoFromChoices(s, choices, { races, raceObj, baseRaceObj, subraceObj: races.subraceObj, undead: races.undead, classObj });
+
+  // Efeito da habilidade de escolha da classe (Paths, Identidade de Guerrilha, Energia, Anti-Feitiçaria...)
+  const classFx = getClassChoiceEffect(choices, races, classObj);
+  const classX = getClassChoiceExtra(choices);
+  // Efeitos fixos da raça (raça original, raça, sub-raça e habilidade racial escolhida)
+  const raceFx = bwMergeStaticFx(getRaceFxSources(races, getCreationChoiceSkill(choices, races, 'race')));
+
+  s.attributes = { ...s.attributes, ...computeFinalCreationAttributes(choices, races, classObj, { raceBonuses, classBonuses, classFx, raceFx }) };
+  s.social = computeCreationSocial(choices, races);
+  applyStartingVitals(s, raceBonuses, classBonuses, races);
+
+  const ctx = { catalog, races, raceObj, baseRaceObj, subraceObj: races.subraceObj, undead: races.undead, classObj, rules, classFx, classX, raceFx };
+  [sheetElementsFromChoices, sheetAdvantagesFromChoices, sheetCompetenciesFromChoices, sheetMasteriesFromChoices,
+    sheetFxExtrasFromChoices, sheetSkillsFromChoices, sheetProgressionFromChoices].forEach(fn => fn(s, choices, ctx));
+  return s;
+}
+
+// Nome, jogador, dados pessoais, raça, sub-raça, classe e nível 1
+function sheetInfoFromChoices(s, choices, ctx) {
+  const { raceObj, baseRaceObj, subraceObj, undead, classObj } = ctx;
+  const trim = (x) => String(x || '').trim();
   s.info.name = trim(choices.name) || 'Novo Aventureiro';
   s.info.player = trim(choices.player);
   s.info.sex = trim(choices.sex);
@@ -814,17 +873,10 @@ function buildCharacterSheetFromChoices(choices) {
   s.info.mainClass = classObj ? classObj.title : '';
   s.info.level = 1;
   if (subraceObj) s.info.subrace = subraceObj.name.replace(/^Sub-Raça \d+:\s*/i, '');
+}
 
-  // Efeito da habilidade de escolha da classe (Paths, Identidade de Guerrilha, Energia, Anti-Feitiçaria...)
-  const classFx = getClassChoiceEffect(choices, races, classObj);
-  const classX = getClassChoiceExtra(choices);
-  // Efeitos fixos da raça (raça original, raça, sub-raça e habilidade racial escolhida)
-  const raceFx = bwMergeStaticFx(getRaceFxSources(races, getCreationChoiceSkill(choices, races, 'race')));
-
-  s.attributes = { ...s.attributes, ...computeFinalCreationAttributes(choices, races, classObj, { raceBonuses, classBonuses, classFx, raceFx }) };
-  s.social = computeCreationSocial(choices, races);
-  applyStartingVitals(s, raceBonuses, classBonuses, races);
-
+function sheetElementsFromChoices(s, choices, ctx) {
+  const { catalog, races, raceObj, baseRaceObj, subraceObj, undead, classObj, rules, classFx, classX, raceFx } = ctx;
   // Afinidades: raça + nascença (resistência +1 / fraqueza −1, no passo e no controle)
   // + resistências da habilidade de classe (só afinidade, sem controle)
   const affMap = getRaceAutomaticAffinities(raceObj, choices.subraceIdx, baseRaceObj);
@@ -836,13 +888,19 @@ function buildCharacterSheetFromChoices(choices) {
   });
   // Afinidade física só quando a raça dá (sem Controle Elemental)
   if (affMap.fisico && affMap.fisico.step !== 0) s.elements.fisico = { control: 0, affinity: stepToAffinityLabel(affMap.fisico.step), visible: true };
+}
 
+function sheetAdvantagesFromChoices(s, choices, ctx) {
+  const { catalog, races, raceObj, baseRaceObj, subraceObj, undead, classObj, rules, classFx, classX, raceFx } = ctx;
   // Vantagens (inicial + as da classe)
   [choices.selectedAdvantageIdx, ...choices.classAdvantages].forEach(i => {
     const adv = catalog.advantages[i];
     if (adv && !s.advantages.some(a => a.name === adv.name)) s.advantages.push({ name: adv.name, category: adv.category, desc: adv.desc });
   });
+}
 
+function sheetCompetenciesFromChoices(s, choices, ctx) {
+  const { catalog, races, raceObj, baseRaceObj, subraceObj, undead, classObj, rules, classFx, classX, raceFx } = ctx;
   // Competências: criação + classe. Controle Elemental (da criação ou da classe) soma no controle do
   // elemento; a competência "Controle Elemental (X)" é só o espelho da tabela.
   s.competencies = [];
@@ -880,7 +938,10 @@ function buildCharacterSheetFromChoices(choices) {
   });
   syncElementalControlCompetencies(s);
   sortCompetenciesByValue(s.competencies);
+}
 
+function sheetMasteriesFromChoices(s, choices, ctx) {
+  const { catalog, races, raceObj, baseRaceObj, subraceObj, undead, classObj, rules, classFx, classX, raceFx } = ctx;
   // Maestrias: Combate Desarmado + automáticas da classe + escolhidas
   // EXP acumulada: cada maestria começa no mínimo do nível (Iniciante 75/350, Amador 350/700)
   const newMastery = (name, category, level) => ({ name, category, level, exp: MASTERY_LEVEL_MIN_EXP[level] || 0, maxExp: MASTERY_DEFAULT_MAX_EXP[level] || 350 });
@@ -899,6 +960,11 @@ function buildCharacterSheetFromChoices(choices) {
     const m = s.masteries.find(x => wizNorm(x.name) === wizNorm(classX.masteryUp) && Number(x.level) === 1);
     if (m) { m.level = 2; m.maxExp = MASTERY_DEFAULT_MAX_EXP[2] || m.maxExp; normalizeMasteryExp(m); }
   }
+}
+
+// Vantagens e Elementos Superiores dados por efeito; Habilidades Fonte escolhidas
+function sheetFxExtrasFromChoices(s, choices, ctx) {
+  const { catalog, races, raceObj, baseRaceObj, subraceObj, undead, classObj, rules, classFx, classX, raceFx } = ctx;
   // Vantagens dadas por efeito (Defensivo → Postura Defensiva; ou da raça)
   [classFx.advantage, ...raceFx.advantages].filter(Boolean).forEach(name => {
     const adv = catalog.advantages.find(a => wizNorm(a.name) === wizNorm(name));
@@ -921,7 +987,11 @@ function buildCharacterSheetFromChoices(choices) {
     const sk = catalog.sourceSkills[i];
     if (sk && !s.sourceSkills.some(x => x.name === sk.name)) s.sourceSkills.push({ name: sk.name, category: sk.category || 'Fonte', icon: sk.icon || '', desc: sk.desc || '' });
   });
+}
 
+function sheetSkillsFromChoices(s, choices, ctx) {
+  const { catalog, races, raceObj, baseRaceObj, subraceObj, undead, classObj, rules, classFx, classX, raceFx } = ctx;
+  const trim = (x) => String(x || '').trim();
   // Habilidades de raça e de classe: inatas + 1 escolhida de cada
   const raceSk = getRaceSkillLists(raceObj, subraceObj, baseRaceObj);
   // Morto-Vivo: traços da raça original marcados como perdidos não entram (sem trava de quantidade)
@@ -948,7 +1018,11 @@ function buildCharacterSheetFromChoices(choices) {
     if (!s.basicAttacks.some(x => wizNorm(x.name) === wizNorm(a.name))) s.basicAttacks.push(a);
   }));
   applyClassBasicAttackStep(s, classObj);
+}
 
+// Progressão, pontos do nível 1, Bônus de 1ª Classe, slots extras e DEF/ESQ/PP/Deslocamento
+function sheetProgressionFromChoices(s, choices, ctx) {
+  const { catalog, races, raceObj, baseRaceObj, subraceObj, undead, classObj, rules, classFx, classX, raceFx } = ctx;
   // Progressão: classe principal registrada (Mítica começa com Valor −1)
   if (classObj) registerMainClassOnSheet(s, classObj);
   // Pontos de Habilidade do nível 1 da classe (ex.: "Pontos de Técnica: +1 nos níveis 1, 3, 5")
@@ -963,7 +1037,6 @@ function buildCharacterSheetFromChoices(choices) {
   raceFx.slots.forEach(sl => s.progression.bonusSlots.push({ kind: sl.kind, rank: sl.rank, from: 'Raça' }));
   // DEF/ESQ/PP/Deslocamento por último: dependem de competências (Percepção) e habilidades (Defensivo: DEF base +1)
   applyCreationSecondaryStats(s, classObj, races);
-  return s;
 }
 
 // ---------------- distribuição automática (Gerador) ----------------
@@ -1154,69 +1227,87 @@ function genPreEligible(sheet, obj) {
   ];
 }
 
+// HP e MP de um nível do Gerador (média dos dados ou rolados) + VIT/MEN
+function genRollLevel(sheet, diceMode) {
+  const dice = genGrowthDiceFor(sheet);
+  const vitMod = calcBitsWorldModifier(sheet.attributes.VIT);
+  const menMod = calcBitsWorldModifier(sheet.attributes.MEN);
+  const hpFaces = genThrowDice(dice.hp, diceMode);
+  if (sheetHasDivineResistance(sheet)) hpFaces.push(diceMode === 'rolar' ? rollDie(4) : 2.5);
+  const mpFaces = genThrowDice(dice.mp, diceMode);
+  return {
+    dice, vitMod, menMod, hpFaces, mpFaces,
+    hp: Math.max(1, roundHalf(hpFaces.reduce((x, y) => x + y, 0) + vitMod)),
+    mp: Math.max(1, roundHalf(mpFaces.reduce((x, y) => x + y, 0) + menMod))
+  };
+}
+
+// Tenta adquirir uma subclasse no nível L. Devolve { acquired, roll } (os dois podem ser null).
+// Se um pré-requisito "depois" falhar (ex.: Avenger sem HP > 35), desfaz a ficha e tenta a próxima.
+function genTryLevelSubclass(sheet, L, { mode, forced, diceMode, opts, report }) {
+  for (const obj of genSubclassCandidates(sheet, mode)) {
+    const pre = genPreEligible(sheet, obj);
+    // Só a 1ª aquisição da escolhida é "pedida": repetir (Warrior+, Paladin) segue as regras normais
+    const isChosen = forced && obj.id === mode && !(sheet.progression.classes || []).some(c => normClassTitle(c.title) === normClassTitle(obj.title));
+    // A escolhida passa por cima dos pré-requisitos (fica nas notas), mas nunca do Valor nem de "já possui"
+    if (pre.length && (!isChosen || pre.includes('já possui') || pre.includes(GEN_SEM_VALOR))) continue;
+    const snapshot = JSON.stringify(sheet);
+    const ch = genAutoSubclassChoices(sheet, obj, opts);
+    const pendGains = computeLevelGains(sheet, L, { obj, slotChoice: ch.slotChoice });
+    const divineNow = !sheetHasDivineResistance(sheet);
+    const res = applySubclassAcquisition(sheet, obj, ch, L);
+    const roll = genRollLevel(sheet, diceMode);
+    let divine = 0;
+    if (divineNow && sheetHasDivineResistance(sheet)) {
+      // Divine Resistance escolhida agora: 1d4 por nível (o deste nível já está no genRollLevel)
+      divine = roundHalf(genThrowDice([{ n: L - 1, sides: 4 }], diceMode).reduce((x, y) => x + y, 0));
+    }
+    const hpAfter = roundHalf((Number(sheet.vitals.hpMax) || 0) + roll.hp + res.retro.hp + divine);
+    const after = getSubclassRules(obj).prereqChecks.filter(c => c.after && !c.test(sheet, { hpMaxAfter: hpAfter }));
+    if (after.length) {
+      const restored = JSON.parse(snapshot);
+      Object.keys(sheet).forEach(k => delete sheet[k]);
+      Object.assign(sheet, restored);
+      report.skipped.push(`${obj.title} no Nv ${L} (HP ficaria ${hpAfter})`);
+      continue;
+    }
+    return { acquired: { obj, res, divine, pendGains, pre }, roll };
+  }
+  return { acquired: null, roll: null };
+}
+
+// Subclasse adquirida no nível: PA acompanha os atributos novos e as notas vão para o relatório
+function genApplyAcquiredReport(sheet, acquired, L, report) {
+  const before = paFormulas(acquired.res.attrsBefore);
+  const now = paFormulas(sheet.attributes);
+  ['paMax', 'paInit', 'paRegen'].forEach(k => { sheet.vitals[k] = (Number(sheet.vitals[k]) || 0) + (now[k] - before[k]); });
+  report.acquired.push(`${acquired.obj.title} (Nv ${L})`);
+  if (acquired.pre.length) report.notes.push(`${acquired.obj.title}: pré-requisito não cumprido (${acquired.pre.join('; ')}) — liberado pelo Gerador`);
+  const manual = getSubclassRules(acquired.obj).manualPrereq;
+  if (manual) report.notes.push(`${acquired.obj.title}: ${manual}${/mestre/i.test(manual) ? '' : ' (combinar com o Mestre)'}`);
+  acquired.res.notes.forEach(n => report.notes.push(`${acquired.obj.title}: ${n}`));
+  if (acquired.res.mpBonus) report.notes.push(`${acquired.res.mpBonusLabel} = +${acquired.res.mpBonus} MP Máx`);
+  if (acquired.res.retro.hp || acquired.res.retro.mp) report.notes.push(`${acquired.obj.title}: HP/MP retroativo ${formatMod(acquired.res.retro.hp)} HP / ${formatMod(acquired.res.retro.mp)} MP`);
+  if (acquired.divine) report.notes.push(`Divine Resistance: +${acquired.divine} HP retroativo`);
+}
+
 function advanceSheetLevels(sheet, targetLevel, diceMode = 'media', opts = {}) {
   ensureSheetProgression(sheet);
-  let p = sheet.progression; // desfazer uma tentativa troca o objeto: reatribuído lá embaixo
   const target = Math.min(MAX_CHAR_LEVEL, Math.max(1, Number(targetLevel) || 1));
   const mode = opts.subclassMode || 'none';
   const forced = mode !== 'auto' && mode !== 'none';
   const report = { acquired: [], skipped: [], notes: [] };
 
-  const rollLevel = (L) => {
-    const dice = genGrowthDiceFor(sheet);
-    const vitMod = calcBitsWorldModifier(sheet.attributes.VIT);
-    const menMod = calcBitsWorldModifier(sheet.attributes.MEN);
-    const hpFaces = genThrowDice(dice.hp, diceMode);
-    if (sheetHasDivineResistance(sheet)) hpFaces.push(diceMode === 'rolar' ? rollDie(4) : 2.5);
-    const mpFaces = genThrowDice(dice.mp, diceMode);
-    return {
-      dice, vitMod, menMod, hpFaces, mpFaces,
-      hp: Math.max(1, roundHalf(hpFaces.reduce((x, y) => x + y, 0) + vitMod)),
-      mp: Math.max(1, roundHalf(mpFaces.reduce((x, y) => x + y, 0) + menMod))
-    };
-  };
-
   for (let L = (Number(sheet.info.level) || 1) + 1; L <= target; L++) {
     const gains = computeLevelGains(sheet, L, null);
     let acquired = null;
     let roll = null;
-
-    if (mode !== 'none' && subclassesInReach(sheet, (Number(p.subclassValue) || 0) + 1).length) {
-      for (const obj of genSubclassCandidates(sheet, mode)) {
-        const pre = genPreEligible(sheet, obj);
-        // Só a 1ª aquisição da escolhida é "pedida": repetir (Warrior+, Paladin) segue as regras normais
-        const isChosen = forced && obj.id === mode && !(p.classes || []).some(c => normClassTitle(c.title) === normClassTitle(obj.title));
-        // A escolhida passa por cima dos pré-requisitos (fica nas notas), mas nunca do Valor nem de "já possui"
-        if (pre.length && (!isChosen || pre.includes('já possui') || pre.includes(GEN_SEM_VALOR))) continue;
-        const snapshot = JSON.stringify(sheet);
-        const ch = genAutoSubclassChoices(sheet, obj, opts);
-        const pendGains = computeLevelGains(sheet, L, { obj, slotChoice: ch.slotChoice });
-        const divineNow = !sheetHasDivineResistance(sheet);
-        const res = applySubclassAcquisition(sheet, obj, ch, L);
-        roll = rollLevel(L);
-        let divine = 0;
-        if (divineNow && sheetHasDivineResistance(sheet)) {
-          // Divine Resistance escolhida agora: 1d4 por nível (o deste nível já está no rollLevel)
-          divine = roundHalf(genThrowDice([{ n: L - 1, sides: 4 }], diceMode).reduce((x, y) => x + y, 0));
-        }
-        const hpAfter = roundHalf((Number(sheet.vitals.hpMax) || 0) + roll.hp + res.retro.hp + divine);
-        const after = getSubclassRules(obj).prereqChecks.filter(c => c.after && !c.test(sheet, { hpMaxAfter: hpAfter }));
-        if (after.length) {
-          // Ex.: Avenger sem HP > 35 neste nível → desfaz e tenta de novo num nível seguinte
-          const restored = JSON.parse(snapshot);
-          Object.keys(sheet).forEach(k => delete sheet[k]);
-          Object.assign(sheet, restored);
-          p = sheet.progression;
-          report.skipped.push(`${obj.title} no Nv ${L} (HP ficaria ${hpAfter})`);
-          roll = null;
-          continue;
-        }
-        acquired = { obj, res, divine, pendGains, pre };
-        break;
-      }
+    if (mode !== 'none' && subclassesInReach(sheet, (Number(sheet.progression.subclassValue) || 0) + 1).length) {
+      ({ acquired, roll } = genTryLevelSubclass(sheet, L, { mode, forced, diceMode, opts, report }));
     }
+    const p = sheet.progression; // desfazer uma tentativa troca o objeto: lido de novo a cada nível
 
-    if (!roll) roll = rollLevel(L);
+    if (!roll) roll = genRollLevel(sheet, diceMode);
     const levelGains = acquired ? acquired.pendGains : gains;
     const hpGain = roundHalf(roll.hp + getSheetRaceHpPerLevel(sheet) + (acquired ? acquired.res.retro.hp + acquired.divine : 0));
     const mpGain = roundHalf(roll.mp + (acquired ? acquired.res.retro.mp + acquired.res.mpBonus : 0));
@@ -1225,20 +1316,7 @@ function advanceSheetLevels(sheet, targetLevel, diceMode = 'media', opts = {}) {
     sheet.info.level = L;
     levelGains.forEach(g => { p.points[g.kind] = (Number(p.points[g.kind]) || 0) + g.amount; });
     if (!acquired) p.subclassValue = (Number(p.subclassValue) || 0) + 1;
-    if (acquired) {
-      // PA acompanha os atributos novos
-      const before = paFormulas(acquired.res.attrsBefore);
-      const now = paFormulas(sheet.attributes);
-      ['paMax', 'paInit', 'paRegen'].forEach(k => { sheet.vitals[k] = (Number(sheet.vitals[k]) || 0) + (now[k] - before[k]); });
-      report.acquired.push(`${acquired.obj.title} (Nv ${L})`);
-      if (acquired.pre.length) report.notes.push(`${acquired.obj.title}: pré-requisito não cumprido (${acquired.pre.join('; ')}) — liberado pelo Gerador`);
-      const manual = getSubclassRules(acquired.obj).manualPrereq;
-      if (manual) report.notes.push(`${acquired.obj.title}: ${manual}${/mestre/i.test(manual) ? '' : ' (combinar com o Mestre)'}`);
-      acquired.res.notes.forEach(n => report.notes.push(`${acquired.obj.title}: ${n}`));
-      if (acquired.res.mpBonus) report.notes.push(`${acquired.res.mpBonusLabel} = +${acquired.res.mpBonus} MP Máx`);
-      if (acquired.res.retro.hp || acquired.res.retro.mp) report.notes.push(`${acquired.obj.title}: HP/MP retroativo ${formatMod(acquired.res.retro.hp)} HP / ${formatMod(acquired.res.retro.mp)} MP`);
-      if (acquired.divine) report.notes.push(`Divine Resistance: +${acquired.divine} HP retroativo`);
-    }
+    if (acquired) genApplyAcquiredReport(sheet, acquired, L, report);
     p.log.push({
       from: L - 1, to: L, date: new Date().toLocaleDateString('pt-BR'), generated: true,
       hp: { label: diceLabel(roll.dice.hp), faces: diceMode === 'rolar' ? roll.hpFaces : [], mod: roll.vitMod, total: hpGain },
@@ -1249,7 +1327,7 @@ function advanceSheetLevels(sheet, targetLevel, diceMode = 'media', opts = {}) {
   }
   sheet.vitals.hpCur = sheet.vitals.hpMax;
   sheet.vitals.mpCur = sheet.vitals.mpMax;
-  p.valueEstimated = false;
+  sheet.progression.valueEstimated = false;
   const atpBar = (sheet.vitals.extraBars || []).find(b => (b.name || '').toUpperCase() === 'ATP');
   if (atpBar) { atpBar.max = computeEcalATP(sheet); atpBar.cur = atpBar.max; }
   if (forced && !report.acquired.length) report.notes.push(`Subclasse escolhida não foi adquirida até o Nv ${target}${report.skipped.length ? ` (${report.skipped.join('; ')})` : ' (Valor de Subclasse insuficiente)'}.`);

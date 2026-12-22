@@ -108,6 +108,7 @@
 }
 .carta__acoes { display: flex; gap: var(--e-1); }
 .carta__acoes .btn { flex: 1; }
+.carta__acoes .btn--icone { flex: none; }
 
 .jogo-testes__corpo { display: grid; gap: var(--e-2); }
 .jogo-teclas { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--e-1); }

@@ -26,7 +26,7 @@ Crie personagens, jogue com a ficha, consulte as regras e leve tudo para o Roll2
 | 🧮 **Contas automáticas** | DEF, ESQ, PP, PA e Deslocamento calculados a partir de classe, raça, atributos, itens equipados, skills e vantagens, mostrando de onde vem cada ponto. |
 | 📚 **Consultar as regras** | **Livro de Regras**, **Compêndio** e **Grimório** sempre à mão. `Ctrl+K` abre o **Códex**, que busca tudo; nomes de habilidade na ficha abrem a regra ao lado. |
 | ⬆️ **Subir de nível** | O **Level Up** rola HP e MP, distribui pontos de habilidade e oferece subclasses quando o Valor de Subclasse paga o custo delas. |
-| 🎲 **Simular combate** | O **Simulador de Dados** rola 3d6 com atributos, maestrias, elementos, efeitos e Ataque Poderoso, e guarda o histórico. |
+| 🎲 **Jogar** | No modo **Jogar** da Ficha, cada ação é uma carta com "Usar": rola 3d6 com atributos, maestrias, elementos e efeitos, gasta PA/MP e guarda o histórico. O painel **Modificadores da rolagem** liga surpresa, Ataque Poderoso, afinidade do alvo e outros ajustes. |
 | 🏋️ **Treinar** | Horas de treino viram EXP de maestria, com previsão de quanto falta para o próximo nível. |
 | 🌐 **Levar para o Roll20** | Um botão gera a Bio, a aba de atributos e as macros prontas para colar. Para NPC, uma folha só com tudo dentro. |
 | 🖨️ **Imprimir** | Ficha completa, ficha em branco ou o modo para mesa presencial, com linhas para o lápis no que muda durante a sessão. |
@@ -44,7 +44,7 @@ Crie personagens, jogue com a ficha, consulte as regras e leve tudo para o Roll2
 
 - Fichas, livro e preferências ficam no `localStorage` do navegador. Nada é enviado para servidor nenhum.
 - **Fichas Salvas** troca entre vários personagens; cada ficha também pode ser exportada e importada como `.json`.
-- O **Backup Completo** guarda tudo de uma vez (fichas, retratos, livro, Linha do Tempo e Simulador) e restaura do mesmo jeito.
+- O **Backup Completo** guarda tudo de uma vez (fichas, retratos, livro, Linha do Tempo e histórico de rolagens) e restaura do mesmo jeito.
 
 ---
 

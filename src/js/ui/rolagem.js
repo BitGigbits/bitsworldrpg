@@ -14,13 +14,13 @@
 // próximas rolagens até ser apagada.
 //
 //   BW.ui.rolagem.mostrar(entrada, { momento })   entrada = item de simState.history
-//                                    (mesmo formato do Simulador); momento: false
+//                                    (simState.history); momento: false
 //                                    abre direto o painel (rever do histórico)
 //   BW.ui.rolagem.fechar()
 //
 // O painel some sozinho alguns segundos depois do resultado (fica aberto
-// enquanto o mouse ou o foco estiver nele). "Abrir no Simulador" mostra a
-// mesma rolagem lá, com todos os ajustes; "Aplicar custo" desconta PA/MP/ATP.
+// enquanto o mouse ou o foco estiver nele). "Ver no histórico" abre o Jogar no
+// Histórico da sessão; "Aplicar custo" desconta PA/MP/ATP.
 // =========================================================================
 (() => {
   const { html, cru } = BW.ui;
@@ -97,7 +97,7 @@
       </details>
       <div class="rolagem__acoes">
         ${temCusto ? html`<button type="button" class="btn btn--pequeno" data-acao="rolagem.custo" title="Desconta da ficha o custo desta ação">${BW.ui.icone('raio')} Aplicar custo (${[c.finalPA ? `−${c.finalPA} PA` : '', c.finalMP ? `−${c.finalMP} MP` : '', c.finalATP ? `−${c.finalATP} ATP` : ''].filter(Boolean).join(' ')})</button>` : ''}
-        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="rolagem.simulador">${BW.ui.icone('dados')} Abrir no Simulador</button>
+        <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="rolagem.historico">${BW.ui.icone('lista')} Ver no histórico</button>
       </div>`;
   }
 
@@ -229,7 +229,7 @@
     if (alvo && atual) alvo.innerHTML = String(vereditoHTML(atual));
   });
   A('rolagem.custo', () => { applyCalculatedCostsToSheet(); R.fechar(); });
-  A('rolagem.simulador', () => { R.fechar(); openDiceSimulatorView(); });
+  A('rolagem.historico', () => { R.fechar(); openTableModeView(); BW.telas.fichaJogar.irAba('historico'); });
   window.addEventListener('keydown', ev => {
     if (ev.key === 'Escape' && faixaFim) { ev.stopPropagation(); faixaFim(); return; }
     const el = document.getElementById('rolagem-hud');

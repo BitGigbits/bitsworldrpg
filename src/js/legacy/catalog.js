@@ -17,189 +17,125 @@ function getGrimoireCatalog() {
   appData.sections.forEach(sec => {
     if (sec.restricted && !isGMMode) return;
     (sec.items || []).forEach(item => {
-      if (sec.id === 'racas') {
-        catalog.races.push(item);
-      } else if (sec.id === 'classes') {
-        catalog.classes.push(item);
-      } else if (sec.id === 'subclasses' && item.id !== 'regras-subclasses') {
-        catalog.subclasses.push(item);
-      }
+      if (sec.id === 'racas') catalog.races.push(item);
+      else if (sec.id === 'classes') catalog.classes.push(item);
+      else if (sec.id === 'subclasses' && item.id !== 'regras-subclasses') catalog.subclasses.push(item);
 
-      // Competências: prioriza structuredEntries, com fallback para regex
-      if (sec.id === 'competencias' && item.id !== 'comp-regras') {
-        if (Array.isArray(item.structuredEntries) && item.structuredEntries.length > 0) {
-          item.structuredEntries.forEach(entry => {
-            catalog.competencies.push({
-              name: entry.name,
-              attr: (entry.attr || 'INT').toUpperCase(),
-              category: entry.category || item.category || 'Geral',
-              desc: entry.desc || ''
-            });
-          });
-        } else {
-          const attrMatch = (item.badge || '').match(/\b(FOR|VIT|AGI|DES|INT|MEN|CON|SOR)\b/);
-          const defaultAttr = attrMatch ? attrMatch[1] : 'INT';
-          const lines = (item.stats || '').split('\n');
-          let extractedFromBullets = false;
-          lines.forEach(line => {
-            const m = line.match(/^•\s*([^:(]+)(?:\((FOR|VIT|AGI|DES|INT|MEN|CON|SOR)\))?\s*:\s*(.+)$/i);
-            if (m) {
-              extractedFromBullets = true;
-              const rawName = m[1].trim();
-              const detectedAttr = (m[2] || defaultAttr).toUpperCase();
-              const isOficioItem = item.id === 'comp-oficios' || (item.category || '').toLowerCase().includes('ofício');
-              if (rawName === 'Controle Elemental') {
-                BASE_ELEMENTS_LIST.forEach(el => {
-                  catalog.competencies.push({
-                    name: `Controle Elemental (${el.name.split(' ')[0]})`,
-                    attr: 'INT',
-                    category: 'Inteligência (INT)',
-                    desc: m[3].trim()
-                  });
-                });
-              } else if (isOficioItem) {
-                if (rawName.toLowerCase().includes('outra profissão')) {
-                  ['Cozinheiro', 'Herborista', 'Alfaiate', 'Escritor'].forEach(prof => {
-                    catalog.competencies.push({
-                      name: `Ofício: ${prof}`,
-                      attr: 'CON',
-                      category: 'Ofícios',
-                      desc: m[3].trim()
-                    });
-                  });
-                } else {
-                  const oficioLabel = rawName.toLowerCase().startsWith('ofício:') ? rawName : `Ofício: ${rawName}`;
-                  catalog.competencies.push({
-                    name: oficioLabel,
-                    attr: 'INT',
-                    category: 'Ofícios',
-                    desc: m[3].trim()
-                  });
-                }
-              } else {
-                catalog.competencies.push({
-                  name: rawName,
-                  attr: detectedAttr,
-                  category: item.category || detectedAttr,
-                  desc: m[3].trim()
-                });
-              }
-            }
-          });
-          if (!extractedFromBullets) {
-            catalog.competencies.push({
-              name: item.title,
-              attr: defaultAttr,
-              desc: item.summary || item.stats || ''
-            });
-          }
-        }
-      }
-
-      // Vantagens: prioriza structuredEntries, com fallback para regex
-      if (sec.id === 'vantagens') {
-        const catClean = (item.category || 'Luta').replace(/^Vantagens de\s*/i, '').trim() || 'Luta';
-        if (Array.isArray(item.structuredEntries) && item.structuredEntries.length > 0) {
-          item.structuredEntries.forEach(entry => {
-            catalog.advantages.push({
-              name: entry.name,
-              category: entry.category || catClean,
-              desc: entry.desc || ''
-            });
-          });
-        } else {
-          const lines = (item.stats || '').split('\n');
-          let extractedFromBullets = false;
-          lines.forEach(line => {
-            const m = line.match(/^•\s*([^:]+):\s*(.+)$/);
-            if (m) {
-              extractedFromBullets = true;
-              catalog.advantages.push({
-                name: m[1].trim(),
-                category: catClean,
-                desc: m[2].trim()
-              });
-            }
-          });
-          if (!extractedFromBullets) {
-            catalog.advantages.push({
-              name: item.title,
-              category: catClean,
-              desc: item.summary || item.stats || ''
-            });
-          }
-        }
-      }
-
-      // Maestrias: prioriza structuredEntries, com fallback para regex
-      if (sec.id === 'maestrias') {
-        if (Array.isArray(item.structuredEntries) && item.structuredEntries.length > 0) {
-          item.structuredEntries.forEach(entry => {
-            catalog.masteries.push({
-              name: entry.name,
-              category: entry.category || 'Arma',
-              desc: entry.desc || ''
-            });
-          });
-        } else {
-          const lines = (item.stats || '').split('\n');
-          lines.forEach(line => {
-            const m = line.match(/^•\s*\d+\.\s*([^:]+):\s*(.+)$/);
-            if (m) {
-              catalog.masteries.push({
-                name: m[1].trim(),
-                category: 'Arma',
-                desc: m[2].trim()
-              });
-            }
-          });
-          if (item.id !== 'maestrias-armas' && item.id !== 'maestrias-gerais-auto' && item.id !== 'maestrias-treinamento') {
-            catalog.masteries.push({
-              name: item.title,
-              category: item.category || 'Geral',
-              desc: item.summary || ''
-            });
-          }
-        }
-      }
-
-      // Habilidades Fonte e Habilidades Gerais
-      (item.skills || []).forEach(sk => {
-        const entry = {
-          name: sk.name,
-          rank: sk.rank || 'E',
-          type: sk.type || item.title,
-          category: item.category || sec.title,
-          icon: sk.icon || '',
-          desc: sk.desc || '',
-          sourceItemTitle: item.title,
-          sectionId: sec.id
-        };
-        if (sec.id === 'habilidades-fonte' || (sk.rank || '').toUpperCase() === 'F') {
-          catalog.sourceSkills.push(entry);
-        }
-        catalog.allSkills.push(entry);
-      });
-
-      (item.subraces || []).forEach(sr => {
-        getNormalizedSubraceSkills(sr).forEach(sk => {
-          catalog.allSkills.push({
-            name: `${sk.name} (${sr.name.replace(/^Sub-Raça \d+:\s*/i, '')})`,
-            rawName: sk.name,
-            rank: sk.rank || 'E',
-            type: sk.type || sr.name,
-            category: item.title,
-            icon: sk.icon || '',
-            desc: sk.desc || '',
-            sourceItemTitle: sr.name,
-            sectionId: sec.id
-          });
-        });
-      });
+      if (sec.id === 'competencias' && item.id !== 'comp-regras') catalogCompetencies(item).forEach(c => catalog.competencies.push(c));
+      if (sec.id === 'vantagens') catalogAdvantages(item).forEach(a => catalog.advantages.push(a));
+      if (sec.id === 'maestrias') catalogMasteries(item).forEach(m => catalog.masteries.push(m));
+      catalogItemSkills(sec, item, catalog);
     });
   });
 
   return catalog;
+}
+
+// Cada parte do catálogo lê o verbete pelos campos estruturados (structuredEntries)
+// e, sem eles, pelas linhas "• Nome: texto" do campo stats.
+const CATALOG_ATTR_RE = /\b(FOR|VIT|AGI|DES|INT|MEN|CON|SOR)\b/;
+
+// Uma linha "• Nome (ATR): texto" de competência pode virar várias (Controle Elemental, Ofícios)
+function catalogCompetencyLine(item, m, defaultAttr) {
+  const rawName = m[1].trim();
+  const desc = m[3].trim();
+  const isOficioItem = item.id === 'comp-oficios' || (item.category || '').toLowerCase().includes('ofício');
+  if (rawName === 'Controle Elemental') {
+    return BASE_ELEMENTS_LIST.map(el => ({ name: `Controle Elemental (${el.name.split(' ')[0]})`, attr: 'INT', category: 'Inteligência (INT)', desc }));
+  }
+  if (isOficioItem) {
+    if (rawName.toLowerCase().includes('outra profissão')) {
+      return ['Cozinheiro', 'Herborista', 'Alfaiate', 'Escritor'].map(prof => ({ name: `Ofício: ${prof}`, attr: 'CON', category: 'Ofícios', desc }));
+    }
+    return [{ name: rawName.toLowerCase().startsWith('ofício:') ? rawName : `Ofício: ${rawName}`, attr: 'INT', category: 'Ofícios', desc }];
+  }
+  const detectedAttr = (m[2] || defaultAttr).toUpperCase();
+  return [{ name: rawName, attr: detectedAttr, category: item.category || detectedAttr, desc }];
+}
+
+function catalogCompetencies(item) {
+  if (Array.isArray(item.structuredEntries) && item.structuredEntries.length > 0) {
+    return item.structuredEntries.map(entry => ({
+      name: entry.name,
+      attr: (entry.attr || 'INT').toUpperCase(),
+      category: entry.category || item.category || 'Geral',
+      desc: entry.desc || ''
+    }));
+  }
+  const attrMatch = (item.badge || '').match(CATALOG_ATTR_RE);
+  const defaultAttr = attrMatch ? attrMatch[1] : 'INT';
+  const out = [];
+  let extractedFromBullets = false;
+  (item.stats || '').split('\n').forEach(line => {
+    const m = line.match(/^•\s*([^:(]+)(?:\((FOR|VIT|AGI|DES|INT|MEN|CON|SOR)\))?\s*:\s*(.+)$/i);
+    if (!m) return;
+    extractedFromBullets = true;
+    catalogCompetencyLine(item, m, defaultAttr).forEach(c => out.push(c));
+  });
+  if (!extractedFromBullets) out.push({ name: item.title, attr: defaultAttr, desc: item.summary || item.stats || '' });
+  return out;
+}
+
+function catalogAdvantages(item) {
+  const catClean = (item.category || 'Luta').replace(/^Vantagens de\s*/i, '').trim() || 'Luta';
+  if (Array.isArray(item.structuredEntries) && item.structuredEntries.length > 0) {
+    return item.structuredEntries.map(entry => ({ name: entry.name, category: entry.category || catClean, desc: entry.desc || '' }));
+  }
+  const out = [];
+  (item.stats || '').split('\n').forEach(line => {
+    const m = line.match(/^•\s*([^:]+):\s*(.+)$/);
+    if (m) out.push({ name: m[1].trim(), category: catClean, desc: m[2].trim() });
+  });
+  if (!out.length) out.push({ name: item.title, category: catClean, desc: item.summary || item.stats || '' });
+  return out;
+}
+
+function catalogMasteries(item) {
+  if (Array.isArray(item.structuredEntries) && item.structuredEntries.length > 0) {
+    return item.structuredEntries.map(entry => ({ name: entry.name, category: entry.category || 'Arma', desc: entry.desc || '' }));
+  }
+  const out = [];
+  (item.stats || '').split('\n').forEach(line => {
+    const m = line.match(/^•\s*\d+\.\s*([^:]+):\s*(.+)$/);
+    if (m) out.push({ name: m[1].trim(), category: 'Arma', desc: m[2].trim() });
+  });
+  if (item.id !== 'maestrias-armas' && item.id !== 'maestrias-gerais-auto' && item.id !== 'maestrias-treinamento') {
+    out.push({ name: item.title, category: item.category || 'Geral', desc: item.summary || '' });
+  }
+  return out;
+}
+
+// Habilidades do verbete (Fonte e gerais) e das sub-raças
+function catalogItemSkills(sec, item, catalog) {
+  (item.skills || []).forEach(sk => {
+    const entry = {
+      name: sk.name,
+      rank: sk.rank || 'E',
+      type: sk.type || item.title,
+      category: item.category || sec.title,
+      icon: sk.icon || '',
+      desc: sk.desc || '',
+      sourceItemTitle: item.title,
+      sectionId: sec.id
+    };
+    if (sec.id === 'habilidades-fonte' || (sk.rank || '').toUpperCase() === 'F') catalog.sourceSkills.push(entry);
+    catalog.allSkills.push(entry);
+  });
+  (item.subraces || []).forEach(sr => {
+    getNormalizedSubraceSkills(sr).forEach(sk => {
+      catalog.allSkills.push({
+        name: `${sk.name} (${sr.name.replace(/^Sub-Raça \d+:\s*/i, '')})`,
+        rawName: sk.name,
+        rank: sk.rank || 'E',
+        type: sk.type || sr.name,
+        category: item.title,
+        icon: sk.icon || '',
+        desc: sk.desc || '',
+        sourceItemTitle: sr.name,
+        sectionId: sec.id
+      });
+    });
+  });
 }
 
 function getNormalizedSubraceSkills(sr) {

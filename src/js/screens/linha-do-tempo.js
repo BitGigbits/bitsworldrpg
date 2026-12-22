@@ -121,7 +121,7 @@
   T.render = () => {
     const tl = getTimelineData();
     const manual = Array.isArray(tl.order) && tl.order.length > 0;
-    setHeaderIcon('⏳');
+    setHeaderIcon('⏳', '', { tela: true });
     $('current-section-title').textContent = 'Linha do Tempo das Campanhas';
     $('current-section-subtitle').textContent = manual
       ? 'Na ordem escolhida pelo Mestre. Campanhas vizinhas do mesmo ano ficam lado a lado.'

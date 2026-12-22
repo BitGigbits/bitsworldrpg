@@ -90,11 +90,11 @@
     const p = bwA11yPrefs;
     const marca = (chave, rotulo, dica) => html`<label class="painel-marca">
       <input type="checkbox" ${p[chave] ? 'checked' : ''} data-acao-mudar="a11y.marca" data-arg="${chave}">
-      <span><strong>${rotulo}</strong><small>${dica}</small></span>
+      <span><strong>${BW.ui.rotulo(rotulo)}</strong><small>${dica}</small></span>
     </label>`;
     return html`<div id="bw-a11y-panel" class="painel-a11y">
       <fieldset class="painel-grupo">
-        <legend>🔠 Tamanho do texto e da tela</legend>
+        <legend>${BW.ui.rotulo('🔠 Tamanho do texto e da tela')}</legend>
         <div class="painel-botoes" role="group" aria-label="Tamanho">
           ${[90, 100, 115, 130, 150].map(z => html`<button type="button" class="btn btn--pequeno ${Number(p.zoom) === z ? 'btn--primario' : ''}" data-acao="a11y.zoom" data-arg="${z}" aria-pressed="${Number(p.zoom) === z ? 'true' : 'false'}">${z}%</button>`)}
         </div>
@@ -141,7 +141,7 @@
         <button type="button" class="btn btn--pequeno" data-acao="livroAtt.todos" data-arg="0">⬜ Desmarcar todos</button>
       </div>
       ${grupos.map(g => html`<fieldset class="painel-grupo" data-tom="${TIPO[g.t][1]}">
-        <legend>${TIPO[g.t][0]} (${g.lista.length})</legend>
+        <legend>${BW.ui.rotulo(`${TIPO[g.t][0]} (${g.lista.length})`)}</legend>
         ${g.lista.map(({ c, i }) => html`<div class="painel-mudanca">
           <label class="painel-marca">
             <input type="checkbox" ${c.checked ? 'checked' : ''} data-acao-mudar="livroAtt.marca" data-arg="${i}">

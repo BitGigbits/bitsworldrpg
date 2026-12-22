@@ -99,7 +99,7 @@
 
     // Busca em todos os capítulos
     if (searchQuery.trim()) {
-      setHeaderIcon('🔍');
+      setHeaderIcon('🔍', '', { tela: true });
       $('current-section-title').textContent = `Busca: "${searchQuery}"`;
       $('current-section-subtitle').textContent = 'Filtrando registros em todos os capítulos liberados';
       barra.innerHTML = '';

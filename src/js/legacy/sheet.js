@@ -244,47 +244,7 @@ function pullRaceToSheet(raceId) {
   const catalog = getGrimoireCatalog();
   const race = catalog.races.find(r => r.id === raceId);
   if (!race) return;
-
-  playerSheet.info.race = race.title;
-  playerSheet.info.subrace = '';
-
-  // Deslocamento e PP pela regra do livro (base da raça + FOR/AGI; + MEN e Percepção).
-  // Morto-Vivo: herda da raça original, que é escolhida depois (fica como está até lá).
-  if (!isUndeadRace(race)) {
-    const st = computeSecondaryStats(playerSheet, { raceObj: race });
-    if (st.speed) playerSheet.vitals.speed = st.speed;
-    if (st.pp !== null) playerSheet.vitals.pp = st.pp;
-  }
-
-  const inatas = (race.skills || []).filter(sk => (sk.type || '').toLowerCase().includes('inata'));
-  inatas.forEach(sk => {
-    if (!playerSheet.raceSkills.some(existing => existing.name === sk.name)) {
-      playerSheet.raceSkills.push({
-        name: sk.name, type: sk.type || 'Habilidade Inata', rank: sk.rank || 'E', icon: sk.icon || '', desc: sk.desc || ''
-      });
-    }
-  });
-
-  const autoAff = getRaceAutomaticAffinities(race, '', null);
-  BASE_ELEMENTS_LIST.forEach(el => {
-    const info = autoAff[el.id];
-    if (info && (info.step !== 0 || info.control !== 0)) {
-      playerSheet.elements[el.id].affinity = stepToAffinityLabel(info.step);
-      playerSheet.elements[el.id].control = (Number(playerSheet.elements[el.id].control) || 0) + info.control;
-      syncElementToCompetency(el.id);
-    }
-  });
-  if (autoAff.fisico && autoAff.fisico.step !== 0) {
-    playerSheet.elements.fisico = { control: 0, affinity: stepToAffinityLabel(autoAff.fisico.step), visible: true };
-  }
-
-  if (race.mechanicalData?.hasATP) {
-    if (!playerSheet.vitals.extraBars.some(b => b.name.toUpperCase() === 'ATP')) {
-      const atpMax = 6 + (Number(playerSheet.info.level) || 1) + Math.floor((Number(playerSheet.vitals.mpMax) || 0) / 10);
-      playerSheet.vitals.extraBars.push({ name: 'ATP', cur: atpMax, max: atpMax, color: 'emerald' });
-    }
-  }
-
+  sheetApplyRace(playerSheet, race);
   savePlayerSheet();
   renderCharacterSheetView();
   showToast(`🧬 Raça "${race.title}" puxada para a ficha com suas habilidades inatas!`, 'success');
@@ -295,18 +255,7 @@ function pullSubraceToSheet(raceTitle, subraceIndex) {
   const catalog = getGrimoireCatalog();
   const race = catalog.races.find(r => r.title === raceTitle);
   if (!race || !race.subraces || !race.subraces[Number(subraceIndex)]) return;
-  const sr = race.subraces[Number(subraceIndex)];
-  playerSheet.info.subrace = sr.name.replace(/^Sub-Raça \d+:\s*/i, '');
-
-  const srSkills = getNormalizedSubraceSkills(sr);
-  srSkills.forEach(sk => {
-    if (!playerSheet.raceSkills.some(existing => existing.name === sk.name)) {
-      playerSheet.raceSkills.push({
-        name: sk.name, type: sk.type || 'Sub-Raça', rank: sk.rank || 'E', icon: sk.icon || '', desc: sk.desc || ''
-      });
-    }
-  });
-
+  sheetApplySubrace(playerSheet, race.subraces[Number(subraceIndex)]);
   savePlayerSheet();
   renderCharacterSheetView();
   showToast(`⚜️ Sub-raça "${playerSheet.info.subrace}" aplicada!`, 'success');
@@ -317,23 +266,7 @@ function pullClassToSheet(classId) {
   const catalog = getGrimoireCatalog();
   const cls = catalog.classes.find(c => c.id === classId);
   if (!cls) return;
-
-  playerSheet.info.mainClass = cls.title;
-  registerMainClassOnSheet(playerSheet, cls);
-  // DEF/ESQ = base da classe + bônus da raça + mod VIT/AGI (,5 fica; negativo tira)
-  const st = computeSheetBaseSecondary(playerSheet, cls);
-  playerSheet.vitals.def = st.def;
-  playerSheet.vitals.esq = st.esq;
-
-  const inatas = (cls.skills || []).filter(sk => (sk.type || '').toLowerCase().includes('inata'));
-  inatas.forEach(sk => {
-    if (!playerSheet.classSkills.some(existing => existing.name === sk.name)) {
-      playerSheet.classSkills.push({
-        name: sk.name, type: sk.type || 'Inata de Classe', rank: sk.rank || 'E', icon: sk.icon || '', desc: sk.desc || ''
-      });
-    }
-  });
-
+  sheetApplyClass(playerSheet, cls);
   savePlayerSheet();
   renderCharacterSheetView();
   showToast(`⚔️ Classe "${cls.title}" aplicada na ficha!`, 'success');
@@ -457,22 +390,10 @@ function refreshVitalBarsDOM() {
 }
 
 function adjustSheetVital(kind, delta) {
-  if (kind === 'hp') {
-    const hpBefore = Number(playerSheet.vitals.hpCur) || 0;
-    playerSheet.vitals.hpCur = Math.max(0, Math.min(Number(playerSheet.vitals.hpMax) || 999, hpBefore + delta));
-    const deathMsg = bwDeathAfterHpChange(playerSheet, hpBefore, delta);
-    if (deathMsg) showToast(deathMsg, delta < 0 ? 'warning' : 'success');
-    const inp = document.getElementById('input-hpCur');
-    if (inp) inp.value = playerSheet.vitals.hpCur;
-  } else if (kind === 'mp') {
-    playerSheet.vitals.mpCur = Math.max(0, Math.min(Number(playerSheet.vitals.mpMax) || 999, (Number(playerSheet.vitals.mpCur) || 0) + delta));
-    const inp = document.getElementById('input-mpCur');
-    if (inp) inp.value = playerSheet.vitals.mpCur;
-  } else if (kind === 'pa') {
-    playerSheet.vitals.paCur = Math.max(0, Math.min(Number(playerSheet.vitals.paMax) || 20, (Number(playerSheet.vitals.paCur) || 0) + delta));
-    const inp = document.getElementById('input-paCur');
-    if (inp) inp.value = playerSheet.vitals.paCur;
-  }
+  const deathMsg = sheetAdjustVital(playerSheet, kind, delta);
+  if (deathMsg) showToast(deathMsg, delta < 0 ? 'warning' : 'success');
+  const inp = ['hp', 'mp', 'pa'].includes(kind) ? document.getElementById(`input-${kind}Cur`) : null;
+  if (inp) inp.value = playerSheet.vitals[`${kind}Cur`];
   savePlayerSheet();
   refreshVitalBarsDOM();
 }
@@ -494,9 +415,8 @@ function adjustSheetEnergyMood(prop, delta) {
 }
 
 function adjustSheetExtraBar(idx, delta) {
-  const bar = playerSheet.vitals.extraBars?.[idx];
+  const bar = sheetAdjustExtraBar(playerSheet, idx, delta);
   if (!bar) return;
-  bar.cur = Math.max(0, Math.min(Number(bar.max) || 999, (Number(bar.cur) || 0) + delta));
   const inp = document.getElementById(`input-extraCur-${idx}`);
   if (inp) inp.value = bar.cur;
   savePlayerSheet();
@@ -504,11 +424,7 @@ function adjustSheetExtraBar(idx, delta) {
 }
 
 function applyShortRest(pct) {
-  const v = playerSheet.vitals;
-  const hpGain = Math.max(1, Math.round((Number(v.hpMax) || 0) * pct));
-  const mpGain = Math.max(1, Math.round((Number(v.mpMax) || 0) * pct));
-  v.hpCur = Math.min(Number(v.hpMax) || 0, (Number(v.hpCur) || 0) + hpGain);
-  v.mpCur = Math.min(Number(v.mpMax) || 0, (Number(v.mpCur) || 0) + mpGain);
+  const { hpGain, mpGain } = sheetShortRest(playerSheet, pct);
   savePlayerSheet();
   renderCharacterSheetView();
   showToast(`⛺ Descanso Curto (${Math.round(pct * 100)}%): +${hpGain} HP e +${mpGain} MP recuperados!`, 'success');
@@ -611,20 +527,7 @@ function confirmSkillSwaps() {
 }
 
 function applyLongRest() {
-  const v = playerSheet.vitals;
-  v.hpCur = Number(v.hpMax) || 0;
-  v.mpCur = Number(v.mpMax) || 0;
-  v.paCur = Number(v.paInit) || 6;
-  v.energy = 3;
-  v.mood = 3;
-  v.trainingInjuryFails = 0;
-  v.trainingInjured = false;
-  v.pauseRecoveriesToday = 0; // novo dia: pausas voltam a recuperar Energia
-  v.trainingFailsToday = 0;
-  bwDeathReset(v);
-  (v.extraBars || []).forEach(b => {
-    b.cur = Number(b.max) || 0;
-  });
+  sheetLongRest(playerSheet);
   savePlayerSheet();
   renderCharacterSheetView();
   showToast('🏕️ Descanso Longo (7h+): HP, MP, Energia, Humor, barras extras e Porta da Morte restaurados!', 'success');
@@ -679,18 +582,7 @@ function updateSheetAttr(attrKey, value) {
 }
 
 function syncElementToCompetency(elId) {
-  const elMeta = BASE_ELEMENTS_LIST.find(e => e.id === elId);
-  if (!elMeta || !playerSheet.elements[elId]) return;
-  const shortName = elMeta.name.split(' ')[0];
-  const targetCompName = `Controle Elemental (${shortName})`;
-  const newControlVal = Number(playerSheet.elements[elId].control) || 0;
-
-  const compIdx = playerSheet.competencies.findIndex(c => (c.name || '').toLowerCase() === targetCompName.toLowerCase());
-  if (compIdx !== -1) {
-    playerSheet.competencies[compIdx].level = newControlVal;
-  } else if (newControlVal !== 0) {
-    playerSheet.competencies.push({ name: targetCompName, attr: 'INT', level: newControlVal });
-  }
+  sheetSyncElementCompetency(playerSheet, elId);
 }
 
 function updateSheetCompetency(index, prop, value) {

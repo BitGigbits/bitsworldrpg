@@ -47,10 +47,10 @@ const g = await ev(`(async () => {
     energia: wrapped(/vitals\\.energy/), humor: wrapped(/vitals\\.mood/), pool: wrapped(/ficha\\.poolMaestriaValor/),
     duplos: [...document.querySelectorAll('.passo-num')].filter(w => w.parentNode.querySelectorAll(':scope > button').length > 0 && /[−+]1|^[-+]$/.test([...w.parentNode.querySelectorAll(':scope > button')].map(b => b.textContent.trim()).join(' '))).length
   };
-  renderDiceSimulatorView(); await wait();
-  r.simulador = [...document.querySelectorAll('#content-area input[type=number]')].filter(i => i.getAttribute('onchange') || i.hasAttribute('data-acao-mudar')).map(i => !!i.closest('.passo-num'));
+  BW.telas.ficha.definirModo('jogar'); document.getElementById('jogo-mods') || renderCharacterSheetView(); document.getElementById('jogo-mods').open = true; await wait();
+  r.simulador = [...document.querySelectorAll('#jogo-mods input[type=number]')].filter(i => i.getAttribute('onchange') || i.hasAttribute('data-acao-mudar')).map(i => !!i.closest('.passo-num'));
   // clique no + do nível da maestria funciona e redesenha sem duplicar
-  renderCharacterSheetView(); await wait();
+  BW.telas.ficha.definirModo('editar'); renderCharacterSheetView(); await wait();
   const inp = [...document.querySelectorAll('input[type=number]')].find(i => /ficha\\.maestria:0\\|level/.test(faz(i)));
   const before = playerSheet.masteries[0].level;
   inp.parentNode.querySelectorAll('.passo-num__botao')[1].click(); await wait();
@@ -60,7 +60,7 @@ const g = await ev(`(async () => {
 })()`);
 check('ficha: nível e nível da maestria ganharam − / +', g.nivel.every(Boolean) && g.maestria.length > 0 && g.maestria.every(Boolean), g);
 check('ficha: Energia, Humor e Pontos de Maestria (já têm botões) ficaram sem − / +', ![...g.energia, ...g.humor, ...g.pool].some(Boolean), g);
-check('simulador: caixas que redesenham ganharam − / +', g.simulador.length > 0 && g.simulador.every(Boolean), g.simulador);
+check('Jogar: caixas dos Modificadores da rolagem ganharam − / +', g.simulador.length > 0 && g.simulador.every(Boolean), g.simulador);
 check('ficha: + no nível da maestria sobe 1 e não duplica os botões', g.maestriaSubiu === 1 && g.semDuplicar === 0, g);
 
 await app.finish();

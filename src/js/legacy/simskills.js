@@ -22,8 +22,6 @@ const SIM_MODES = {
   teste: { label: 'Só teste', icon: '🎯', hint: 'Rola apenas o 3d6' },
   complemento: { label: 'Complemento', icon: '🔗', hint: 'Feita para somar a outra ação (encantamento, buff...)' }
 };
-let simEditingUid = '';
-let simOpenDescUid = '';
 
 function simNewUid() {
   return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -50,10 +48,10 @@ function getSimSources(sheet = playerSheet) {
   return out;
 }
 
-// Os perfis podem ser editados no simulador ou no painel de Ataques Básicos da ficha
+// Os perfis são editados na janela do Jogar (screens/jogar-ajustes.js) ou no painel de Ataques Básicos da ficha
 function simRerender() {
   if (typeof currentView !== 'undefined' && currentView === 'SHEET') renderCharacterSheetView();
-  else renderDiceSimulatorView();
+  BW.telas.jogarAjustes.atualizar();
 }
 
 // ---------------- Ataques Básicos (painel da ficha) ----------------
@@ -114,7 +112,7 @@ function toggleInventoryEquipped(listKey, idx) {
   showToast(it.equipped ? `⚔️ "${it.name}" equipada — já aparece nos Ataques Básicos e no simulador.` : `🎒 "${it.name}" guardada.`, 'info');
 }
 
-// Rola uma arma/habilidade na tela atual (Ficha, Modo Mesa), sem abrir o Simulador
+// Rola uma arma/habilidade na tela atual (Ficha em Editar ou Jogar)
 function rollSimSourceInPlace(uid) {
   if (!findSimSource(uid)) return;
   simUseAsMain(uid, true);
@@ -278,23 +276,6 @@ function resetRollProfile(uid) {
   showToast('↺ Perfil de rolagem voltou ao padrão.', 'info');
 }
 
-function toggleSimEditor(uid) {
-  simEditingUid = simEditingUid === uid ? '' : uid;
-  simRerender();
-}
-
-function toggleSimDesc(uid) {
-  simOpenDescUid = simOpenDescUid === uid ? '' : uid;
-  renderDiceSimulatorView();
-}
-
-function filterSimSources(q) {
-  const t = String(q || '').toLowerCase().trim();
-  document.querySelectorAll('[data-sim-src]').forEach(el => {
-    el.classList.toggle('hidden', !!t && !el.dataset.simSrc.includes(t));
-  });
-}
-
 // ---------------- Ação montada (principal + complementos) ----------------
 function getSimAction() {
   if (!simState.action || typeof simState.action !== 'object') simState.action = { main: '', links: [], aff: {} };
@@ -329,13 +310,13 @@ function simToggleActionLink(uid) {
   if (uid === a.main) return;
   a.links = a.links.includes(uid) ? a.links.filter(x => x !== uid) : [...a.links, uid];
   saveSimState();
-  renderDiceSimulatorView();
+  simRerender();
 }
 
 function simClearAction() {
   simState.action = { main: '', links: [], aff: getSimAction().aff };
   saveSimState();
-  renderDiceSimulatorView();
+  simRerender();
 }
 
 function simSetAffinity(element, value) {

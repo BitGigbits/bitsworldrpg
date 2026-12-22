@@ -30,9 +30,9 @@ check('Campanha abre os Primeiros Passos; sub-navegação leva à Linha do Tempo
 await ev(`document.querySelector('#casca-subnav [data-arg="tempo"]').click()`); await sleep(300);
 check('Linha do Tempo fica dentro da Campanha', await ev(`currentView === 'TIMELINE' && document.querySelector('.medalhao.is-ativo')?.dataset.rota === 'campanha'`));
 await ev(`document.querySelector('.medalhao[data-rota="jogar"]').click()`); await sleep(300);
-check('Jogar abre a Ficha em Jogar (#jogar); Ajustes avançados = Simulador no mesmo medalhão', await ev(`currentView === 'SHEET' && BW.telas.ficha.modo() === 'jogar' && location.hash === '#jogar' && document.querySelector('.medalhao.is-ativo')?.dataset.rota === 'jogar'`));
-await ev(`document.querySelector('#casca-subnav [data-arg="simulador"]').click()`); await sleep(300);
-check('Simulador acende Jogar', await ev(`currentView === 'SIMULATOR' && document.querySelector('.medalhao.is-ativo')?.dataset.rota === 'jogar'`));
+check('Jogar abre a Ficha em Jogar (#jogar), sem sub-navegação', await ev(`currentView === 'SHEET' && BW.telas.ficha.modo() === 'jogar' && location.hash === '#jogar' && document.querySelector('.medalhao.is-ativo')?.dataset.rota === 'jogar' && document.getElementById('casca-subnav').hidden`));
+await ev(`BW.shell.ir('simulador')`); await sleep(400);
+check('#simulador (link antigo) abre o Jogar com os Modificadores da rolagem abertos', await ev(`currentView === 'SHEET' && BW.telas.ficha.modo() === 'jogar' && document.getElementById('jogo-mods')?.open === true && document.querySelector('.medalhao.is-ativo')?.dataset.rota === 'jogar'`));
 await ev(`(BW.telas.ficha.definirModo('editar'), BW.shell.ir('ficha'), 1)`); await sleep(200);
 
 await ev(`document.querySelector('.medalhao[data-rota="codex"]').click()`); await sleep(300);

@@ -90,11 +90,10 @@
             <span class="ficha-mais__secao" title="Ficha em A4 para imprimir ou salvar em PDF">${BW.ui.icone('impressora')} Imprimir</span>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="cheia" title="Tudo como está na ficha agora">${BW.ui.icone('nota')} Ficha completa</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="maximos" title="Máximos, atributos e listas preenchidos; HP/MP/PA atuais, EXP e anotações em branco para o lápis">${BW.ui.icone('lapis')} Mesa: só valores máximos</button>
-            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="branca" title="Estrutura completa e vazia, para preencher à mão">⬜ Ficha em branco</button>
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.imprimir" data-arg="branca" title="Estrutura completa e vazia, para preencher à mão">${BW.ui.icone('pagina')} Ficha em branco</button>
             <span class="ficha-mais__secao">Criar e arquivos</span>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.wizard">${BW.ui.icone('personagem')} Wizard de Criação</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.gerar">${BW.ui.icone('dados')} Gerar Personagem</button>
-            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.simular">${BW.ui.icone('alvo')} Simular Rolagens &amp; Dano</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.exportar">${BW.ui.icone('exportar')} Exportar (.json)</button>
             <label class="btn btn--pequeno btn--bloco">${BW.ui.icone('importar')} Importar (.json)<input type="file" accept=".json" hidden data-acao-mudar="ficha.importar"></label>
             <button type="button" class="btn btn--pequeno btn--bloco btn--perigo" data-acao="ficha.limpar">↺ Limpar ficha</button>
@@ -127,7 +126,7 @@
         </div>
         <div class="ficha-retrato__acoes no-print">
           <label class="btn btn--pequeno" title="Enviar imagem do retrato">${BW.ui.icone('camera')} Foto<input type="file" accept="image/*" hidden data-acao-mudar="ficha.retrato"></label>
-          <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.formatoRetrato" data-arg="${card ? 'square' : 'card'}" title="Alternar entre quadrado (1:1) e card (5:7)">${card ? '🃏 Card' : '🔲 1:1'}</button>
+          <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.formatoRetrato" data-arg="${card ? 'square' : 'card'}" title="Alternar entre quadrado (1:1) e card (5:7)">${BW.ui.icone('enquadrar')} ${card ? 'Card' : '1:1'}</button>
         </div>
       </div>
 
@@ -154,7 +153,7 @@
           ${defesa('Desl.', 'vitals.speed', s.vitals.speed, 'desl', 'text')}
           ${defesa('Heroico', 'vitals.heroPoints', s.vitals.heroPoints, 'heroi')}
         </div>
-        <button type="button" class="btn btn--pequeno btn--fantasma no-print ficha-defesas__calcular" data-acao="ficha.calcular" title="Calcula DEF, ESQ, PP, Deslocamento e PA pela ficha e mostra de onde vem cada número. Os campos continuam editáveis à mão.">🧮 Calcular DEF/ESQ/PP/PA</button>
+        <button type="button" class="btn btn--pequeno btn--fantasma no-print ficha-defesas__calcular" data-acao="ficha.calcular" title="Calcula DEF, ESQ, PP, Deslocamento e PA pela ficha e mostra de onde vem cada número. Os campos continuam editáveis à mão.">${BW.ui.icone('calculadora')} Calcular DEF/ESQ/PP/PA</button>
       </div>
     </section>`;
   }
@@ -220,7 +219,7 @@
       <h3 class="janela__titulo">Vitais
         <span class="janela__acoes no-print">
           <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.extraNova">＋ Barra extra</button>
-          <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.calcular" title="Calcula DEF, ESQ, PP, Deslocamento e PA pela ficha (atributos, raça, classe, itens equipados e habilidades) e mostra de onde vem cada número">🧮 Calcular</button>
+          <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.calcular" title="Calcula DEF, ESQ, PP, Deslocamento e PA pela ficha (atributos, raça, classe, itens equipados e habilidades) e mostra de onde vem cada número">${BW.ui.icone('calculadora')} Calcular</button>
         </span>
       </h3>
       <div class="janela__corpo ficha-vitais__corpo">
@@ -489,7 +488,7 @@
 
   // ------------------------------------------------------------------ tela
   F.render = () => {
-    $('current-section-icon').textContent = '📜';
+    setHeaderIcon('📜', '', { tela: true });
     $('current-section-title').textContent = 'Ficha de Personagem';
     const jogar = F.modo() === 'jogar';
     $('current-section-subtitle').textContent = jogar
@@ -591,7 +590,6 @@
   A('ficha.roll20', () => openRoll20Export());
   A('ficha.wizard', () => openWizardModal());
   A('ficha.gerar', () => openGeneratorModal());
-  A('ficha.simular', () => openDiceSimulatorView());
   A('ficha.exportar', () => exportPlayerSheetJSON());
   A('ficha.importar', (_, el, ev) => importPlayerSheetJSON(ev));
   A('ficha.limpar', () => resetPlayerSheet());
