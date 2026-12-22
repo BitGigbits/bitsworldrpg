@@ -77,4 +77,32 @@ const frame = await ev(`(() => { const f = document.getElementById('bw-print-fra
 check('"Mesa: só valores máximos" manda o modo certo para a impressão', frame);
 check('@media print do app esconde trilho, topo e o aviso de rolagem', await ev(`[...document.styleSheets].some(f => { try { return [...f.cssRules].some(r => r.media && r.media.mediaText === 'print' && /\\.rolagem/.test(r.cssText) && /\\.trilho/.test(r.cssText)); } catch (e) { return false; } })`));
 
+// --- Roll20: Gerar para NPC (folha única) ---
+const npc = await ev(`(() => {
+  playerSheet = ensureSheetStructure(createDefaultPlayerSheet());
+  const s = playerSheet;
+  Object.assign(s.info, { name: 'Guarda Bruto', race: 'Humano', mainClass: 'Warrior', sex: 'M', work: 'Guarda da muralha', personality: 'Desconfiado' });
+  s.classSkills = [{ name: 'Postura', rank: 'E', desc: 'Defende.' }];
+  s.techniques = [{ name: 'Golpe Duplo', rank: 'D', complexity: 2, power: 1, desc: 'Dois golpes.' }];
+  s.inventoryData.weightedItems = [{ name: 'Lança', qty: 1, weight: '3', notes: 'Longa' }];
+  s.competencies = [{ name: 'Fortitude', attr: 'VIT', level: 2 }];
+  r20State.npc = true;
+  const html = r20BuildNpc(s);
+  openRoll20Export();
+  const quadros = [...document.querySelectorAll('#bw-r20-modal .r20-quadro')].map(f => f.id);
+  r20SetBioOpt('npc', false);
+  const depois = [...document.querySelectorAll('#bw-r20-modal .r20-quadro')].map(f => f.id);
+  closeRoll20Export();
+  const ordem = ['Bio &amp; Info', 'Informações Básicas', 'Ancestralidade', 'Afinidades Elementais', 'Habilidades', 'Competências', 'Inventário'].map(t => html.indexOf(t));
+  return {
+    ordem, quadros: quadros.join(','), depois: depois.join(','),
+    tem: ['Guarda da muralha', 'Golpe Duplo', 'Complexidade 2 · Poder 1', 'Postura', 'Lança', 'PESO/PREÇO', 'Fortitude - Nível Amador', 'N = Neutro; Fr = Fraqueza; Rs = Resistência; Nu = Nulo; Ab = Absorção.'].filter(t => !html.includes(t)),
+    semVinculos: !html.includes('Vínculos')
+  };
+})()`);
+check('Roll20 NPC: seções na ordem do molde (Bio & Info → … → Inventário)', npc.ordem.every((x, k) => x >= 0 && (k === 0 || x > npc.ordem[k - 1])), npc.ordem);
+check('Roll20 NPC: skills criadas, inventário e competências no próprio Bio', !npc.tem.length && npc.semVinculos, npc.tem);
+check('Roll20 NPC: uma folha só na prévia; desmarcar volta às 2 partes', npc.quadros === 'bw-r20-npc-frame' && npc.depois === 'bw-r20-bio-frame,bw-r20-extras-frame', npc);
+
+
 await app.finish();

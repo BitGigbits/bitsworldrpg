@@ -159,34 +159,34 @@ function renderSidebar() {
   const nav = document.getElementById('sections-nav');
   const filtro = BW.shell.filtroCapitulos();
   const grupos = filtro || [null];
+  const { html, cru } = BW.ui;
   const linha = sec => {
     const isActive = currentView === 'GRIMOIRE' && sec.id === currentSectionId && !searchQuery;
     const isLocked = sec.restricted && !isGMMode;
-    return `
-      <div role="button" tabindex="0" data-acao="capitulo.abrir" data-arg="${esc(sec.id)}" class="capitulo ${isActive ? 'is-ativo' : ''} ${isLocked ? 'is-trancado' : ''}" ${isActive ? 'aria-current="page"' : ''}>
+    return html`
+      <div role="button" tabindex="0" data-acao="capitulo.abrir" data-arg="${sec.id}" class="capitulo ${isActive ? 'is-ativo' : ''} ${isLocked ? 'is-trancado' : ''}" ${isActive ? cru('aria-current="page"') : ''}>
         <span class="capitulo__nome">
-          <span>${renderIconHTML(sec.icon, '📜', 20)}</span>
-          <span>${esc(sec.title)}</span>
-          ${sec.restricted ? `<span aria-label="${isGMMode ? 'Trancado para jogadores' : 'Trancado'}">${isGMMode ? '🔓' : '🔒'}</span>` : ''}
+          <span>${cru(renderIconHTML(sec.icon, '📜', 20))}</span>
+          <span>${sec.title}</span>
+          ${sec.restricted ? html`<span aria-label="${isGMMode ? 'Trancado para jogadores' : 'Trancado'}">${isGMMode ? '🔓' : '🔒'}</span>` : ''}
         </span>
         <span class="capitulo__fim">
-          <span class="capitulo__conta">${isLocked ? '•••' : sec.items.length}</span>
-          ${isGMMode ? `
+          <span class="capitulo__conta">${isLocked ? '•••' : String(sec.items.length)}</span>
+          ${isGMMode ? html`
             <span class="capitulo__acoes">
-              <button type="button" data-acao="capitulo.trancar" data-arg="${esc(sec.id)}" title="${sec.restricted ? 'Destrancar capítulo (liberar para jogadores)' : 'Trancar capítulo (só Modo Mestre)'}">${sec.restricted ? '🔒' : '🔓'}</button>
-              <button type="button" data-acao="capitulo.editar" data-arg="${esc(sec.id)}" title="Editar capítulo (nome, ícone, onde aparece, trancar)">✏️</button>
-              ${sec.id !== 'introducao' ? `<button type="button" data-acao="capitulo.remover" data-arg="${esc(sec.id)}" title="Remover capítulo">✕</button>` : ''}
+              <button type="button" data-acao="capitulo.trancar" data-arg="${sec.id}" title="${sec.restricted ? 'Destrancar capítulo (liberar para jogadores)' : 'Trancar capítulo (só Modo Mestre)'}">${sec.restricted ? '🔒' : '🔓'}</button>
+              <button type="button" data-acao="capitulo.editar" data-arg="${sec.id}" title="Editar capítulo (nome, ícone, onde aparece, trancar)">✏️</button>
+              ${sec.id !== 'introducao' ? html`<button type="button" data-acao="capitulo.remover" data-arg="${sec.id}" title="Remover capítulo">✕</button>` : ''}
             </span>
           ` : ''}
         </span>
       </div>
     `;
   };
-  nav.innerHTML = grupos.map(tipo => {
+  nav.innerHTML = String(html`${grupos.map(tipo => {
     const lista = appData.sections.filter(sec => !tipo || BW.shell.layoutDoCapitulo(sec) === tipo);
-    const titulo = grupos.length > 1 ? `<span class="gaveta__bloco-titulo">${esc(BW.shell.LAYOUTS[tipo])}</span>` : '';
-    return titulo + (lista.map(linha).join('') || '<p class="mestre-estado__texto">Nenhum capítulo aqui ainda.</p>');
-  }).join('');
+    return html`${grupos.length > 1 ? html`<span class="gaveta__bloco-titulo">${BW.shell.LAYOUTS[tipo]}</span>` : ''}${lista.length ? lista.map(linha) : html`<p class="mestre-estado__texto">Nenhum capítulo aqui ainda.</p>`}`;
+  })}`);
 
   BW.shell.sincronizar();
 }
@@ -316,9 +316,8 @@ let currentEditingImageFocus = null;
 function populateSectionSelect(selectId, selectedId) {
   const sel = document.getElementById(selectId);
   if (!sel) return;
-  sel.innerHTML = appData.sections.map(s =>
-    `<option value="${esc(s.id)}" ${s.id === selectedId ? 'selected' : ''}>${esc(iconText(s.icon, '📜'))} ${esc(s.title)}${s.restricted ? ' 🔒' : ''}</option>`
-  ).join('');
+  sel.innerHTML = String(BW.ui.html`${appData.sections.map(s =>
+    BW.ui.html`<option value="${s.id}" ${s.id === selectedId ? 'selected' : ''}>${iconText(s.icon, '📜')} ${s.title}${s.restricted ? ' 🔒' : ''}</option>`)}`);
 }
 
 function openEditorImageFramer() {
@@ -540,7 +539,7 @@ function openMoveItemModal(sectionId, itemId) {
   if (!item) return;
   pendingMoveItem = { sectionId, itemId };
   document.getElementById('move-item-desc').innerHTML =
-    `Mover <strong>${esc(item.title)}</strong> do capítulo <strong>${esc(section.title)}</strong> para:`;
+    String(BW.ui.html`Mover <strong>${item.title}</strong> do capítulo <strong>${section.title}</strong> para:`);
   populateSectionSelect('move-item-target', sectionId);
   document.getElementById('move-item-category').value = item.category || '';
   const modal = document.getElementById('move-item-modal');
@@ -748,7 +747,6 @@ function importJSON(event) {
         await migrateObjectImagesToIDB(livro);
         appData = livro;
         ensureTimelineData(appData);
-        applyRulesPatches(appData);
         saveDataToLocal();
         renderSidebar();
         refreshCurrentView();

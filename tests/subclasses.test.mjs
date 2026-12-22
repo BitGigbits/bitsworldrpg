@@ -1,39 +1,9 @@
-// Atualização de dez/2026: Complexidade e Poder das skills, Pitcher (regras e Fonte de subclasse),
-// Valor de Subclasse = custo da própria subclasse, Berserker (rascunho) e tipos de ação no livro.
+// Subclasses e classes: Pitcher (regras, Fonte de subclasse, Level Up), Valor de Subclasse = custo da
+// própria subclasse, Berserker (rascunho) e as regras de ações e de Complexidade/Poder no livro.
 import { openApp } from './lib/app.mjs';
 
-const app = await openApp('Sistema dez/2026');
+const app = await openApp('Subclasses e classes');
 const { ev, check } = app;
-
-// --- Complexidade e Poder (BW.core.skillNivel) ---
-const n = await ev(`(() => {
-  const SN = BW.core.skillNivel;
-  const r = {};
-  const sk = { name: 'Bola de Fogo', rank: 'E' };
-  r.inicio = SN.ler(sk);
-  SN.evoluir(sk, 'c'); r.d = { rank: sk.rank, ...SN.ler(sk) };
-  SN.evoluir(sk, 'p'); r.c = { rank: sk.rank, ...SN.ler(sk) };
-  const velha = { name: 'Velha', rank: 'C' };
-  SN.completar(velha); r.completa = SN.ler(velha);
-  const cheia = { name: 'Cheia', rank: 'B', complexity: 3, power: 2 };
-  SN.evoluir(cheia, 'c'); r.cheia = { rank: cheia.rank, ...SN.ler(cheia) };
-  return r;
-})()`);
-check('skill Rank E começa com Complexidade 1 e Poder 1', n.inicio.c === 1 && n.inicio.p === 1 && n.inicio.falta === 0, n.inicio);
-check('ponto no slot: Rank E → D leva a skill e dá +1 Complexidade', n.d.rank === 'D' && n.d.c === 2 && n.d.p === 1, n.d);
-check('Rank D → C com +1 Poder', n.c.rank === 'C' && n.c.c === 2 && n.c.p === 2, n.c);
-check('skill antiga sem níveis: completar preenche a soma do Rank', n.completa.soma === n.completa.esperado && n.completa.falta === 0, n.completa);
-check('Complexidade no máximo (3): o +1 vai para o Poder', n.cheia.rank === 'A' && n.cheia.c === 3 && n.cheia.p === 3, n.cheia);
-
-// --- Ficha: caixinha Complexidade/Poder no slot ---
-const f = await ev(`(() => {
-  playerSheet = ensureSheetStructure(createDefaultPlayerSheet());
-  playerSheet.techniques = [{ name: 'Golpe Duplo', rank: 'E', complexity: 1, power: 1, desc: '' }];
-  savePlayerSheet(); openCharacterSheetView();
-  const caixa = document.querySelector('.nivel-skill');
-  return { tem: !!caixa, estado: caixa && caixa.dataset.estado, selects: document.querySelectorAll('[data-acao-mudar="ficha.skillNivel"]').length };
-})()`);
-check('ficha: slot de técnica mostra a caixinha Complexidade/Poder', f.tem && f.estado === 'ok' && f.selects >= 2, f);
 
 // --- Pitcher e Valor de Subclasse ---
 const p = await ev(`(() => {
@@ -114,32 +84,5 @@ check('Berserker: Ativar Fúria D e Recuperação de Dano D', b.skills === 'Ativ
 check('Berserker: slots Técnica E, D, D, C e Magia E; pontos de Técnica nos níveis 2, 4 e 8', b.slots === 'techE techD techD techC spellE' && b.pontos === '2:tech 4:tech 8:tech', b);
 check('livro: Ação Padrão, Ação Rápida, Ação de Habilidade e Repetição', ['Ação Padrão', 'Ação Rápida (1 PA)', 'Ação de Habilidade', 'Repetição'].every(t => b.acoes.includes(t)), b.acoes);
 check('livro: regra de Complexidade e Poder', /Nível de Complexidade/.test(b.skillRegra) && /nunca pode ter Rank menor/.test(b.skillRegra), b.skillRegra);
-
-// --- Roll20: Gerar para NPC (folha única) ---
-const npc = await ev(`(() => {
-  playerSheet = ensureSheetStructure(createDefaultPlayerSheet());
-  const s = playerSheet;
-  Object.assign(s.info, { name: 'Guarda Bruto', race: 'Humano', mainClass: 'Warrior', sex: 'M', work: 'Guarda da muralha', personality: 'Desconfiado' });
-  s.classSkills = [{ name: 'Postura', rank: 'E', desc: 'Defende.' }];
-  s.techniques = [{ name: 'Golpe Duplo', rank: 'D', complexity: 2, power: 1, desc: 'Dois golpes.' }];
-  s.inventoryData.weightedItems = [{ name: 'Lança', qty: 1, weight: '3', notes: 'Longa' }];
-  s.competencies = [{ name: 'Fortitude', attr: 'VIT', level: 2 }];
-  r20State.npc = true;
-  const html = r20BuildNpc(s);
-  openRoll20Export();
-  const quadros = [...document.querySelectorAll('#bw-r20-modal .r20-quadro')].map(f => f.id);
-  r20SetBioOpt('npc', false);
-  const depois = [...document.querySelectorAll('#bw-r20-modal .r20-quadro')].map(f => f.id);
-  closeRoll20Export();
-  const ordem = ['Bio &amp; Info', 'Informações Básicas', 'Ancestralidade', 'Afinidades Elementais', 'Habilidades', 'Competências', 'Inventário'].map(t => html.indexOf(t));
-  return {
-    ordem, quadros: quadros.join(','), depois: depois.join(','),
-    tem: ['Guarda da muralha', 'Golpe Duplo', 'Complexidade 2 · Poder 1', 'Postura', 'Lança', 'PESO/PREÇO', 'Fortitude - Nível Amador', 'N = Neutro; Fr = Fraqueza; Rs = Resistência; Nu = Nulo; Ab = Absorção.'].filter(t => !html.includes(t)),
-    semVinculos: !html.includes('Vínculos')
-  };
-})()`);
-check('Roll20 NPC: seções na ordem do molde (Bio & Info → … → Inventário)', npc.ordem.every((x, k) => x >= 0 && (k === 0 || x > npc.ordem[k - 1])), npc.ordem);
-check('Roll20 NPC: skills criadas, inventário e competências no próprio Bio', !npc.tem.length && npc.semVinculos, npc.tem);
-check('Roll20 NPC: uma folha só na prévia; desmarcar volta às 2 partes', npc.quadros === 'bw-r20-npc-frame' && npc.depois === 'bw-r20-bio-frame,bw-r20-extras-frame', npc);
 
 await app.finish();

@@ -35,7 +35,10 @@
     const tipo = ITEM_KINDS[it.kind || ''] || ITEM_KINDS[''];
     const dur = parseDurability(it.durability);
     const u = it.use || {};
-    const efeitos = [u.hp && `❤️ ${u.hp}`, u.mp && `💧 ${u.mp}`, u.pa && `⚡ ${u.pa}`, u.addEffect && `✨ ${u.addEffect}`, u.removeEffects && `🚫 ${u.removeEffects}`].filter(Boolean);
+    const b = it.bonus || {};
+    const sinal = n => `${Number(n) > 0 ? '+' : '−'}${String(Math.abs(Number(n))).replace('.', ',')}`;
+    const efeitos = [u.hp && `❤️ ${u.hp}`, u.mp && `💧 ${u.mp}`, u.pa && `⚡ ${u.pa}`, u.addEffect && `✨ ${u.addEffect}`, u.removeEffects && `🚫 ${u.removeEffects}`,
+      ...[['def', 'DEF'], ['esq', 'ESQ'], ['pp', 'PP'], ['paMax', 'PA Máx'], ['speed', 'm Desl.']].filter(([k]) => Number(b[k])).map(([k, l]) => `🛡️ ${sinal(b[k])} ${l}`)].filter(Boolean);
     const arg = `${ref}|${idx}`;
     const campoMec = (rotulo, prop, valor, dica, extra = {}) => html`<label class="campo ${extra.largo ? 'objeto__largo' : ''}" ${extra.titulo ? html`title="${extra.titulo}"` : ''}>
       <span class="campo__rotulo">${rotulo}</span>
@@ -68,6 +71,12 @@
         ${campoMec('⏳ Rodadas', 'use.addRounds', u.addRounds, '∞', { tipo: 'number' })}
         ${campoMec('🚫 Remove efeitos', 'use.removeEffects', u.removeEffects, 'Ex: Envenenado, Queimado', { titulo: 'Efeitos que o item remove (separe por vírgula)' })}
         ${campoMec('📝 Nota ao usar', 'use.note', u.note, 'Ex: ilumina 6m por 1h', { largo: true, titulo: 'Texto curto que aparece ao usar' })}
+        <small class="objeto__largo">Bônus enquanto equipado (entram no 🧮 Calcular da ficha):</small>
+        ${campoMec('🛡️ DEF', 'bonus.def', b.def, '0', { titulo: 'Ex: armadura +2' })}
+        ${campoMec('💨 ESQ', 'bonus.esq', b.esq, '0', { titulo: 'Ex: botas +1, armadura pesada −1' })}
+        ${campoMec('👁️ PP', 'bonus.pp', b.pp, '0')}
+        ${campoMec('⚡ PA Máx', 'bonus.paMax', b.paMax, '0')}
+        ${campoMec('🥾 Desl. (m)', 'bonus.speed', b.speed, '0')}
         <label class="objeto__marca"><input type="checkbox" ${u.consume === false ? '' : 'checked'} data-acao-mudar="ficha.mecGasta" data-arg="${arg}"> Gasta 1 ao usar</label>
         <small class="objeto__largo">Durabilidade: escreva "8/10" no campo Durab. para ganhar os botões − / ＋.</small>
       </div>` : ''}`;

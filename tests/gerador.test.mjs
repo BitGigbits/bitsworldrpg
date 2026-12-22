@@ -1,19 +1,50 @@
-// Gerador × subclasses: gera personagens pelo mesmo caminho do botão Gerar (buildGeneratedCharacter),
-// no modo Automático e com cada subclasse escolhida, em vários níveis, e confere cada ficha contra
-// as regras do Level Up: Valor de Subclasse refeito nível a nível, pré-requisitos, slots, pontos,
-// skills, Fontes, Complexidade/Poder e o verificador da ficha.
-// BW_GEN_N=40 node tests/gerador-subclasses.test.mjs → menos personagens por combinação.
+// Gerador de personagens, duas partes:
+//  1) Criação em massa (BW_FUZZ_N, padrão 1200): escolhas aleatórias de todas as raças/classes/arquétipos,
+//     conferidas pelas regras de criação e pelo verificador; 1 em cada 4 sobe até o nível 5, 10 ou 20.
+//  2) Subclasses (BW_GEN_N por modo, padrão 120): o mesmo caminho do botão Gerar (buildGeneratedCharacter),
+//     no Automático e com cada subclasse escolhida, em vários níveis, conferido contra as regras do Level Up:
+//     Valor de Subclasse refeito nível a nível, pré-requisitos, slots, pontos, Fontes, skills e verificador.
+// Qualquer problema conta como falha.
 import { openApp } from './lib/app.mjs';
 
 const N = Number(process.env.BW_GEN_N) || 120;
-const app = await openApp(`Gerador × subclasses (${N} por modo)`);
+const NF = Number(process.env.BW_FUZZ_N) || 1200;
+const app = await openApp(`Gerador (${NF} em massa + ${N} por modo de subclasse)`);
 const { ev, check } = app;
+
+// ---- 1) criação em massa ----
+const massa = await ev(`(() => {
+  const cat = getGrimoireCatalog();
+  const saved = JSON.parse(JSON.stringify(generatorConfig));
+  const tally = {}; const ex = {};
+  const hit = (k, s) => { tally[k] = (tally[k] || 0) + 1; (ex[k] = ex[k] || []).length < 3 && ex[k].push(s); };
+  generatorConfig.raceId = 'RANDOM'; generatorConfig.classId = 'RANDOM'; generatorConfig.subraceIdx = 'RANDOM'; generatorConfig.baseRaceId = 'RANDOM';
+  for (let k = 0; k < ${NF}; k++) {
+    const a = GENERATOR_ARCHETYPES[k % GENERATOR_ARCHETYPES.length];
+    const ch = generateCreationChoices(cat, a);
+    const tag = ch.raceId + '/' + ch.subraceIdx + '+' + ch.classId;
+    getCreationAllIssues(JSON.parse(JSON.stringify(ch))).forEach(i => hit('criação passo ' + i.step + ': ' + i.msg, tag));
+    const s = buildCharacterSheetFromChoices(JSON.parse(JSON.stringify(ch)));
+    validateSheet(s).filter(x => x.sev !== 'info').forEach(x => hit('ficha ' + x.sev + ': ' + x.msg.replace(/[\\d.]+/g, '#'), tag));
+    if (k % 4 === 0) {
+      advanceSheetLevels(s, [5, 10, 20][k % 3], 'media', { subclassMode: 'auto', arch: a, preferKind: 'tech' }); delete s.__genReport;
+      validateSheet(s).filter(x => x.sev !== 'info').forEach(x => hit('após subir ' + x.sev + ': ' + x.msg.replace(/[\\d.]+/g, '#'), tag));
+    }
+  }
+  Object.assign(generatorConfig, saved);
+  return { tally, ex };
+})()`);
+const chavesMassa = Object.keys(massa.tally);
+app.check(`${NF} personagens sem nenhum problema na criação, na ficha ou ao subir de nível`, chavesMassa.length === 0,
+  chavesMassa.slice(0, 8).map(k => `${massa.tally[k]}× ${k} (ex.: ${massa.ex[k].join(', ')})`).join('\n      → '));
+
+// ---- 2) subclasses pelo botão Gerar ----
 
 const r = await ev(`(() => {
   const cat = getGrimoireCatalog();
   const saved = JSON.parse(JSON.stringify(generatorConfig));
   const SN = BW.core.skillNivel;
-  const subs = cat.subclasses.filter(sc => !/regra/i.test(sc.category || '') && !isDraftClass(sc) && String(sc.stats || '').trim().length > 20);
+  const subs = cat.subclasses.filter(sc => isPlayableSubclass(sc));
   const modos = ['auto', ...subs.map(sc => sc.id)];
   const tally = {}; const ex = {};
   const hit = (k, tag) => { tally[k] = (tally[k] || 0) + 1; (ex[k] = ex[k] || []).length < 3 && ex[k].push(tag); };

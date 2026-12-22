@@ -936,20 +936,6 @@ function clearSheetSkillIcon(listKey, idx) {
   }
 }
 
-function autoCalculateSheetDerivedStats() {
-  const a = playerSheet.attributes;
-  const rawPaMax = 8 + Math.floor((Number(a.VIT) || 0) / 3) + Math.floor((Number(a.MEN) || 0) / 5);
-  playerSheet.vitals.paMax = Math.min(20, Math.max(8, rawPaMax));
-  const rawPaInit = Math.floor(((Number(a.DES) || 0) + (Number(a.CON) || 0)) / 2);
-  playerSheet.vitals.paInit = Math.max(6, rawPaInit);
-  const rawPaRegen = Math.floor(((Number(a.AGI) || 0) + (Number(a.INT) || 0)) / 3);
-  playerSheet.vitals.paRegen = Math.max(4, rawPaRegen);
-
-  savePlayerSheet();
-  renderCharacterSheetView();
-  showToast(`⚡ PA recalculado! Máx: ${playerSheet.vitals.paMax} | Inicial: ${playerSheet.vitals.paInit} | Regen: ${playerSheet.vitals.paRegen}`, 'success');
-}
-
 const SHEET_GIF_MAX_BYTES = 6 * 1024 * 1024;
 
 // GIF é salvo como está (redimensionar no canvas mataria a animação)

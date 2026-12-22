@@ -25,7 +25,7 @@ const atual = await app.ev(`(() => {
   tenta('portaDaMorteQueda', () => [[5, 20], [6, 20], [11, 20], [30, 40], [97, 97]].map(([d, m]) => bwDeathFallExtra(d, m)));
   playerSheet = ensureSheetStructure(JSON.parse(${JSON.stringify(ficha)}));
   tenta('fichaMigrada', () => playerSheet);
-  tenta('derivados', () => { autoCalculateSheetDerivedStats(); return { vitals: playerSheet.vitals, attributes: playerSheet.attributes }; });
+  tenta('derivados', () => { applySheetAutoStats(playerSheet, ['paMax', 'paInit', 'paRegen']); return { vitals: playerSheet.vitals, attributes: playerSheet.attributes }; });
   tenta('carga', () => calcCarryCapacityKg(playerSheet));
   tenta('slotsEsperados', () => computeExpectedSlots(playerSheet));
   tenta('ganhosNivel10', () => computeLevelGains(playerSheet, 10));

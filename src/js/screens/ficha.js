@@ -154,6 +154,7 @@
           ${defesa('Desl.', 'vitals.speed', s.vitals.speed, 'desl', 'text')}
           ${defesa('Heroico', 'vitals.heroPoints', s.vitals.heroPoints, 'heroi')}
         </div>
+        <button type="button" class="btn btn--pequeno btn--fantasma no-print ficha-defesas__calcular" data-acao="ficha.calcular" title="Calcula DEF, ESQ, PP, Deslocamento e PA pela ficha e mostra de onde vem cada número. Os campos continuam editáveis à mão.">🧮 Calcular DEF/ESQ/PP/PA</button>
       </div>
     </section>`;
   }
@@ -219,7 +220,7 @@
       <h3 class="janela__titulo">Vitais
         <span class="janela__acoes no-print">
           <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.extraNova">＋ Barra extra</button>
-          <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.autoPA" title="Recalcula PA Máx, PA Inicial e PA Regen pelos atributos atuais">${BW.ui.icone('raio')} Auto-PA</button>
+          <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.calcular" title="Calcula DEF, ESQ, PP, Deslocamento e PA pela ficha (atributos, raça, classe, itens equipados e habilidades) e mostra de onde vem cada número">🧮 Calcular</button>
         </span>
       </h3>
       <div class="janela__corpo ficha-vitais__corpo">
@@ -615,7 +616,44 @@
   A('ficha.vital', arg => { const [tipo, d] = par(arg); adjustSheetVital(tipo, d); });
   A('ficha.paRegen', () => adjustSheetVital('pa', Number(playerSheet.vitals.paRegen) || 4));
   A('ficha.paInicial', () => resetSheetPAInit());
-  A('ficha.autoPA', () => autoCalculateSheetDerivedStats());
+  // Calcular automático: mostra atual × calculado, a origem de cada parcela, e aplica o que o jogador pedir
+  const CALC_ROTULOS = { def: 'DEF', esq: 'ESQ', pp: 'PP', speed: 'Deslocamento', paMax: 'PA Máx', paInit: 'PA Inicial', paRegen: 'PA Regen' };
+  const fmtNum = n => String(n).replace('.', ',');
+  const janelaCalcular = () => {
+    const s = playerSheet;
+    const calc = computeSheetAutoStats(s);
+    const linhas = AUTO_STATS_CAMPOS.map(k => {
+      const c = calc[k];
+      const atual = s.vitals[k];
+      const novo = c ? (k === 'speed' ? c.texto : c.total) : null;
+      const igual = c && String(atual ?? '') === String(novo);
+      return html`<tr data-campo="${k}" data-igual="${String(!!igual)}">
+        <th scope="row">${CALC_ROTULOS[k]}</th>
+        <td class="calc__atual">${atual === undefined || atual === '' ? '—' : fmtNum(atual)}</td>
+        <td class="calc__novo"><b>${c ? fmtNum(novo) : '—'}</b></td>
+        <td><span class="calc__partes">${c ? c.partes.filter(p => p.v).map(p => html`<span class="chip">${p.de} ${p.v > 0 ? '+' : '−'}${fmtNum(Math.abs(p.v))}</span>`)
+          : html`<small>Falta ${k === 'def' || k === 'esq' ? 'a classe principal' : 'a raça'} no livro.</small>`}</span></td>
+        <td>${c && !igual ? html`<button type="button" class="btn btn--pequeno" data-acao="ficha.calcAplicar" data-arg="${k}">Aplicar</button>` : ''}</td>
+      </tr>`;
+    });
+    const algum = AUTO_STATS_CAMPOS.some(k => calc[k] && String(s.vitals[k] ?? '') !== String(k === 'speed' ? calc[k].texto : calc[k].total));
+    BW.ui.janela.abrir('janela-calcular', {
+      titulo: 'Calcular DEF, ESQ, PP e PA', icone: '🧮', tamanho: 'larga',
+      corpo: html`<p class="calc__dica">Soma raça, classe principal, atributos, Percepção, Bônus de 1ª Classe, <b>itens equipados</b> (bônus no ⚙️ do item) e bônus fixos escritos nas habilidades e vantagens (frases com condição, como "contra…" ou "por 2 rodadas", ficam de fora). Os campos da ficha continuam editáveis à mão.</p>
+        <table class="calc"><thead><tr><th>Campo</th><th>Atual</th><th>Calculado</th><th>De onde vem</th><th></th></tr></thead><tbody>${linhas}</tbody></table>`,
+      rodape: html`<button type="button" class="btn" data-acao="ficha.calcFechar">Fechar</button>
+        ${algum ? html`<button type="button" class="btn btn--primario" data-acao="ficha.calcAplicar" data-arg="todos">Aplicar tudo</button>` : ''}`
+    });
+  };
+  A('ficha.calcular', () => janelaCalcular());
+  A('ficha.calcFechar', () => BW.ui.janela.fechar('janela-calcular'));
+  A('ficha.calcAplicar', k => {
+    const mudou = applySheetAutoStats(playerSheet, k === 'todos' ? AUTO_STATS_CAMPOS : [k]);
+    savePlayerSheet();
+    renderCharacterSheetView();
+    janelaCalcular();
+    showToast(mudou.length ? `🧮 ${mudou.map(m => `${CALC_ROTULOS[m.k]} ${fmtNum(m.de ?? '—')} → ${fmtNum(m.para)}`).join(' • ')}` : 'Nada mudou.', 'success');
+  });
   A('ficha.extraNova', () => addSheetExtraBar());
   A('ficha.extra', arg => { const [i, d] = par(arg); adjustSheetExtraBar(Number(i), d); });
 
@@ -643,10 +681,41 @@
     const caixa = pop && pop.querySelector('[data-vital-qtd]');
     const qtd = Math.abs(Number(caixa && caixa.value));
     if (!caixa || caixa.value === '' || !Number.isFinite(qtd)) { if (caixa) caixa.focus(); return; }
-    const d = modo === 'dano' ? -qtd : modo === 'cura' ? qtd : qtd - vitalAtual(alvo);
-    if (d) vitalSomar(alvo, d);
+    if (alvo === 'hp' && modo === 'dano') danoNoHp(qtd);
+    else {
+      const d = modo === 'dano' ? -qtd : modo === 'cura' ? qtd : qtd - vitalAtual(alvo);
+      if (d) vitalSomar(alvo, d);
+    }
     caixa.value = '';
     caixa.focus({ preventScroll: true });
+  });
+  // Dano no HP: efeitos mudam o dano (Adormecido dobra, Congelado corta pela metade), Adormecido acorda,
+  // e Congelado a 0 HP abre a escolha do Mestre (perde um membro ou morte instantânea)
+  function danoNoHp(qtd) {
+    const s = playerSheet;
+    const antes = vitalAtual('hp');
+    const quebra = sheetShatterEffect(s);
+    const r = sheetDamageAfterEffects(s, qtd);
+    if (r.labels.length) showToast(`🎯 Dano ${qtd} → ${r.dano} (${r.labels.join(', ')})`, 'info');
+    if (r.dano) adjustSheetVital('hp', -r.dano);
+    const acordou = wakeEffectsOnHit(s);
+    if (acordou.length) { savePlayerSheet(); refreshEffectsUI(); showToast(`⏰ ${acordou.join(', ')}: saiu com o golpe.`, 'info'); }
+    if (quebra && antes > 0 && vitalAtual('hp') <= 0) congeladoAZero(quebra.name);
+  }
+  const congeladoAZero = nome => BW.ui.janela.abrir('janela-congelado', {
+    titulo: `${nome} a 0 HP`, icone: '🧊', tamanho: 'estreita', tom: 'perigo',
+    corpo: html`<p>O personagem chegou a 0 HP enquanto estava <b>${nome}</b>. O Mestre escolhe o que acontece:</p>`,
+    rodape: html`<button type="button" class="btn" data-acao="ficha.congelado" data-arg="membro|${nome}">🦴 Perde um membro</button>
+      <button type="button" class="btn btn--perigo" data-acao="ficha.congelado" data-arg="morte|${nome}">☠️ Morte instantânea</button>`
+  });
+  A('ficha.congelado', arg => {
+    const [escolha, nome] = String(arg).split('|');
+    const msg = bwFrozenAtZero(playerSheet, escolha, nome);
+    BW.ui.janela.fechar('janela-congelado');
+    if (!msg) return;
+    savePlayerSheet();
+    renderCharacterSheetView();
+    showToast(msg, escolha === 'morte' ? 'error' : 'warning');
   });
   document.addEventListener('click', ev => {
     if (!ev.target.closest('.vital__pop, [data-acao="ficha.vitalPop"]')) fecharAjustes(null);

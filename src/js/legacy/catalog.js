@@ -482,26 +482,115 @@ function getSheetCompLevel(sheet, name) {
   return Number(c?.level) || 0;
 }
 
-function computeSecondaryStats(sheet, { classObj, raceObj, subraceObj } = {}) {
+// Parcelas de DEF, ESQ, PP e Deslocamento "de base" (classe, raça, atributos, Percepção, "DEF base em N"),
+// cada uma com a origem: { def: [{ de, v }] | null, esq, pp, speed }. null = falta a classe ou a raça no livro.
+function secondaryStatsParts(sheet, { classObj, raceObj, subraceObj } = {}) {
   const a = sheet?.attributes || {};
-  const out = { def: null, esq: null, pp: null, speedM: null, speed: '' };
+  const out = { def: null, esq: null, pp: null, speed: null };
   const raceB = getRaceDefEsqBonus(raceObj, subraceObj);
   // Habilidades da ficha que mudam a DEF base (ex.: Identidade de Guerrilha: Defensivo "a DEF base em 1")
-  const skillDef = [...(sheet?.classSkills || []), ...(sheet?.raceSkills || [])]
-    .reduce((t, sk) => t + (Number((String(sk.desc || '').match(/DEF base em\s*([+-]?\d+)/i) || [])[1]) || 0), 0);
+  const skillDef = sheetSkillDefBaseParts(sheet);
+  const raca = [raceObj?.title, subraceObj?.name || subraceObj?.title].filter(Boolean).join(' / ') || 'Raça';
   if (classObj) {
     const p = getParsedClassBonuses(classObj);
-    out.def = p.defBase + raceB.def + skillDef + calcBitsWorldModifier(a.VIT);
-    out.esq = p.esqBase + raceB.esq + calcBitsWorldModifier(a.AGI);
+    out.def = [{ de: `Base da classe (${classObj.title})`, v: p.defBase }, { de: raca, v: raceB.def }, ...skillDef, { de: 'VIT', v: calcBitsWorldModifier(a.VIT) }];
+    out.esq = [{ de: `Base da classe (${classObj.title})`, v: p.esqBase }, { de: raca, v: raceB.esq }, { de: 'AGI', v: calcBitsWorldModifier(a.AGI) }];
   }
   const bpp = getRaceBasePP(raceObj);
-  if (bpp !== null) out.pp = bpp + calcBitsWorldModifier(a.MEN) + 0.5 * getSheetCompLevel(sheet, 'Percepção');
+  if (bpp !== null) out.pp = [{ de: `Base da raça (${raca})`, v: bpp }, { de: 'MEN', v: calcBitsWorldModifier(a.MEN) }, { de: 'Percepção (0,5 por nível)', v: 0.5 * getSheetCompLevel(sheet, 'Percepção') }];
   const bsp = getRaceBaseSpeedM(raceObj, subraceObj);
-  if (bsp !== null) {
-    out.speedM = bsp + Math.floor((Number(a.FOR) || 0) / 6) + Math.floor((Number(a.AGI) || 0) / 5);
-    out.speed = `${String(out.speedM).replace('.', ',')}m`;
-  }
+  if (bsp !== null) out.speed = [{ de: `Base da raça (${raca})`, v: bsp }, { de: 'FOR (1m a cada 6)', v: Math.floor((Number(a.FOR) || 0) / 6) }, { de: 'AGI (1m a cada 5)', v: Math.floor((Number(a.AGI) || 0) / 5) }];
   return out;
+}
+
+// Habilidades da ficha que mudam a DEF base ("a DEF base em 1"): [{ de, v }]
+function sheetSkillDefBaseParts(sheet) {
+  return [...(sheet?.classSkills || []), ...(sheet?.raceSkills || [])]
+    .map(sk => ({ de: sk.name || 'Habilidade', v: Number((String(sk.desc || '').match(/DEF base em\s*([+-]?\d+)/i) || [])[1]) || 0 }))
+    .filter(x => x.v);
+}
+const sheetSkillDefBase = sheet => sheetSkillDefBaseParts(sheet).reduce((t, x) => t + x.v, 0);
+
+const sumStatParts = parts => (parts ? parts.reduce((t, x) => t + x.v, 0) : null);
+
+function computeSecondaryStats(sheet, opts = {}) {
+  const p = secondaryStatsParts(sheet, opts);
+  const out = { def: sumStatParts(p.def), esq: sumStatParts(p.esq), pp: sumStatParts(p.pp), speedM: sumStatParts(p.speed), speed: '' };
+  if (out.speedM !== null) out.speed = `${String(out.speedM).replace('.', ',')}m`;
+  return out;
+}
+
+// Bônus fixos escritos num texto: "+2 DEF", "+1 em Esquiva (ESQ)", "+1 DEF/ESQ", "+2 PA Máximo",
+// "+0,5 PP", "+1m de Deslocamento". Frases com condição (contra, rodada, ao ativar, enquanto…) e
+// deslocamentos especiais (voo, nado, escalada) não contam.
+// "DEF base em N" fica de fora: já entra na base (secondaryStatsParts).
+const STAT_BONUS_CONDICAO = /contra|em voo|voando|nadando|nado|escalad|rodada|turno|ao ativar|ativa[çc][ãa]o|enquanto|durante|quando|ao usar|alvo|inimig|aliad|por \d+|at[ée] o fim|base em/i;
+function parseFixedStatBonuses(text) {
+  const out = { def: 0, esq: 0, pp: 0, paMax: 0, speed: 0 };
+  String(text || '').split(/[.\n;•]+/).forEach(frase => {
+    if (STAT_BONUS_CONDICAO.test(frase)) return;
+    const re = /([+\-−])\s*(\d+(?:[.,]5)?)\s*(m\s+(?:de\s+|em\s+)?Deslocamento|(?:em\s+|de\s+)?(?:DEF\s*(?:\/|e)\s*ESQ|Defesa|DEF|Esquiva|ESQ|Percep[çc][ãa]o Passiva|PP|PA M[áa]x(?:imo)?))\b/gi;
+    let m;
+    while ((m = re.exec(frase))) {
+      const v = (m[1] === '+' ? 1 : -1) * Number(m[2].replace(',', '.'));
+      const alvo = m[3].toLowerCase();
+      if (/desloc/.test(alvo)) out.speed += v;
+      else if (/def\s*(\/|e)\s*esq/.test(alvo)) { out.def += v; out.esq += v; }
+      else if (/def/.test(alvo)) out.def += v;
+      else if (/esq/.test(alvo)) out.esq += v;
+      else if (/pa m/.test(alvo)) out.paMax += v;
+      else out.pp += v;
+    }
+  });
+  return out;
+}
+
+// Botão "Calcular" da ficha: DEF, ESQ, PP, Deslocamento e PA a partir de tudo o que a ficha tem.
+//   base (classe principal, raça, atributos, Percepção) • Bônus de 1ª Classe (PA Máx)
+//   • itens EQUIPADOS (campos de bônus do item) • bônus fixos escritos nas habilidades e vantagens
+// → { def: { total, partes } | null, esq, pp, speed, paMax, paInit, paRegen }
+function computeSheetAutoStats(sheet) {
+  const norm = BW.core.texto.chave;
+  const cls = getGrimoireCatalog().classes.find(c => norm(c.title) === norm(sheet?.info?.mainClass)) || null;
+  const r = findSheetRaces(sheet);
+  const base = secondaryStatsParts(sheet, { classObj: cls, raceObj: r.effectiveRace, subraceObj: r.undead ? null : r.subraceObj });
+  const extra = { def: [], esq: [], pp: [], speed: [], paMax: [] };
+  const soma = (de, b) => Object.keys(extra).forEach(k => { if (Number(b?.[k])) extra[k].push({ de, v: Number(b[k]) }); });
+  const inv = sheet?.inventoryData || {};
+  [...(inv.weightedItems || []), ...(inv.freeItems || []), ...(inv.extraBags || []).flatMap(b => b.items || [])]
+    .filter(it => it && it.equipped && it.bonus).forEach(it => soma(`Item: ${it.name || 'sem nome'}`, it.bonus));
+  [['raceSkills', 'Habilidade de raça'], ['classSkills', 'Habilidade de classe'], ['sourceSkills', 'Habilidade Fonte'], ['advantages', 'Vantagem']].forEach(([lista, tipo]) =>
+    (sheet?.[lista] || []).forEach(sk => soma(`${tipo}: ${sk.name || 'sem nome'}`, parseFixedStatBonuses(sk.desc))));
+  const pa = paFormulas(sheet?.attributes || {});
+  const fc = getSheetFirstClassBonus(sheet).paMax;
+  const linha = partes => (partes ? { total: sumStatParts(partes), partes } : null);
+  const out = {
+    def: linha(base.def && [...base.def, ...extra.def]),
+    esq: linha(base.esq && [...base.esq, ...extra.esq]),
+    pp: linha(base.pp && [...base.pp, ...extra.pp]),
+    speed: linha(base.speed && [...base.speed, ...extra.speed]),
+    paMax: linha([{ de: 'Fórmula (8 + VIT/3 + MEN/5, de 8 a 20)', v: pa.paMax }, ...(fc ? [{ de: 'Bônus de 1ª Classe', v: fc }] : []), ...extra.paMax]),
+    paInit: linha([{ de: 'Fórmula ((DES + CON) / 2, mínimo 6)', v: pa.paInit }]),
+    paRegen: linha([{ de: 'Fórmula ((AGI + INT) / 3, mínimo 4)', v: pa.paRegen }])
+  };
+  // Deslocamento é texto na ficha ("7m")
+  if (out.speed) out.speed.texto = `${String(out.speed.total).replace('.', ',')}m`;
+  return out;
+}
+
+// Aplica o calculado nos campos pedidos (os outros ficam como estão). Devolve o que mudou.
+const AUTO_STATS_CAMPOS = ['def', 'esq', 'pp', 'speed', 'paMax', 'paInit', 'paRegen'];
+function applySheetAutoStats(sheet, campos = AUTO_STATS_CAMPOS) {
+  const calc = computeSheetAutoStats(sheet);
+  const v = sheet.vitals;
+  const mudou = [];
+  campos.forEach(k => {
+    const c = calc[k];
+    if (!c) return;
+    const novo = k === 'speed' ? c.texto : c.total;
+    if (String(v[k] ?? '') !== String(novo)) { mudou.push({ k, de: v[k], para: novo }); v[k] = novo; }
+  });
+  return mudou;
 }
 
 // "Bônus de 1ª Classe" (só vale para a classe principal), lido do livro:
@@ -531,13 +620,14 @@ function getSheetFirstClassBonus(sheet) {
 
 // Level Up / subclasse: soma só a DIFERENÇA que os atributos novos (e a Percepção) fazem em
 // DEF, ESQ, PP e Deslocamento — assim bônus de equipamento digitados na ficha não se perdem.
-function applySecondaryStatsDelta(sheet, attrsBefore, percBefore) {
+// defBaseBefore: "DEF base em N" das habilidades antes da mudança (subclasse que dá Defensivo soma +1 na DEF)
+function applySecondaryStatsDelta(sheet, attrsBefore, percBefore, defBaseBefore = null) {
   const a0 = attrsBefore || {};
   const a1 = sheet.attributes || {};
   const md = (a, k) => calcBitsWorldModifier(Number(a[k]) || 0);
   const spd = (a) => Math.floor((Number(a.FOR) || 0) / 6) + Math.floor((Number(a.AGI) || 0) / 5);
   const v = sheet.vitals;
-  const dDef = md(a1, 'VIT') - md(a0, 'VIT');
+  const dDef = md(a1, 'VIT') - md(a0, 'VIT') + (defBaseBefore === null ? 0 : sheetSkillDefBase(sheet) - defBaseBefore);
   const dEsq = md(a1, 'AGI') - md(a0, 'AGI');
   const dPP = md(a1, 'MEN') - md(a0, 'MEN') + 0.5 * (getSheetCompLevel(sheet, 'Percepção') - (Number(percBefore) || 0));
   const dSpd = spd(a1) - spd(a0);

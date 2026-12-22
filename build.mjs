@@ -193,9 +193,9 @@ fs.writeFileSync(OUT_FILE, finalHtml, 'utf8');
 fs.writeFileSync(PAGES_FILE, finalHtml, 'utf8');
 fs.writeFileSync(VERSION_FILE, JSON.stringify({ v: siteVer, t: new Date().toISOString() }) + '\n', 'utf8');
 console.log(`Pronto: ${path.basename(OUT_FILE)} e ${path.basename(PAGES_FILE)} (${(finalHtml.length / 1024).toFixed(0)} KB), versão ${siteVer}.`);
-// Conferência do livro (tests/book-check.mjs): só avisa, não impede o build
+// Conferência do livro (tools/book-check.mjs): só avisa, não impede o build
 try {
-  const { checkBook } = await import('./tests/book-check.mjs');
+  const { checkBook } = await import('./tools/book-check.mjs');
   const warns = checkBook(JSON.parse(databaseJson));
   if (warns.length) { console.log(`⚠ Livro: ${warns.length} aviso(s):`); warns.forEach(w => console.log('  ⚠ ' + w)); }
   else console.log('Livro: nomes de competências conferem.');

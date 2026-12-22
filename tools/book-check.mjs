@@ -1,7 +1,7 @@
 // Conferência do livro: nomes de competências citados por raças, sub-raças, classes e subclasses
 // precisam existir na lista de competências (seção Competências do livro).
 // Usa o próprio código do app (catalog.js, charbuild.js, storage.js) para ler o livro do mesmo jeito.
-//   node tests/book-check.mjs        → lista os avisos (sai com código 1 se houver algum)
+//   node tools/book-check.mjs        → lista os avisos (sai com código 1 se houver algum)
 //   import { checkBook } ...         → usado pelo build.mjs, que só mostra os avisos
 import fs from 'fs';
 import path from 'path';

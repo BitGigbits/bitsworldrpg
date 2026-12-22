@@ -1,7 +1,7 @@
 // =========================================================================
 // MENU: painel inicial com Primeiros Passos, busca, atalhos e o personagem ativo.
 // O desenho da tela é de screens/menu.js; aqui fica a busca.
-// (O Quadro de Avisos saiu em dez/2026; avisos antigos continuam em appData.notices, só não aparecem.)
+// (O Quadro de Avisos saiu em dez/2026. Livros salvos antes podem ter appData.notices: nada lê, não faz mal.)
 // =========================================================================
 let menuSearchQuery = '';
 

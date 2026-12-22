@@ -14,7 +14,9 @@ const EFFECT_GROUPS = {
 };
 
 // mech: dot (dano por rodada) • hot (cura por rodada) • testMod (usa a intensidade em todo teste 3d6)
-//       hitDice (dado extra no acerto) • dmgTakenPct (dano recebido +%) • autoHit • wakeOnHit
+//       hitDice (dado extra no acerto) • dmgTakenPct (dano recebido ±%, botão Dano da ficha) • autoHit (só texto:
+//       quem ataca o alvo acerta sempre) • wakeOnHit (sai ao receber dano) • shatterAtZero (a 0 HP: o Mestre
+//       escolhe entre perder um membro e morte instantânea)
 //       disadvAttrs (desvantagem automática em testes desses atributos) • noAction • blocksActive
 //       confusion (tabela 1d4) • removesOnAdd (ids que somem quando este entra) • hint (lembrete curto)
 const BUILTIN_EFFECTS = [
@@ -73,8 +75,8 @@ const BUILTIN_EFFECTS = [
     text: 'Enfurecido é o efeito quando um alvo se descontrola e entra em um estado de fúria. Existem algumas variações desse efeito, mas normalmente é um destes dois casos: 1 — o alvo ataca apenas inimigos, mas perde acerto em troca de poder; ou 2 — ataca o primeiro alvo que vê pela sua frente. Esse efeito é livrado quando o alvo é controlado por meio de resistência, ou quando ele é incapacitado.',
     mech: { hint: 'Fúria: perde acerto por poder, ou ataca o 1º que vê' } },
   { id: 'adormecido', name: 'Adormecido', icon: '💤', group: 'mental',
-    text: 'Adormecido é o efeito que faz o alvo cair em sono profundo. Durante esse efeito todo ataque é garantido no inimigo e causará 50% de dano extra, mas qualquer ataque contra ele irá acordá-lo. Alvos adormecidos podem acordar automaticamente com testes de resistência mentais.',
-    mech: { noAction: true, autoHit: true, dmgTakenPct: 50, wakeOnHit: true, hint: 'Ataques garantidos e +50% de dano • acorda ao ser atacado' } },
+    text: 'Adormecido é o efeito que faz o alvo cair em sono profundo. Durante esse efeito todo ataque é garantido no inimigo e causará 100% de dano extra, mas qualquer ataque contra ele irá acordá-lo. Alvos adormecidos podem acordar automaticamente com testes de resistência mentais.',
+    mech: { noAction: true, autoHit: true, dmgTakenPct: 100, wakeOnHit: true, hint: 'Ataques garantidos e +100% de dano (dano dobrado) • acorda ao ser atacado' } },
   { id: 'angustiado', name: 'Angustiado', icon: '😖', group: 'mental',
     text: 'Angustiado é um efeito um pouco inútil por si só: alvos angustiados ficam sujeitos a outros efeitos mais facilmente. Ou seja, a angústia é utilizada para ficar mais fácil causar outros efeitos; se a habilidade não especificar nada, pode considerar 50% de bonificação — por exemplo, se a dificuldade para resistir a um efeito é 14, então se torna 21.',
     mech: { hint: 'Dificuldade para resistir a efeitos ×1,5' } },
@@ -96,8 +98,8 @@ const BUILTIN_EFFECTS = [
     text: 'Esfriado é o efeito de que alguém está com o corpo mais frio, fazendo com que ataques de água possam congelá-lo. Também o deixa resistente a calor, removendo Aquecido e deixando mais fácil de sair de Queimaduras. Alvos aquecidos podem reagir com magias de Ácido, ocorrendo uma explosão leve.',
     mech: { removesOnAdd: ['aquecido'], hint: 'Água pode congelar • resistência a calor' } },
   { id: 'congelado', name: 'Congelado', icon: '🧊', group: 'elemental',
-    text: 'Congelado é simples: é o efeito que imobiliza completamente o corpo, pois ele foi congelado. Um alvo congelado recebe 50% de dano adicional de golpes. Aquecido e Queimadura podem remover o efeito.',
-    mech: { noAction: true, dmgTakenPct: 50, hint: 'Imobilizado • +50% de dano recebido' } },
+    text: 'Congelado é simples: é o efeito que imobiliza completamente o corpo, pois ele foi congelado. Um alvo congelado recebe 50% a menos de dano de golpes, mas, se o HP chegar a 0 enquanto congelado, ele pode perder um membro ou sofrer morte instantânea (o Mestre escolhe). Aquecido e Queimadura podem remover o efeito.',
+    mech: { noAction: true, dmgTakenPct: -50, shatterAtZero: true, hint: 'Imobilizado • −50% de dano recebido • a 0 HP: perde um membro ou morte instantânea' } },
   { id: 'envenenado', name: 'Envenenado', icon: '☠️', group: 'elemental',
     text: 'Envenenado é o efeito causado por magias de veneno ou pelo próprio veneno em alimentos e armamentos. Seu efeito principal é causar dano com o tempo ou diminuir um atributo; ele também pode causar efeitos subsequentes como Fraqueza, Cegueira e Surdez. Venenos costumam sair com o tempo, com o corpo resistindo, mas alguns ficam ali te matando aos poucos até que um antídoto seja consumido.',
     mech: { dot: true, hint: 'Dano com o tempo ou −atributo • antídoto' } },
@@ -293,18 +295,27 @@ function rollEffectDice(ctx) {
   return { total, parts };
 }
 
-// Dano que o personagem RECEBE (+% de Congelado, Adormecido...)
+// Dano que o personagem RECEBE: Adormecido +100% (dobra), Congelado −50% (metade).
+// Os efeitos somam as porcentagens (os dois juntos = +50%); nunca abaixo de 0.
 function effectDamageTakenMult(sheet) {
   let pct = 0;
   const labels = [];
   resolveActiveEffects(sheet).forEach(({ def }) => {
-    if (def.mech?.dmgTakenPct) { pct += def.mech.dmgTakenPct; labels.push(`${def.name} +${def.mech.dmgTakenPct}%`); }
+    const p = Number(def.mech?.dmgTakenPct) || 0;
+    if (p) { pct += p; labels.push(`${def.name} ${p > 0 ? '+' : '−'}${Math.abs(p)}%`); }
   });
-  return { mult: 1 + pct / 100, labels };
+  return { mult: Math.max(0, 1 + pct / 100), labels };
 }
 
-function sheetHasAutoHit(sheet) {
-  return resolveActiveEffects(sheet).some(({ def }) => def.mech?.autoHit);
+// Botão Dano do HP: quanto entra de verdade, já com os efeitos (meio ponto, como o resto do HP)
+function sheetDamageAfterEffects(sheet, dano) {
+  const { mult, labels } = effectDamageTakenMult(sheet);
+  return { dano: roundHalf((Number(dano) || 0) * mult), mult, labels };
+}
+
+// Efeito ativo que, a 0 HP, faz o Mestre escolher entre perder um membro e morte instantânea (Congelado)
+function sheetShatterEffect(sheet) {
+  return resolveActiveEffects(sheet).find(({ def }) => def.mech?.shatterAtZero)?.def || null;
 }
 
 // Depois de sofrer um ataque: Adormecido acorda
@@ -443,7 +454,9 @@ function rollConfusionTable() {
 }
 
 // =========================================================================
-// GRIMÓRIO: capítulo de efeitos dentro de "Elementos Mágicos" (v5.4)
+// GRIMÓRIO: verbetes dos efeitos (capítulo "Elementos Mágicos") montados a partir de BUILTIN_EFFECTS.
+// O livro padrão (database.json) guarda o resultado; o teste "livro-antigo" confere que os dois batem.
+// Mudou um efeito aqui? Atualize o verbete no livro e suba a bookRevision.
 // =========================================================================
 function buildEffectGrimoireItems() {
   const items = [{
@@ -472,8 +485,9 @@ function buildEffectGrimoireItems() {
     if (m.testMod) auto.push(`${m.intensity?.label || 'Intensidade'} somada em todas as rolagens 3d6`);
     if (m.disadvAttrs) auto.push(`desvantagem automática em testes de ${m.disadvAttrs.join(', ')}`);
     if (m.hitDice) auto.push(`+${m.hitDice} no acerto das ações`);
-    if (m.dmgTakenPct) auto.push(`+${m.dmgTakenPct}% de dano recebido`);
-    if (m.wakeOnHit) auto.push('some ao receber um ataque');
+    if (m.dmgTakenPct) auto.push(`${m.dmgTakenPct > 0 ? '+' : '−'}${Math.abs(m.dmgTakenPct)}% de dano recebido (botão Dano do HP)`);
+    if (m.wakeOnHit) auto.push('some ao receber dano');
+    if (m.shatterAtZero) auto.push('a 0 HP, o Mestre escolhe: perde um membro ou morte instantânea');
     if (m.removesOnAdd) auto.push(`ao entrar, remove ${m.removesOnAdd.map(id => BUILTIN_EFFECTS.find(x => x.id === id)?.name || id).join(', ')}`);
     if (m.dot) auto.push('lembrete de dano no fim da rodada');
     if (m.confusion) auto.push('botão para rolar o 1d4 da Confusão');
@@ -492,19 +506,4 @@ function buildEffectGrimoireItems() {
     });
   });
   return items;
-}
-
-// Chamado por applyRulesPatches: insere o capítulo de efeitos uma única vez
-function patchEffectsIntoBook(data) {
-  if (!data || !Array.isArray(data.sections) || data.effectsV54) return false;
-  let sec = data.sections.find(s => s.id === 'elementos');
-  if (!sec) {
-    sec = { id: 'elementos', title: 'Elementos Mágicos', icon: '🔥', subtitle: 'Elementos e Efeitos', restricted: false, items: [] };
-    data.sections.push(sec);
-  }
-  const have = new Set(sec.items.map(i => i.id));
-  buildEffectGrimoireItems().forEach(it => { if (!have.has(it.id)) sec.items.push(it); });
-  if (sec.subtitle && !/efeito/i.test(sec.subtitle)) sec.subtitle += ' • Efeitos & Condições';
-  data.effectsV54 = true;
-  return true;
 }

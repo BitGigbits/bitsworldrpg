@@ -1,59 +1,11 @@
 // Teste da ficha no molde do Roll20 (roll20bio.js).
-// Uso: node build.mjs && node tests/roll20-bio.test.mjs
-// Abre o HTML compilado num Edge/Chrome sem janela, monta fichas de teste e confere o resultado.
-import { spawn } from 'child_process';
-import fs from 'fs';
-import os from 'os';
-import path from 'path';
+// Monta fichas de teste e confere Bio, Atributos e Macros, e a prévia na janela.
+import { openApp } from './lib/app.mjs';
 
-const HTML = path.resolve('Bits_World_RPG_Atualizado.html');
-const BROWSERS = [
-  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-  '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-];
-const browser = BROWSERS.find(p => fs.existsSync(p));
-if (!browser) { console.error('Nenhum Edge/Chrome encontrado.'); process.exit(2); }
-
-const port = 9400 + Math.floor(Math.random() * 400);
-const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'bw-r20-test-'));
-const proc = spawn(browser, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' });
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-let tabs;
-for (let i = 0; i < 60 && !tabs; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(250); } }
-const ws = new WebSocket(tabs.find(t => t.type === 'page').webSocketDebuggerUrl);
-await new Promise(r => { ws.onopen = r; });
-let seq = 0;
-const pend = new Map();
-const pageErrors = [];
-ws.onmessage = e => {
-  const m = JSON.parse(e.data);
-  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
-  if (m.method === 'Runtime.exceptionThrown') pageErrors.push(JSON.stringify(m.params.exceptionDetails).slice(0, 400));
-};
-const send = (method, params = {}) => new Promise(r => { const id = ++seq; pend.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
-const ev = async expr => {
-  const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
-  if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || JSON.stringify(r.result.exceptionDetails));
-  return r.result.result.value;
-};
-
-await send('Runtime.enable');
-await send('Page.navigate', { url: 'file:///' + HTML.replace(/\\/g, '/') });
-// Espera o app e o livro carregarem (sem o catálogo, raça/classe não são encontradas)
-let ready = false;
-for (let i = 0; i < 80 && !ready; i++) {
-  await sleep(250);
-  try { ready = await ev(`typeof r20BuildBio === 'function' && typeof playerSheet === 'object' && getGrimoireCatalog().races.length > 0 && getGrimoireCatalog().classes.length > 0`); } catch { ready = false; }
-}
-if (!ready) { console.error('O app não carregou a tempo.'); proc.kill(); process.exit(2); }
-await sleep(500);
-
-let fails = 0;
-let passes = 0;
-const check = (name, ok, got) => { if (ok) passes++; else { fails++; console.log(`✗ ${name}\n    got: ${JSON.stringify(got).slice(0, 300)}`); } };
+// Espera também o livro (sem o catálogo, raça/classe não são encontradas)
+const app = await openApp('Ficha no molde do Roll20', { ready: `typeof r20BuildBio === 'function' && typeof playerSheet === 'object' && getGrimoireCatalog().races.length > 0 && getGrimoireCatalog().classes.length > 0` });
+const { ev, check } = app;
+await app.sleep(500);
 
 // ---------- funções puras ----------
 const br = await ev(`['1.500 B$','2,5','1.500,75','10.5','19520','abc','1,500,000','-3','2.000.000'].map(r20ParseBR)`);
@@ -178,10 +130,4 @@ check('altura da prévia acompanha o conteúdo', Math.abs(ui.h - ui.scroll) <= 6
 check('altura da prévia acompanha a largura', ui.hNarrow > ui.h && Math.abs(ui.hNarrow - ui.scrollNarrow) <= 6, ui);
 check('abas Atributos e Macros abrem', ui.attrsOk && ui.macrosOk, ui);
 
-check('sem erros de JavaScript na página', pageErrors.length === 0, pageErrors);
-
-console.log(`\n${passes} ok, ${fails} falha(s)`);
-ws.close();
-proc.kill();
-try { fs.rmSync(prof, { recursive: true, force: true }); } catch {}
-process.exit(fails ? 1 : 0);
+await app.finish();

@@ -559,9 +559,9 @@ function consumeAtaquePoderoso() {
 // ---------------- Render ----------------
 function simElementOptions(selected) {
   const sups = (playerSheet.superiorElements || []).filter(x => x.name && x.name.trim());
-  return [`<option value="${SIM_PHYSICAL}" ${selected === SIM_PHYSICAL ? 'selected' : ''}>🗡️ ${SIM_PHYSICAL}</option>`,
-    ...BASE_ELEMENTS_LIST.map(el => `<option value="${esc(el.name)}" ${selected === el.name ? 'selected' : ''}>${el.icon} ${esc(el.name)}</option>`),
-    ...sups.map(x => `<option value="${esc(x.name)}" ${selected === x.name ? 'selected' : ''}>${esc(iconText(x.icon, '💠'))} ${esc(x.name)}</option>`)].join('');
+  const { html } = BW.ui;
+  const opcao = (valor, icone) => html`<option value="${valor}" ${selected === valor ? 'selected' : ''}>${icone} ${valor}</option>`;
+  return String(html`${opcao(SIM_PHYSICAL, '🗡️')}${BASE_ELEMENTS_LIST.map(el => opcao(el.name, el.icon))}${sups.map(x => opcao(x.name, iconText(x.icon, '💠')))}`);
 }
 
 function simProfileSummary(src, pr) {
@@ -577,6 +577,6 @@ function simProfileSummary(src, pr) {
   if (pr.dmgMultPct) bits.push(`×${+(1 + pr.dmgMultPct / 100).toFixed(3)} dano total`);
   if (pr.costPA || pr.costMP) bits.push(`⚡ ${pr.costPA} PA${pr.costMP ? ` • ${pr.costMP} MP` : ''}`);
   if (pr.links.length) bits.push(`🔗 ${pr.links.length}`);
-  return bits.map(b => esc(b)).join('  ·  ') || '<em>sem perfil — clique em ✏️</em>';
+  return bits.length ? String(BW.ui.html`${bits.join('  ·  ')}`) : '<em>sem perfil — clique em ✏️</em>';
 }
 

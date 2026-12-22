@@ -181,7 +181,6 @@ function importFullBackup(event) {
           if (data.book && Array.isArray(data.book.sections)) {
             appData = data.book;
             ensureTimelineData(appData);
-            applyRulesPatches(appData);
             await migrateObjectImagesToIDB(appData);
             saveDataToLocal();
           }

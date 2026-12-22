@@ -74,8 +74,9 @@ const cru = await app.ev(`(() => {
     playerSheet = ensureSheetStructure(JSON.parse(JSON.stringify(f)));
     const s = playerSheet;
     t('migrada', () => s);
-    t('derivados', () => { autoCalculateSheetDerivedStats(); return { vitals: s.vitals, attributes: s.attributes }; });
+    t('derivados', () => { applySheetAutoStats(s, ['paMax', 'paInit', 'paRegen']); return { vitals: s.vitals, attributes: s.attributes }; });
     t('secundarios', () => computeSecondaryStats(s));
+    t('calculoAutomatico', () => computeSheetAutoStats(s));
     t('formulasPA', () => paFormulas(s.attributes));
     t('carga', () => calcCarryCapacityKg(s));
     t('slotsEsperados', () => computeExpectedSlots(s));

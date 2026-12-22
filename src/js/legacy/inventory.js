@@ -174,6 +174,13 @@ function updateItemMech(ref, idx, prop, value) {
   if (prop.startsWith('use.')) {
     if (!it.use || typeof it.use !== 'object') it.use = {};
     it.use[prop.slice(4)] = value;
+  } else if (prop.startsWith('bonus.')) {
+    // Bônus enquanto equipado: número (vazio apaga; vírgula vale como ponto)
+    if (!it.bonus || typeof it.bonus !== 'object') it.bonus = {};
+    const n = Number(String(value).replace(',', '.'));
+    if (String(value).trim() === '' || !Number.isFinite(n) || !n) delete it.bonus[prop.slice(6)];
+    else it.bonus[prop.slice(6)] = n;
+    if (!Object.keys(it.bonus).length) delete it.bonus;
   } else it[prop] = value;
   savePlayerSheet();
 }

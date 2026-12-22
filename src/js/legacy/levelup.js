@@ -435,6 +435,7 @@ function applySubclassAcquisition(sheet, obj, ch, L) {
   const notes = [];
   const attrsBefore = { ...sheet.attributes };
   const percBefore = getSheetCompLevel(sheet, 'Percepção');
+  const defBaseBefore = sheetSkillDefBase(sheet);
   const slotChoice = ch.slotChoice || '';
 
   // Slots bônus
@@ -483,7 +484,7 @@ function applySubclassAcquisition(sheet, obj, ch, L) {
   if ((ch.compPicks || []).some(k => String(k).startsWith('ctrl:'))) syncElementalControlCompetencies(sheet);
 
   // DEF/ESQ/PP/Deslocamento acompanham os atributos e a Percepção novos
-  const sec = applySecondaryStatsDelta(sheet, attrsBefore, percBefore);
+  const sec = applySecondaryStatsDelta(sheet, attrsBefore, percBefore, defBaseBefore);
   const secTxt = [['DEF', sec.def], ['ESQ', sec.esq], ['PP', sec.pp], ['Desl.', sec.speed]].filter(([, d]) => d).map(([l, d]) => `${l} ${d > 0 ? '+' : ''}${String(d).replace('.', ',')}${l === 'Desl.' ? 'm' : ''}`);
   if (secTxt.length) notes.push(secTxt.join(', '));
 

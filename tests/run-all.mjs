@@ -1,7 +1,7 @@
 // Roda tudo: compila (node build.mjs), confere o livro e executa cada tests/*.test.mjs.
 //   node tests/run-all.mjs            → tudo
 //   node tests/run-all.mjs morte      → só os testes cujo arquivo contém "morte"
-//   BW_FUZZ_N=200 node tests/run-all.mjs   → gerador com menos personagens (mais rápido)
+//   BW_FUZZ_N=200 BW_GEN_N=30 node tests/run-all.mjs   → gerador com menos personagens (mais rápido)
 import { spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -19,7 +19,7 @@ const build = run('build', path.join(ROOT, 'build.mjs'));
 results.push(build);
 if (!build.ok) { console.log('\n✘ O build falhou: testes não rodados.'); process.exit(1); }
 console.log('');
-if (!filter || 'book-check livro'.includes(filter)) results.push(run('book-check', path.join(ROOT, 'tests', 'book-check.mjs')));
+if (!filter || 'book-check livro'.includes(filter)) results.push(run('book-check', path.join(ROOT, 'tools', 'book-check.mjs')));
 fs.readdirSync(path.join(ROOT, 'tests')).filter(f => f.endsWith('.test.mjs') && f.toLowerCase().includes(filter)).sort().forEach(f => {
   console.log('');
   results.push(run(f.replace('.test.mjs', ''), path.join(ROOT, 'tests', f)));

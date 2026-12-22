@@ -7,7 +7,7 @@
   <meta name="description" content="Bit's World RPG v1.0: ficha de personagem, livro de regras, compêndio, grimório, simulador de dados 3d6, linha do tempo e treino." />
   <title>Bit's World RPG v1.0</title>
   <!-- Etiqueta da versão publicada (const SITE_VER), gravada pelo build -->
-  <script>const SITE_VER = "83a7c69bc485";</script>
+  <script>const SITE_VER = "fe99a14e792b";</script>
   <!-- Ícone BW (src/marca.svg), embutido pelo build -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctitle%3EBit%27s%20World%3C%2Ftitle%3E%3Cpath%20d%3D%22M12%201H52L63%2012V52L52%2063H12L1%2052V12Z%22%20fill%3D%22%230a0318%22%2F%3E%3Cpath%20d%3D%22M12%203.5H52L60.5%2012V52L52%2060.5H12L3.5%2052V12Z%22%20fill%3D%22%231f1140%22%20stroke%3D%22%23ffd23f%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M13%208H51L56%2013%22%20fill%3D%22none%22%20stroke%3D%22%236e52b0%22%20stroke-width%3D%221.5%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%225.5%22%20stroke-linejoin%3D%22miter%22%20stroke-miterlimit%3D%223%22%20stroke-linecap%3D%22square%22%3E%3Cg%20stroke%3D%22%230a0318%22%20transform%3D%22translate(0%202.5)%22%3E%3Cpath%20d%3D%22M12%2017H24L28%2021V27L25%2031L29%2035V43L25%2047H12ZM12%2031H24%22%2F%3E%3Cpath%20d%3D%22M33.5%2017L38%2046L44%2029L50%2046L54.5%2017%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23ffd23f%22%3E%3Cpath%20d%3D%22M12%2017H24L28%2021V27L25%2031L29%2035V43L25%2047H12ZM12%2031H24%22%2F%3E%3Cpath%20d%3D%22M33.5%2017L38%2046L44%2029L50%2046L54.5%2017%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <meta name="theme-color" content="#1f1140" />
@@ -3077,6 +3077,16 @@ input.sem-setas { -moz-appearance: textfield; appearance: textfield; }
 }
 
 .ficha-defesas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--e-2); }
+.ficha-defesas__calcular { justify-self: start; margin-top: var(--e-1); }
+/* Janela "Calcular DEF, ESQ, PP e PA" (ficha.js → janelaCalcular) */
+.calc { width: 100%; border-collapse: collapse; font: 600 var(--t-rotulo)/1.3 var(--f-hud); }
+.calc th, .calc td { padding: 6px var(--e-1); border-bottom: 1px solid var(--roxo-linha); text-align: left; vertical-align: middle; }
+.calc thead th { color: var(--tinta-3); text-transform: uppercase; letter-spacing: .04em; }
+.calc tbody th { color: var(--ouro-300); white-space: nowrap; }
+.calc__atual, .calc__novo { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.calc tr[data-igual="false"] .calc__novo b { color: var(--bonus); }
+.calc__partes { display: flex; flex-wrap: wrap; gap: 4px; }
+.calc__dica { margin: 0 0 var(--e-2); color: var(--tinta-2); }
 .ficha-defesa {
   --cor: var(--lavanda);
   display: grid;
@@ -8287,11 +8297,11 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           "title": "Adormecido",
           "icon": "💤",
           "badge": "Efeito Mentai",
-          "subtitle": "Ataques garantidos e +50% de dano • acorda ao ser atacado",
-          "summary": "Ataques garantidos e +50% de dano • acorda ao ser atacado",
+          "subtitle": "Ataques garantidos e +100% de dano (dano dobrado) • acorda ao ser atacado",
+          "summary": "Ataques garantidos e +100% de dano (dano dobrado) • acorda ao ser atacado",
           "image": "",
           "lore": "",
-          "stats": "• Adormecido é o efeito que faz o alvo cair em sono profundo. Durante esse efeito todo ataque é garantido no inimigo e causará 50% de dano extra, mas qualquer ataque contra ele irá acordá-lo. Alvos adormecidos podem acordar automaticamente com testes de resistência mentais.\n• Na ficha: +50% de dano recebido; some ao receber um ataque.",
+          "stats": "• Adormecido é o efeito que faz o alvo cair em sono profundo. Durante esse efeito todo ataque é garantido no inimigo e causará 100% de dano extra, mas qualquer ataque contra ele irá acordá-lo. Alvos adormecidos podem acordar automaticamente com testes de resistência mentais.\n• Na ficha: +100% de dano recebido (botão Dano do HP); some ao receber dano.",
           "skills": []
         },
         {
@@ -8378,11 +8388,11 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           "title": "Congelado",
           "icon": "🧊",
           "badge": "Efeito Elemental/Mágico",
-          "subtitle": "Imobilizado • +50% de dano recebido",
-          "summary": "Imobilizado • +50% de dano recebido",
+          "subtitle": "Imobilizado • −50% de dano recebido • a 0 HP: perde um membro ou morte instantânea",
+          "summary": "Imobilizado • −50% de dano recebido • a 0 HP: perde um membro ou morte instantânea",
           "image": "",
           "lore": "",
-          "stats": "• Congelado é simples: é o efeito que imobiliza completamente o corpo, pois ele foi congelado. Um alvo congelado recebe 50% de dano adicional de golpes. Aquecido e Queimadura podem remover o efeito.\n• Na ficha: +50% de dano recebido.",
+          "stats": "• Congelado é simples: é o efeito que imobiliza completamente o corpo, pois ele foi congelado. Um alvo congelado recebe 50% a menos de dano de golpes, mas, se o HP chegar a 0 enquanto congelado, ele pode perder um membro ou sofrer morte instantânea (o Mestre escolhe). Aquecido e Queimadura podem remover o efeito.\n• Na ficha: −50% de dano recebido (botão Dano do HP); a 0 HP, o Mestre escolhe: perde um membro ou morte instantânea.",
           "skills": []
         },
         {
@@ -9183,24 +9193,6 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
       }
     ]
   },
-  "notices": [
-    {
-      "id": "nmxqrytw8",
-      "title": "Reformulação do Site!",
-      "text": "Por conta de eu ter usado Gemini inicialmente, haviam várias escolhas que ele fez péssimas para a UI desse site. Então decidi repaginar tudo usando Claude.\nEspero que tenham gostado!",
-      "date": "16/12/2026",
-      "pinned": false,
-      "color": "sky"
-    },
-    {
-      "id": "nmxl3eul9",
-      "title": "Bem vindos a Bit's World!",
-      "text": "Sejam bem-vindos ao aplicativo do sistema de RPG Bit's World!\n\nCrie seu personagem, teste suas habilidades, leia as histórias e as classes, e aproveite o sistema.",
-      "date": "12/12/2026",
-      "pinned": false,
-      "color": "gold"
-    }
-  ],
   "elementIcons": {
     "agua": {
       "icon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAQAElEQVR4AexdB3wVRROfJARCgNCEjxY6hF6kQyBgkCK9K0UBKdJBEQwChhI6BBSRaleKIvAJfNIFIVSpQqgSQJp06YYk38wlr9zt3MtL3t29krzf7N3uf+d2Z/fm3W2Z3fOGtPPLiEWNQ5eA7h66dMIaSEsK8NyqvDnQn64EWAlpRQFWY1mVRErQRwmmtXBaUIACeFPbo+NoCYJe6NIspQUFuJrM3f0nmXiPjvZ0BfjFjruXFXmGokuT5MkKUBTvaFN09tA8ZPJBl+bIkxXgInc3Fx2/xcGEPaJDWnGmcnqqAvxqKqD1eciCFeAfkANCuvSyhk1+P/SEoUtT5IkKEIR3MASdjHLkzQ81X+sgYX2mLwYvL7bxPwUZfNGlGfL2wJKe5sr0yYHLMnjxybuysFXgsZXf472epgD7uTs28oufBdjPPys06TlYwBGgJ8BkPKcJ8iQFqIR3rCY6Gb1UsAhUbtRMhpkCPcIjwdubrYIPkccPnccTW3o3LfUxTu7IPec52IwtjX5g9is8aaJX4CkKcFxx86TgmBVbpbOtg28mP2g1YBTHQuMCkVyEJ2GeoAA18IZURCejfMVKQdnaQmdAxmMKdB4dAT4Z6NVvQszn4ejLgs5jSFkQT1CAA8pCUXjmjlN0ststO636KnhodyJuyOjuCnCWq/PwtXs42CZGT4CO703geGjAYBEX4QmYOytAA7wBpdDJKLBMBShRRegMyHjUAm2GjAFqEzDx/RAj+wE8eRa5swLs5G7FlF+OcLDd2NLo+2q8HmlB5K4KcIm7S1N+OczBKcK8vX2g27hZatd8qxbhrrg7KkBzrOzC6GRUvHJ1CCwjdAZkPPYGmr09DDJl9ufYuyH4ErrU0G28iAxSyR1Fv0uQOyrARq7mJqzby8GpxpacUn0VqM4n28jsS4zLjc5EldFD7Qo8OZfcTQGuc9WV0i4fl4YS8/Lygt5TPlPCpvAak8eOc07keQudkqhnQT0MJa5LWC1Rd1IAMuzMpyxIUM1goEEfJa5FuFHXPuAfkJ1Lqi2CBdDZQ6rTjnix08cY3EkBVmOFCTR21Q4B0xJYdJxe3WyKyRmb0kWr6GDD0SgjjTbaYNE3yl0UgH3vJjfRo1XVDZj7lVpStoxO6WnVSe1CK5zmG2jewQoyzusOCtADq0NoeVcMaQI01YtxulPdtl0hWy5BBMqXjE7J+JT8Sse2V5RMSWGnzTy6ugJQI+nrpEqSnUZ9tUEW1juw4LDq/eSMT1nhKvSIhEL1qCcpSEu2B2ME1ADA1RWAHX1TmncZUE9SFsMW/iCdmcMuK4zGKF6zCkteX//sUKBOFyjXbSYA9jBA/EUgRAtY8WQceRuXVYpz6o9XCE3wak3aABl4YpzhVL1ZW7W866MwZIyKJ2BHKRvNiqY4yYXOOSedmYPhrwJXVQCSayFTQTB88Y8cbBhm4+lDxqjbOUEq96EuvyXGJ5M/FG70tgWw+HzROxmdZpRcQlTRyfE4I55dr2fjPWyojKO+Zl/xJEMjOli7TAF54D8vt7KGJH+ZTpPAC+cdpID8QPaImeWQfiFXVIB3sbhZ0MnIRktcxmdEoGID+3sgIdNYU0VJzNBIVXtFwwaIXE0BqD88W6od64OXF9joi1tzGua3Zwyi6gDV8QNJTm/fTFCs6RDJrzhQPdD4gALWPuhqCsAuyrCxnk/7GklBimNXsa98KQW/nAUgT8VXJb+tQ6k2YeDlk4FjoRFCWrnMxWmGuZICjMNSZUInI2k8PpvQGZDxOCsQVJMa/3zuDSIO8REM2njuBQaVILYtJMVodHAVBaD+70Rlmby8vG3NyCnZDQ+PbVGDzbP6cNXxApbfy8cXSrYazcXRQNhiLkIrzFUUgH30L1Ffv6dV+VOdTswfR+DSSdGuwz9PUchVul6K0y3efBhQm4C5sC9iOdDpQq6gANOwZMJLULLK8Rc6A8jqGjSuJW94GjwhKtUChqq/CtgRUVsZ2RvnbAWgMXDh2eftY9Muz96y6cY3OrQCm3bNketY3F6QXnlBHSeosX+nFuEI7mwFYB/9S9XX6zlSVk2uPXsoCq5dOCOklTV/EOQozrcJBGYbQJFX+gKNFDIsXRHLg05TcqYCfIIlEfKXbPMzCp0BZHUNmtSRX25Wd9wOzQQMjVSdK/hbs0ySEhJuQBKu94n6t4OVmfj4+oLK6hwlq1PC79YX1qFIctQJ2ySdtTt4QbmuM9SSW6sWkRrcWQrA9m+XRbNwasql+TUn92yHW1dihHSzBVaAbIEVBdxRoFBwd8iQOYBLpg2C9tojIqttcoYCLEORqH+LJwslrtAVOgMWBif7pnVrykpQJ2wzi2sBvjKbJhjZlOyxR2QvVIJGK0BOFKA3OhnRejyVNfoyPmcFhtYqzGZdb7y1HQjL4jBYsdd8tTS2qEWkBDdaAVgT6aXqizBSUhZdeGNOHoF7N0VzsBzFq0OWfCV1ydM60fw12kPGrNZrSsyxjdGXDZ2MUhowUgFWcML1CJ8L3j40+cXFOh8b14If8Kk58r+GCddwxgm1vG6qRdiLG6UA/0GBuqCTkV+WrNCk5yAZ5kqBswf5fQYaTGb3pNBV9Cr9qOkkZEGGIw7NlBmlADcE0RFY/Af7RsAY16Apb4jTuX458oNfrkKGC5i3SnNQsSDitdROCY1QAHZ8tM+MxeDlJXQG7BTbGLa4F7FCRvXCd8uwLUMKw+aBBdAVhPhY+iiJLFrTQK1R7LrY8o5korcC0F+ltVLALNlzQEjnXkrYpcLbv1ssyoMK65ORnrqJUdtGlIKEuBeJAUiArcOKJfn1OQUUVh1vKJfaHPVWgCucYAuPsSu9OFanYSunk22mPPug9h/JgLjn7FSGjEfrAL0KmDSnM5hdkJ4KwM6LDvrEPTbZePKPuD9AkVDLkv6re3SZnEv2pgV1COd4WnKgPZheCvAyZl4HnYwCcueF2q2EzoCMx10CMVvFZQtlOglGTZoXJ3PuQDbN1IJ6KcDvnECf/q7ZCCaXvKHY45uiHV/hhsIgp6EypSYzPRRgPSdI2Pf6jZlz+TmCvfj3X/FybACKoALx0qM6FXloHNRaYjLubKGUMX+JIChXV1g0o2RzmfCj++L4hK+/bmZ5Ti231grwF1eaGdv+4GCXxTL6kaWaXLy450/kABPSexyAydJhSEsFyIXS5EEnIxrwkQGKwPOnT+D5E+O7UwoxZEH6rpAMwED8C/kgT9b8onHIxU1k5ITMbkRaKoDYKsKKsDXg07d8LuhTNjv0KZdDcsjuNlT0VXEO48LGOW4jv0lQrRSAljULL8lJ69UnTT4d0h2ePbasgaSnwKFNmlo7mcqoy7lA7c5sujd+Z0e+Wd7UgLGPtbUQ10oBRMsIbDUXrVCVLePDu7dg388rhbgbF1WNIQVevQEyUlHmcf2AfKOyjFnprSfnOr5sAMTHiXMIcq7Uh86tmyq7OCnwW9I5xSetFKC2MueRn6v/EwZWK6hkl8It33lfOrvCofWgDwQxTn0nly944j6Bh4CtQ4pA7BNxJJHiHHV/7WZHUuVj1CnIRAsF6MjlV7lRcw6GHcuXAiTQdrny6H6z2PluOZOBITJPV2YXF/sMIYvsGfyyQq6gYMRE2jGyHNw9I585FLlShjx/oGr/kWqbdC0U4BtlMep36KGEzOHPwwaY/SZP5qwBUL/jm6agS5y9vPip6n3T5Ps/VR+2ClTm6eHQPL6dkNoC7g5nlc2htQJaKIDQae47E//lTCn/tySSQQE+O8rai7C8RoID5wm6Df9cPgZx/z6RifHq/CuyMBc4u2YSJNoNFADyczy2sEdXo0Fl9pG3WbOVmFWcowrQ1Cots9fLm0/2+wjx61xlatYH+lyL+WIX8tRp8zorzfYRpQW8yYJr4JPJX4ZnL1JFCsc+ugsxWywbT5P/yd9/SnH2HqIiQjnWeATZXckQt4v4O2XXpRKTMA8d2s0yZSpxJB2unjuV5JOfPrSxy4ac0zmhQfO/FzJOSIiHQ3PFpg/t+VO2SwTQEvHS7cdDrdGJFjzXD64R0ri2b5WAqQE7w/jeFPI7bJbsqAJURiFk9PoYQSek+Kldm0hn60OBkmWsgy7pr92yE2TIKK5VvHs2Cs7+JE7/Bob0AloiXrTxO+by0AaR5kCSp1ADbgf5pEirEymaSuOPdpjidim1ujp5r6MKIORAlr4CiMCDW2ILdvzqVHdfMUXjaJnKamWyCTj5LW1qZlsW6i3Qk8HEVfb1KUDGpaaw2nn/jBZAisbFIyaORSOYUnJEAYR/v9q7//xhvr9MtoEpFdgZ/N4+PqC2N+DVqBWw68PqyYpFTwZqJ5ALbNAzWf5tw4rDgxjVD2BpZhXiiAIIux7Xac03mlZMDRMKrMYrMLoIQHsDNu09lJXm2b1rUgv/5mHWFIK9Rg28uHm+lFbimAPLRY0PdtaV5U4GdEQB2inTrtv2DSUkhc8cFAdEun/kfhMn3cfPhoZdektl4g7HlvaTbt7lnV9w0TaxPzdGSteeWzvFFh/tn7zaFkNK4xxRAKEFWrG+uJBCTaCA3MLMsRqrS+FvT18E3VARbAl1euWH0s3cMrgQRC//AO6d2wvxLyxWRjSOcPvkDjjx5WCJj8YHzq+faStJiiOjCsZWnaJS7xxRACFXbx9xjd+/z54KfO4ONMNXwZzfkp+4SoiPhyu/fQ0HIzvA1qFFzTd72/CScPjTbnD9wE8pqQp+Y6KUpMDwaqoATPpwYqdoC1ikfOIACcfvLliewKLwTUwslK5e111EZuXUXQHOHBKXrlVqII4JsNK5ATjux53wxdlHkCs/LYLSRuASVRzfbMpeSXRXgMvRxwVZilWqJmDuDNBA0by9F6UnAu1vmNqydB41WUojfC27pkZKVuuD7gpw5+plQea8RUoImKcA3cbNkm4ivR7G49MhtHt/4buGNF5SKKg8tOj/HkzbfMzM32rgaMOrQXcFeProH6FQWXOIljQCkwcApbB90HPyfJi545T5JpNifP3nc5i66Si8HjYNCpYu59SS6q4A1BJWlpD+AUosPeycGtBdATIx+/0+ffjAOaVNz1WoAd0VIHf+QCHT2385NIUtpJcOpL4GdFcA7h1HO2+lXuT0K7WsAd0VoGTVWoK8J3dvE7B0wFID95lt6TA2Dp3mpKkCPH0otvgrhYhWY9H7xGUEmpfMjRM8tfdXQXoEdDGecEQBhGU/+zf8iHLKKeClvHIgPZRsDezf8APHo8tj0xEFEPZIiVor2s9xJSEs7sULOqU7pgaObF3PoGB/5XJXq2CaKkD0vp1sNnkCxd2z1sybxPKmgwAJzMIZrJc/0WlOjijAHXul6TI6QmBd94lNwweBP60A3MCZnmV3RAFYuS6fOibgtVp2EjAJ4DVdikqrh3Xz2T+G+KECjSrIUQUQjNu/CR/BisYt/vhshH2m0WyCHgqumTeZK9l4DtQCc1QB6POmMjlOH+B7K9z+C769bQAABqtJREFUgFFrl8uuTQ8AxMex3X1xjZpGleWoAlzn5Lj/twjXaN6eY4X0xqClWn5dIa6QtsTq43NUAUgqweIjovMrhAsuuH13AfspcqKApVVgGbNyGuuCfScgrglpoQCCefiNGFq1JMrXfw5vLs0tGxOv9mwk9vkzwP4fV8hxHKgVpoUCsP1TbiUwCR3SRdwl/FTUDuCWjhF/WnFjX2PtAFEr9K0BLRSAJBSM2tX2AugznTdtH1xDO6NKEsjd3LUL7BfCxIkUjQumlQKIC/9R0LUfiwNACIPatrEjgoW1JsTu8S68rappue6zZlopAN2krXSwdqvnhFsHzf5ydRtB7gK8ocjCEckvnDQn5AGeuBexcOHoQa4kwzhQa0xLBWDXhc3uTR+6FMWeG8U2HWDPmu8gLQ0TD6rG75iGNfYxOt1JSwUgYYVvqR3dvhGePX5EcYJT2z7+x9kfwaoZ4hc7hATcHDhzYDc8fsBu/NjXqKJprQDs371/xdxseegDEkMXCqPJEu/PC2aA2tNDYvCAw+TOqjuo87ts6VBmrRWARBQ2CYqPj4clo/pSnOBqNGsHrQeLmzISIz093qnsnquISX5b7r0GpdWii6tF6IHroQBLUFCh/7pr1Zdw89IFjBKp08hJ0PjNgWIEIo8f3IceRX3hwpEDGPIM2vXDV/D3ZXZ7H9oShI3Qq+R6KADJGkAHpRsZUkYJmcNvTZwHnd9XH/UMb1cPBtcIxMEyy06d5ovdyPPo3h1Y8n4fNYlfVovQC9dLAWi3ZHFLUCzFm8XooyLoYajVoNEQtnwLE5MIPbh1A+h6G+/OREYXPg6omk9NuiC1CD1xvRSAZF6IB8GQgcydBqpXApSr0xDUduXC9CSi1jO9Fga+nB9i/qCnpgS7/KGHuvKTvd9ZZxRATwWg8ojGgIg+xMfgiHrqo34ZM/tLiynL1g5BbnV6ePc2jGtZU2ojLBgqzjSqX2l8TM+S/mqTPbSteDfjJUrMUW8FoFwy0EHpbl+9BENrF1HCsvCYFVvh433CQ0TGYwrs/e9K2PbtIlPQpc5082nET0WonNa40X4jFCAOC1UAnUD3blyDfhX4MQITc858BaWngT3byW9YOMt0mXTeuGSO9HSg18X5I/slzMgDve7osW/j5rN/DiNlNEIBqDxkIlSVPEpH+wfQDYqPJz1RxlrCtJ38NzGxMGDuVxZQ4Qvu2MOMXDl9ApZHWDZcmNAu2NAeBL3mqMGKmZplUniyYdh2oZFBbzJKAagcR/HQAB1LbxX3s6tBV7dtV+mJsPjEHShbx9JGKFS6PLQfbrGdXK94GlCm+/A1QWe9HX0Uw1ZDF/On0S1+fBwjjSRvIzPDvMhitBKeWaIG3Ywer7FxSjBztgAYs3yrpAz0ZJi6mfTLwhXcTmxXVWvS2sKgk+/d+qWA+yiGVXb0z79tFXaq12gFoMKewAP9A/Ak0onftkjv7TvM3kIitzpSMaQJlKpWx8zQduhYoN6FGdDYE713pyT3rSs2G620kaJL/PNNxXeGAlDe9A+gyqAPHlBYcMPrlYBRoY7tjTh+9S7zE6LDux8JeWgB0HeG+1XIBVPeaGwrOfoWLX2DRrW8ti7WM85ZCkBlosogJaAnAoUFd/3CGelfNbdfRyHO2QC18Me2qAG9SmeBp48s3z9k5CKbfttdHeYioyBnKoCpjNQmaGEKcOffN6+TFGFSxxBsVJPecFzGYGTbMLJhGWlI+tJJebuDkYCGd+36GhZzrSGQKygAFZS+rUKPSOouUph1Zw9FYcVngp4lMkuWQyyTTuCmzz+WlLBv+ZxwM4af1bTKmqYuqTxOGd61kiNZr6sogElQGjBS7SqamOLiXgDZDtL4Qc9S/rB+4UzNnwyxz57Bimlh0k2nfL6d+J4pe1tnmqosjAy10LkFuZoCUKVRV5H+PeEUSM7FxcbCymljpCcD3SgaeZv9dlvpA5Uqc+5CktfOn5b4I7qEmm947zLZQDmyKFwoB6jfSfV5RQ67dogEdlUJJ6BgpAi8bTlGspSQAEe3bZD64mR1IylFUV/zjeXCoxtXlPhP70+VFXZflIPkpBk99LoXubICmGpyLHqogml1qdOHTlEWImr2V0MPyWWY/R7mpzm5gwKYCr0GPTR5QjLPRr8z6APMlG56AJ4Po3N7osp0t0JQQ2skCk03ghwtNtTrvUvbndAgBOVDjv8oIgrjruSOCqCs6y8RoJY33SByRTE8Ch1ttfUUz/YQfQyY+AcjMw3aUDrk6NMmmn6kCdOXkbMD/wcAAP//ijGTcgAAAAZJREFUAwDjIAilJIAeNwAAAABJRU5ErkJggg=="
@@ -9235,7 +9227,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
   },
   "layoutV53": true,
   "effectsV54": true,
-  "bookRevision": 9
+  "bookRevision": 10
 }
 
   </script>
@@ -11803,6 +11795,7 @@ window.BW = {
           ${defesa('Desl.', 'vitals.speed', s.vitals.speed, 'desl', 'text')}
           ${defesa('Heroico', 'vitals.heroPoints', s.vitals.heroPoints, 'heroi')}
         </div>
+        <button type="button" class="btn btn--pequeno btn--fantasma no-print ficha-defesas__calcular" data-acao="ficha.calcular" title="Calcula DEF, ESQ, PP, Deslocamento e PA pela ficha e mostra de onde vem cada número. Os campos continuam editáveis à mão.">🧮 Calcular DEF/ESQ/PP/PA</button>
       </div>
     </section>`;
   }
@@ -11868,7 +11861,7 @@ window.BW = {
       <h3 class="janela__titulo">Vitais
         <span class="janela__acoes no-print">
           <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.extraNova">＋ Barra extra</button>
-          <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.autoPA" title="Recalcula PA Máx, PA Inicial e PA Regen pelos atributos atuais">${BW.ui.icone('raio')} Auto-PA</button>
+          <button type="button" class="btn btn--pequeno btn--fantasma" data-acao="ficha.calcular" title="Calcula DEF, ESQ, PP, Deslocamento e PA pela ficha (atributos, raça, classe, itens equipados e habilidades) e mostra de onde vem cada número">🧮 Calcular</button>
         </span>
       </h3>
       <div class="janela__corpo ficha-vitais__corpo">
@@ -12264,7 +12257,44 @@ window.BW = {
   A('ficha.vital', arg => { const [tipo, d] = par(arg); adjustSheetVital(tipo, d); });
   A('ficha.paRegen', () => adjustSheetVital('pa', Number(playerSheet.vitals.paRegen) || 4));
   A('ficha.paInicial', () => resetSheetPAInit());
-  A('ficha.autoPA', () => autoCalculateSheetDerivedStats());
+  // Calcular automático: mostra atual × calculado, a origem de cada parcela, e aplica o que o jogador pedir
+  const CALC_ROTULOS = { def: 'DEF', esq: 'ESQ', pp: 'PP', speed: 'Deslocamento', paMax: 'PA Máx', paInit: 'PA Inicial', paRegen: 'PA Regen' };
+  const fmtNum = n => String(n).replace('.', ',');
+  const janelaCalcular = () => {
+    const s = playerSheet;
+    const calc = computeSheetAutoStats(s);
+    const linhas = AUTO_STATS_CAMPOS.map(k => {
+      const c = calc[k];
+      const atual = s.vitals[k];
+      const novo = c ? (k === 'speed' ? c.texto : c.total) : null;
+      const igual = c && String(atual ?? '') === String(novo);
+      return html`<tr data-campo="${k}" data-igual="${String(!!igual)}">
+        <th scope="row">${CALC_ROTULOS[k]}</th>
+        <td class="calc__atual">${atual === undefined || atual === '' ? '—' : fmtNum(atual)}</td>
+        <td class="calc__novo"><b>${c ? fmtNum(novo) : '—'}</b></td>
+        <td><span class="calc__partes">${c ? c.partes.filter(p => p.v).map(p => html`<span class="chip">${p.de} ${p.v > 0 ? '+' : '−'}${fmtNum(Math.abs(p.v))}</span>`)
+          : html`<small>Falta ${k === 'def' || k === 'esq' ? 'a classe principal' : 'a raça'} no livro.</small>`}</span></td>
+        <td>${c && !igual ? html`<button type="button" class="btn btn--pequeno" data-acao="ficha.calcAplicar" data-arg="${k}">Aplicar</button>` : ''}</td>
+      </tr>`;
+    });
+    const algum = AUTO_STATS_CAMPOS.some(k => calc[k] && String(s.vitals[k] ?? '') !== String(k === 'speed' ? calc[k].texto : calc[k].total));
+    BW.ui.janela.abrir('janela-calcular', {
+      titulo: 'Calcular DEF, ESQ, PP e PA', icone: '🧮', tamanho: 'larga',
+      corpo: html`<p class="calc__dica">Soma raça, classe principal, atributos, Percepção, Bônus de 1ª Classe, <b>itens equipados</b> (bônus no ⚙️ do item) e bônus fixos escritos nas habilidades e vantagens (frases com condição, como "contra…" ou "por 2 rodadas", ficam de fora). Os campos da ficha continuam editáveis à mão.</p>
+        <table class="calc"><thead><tr><th>Campo</th><th>Atual</th><th>Calculado</th><th>De onde vem</th><th></th></tr></thead><tbody>${linhas}</tbody></table>`,
+      rodape: html`<button type="button" class="btn" data-acao="ficha.calcFechar">Fechar</button>
+        ${algum ? html`<button type="button" class="btn btn--primario" data-acao="ficha.calcAplicar" data-arg="todos">Aplicar tudo</button>` : ''}`
+    });
+  };
+  A('ficha.calcular', () => janelaCalcular());
+  A('ficha.calcFechar', () => BW.ui.janela.fechar('janela-calcular'));
+  A('ficha.calcAplicar', k => {
+    const mudou = applySheetAutoStats(playerSheet, k === 'todos' ? AUTO_STATS_CAMPOS : [k]);
+    savePlayerSheet();
+    renderCharacterSheetView();
+    janelaCalcular();
+    showToast(mudou.length ? `🧮 ${mudou.map(m => `${CALC_ROTULOS[m.k]} ${fmtNum(m.de ?? '—')} → ${fmtNum(m.para)}`).join(' • ')}` : 'Nada mudou.', 'success');
+  });
   A('ficha.extraNova', () => addSheetExtraBar());
   A('ficha.extra', arg => { const [i, d] = par(arg); adjustSheetExtraBar(Number(i), d); });
 
@@ -12292,10 +12322,41 @@ window.BW = {
     const caixa = pop && pop.querySelector('[data-vital-qtd]');
     const qtd = Math.abs(Number(caixa && caixa.value));
     if (!caixa || caixa.value === '' || !Number.isFinite(qtd)) { if (caixa) caixa.focus(); return; }
-    const d = modo === 'dano' ? -qtd : modo === 'cura' ? qtd : qtd - vitalAtual(alvo);
-    if (d) vitalSomar(alvo, d);
+    if (alvo === 'hp' && modo === 'dano') danoNoHp(qtd);
+    else {
+      const d = modo === 'dano' ? -qtd : modo === 'cura' ? qtd : qtd - vitalAtual(alvo);
+      if (d) vitalSomar(alvo, d);
+    }
     caixa.value = '';
     caixa.focus({ preventScroll: true });
+  });
+  // Dano no HP: efeitos mudam o dano (Adormecido dobra, Congelado corta pela metade), Adormecido acorda,
+  // e Congelado a 0 HP abre a escolha do Mestre (perde um membro ou morte instantânea)
+  function danoNoHp(qtd) {
+    const s = playerSheet;
+    const antes = vitalAtual('hp');
+    const quebra = sheetShatterEffect(s);
+    const r = sheetDamageAfterEffects(s, qtd);
+    if (r.labels.length) showToast(`🎯 Dano ${qtd} → ${r.dano} (${r.labels.join(', ')})`, 'info');
+    if (r.dano) adjustSheetVital('hp', -r.dano);
+    const acordou = wakeEffectsOnHit(s);
+    if (acordou.length) { savePlayerSheet(); refreshEffectsUI(); showToast(`⏰ ${acordou.join(', ')}: saiu com o golpe.`, 'info'); }
+    if (quebra && antes > 0 && vitalAtual('hp') <= 0) congeladoAZero(quebra.name);
+  }
+  const congeladoAZero = nome => BW.ui.janela.abrir('janela-congelado', {
+    titulo: `${nome} a 0 HP`, icone: '🧊', tamanho: 'estreita', tom: 'perigo',
+    corpo: html`<p>O personagem chegou a 0 HP enquanto estava <b>${nome}</b>. O Mestre escolhe o que acontece:</p>`,
+    rodape: html`<button type="button" class="btn" data-acao="ficha.congelado" data-arg="membro|${nome}">🦴 Perde um membro</button>
+      <button type="button" class="btn btn--perigo" data-acao="ficha.congelado" data-arg="morte|${nome}">☠️ Morte instantânea</button>`
+  });
+  A('ficha.congelado', arg => {
+    const [escolha, nome] = String(arg).split('|');
+    const msg = bwFrozenAtZero(playerSheet, escolha, nome);
+    BW.ui.janela.fechar('janela-congelado');
+    if (!msg) return;
+    savePlayerSheet();
+    renderCharacterSheetView();
+    showToast(msg, escolha === 'morte' ? 'error' : 'warning');
   });
   document.addEventListener('click', ev => {
     if (!ev.target.closest('.vital__pop, [data-acao="ficha.vitalPop"]')) fecharAjustes(null);
@@ -12964,7 +13025,10 @@ window.BW = {
     const tipo = ITEM_KINDS[it.kind || ''] || ITEM_KINDS[''];
     const dur = parseDurability(it.durability);
     const u = it.use || {};
-    const efeitos = [u.hp && `❤️ ${u.hp}`, u.mp && `💧 ${u.mp}`, u.pa && `⚡ ${u.pa}`, u.addEffect && `✨ ${u.addEffect}`, u.removeEffects && `🚫 ${u.removeEffects}`].filter(Boolean);
+    const b = it.bonus || {};
+    const sinal = n => `${Number(n) > 0 ? '+' : '−'}${String(Math.abs(Number(n))).replace('.', ',')}`;
+    const efeitos = [u.hp && `❤️ ${u.hp}`, u.mp && `💧 ${u.mp}`, u.pa && `⚡ ${u.pa}`, u.addEffect && `✨ ${u.addEffect}`, u.removeEffects && `🚫 ${u.removeEffects}`,
+      ...[['def', 'DEF'], ['esq', 'ESQ'], ['pp', 'PP'], ['paMax', 'PA Máx'], ['speed', 'm Desl.']].filter(([k]) => Number(b[k])).map(([k, l]) => `🛡️ ${sinal(b[k])} ${l}`)].filter(Boolean);
     const arg = `${ref}|${idx}`;
     const campoMec = (rotulo, prop, valor, dica, extra = {}) => html`<label class="campo ${extra.largo ? 'objeto__largo' : ''}" ${extra.titulo ? html`title="${extra.titulo}"` : ''}>
       <span class="campo__rotulo">${rotulo}</span>
@@ -12997,6 +13061,12 @@ window.BW = {
         ${campoMec('⏳ Rodadas', 'use.addRounds', u.addRounds, '∞', { tipo: 'number' })}
         ${campoMec('🚫 Remove efeitos', 'use.removeEffects', u.removeEffects, 'Ex: Envenenado, Queimado', { titulo: 'Efeitos que o item remove (separe por vírgula)' })}
         ${campoMec('📝 Nota ao usar', 'use.note', u.note, 'Ex: ilumina 6m por 1h', { largo: true, titulo: 'Texto curto que aparece ao usar' })}
+        <small class="objeto__largo">Bônus enquanto equipado (entram no 🧮 Calcular da ficha):</small>
+        ${campoMec('🛡️ DEF', 'bonus.def', b.def, '0', { titulo: 'Ex: armadura +2' })}
+        ${campoMec('💨 ESQ', 'bonus.esq', b.esq, '0', { titulo: 'Ex: botas +1, armadura pesada −1' })}
+        ${campoMec('👁️ PP', 'bonus.pp', b.pp, '0')}
+        ${campoMec('⚡ PA Máx', 'bonus.paMax', b.paMax, '0')}
+        ${campoMec('🥾 Desl. (m)', 'bonus.speed', b.speed, '0')}
         <label class="objeto__marca"><input type="checkbox" ${u.consume === false ? '' : 'checked'} data-acao-mudar="ficha.mecGasta" data-arg="${arg}"> Gasta 1 ao usar</label>
         <small class="objeto__largo">Durabilidade: escreva "8/10" no campo Durab. para ganhar os botões − / ＋.</small>
       </div>` : ''}`;
@@ -18810,169 +18880,6 @@ function ensureTimelineData(data) {
   data.timeline.entries.forEach(e => { if (!Array.isArray(e.links)) e.links = []; });
 }
 
-// Atualizações de texto das regras (idempotentes): aplicadas no livro salvo
-// do usuário sem apagar nada do que ele escreveu.
-function applyRulesPatches(data) {
-  if (!data || !Array.isArray(data.sections)) return false;
-  let changed = false;
-  const findItem = (id) => {
-    for (const sec of data.sections) {
-      const it = (sec.items || []).find(i => i.id === id);
-      if (it) return it;
-    }
-    return null;
-  };
-
-  // EXP fixa de 100 por nível
-  const lv = findItem('niveis-descansos');
-  if (lv && typeof lv.stats === 'string' && /Nv 2:\s*50/.test(lv.stats)) {
-    const lines = lv.stats.split('\n').filter(l => !/^•\s*(N[ií]vel 1:\s*0|Nv 11:)/i.test(l.trim()));
-    const out = [
-      '• EXP por Nível: todo nível exige sempre 100 de EXP, do Nível 1 ao 20. Ao subir, a EXP volta para 0 (o que passar de 100 fica guardado para o próximo nível).',
-      '• EXP de Combate: o Mestre ajusta a EXP ganha conforme a dificuldade e o nível dos inimigos.'
-    ];
-    lines.forEach(l => {
-      if (/Ganhos por N[ií]vel/i.test(l)) {
-        out.push('• Ganhos por Nível: Dado de HP + mod. VIT e Dado de MP + mod. MEN (da classe mais recente; subclasses podem trocar os dados); Pontos de Habilidade conforme a classe/subclasse; +1 no Valor de Subclasse (não recebe pontos de atributo por nível).');
-      } else out.push(l);
-    });
-    out.push('• Level Up na Ficha: o botão "⬆️ Subir de Nível" guia o Descanso Longo, as rolagens de HP/MP, os pontos de habilidade, os slots e a escolha (opcional) de subclasse.');
-    lv.stats = out.join('\n');
-    lv.subtitle = 'EXP fixa de 100 por nível (Nível Máximo 20) • Descanso Curto/Longo';
-    changed = true;
-  }
-
-  // Sem EXP exclusiva de subclasse; EXP de personagem vira Pontos de Maestria
-  if (lv && typeof lv.stats === 'string' && /\+50 EXP exclusiva/i.test(lv.stats)) {
-    lv.stats = lv.stats.replace(/;\s*\+50 EXP exclusiva para treinar Subclasses/i, '');
-    changed = true;
-  }
-  if (lv && typeof lv.stats === 'string' && !/Pontos de Maestria/i.test(lv.stats)) {
-    lv.stats = lv.stats.replace(
-      /(• EXP de Combate:[^\n]*)/,
-      '$1\n• EXP vira Maestria: toda EXP que o personagem ganha também vira Pontos de Maestria livres (a mesma quantidade). O jogador aloca esses pontos nas maestrias que quiser, pela ficha.'
-    );
-    changed = true;
-  }
-
-  // Valor de Subclasse
-  const sub = findItem('regras-subclasses');
-  if (sub && typeof sub.stats === 'string' && !/Valor de Subclasse/i.test(sub.stats)) {
-    sub.stats += '\n• Valor de Subclasse: contador da ficha que sobe +1 a cada nível. Cada subclasse tem o seu próprio custo ("Valor de Subclasse: 3" no registro dela); no Level Up, se o Valor alcança o custo, dá para adquiri-la: o custo é gasto e o que sobra fica guardado. Escolher é opcional.' +
-      '\n• Classes Míticas: quem começa com Classe Mítica inicia com Valor −1. Pegar uma subclasse Mítica tira mais 1 do Valor depois do custo.';
-    changed = true;
-  }
-  if (sub && typeof sub.stats === 'string' && /alcança o Score da última classe adquirida \(escolher/i.test(sub.stats)) {
-    sub.stats = sub.stats.replace(
-      'alcança o Score da última classe adquirida (escolher é opcional; se não pegar, o Valor continua subindo).',
-      'alcança o Score da última classe adquirida — é a única exigência de progressão (não existe EXP de subclasse). Escolher é opcional; se não pegar, o Valor continua subindo.'
-    );
-    changed = true;
-  }
-  const clsSec = data.sections.find(sec => sec.id === 'classes');
-  (clsSec?.items || []).forEach(it => {
-    if (/m[ií]tic/i.test(`${it.badge || ''} ${it.category || ''}`) && typeof it.stats === 'string' && !/Valor de Subclasse/i.test(it.stats)) {
-      it.stats += '\n• Valor de Subclasse: inicia em −1 (Classe Mítica).';
-      changed = true;
-    }
-  });
-
-  // Treinamento v4.9: pausas 2x/dia, Humor por tipo de treino, falha = 25% EXP, apoios
-  const tr = findItem('maestrias-treinamento');
-  if (tr && typeof tr.stats === 'string' && !/Pausas: \+1 Energia/i.test(tr.stats)) {
-    let st = tr.stats;
-    st = st.replace(/Treino físico consome 1 Energia\.?/i, 'Cada hora de treino consome 1 Energia.');
-    st = st.replace(/Estudo consome 1 Humor\.?/i, 'Treino físico perde 1 Humor a partir da 2ª falha do dia; treino intelectual perde 1 Humor a cada falha (e 1 a cada 2h de estudo).');
-    st = st.replace(/\(mas ainda ganha a EXP\)/i, '(ganha 25% da EXP, como toda falha)');
-    st += '\n• Pausas: +1 Energia por hora de pausa (máximo 2), no máximo 2 vezes por dia. Só o Descanso Longo volta a 3.' +
-      '\n• Falha: ganha 25% da EXP que ganharia na hora.' +
-      '\n• Apoio ao treino: Mentor (+50% EXP) • Equipamento adequado (+1 nos testes) • Parceiro (+1 nos testes) • Prática de ensinamento (+25% EXP e +1 nos testes).' +
-      '\n• Dificuldade por tipo: cada treino (Maestria, Competência, Idioma, Livro, Habilidade, Atributo, Vantagem) tem sua própria dificuldade de teste e de EXP — o Centro de Treinamento calcula automaticamente.';
-    tr.stats = st;
-    changed = true;
-  }
-  if (tr && typeof tr.stats === 'string' && /Mentor \(\+50% EXP\)/.test(tr.stats)) {
-    tr.stats = tr.stats.replace('Mentor (+50% EXP)', 'Mentor profissional (+50% EXP e o nível de competência/atributo dele nos testes) • Mentor amador (só o nível dele nos testes)');
-    if (!/Sorte \(SOR\) não pode ser treinada/.test(tr.stats)) tr.stats += '\n• Sorte (SOR) não pode ser treinada.';
-    changed = true;
-  }
-
-  // v5.2.1 — custo completo de evolução de slot e criação de skill
-  const hab = findItem('regras-habilidades');
-  if (hab && typeof hab.stats === 'string' && !/Rank E->D custa 1/.test(hab.stats)) {
-    hab.stats = hab.stats.replace(/•\s*Evolução de Slot:[^\n]*/,
-      '• Criar Skill: 1 ponto de habilidade cria uma skill nova em um slot vazio.\n• Evolução de Slot (slot que já existe): Rank E->D custa 1 ponto; D->C custa 1 ponto; C->B custa 2 pontos; B->A custa 3 pontos.');
-    changed = true;
-  }
-
-  // v5.2.1 — passo de dado do Lutador (punhos contam como ataque padrão)
-  const brawler = findItem('class-brawler');
-  if (brawler && typeof brawler.stats === 'string' && !/Passo de dado:/.test(brawler.stats)) {
-    brawler.stats = brawler.stats.replace(/(Aumenta o dano de ataques padrões raciais em 1 passo de dado \(mordidas não são afetadas\))\.?/,
-      '$1. Punhos contam como ataque padrão. Passo de dado: 1d2 → 1d4 → 1d6 → 1d8 → 1d10 → 1d12 → 2d8.');
-    changed = true;
-  }
-
-  // v5.3 — HP/MP retroativo quando o modificador de VIT/MEN muda, valores com .5
-  if (lv && typeof lv.stats === 'string' && !/HP\/MP retroativo/i.test(lv.stats)) {
-    lv.stats += '\n• HP/MP retroativo: se o modificador de VIT (ou MEN) muda, a diferença vale para cada nível já passado. Ex.: no Nível 7, VIT +1 → +1,5 = +0,5 × 6 níveis = +3 HP. O mesmo vale para MEN → MP. HP e MP podem ter meio ponto (.5).';
-    changed = true;
-  }
-
-  // v5.3 — capítulos reorganizados (só a ORDEM e as categorias; nenhum texto é apagado).
-  // Itens novos que o Mestre tenha criado continuam no fim, na ordem em que estavam.
-  if (!data.layoutV53) {
-    const reorg = (secId, plan) => {
-      const sec = data.sections.find(s => s.id === secId);
-      if (!sec || !Array.isArray(sec.items)) return;
-      const byId = Object.fromEntries(sec.items.map(it => [it.id, it]));
-      const ordered = [];
-      plan.forEach(([id, cat]) => {
-        const it = byId[id];
-        if (!it) return;
-        if (cat) it.category = cat;
-        ordered.push(it);
-      });
-      sec.items.forEach(it => { if (!ordered.includes(it)) ordered.push(it); });
-      sec.items = ordered;
-    };
-    // Introdução: começar → atributos (primários, tabela, secundários) → progressão
-    reorg('introducao', [
-      ['intro-dados', '1 • Começando'],
-      ['criacao-personagem', '1 • Começando'],
-      ['atributos-primarios', '2 • Atributos'],
-      ['tabela-modificadores', '2 • Atributos'],
-      ['atributos-secundarios', '2 • Atributos'],
-      ['niveis-descansos', '3 • Progressão & Descansos']
-    ]);
-    // Maestrias: o conceito geral primeiro, depois as armas, depois o treino (downtime)
-    reorg('maestrias', [
-      ['maestrias-gerais-auto', '1 • Como as Maestrias evoluem'],
-      ['maestrias-armas', '2 • Maestrias de Arma'],
-      ['maestrias-treinamento', '3 • Treinamento & Estudo']
-    ]);
-    // Competências: regras primeiro e depois na mesma ordem de atributos da ficha (categorias mantidas: o Wizard agrupa por elas)
-    reorg('competencias', [
-      ['comp-regras', null],
-      ['comp-forca', null],
-      ['comp-vitalidade', null],
-      ['comp-agilidade', null],
-      ['comp-destreza', null],
-      ['comp-inteligencia', null],
-      ['comp-mentalidade', null],
-      ['comp-conhecimento', null],
-      ['comp-sorte', null],
-      ['comp-oficios', null]
-    ]);
-    data.layoutV53 = true;
-    changed = true;
-  }
-
-  // v5.4 — Efeitos & Condições no capítulo de Elementos (uma vez; o Mestre pode editar depois)
-  if (patchEffectsIntoBook(data)) changed = true;
-  return changed;
-}
-
 function loadInitialData() {
   const defaultData = getBookDefaultData();
   let saved0 = false; // já havia livro salvo neste navegador
@@ -18988,7 +18895,6 @@ function loadInitialData() {
     appData = defaultData;
   }
   ensureTimelineData(appData);
-  if (applyRulesPatches(appData)) saveDataToLocal();
   // Livro salvo antigo: completa a mecânica que falta (efeitos, afinidades...) a partir do padrão, sem apagar nada
   if (fillMissingBookMechanics(appData, getEmbeddedBookData())) saveDataToLocal();
   loadSheetsStore();
@@ -19811,7 +19717,9 @@ const EFFECT_GROUPS = {
 };
 
 // mech: dot (dano por rodada) • hot (cura por rodada) • testMod (usa a intensidade em todo teste 3d6)
-//       hitDice (dado extra no acerto) • dmgTakenPct (dano recebido +%) • autoHit • wakeOnHit
+//       hitDice (dado extra no acerto) • dmgTakenPct (dano recebido ±%, botão Dano da ficha) • autoHit (só texto:
+//       quem ataca o alvo acerta sempre) • wakeOnHit (sai ao receber dano) • shatterAtZero (a 0 HP: o Mestre
+//       escolhe entre perder um membro e morte instantânea)
 //       disadvAttrs (desvantagem automática em testes desses atributos) • noAction • blocksActive
 //       confusion (tabela 1d4) • removesOnAdd (ids que somem quando este entra) • hint (lembrete curto)
 const BUILTIN_EFFECTS = [
@@ -19870,8 +19778,8 @@ const BUILTIN_EFFECTS = [
     text: 'Enfurecido é o efeito quando um alvo se descontrola e entra em um estado de fúria. Existem algumas variações desse efeito, mas normalmente é um destes dois casos: 1 — o alvo ataca apenas inimigos, mas perde acerto em troca de poder; ou 2 — ataca o primeiro alvo que vê pela sua frente. Esse efeito é livrado quando o alvo é controlado por meio de resistência, ou quando ele é incapacitado.',
     mech: { hint: 'Fúria: perde acerto por poder, ou ataca o 1º que vê' } },
   { id: 'adormecido', name: 'Adormecido', icon: '💤', group: 'mental',
-    text: 'Adormecido é o efeito que faz o alvo cair em sono profundo. Durante esse efeito todo ataque é garantido no inimigo e causará 50% de dano extra, mas qualquer ataque contra ele irá acordá-lo. Alvos adormecidos podem acordar automaticamente com testes de resistência mentais.',
-    mech: { noAction: true, autoHit: true, dmgTakenPct: 50, wakeOnHit: true, hint: 'Ataques garantidos e +50% de dano • acorda ao ser atacado' } },
+    text: 'Adormecido é o efeito que faz o alvo cair em sono profundo. Durante esse efeito todo ataque é garantido no inimigo e causará 100% de dano extra, mas qualquer ataque contra ele irá acordá-lo. Alvos adormecidos podem acordar automaticamente com testes de resistência mentais.',
+    mech: { noAction: true, autoHit: true, dmgTakenPct: 100, wakeOnHit: true, hint: 'Ataques garantidos e +100% de dano (dano dobrado) • acorda ao ser atacado' } },
   { id: 'angustiado', name: 'Angustiado', icon: '😖', group: 'mental',
     text: 'Angustiado é um efeito um pouco inútil por si só: alvos angustiados ficam sujeitos a outros efeitos mais facilmente. Ou seja, a angústia é utilizada para ficar mais fácil causar outros efeitos; se a habilidade não especificar nada, pode considerar 50% de bonificação — por exemplo, se a dificuldade para resistir a um efeito é 14, então se torna 21.',
     mech: { hint: 'Dificuldade para resistir a efeitos ×1,5' } },
@@ -19893,8 +19801,8 @@ const BUILTIN_EFFECTS = [
     text: 'Esfriado é o efeito de que alguém está com o corpo mais frio, fazendo com que ataques de água possam congelá-lo. Também o deixa resistente a calor, removendo Aquecido e deixando mais fácil de sair de Queimaduras. Alvos aquecidos podem reagir com magias de Ácido, ocorrendo uma explosão leve.',
     mech: { removesOnAdd: ['aquecido'], hint: 'Água pode congelar • resistência a calor' } },
   { id: 'congelado', name: 'Congelado', icon: '🧊', group: 'elemental',
-    text: 'Congelado é simples: é o efeito que imobiliza completamente o corpo, pois ele foi congelado. Um alvo congelado recebe 50% de dano adicional de golpes. Aquecido e Queimadura podem remover o efeito.',
-    mech: { noAction: true, dmgTakenPct: 50, hint: 'Imobilizado • +50% de dano recebido' } },
+    text: 'Congelado é simples: é o efeito que imobiliza completamente o corpo, pois ele foi congelado. Um alvo congelado recebe 50% a menos de dano de golpes, mas, se o HP chegar a 0 enquanto congelado, ele pode perder um membro ou sofrer morte instantânea (o Mestre escolhe). Aquecido e Queimadura podem remover o efeito.',
+    mech: { noAction: true, dmgTakenPct: -50, shatterAtZero: true, hint: 'Imobilizado • −50% de dano recebido • a 0 HP: perde um membro ou morte instantânea' } },
   { id: 'envenenado', name: 'Envenenado', icon: '☠️', group: 'elemental',
     text: 'Envenenado é o efeito causado por magias de veneno ou pelo próprio veneno em alimentos e armamentos. Seu efeito principal é causar dano com o tempo ou diminuir um atributo; ele também pode causar efeitos subsequentes como Fraqueza, Cegueira e Surdez. Venenos costumam sair com o tempo, com o corpo resistindo, mas alguns ficam ali te matando aos poucos até que um antídoto seja consumido.',
     mech: { dot: true, hint: 'Dano com o tempo ou −atributo • antídoto' } },
@@ -20090,18 +19998,27 @@ function rollEffectDice(ctx) {
   return { total, parts };
 }
 
-// Dano que o personagem RECEBE (+% de Congelado, Adormecido...)
+// Dano que o personagem RECEBE: Adormecido +100% (dobra), Congelado −50% (metade).
+// Os efeitos somam as porcentagens (os dois juntos = +50%); nunca abaixo de 0.
 function effectDamageTakenMult(sheet) {
   let pct = 0;
   const labels = [];
   resolveActiveEffects(sheet).forEach(({ def }) => {
-    if (def.mech?.dmgTakenPct) { pct += def.mech.dmgTakenPct; labels.push(`${def.name} +${def.mech.dmgTakenPct}%`); }
+    const p = Number(def.mech?.dmgTakenPct) || 0;
+    if (p) { pct += p; labels.push(`${def.name} ${p > 0 ? '+' : '−'}${Math.abs(p)}%`); }
   });
-  return { mult: 1 + pct / 100, labels };
+  return { mult: Math.max(0, 1 + pct / 100), labels };
 }
 
-function sheetHasAutoHit(sheet) {
-  return resolveActiveEffects(sheet).some(({ def }) => def.mech?.autoHit);
+// Botão Dano do HP: quanto entra de verdade, já com os efeitos (meio ponto, como o resto do HP)
+function sheetDamageAfterEffects(sheet, dano) {
+  const { mult, labels } = effectDamageTakenMult(sheet);
+  return { dano: roundHalf((Number(dano) || 0) * mult), mult, labels };
+}
+
+// Efeito ativo que, a 0 HP, faz o Mestre escolher entre perder um membro e morte instantânea (Congelado)
+function sheetShatterEffect(sheet) {
+  return resolveActiveEffects(sheet).find(({ def }) => def.mech?.shatterAtZero)?.def || null;
 }
 
 // Depois de sofrer um ataque: Adormecido acorda
@@ -20240,7 +20157,9 @@ function rollConfusionTable() {
 }
 
 // =========================================================================
-// GRIMÓRIO: capítulo de efeitos dentro de "Elementos Mágicos" (v5.4)
+// GRIMÓRIO: verbetes dos efeitos (capítulo "Elementos Mágicos") montados a partir de BUILTIN_EFFECTS.
+// O livro padrão (database.json) guarda o resultado; o teste "livro-antigo" confere que os dois batem.
+// Mudou um efeito aqui? Atualize o verbete no livro e suba a bookRevision.
 // =========================================================================
 function buildEffectGrimoireItems() {
   const items = [{
@@ -20269,8 +20188,9 @@ function buildEffectGrimoireItems() {
     if (m.testMod) auto.push(`${m.intensity?.label || 'Intensidade'} somada em todas as rolagens 3d6`);
     if (m.disadvAttrs) auto.push(`desvantagem automática em testes de ${m.disadvAttrs.join(', ')}`);
     if (m.hitDice) auto.push(`+${m.hitDice} no acerto das ações`);
-    if (m.dmgTakenPct) auto.push(`+${m.dmgTakenPct}% de dano recebido`);
-    if (m.wakeOnHit) auto.push('some ao receber um ataque');
+    if (m.dmgTakenPct) auto.push(`${m.dmgTakenPct > 0 ? '+' : '−'}${Math.abs(m.dmgTakenPct)}% de dano recebido (botão Dano do HP)`);
+    if (m.wakeOnHit) auto.push('some ao receber dano');
+    if (m.shatterAtZero) auto.push('a 0 HP, o Mestre escolhe: perde um membro ou morte instantânea');
     if (m.removesOnAdd) auto.push(`ao entrar, remove ${m.removesOnAdd.map(id => BUILTIN_EFFECTS.find(x => x.id === id)?.name || id).join(', ')}`);
     if (m.dot) auto.push('lembrete de dano no fim da rodada');
     if (m.confusion) auto.push('botão para rolar o 1d4 da Confusão');
@@ -20289,21 +20209,6 @@ function buildEffectGrimoireItems() {
     });
   });
   return items;
-}
-
-// Chamado por applyRulesPatches: insere o capítulo de efeitos uma única vez
-function patchEffectsIntoBook(data) {
-  if (!data || !Array.isArray(data.sections) || data.effectsV54) return false;
-  let sec = data.sections.find(s => s.id === 'elementos');
-  if (!sec) {
-    sec = { id: 'elementos', title: 'Elementos Mágicos', icon: '🔥', subtitle: 'Elementos e Efeitos', restricted: false, items: [] };
-    data.sections.push(sec);
-  }
-  const have = new Set(sec.items.map(i => i.id));
-  buildEffectGrimoireItems().forEach(it => { if (!have.has(it.id)) sec.items.push(it); });
-  if (sec.subtitle && !/efeito/i.test(sec.subtitle)) sec.subtitle += ' • Efeitos & Condições';
-  data.effectsV54 = true;
-  return true;
 }
 
 </script>
@@ -20414,6 +20319,24 @@ function bwDeathAfterHpChange(sheet, before, amount, opts = {}) {
   }
   if (typeof playerSheet !== 'undefined' && sheet === playerSheet) setTimeout(bwDeathRefreshSheetBox, 0);
   return msg;
+}
+
+// Congelado a 0 HP: o Mestre escolhe. 'membro' anota a Sequela e segue a Porta da Morte; 'morte' = morto na hora.
+function bwFrozenAtZero(sheet, escolha, efeito = 'Congelado') {
+  const v = sheet && sheet.vitals;
+  if (!v || (Number(v.hpCur) || 0) > 0) return '';
+  if (escolha === 'morte') {
+    v.deathFail = DEATH_DOOR_MAX;
+    v.deathState = 'dead';
+    v.deathCanChoose = false;
+    return `☠️ ${efeito} a 0 HP: morte instantânea.`;
+  }
+  if (escolha === 'membro') {
+    const nota = `Sequela: perdeu um membro (${efeito} a 0 HP, nível ${Number(sheet.info?.level) || 1}).`;
+    sheet.notes = (String(sheet.notes || '').trim() ? String(sheet.notes).replace(/\s+$/, '') + '\n' : '') + nota;
+    return `🦴 ${efeito} a 0 HP: perdeu um membro (anotado em Sequelas). Segue na Porta da Morte.`;
+  }
+  return '';
 }
 
 // Continuar Lutando a 0 HP: devolve as falhas que o golpe da queda somou
@@ -21010,26 +20933,115 @@ function getSheetCompLevel(sheet, name) {
   return Number(c?.level) || 0;
 }
 
-function computeSecondaryStats(sheet, { classObj, raceObj, subraceObj } = {}) {
+// Parcelas de DEF, ESQ, PP e Deslocamento "de base" (classe, raça, atributos, Percepção, "DEF base em N"),
+// cada uma com a origem: { def: [{ de, v }] | null, esq, pp, speed }. null = falta a classe ou a raça no livro.
+function secondaryStatsParts(sheet, { classObj, raceObj, subraceObj } = {}) {
   const a = sheet?.attributes || {};
-  const out = { def: null, esq: null, pp: null, speedM: null, speed: '' };
+  const out = { def: null, esq: null, pp: null, speed: null };
   const raceB = getRaceDefEsqBonus(raceObj, subraceObj);
   // Habilidades da ficha que mudam a DEF base (ex.: Identidade de Guerrilha: Defensivo "a DEF base em 1")
-  const skillDef = [...(sheet?.classSkills || []), ...(sheet?.raceSkills || [])]
-    .reduce((t, sk) => t + (Number((String(sk.desc || '').match(/DEF base em\s*([+-]?\d+)/i) || [])[1]) || 0), 0);
+  const skillDef = sheetSkillDefBaseParts(sheet);
+  const raca = [raceObj?.title, subraceObj?.name || subraceObj?.title].filter(Boolean).join(' / ') || 'Raça';
   if (classObj) {
     const p = getParsedClassBonuses(classObj);
-    out.def = p.defBase + raceB.def + skillDef + calcBitsWorldModifier(a.VIT);
-    out.esq = p.esqBase + raceB.esq + calcBitsWorldModifier(a.AGI);
+    out.def = [{ de: `Base da classe (${classObj.title})`, v: p.defBase }, { de: raca, v: raceB.def }, ...skillDef, { de: 'VIT', v: calcBitsWorldModifier(a.VIT) }];
+    out.esq = [{ de: `Base da classe (${classObj.title})`, v: p.esqBase }, { de: raca, v: raceB.esq }, { de: 'AGI', v: calcBitsWorldModifier(a.AGI) }];
   }
   const bpp = getRaceBasePP(raceObj);
-  if (bpp !== null) out.pp = bpp + calcBitsWorldModifier(a.MEN) + 0.5 * getSheetCompLevel(sheet, 'Percepção');
+  if (bpp !== null) out.pp = [{ de: `Base da raça (${raca})`, v: bpp }, { de: 'MEN', v: calcBitsWorldModifier(a.MEN) }, { de: 'Percepção (0,5 por nível)', v: 0.5 * getSheetCompLevel(sheet, 'Percepção') }];
   const bsp = getRaceBaseSpeedM(raceObj, subraceObj);
-  if (bsp !== null) {
-    out.speedM = bsp + Math.floor((Number(a.FOR) || 0) / 6) + Math.floor((Number(a.AGI) || 0) / 5);
-    out.speed = `${String(out.speedM).replace('.', ',')}m`;
-  }
+  if (bsp !== null) out.speed = [{ de: `Base da raça (${raca})`, v: bsp }, { de: 'FOR (1m a cada 6)', v: Math.floor((Number(a.FOR) || 0) / 6) }, { de: 'AGI (1m a cada 5)', v: Math.floor((Number(a.AGI) || 0) / 5) }];
   return out;
+}
+
+// Habilidades da ficha que mudam a DEF base ("a DEF base em 1"): [{ de, v }]
+function sheetSkillDefBaseParts(sheet) {
+  return [...(sheet?.classSkills || []), ...(sheet?.raceSkills || [])]
+    .map(sk => ({ de: sk.name || 'Habilidade', v: Number((String(sk.desc || '').match(/DEF base em\s*([+-]?\d+)/i) || [])[1]) || 0 }))
+    .filter(x => x.v);
+}
+const sheetSkillDefBase = sheet => sheetSkillDefBaseParts(sheet).reduce((t, x) => t + x.v, 0);
+
+const sumStatParts = parts => (parts ? parts.reduce((t, x) => t + x.v, 0) : null);
+
+function computeSecondaryStats(sheet, opts = {}) {
+  const p = secondaryStatsParts(sheet, opts);
+  const out = { def: sumStatParts(p.def), esq: sumStatParts(p.esq), pp: sumStatParts(p.pp), speedM: sumStatParts(p.speed), speed: '' };
+  if (out.speedM !== null) out.speed = `${String(out.speedM).replace('.', ',')}m`;
+  return out;
+}
+
+// Bônus fixos escritos num texto: "+2 DEF", "+1 em Esquiva (ESQ)", "+1 DEF/ESQ", "+2 PA Máximo",
+// "+0,5 PP", "+1m de Deslocamento". Frases com condição (contra, rodada, ao ativar, enquanto…) e
+// deslocamentos especiais (voo, nado, escalada) não contam.
+// "DEF base em N" fica de fora: já entra na base (secondaryStatsParts).
+const STAT_BONUS_CONDICAO = /contra|em voo|voando|nadando|nado|escalad|rodada|turno|ao ativar|ativa[çc][ãa]o|enquanto|durante|quando|ao usar|alvo|inimig|aliad|por \d+|at[ée] o fim|base em/i;
+function parseFixedStatBonuses(text) {
+  const out = { def: 0, esq: 0, pp: 0, paMax: 0, speed: 0 };
+  String(text || '').split(/[.\n;•]+/).forEach(frase => {
+    if (STAT_BONUS_CONDICAO.test(frase)) return;
+    const re = /([+\-−])\s*(\d+(?:[.,]5)?)\s*(m\s+(?:de\s+|em\s+)?Deslocamento|(?:em\s+|de\s+)?(?:DEF\s*(?:\/|e)\s*ESQ|Defesa|DEF|Esquiva|ESQ|Percep[çc][ãa]o Passiva|PP|PA M[áa]x(?:imo)?))\b/gi;
+    let m;
+    while ((m = re.exec(frase))) {
+      const v = (m[1] === '+' ? 1 : -1) * Number(m[2].replace(',', '.'));
+      const alvo = m[3].toLowerCase();
+      if (/desloc/.test(alvo)) out.speed += v;
+      else if (/def\s*(\/|e)\s*esq/.test(alvo)) { out.def += v; out.esq += v; }
+      else if (/def/.test(alvo)) out.def += v;
+      else if (/esq/.test(alvo)) out.esq += v;
+      else if (/pa m/.test(alvo)) out.paMax += v;
+      else out.pp += v;
+    }
+  });
+  return out;
+}
+
+// Botão "Calcular" da ficha: DEF, ESQ, PP, Deslocamento e PA a partir de tudo o que a ficha tem.
+//   base (classe principal, raça, atributos, Percepção) • Bônus de 1ª Classe (PA Máx)
+//   • itens EQUIPADOS (campos de bônus do item) • bônus fixos escritos nas habilidades e vantagens
+// → { def: { total, partes } | null, esq, pp, speed, paMax, paInit, paRegen }
+function computeSheetAutoStats(sheet) {
+  const norm = BW.core.texto.chave;
+  const cls = getGrimoireCatalog().classes.find(c => norm(c.title) === norm(sheet?.info?.mainClass)) || null;
+  const r = findSheetRaces(sheet);
+  const base = secondaryStatsParts(sheet, { classObj: cls, raceObj: r.effectiveRace, subraceObj: r.undead ? null : r.subraceObj });
+  const extra = { def: [], esq: [], pp: [], speed: [], paMax: [] };
+  const soma = (de, b) => Object.keys(extra).forEach(k => { if (Number(b?.[k])) extra[k].push({ de, v: Number(b[k]) }); });
+  const inv = sheet?.inventoryData || {};
+  [...(inv.weightedItems || []), ...(inv.freeItems || []), ...(inv.extraBags || []).flatMap(b => b.items || [])]
+    .filter(it => it && it.equipped && it.bonus).forEach(it => soma(`Item: ${it.name || 'sem nome'}`, it.bonus));
+  [['raceSkills', 'Habilidade de raça'], ['classSkills', 'Habilidade de classe'], ['sourceSkills', 'Habilidade Fonte'], ['advantages', 'Vantagem']].forEach(([lista, tipo]) =>
+    (sheet?.[lista] || []).forEach(sk => soma(`${tipo}: ${sk.name || 'sem nome'}`, parseFixedStatBonuses(sk.desc))));
+  const pa = paFormulas(sheet?.attributes || {});
+  const fc = getSheetFirstClassBonus(sheet).paMax;
+  const linha = partes => (partes ? { total: sumStatParts(partes), partes } : null);
+  const out = {
+    def: linha(base.def && [...base.def, ...extra.def]),
+    esq: linha(base.esq && [...base.esq, ...extra.esq]),
+    pp: linha(base.pp && [...base.pp, ...extra.pp]),
+    speed: linha(base.speed && [...base.speed, ...extra.speed]),
+    paMax: linha([{ de: 'Fórmula (8 + VIT/3 + MEN/5, de 8 a 20)', v: pa.paMax }, ...(fc ? [{ de: 'Bônus de 1ª Classe', v: fc }] : []), ...extra.paMax]),
+    paInit: linha([{ de: 'Fórmula ((DES + CON) / 2, mínimo 6)', v: pa.paInit }]),
+    paRegen: linha([{ de: 'Fórmula ((AGI + INT) / 3, mínimo 4)', v: pa.paRegen }])
+  };
+  // Deslocamento é texto na ficha ("7m")
+  if (out.speed) out.speed.texto = `${String(out.speed.total).replace('.', ',')}m`;
+  return out;
+}
+
+// Aplica o calculado nos campos pedidos (os outros ficam como estão). Devolve o que mudou.
+const AUTO_STATS_CAMPOS = ['def', 'esq', 'pp', 'speed', 'paMax', 'paInit', 'paRegen'];
+function applySheetAutoStats(sheet, campos = AUTO_STATS_CAMPOS) {
+  const calc = computeSheetAutoStats(sheet);
+  const v = sheet.vitals;
+  const mudou = [];
+  campos.forEach(k => {
+    const c = calc[k];
+    if (!c) return;
+    const novo = k === 'speed' ? c.texto : c.total;
+    if (String(v[k] ?? '') !== String(novo)) { mudou.push({ k, de: v[k], para: novo }); v[k] = novo; }
+  });
+  return mudou;
 }
 
 // "Bônus de 1ª Classe" (só vale para a classe principal), lido do livro:
@@ -21059,13 +21071,14 @@ function getSheetFirstClassBonus(sheet) {
 
 // Level Up / subclasse: soma só a DIFERENÇA que os atributos novos (e a Percepção) fazem em
 // DEF, ESQ, PP e Deslocamento — assim bônus de equipamento digitados na ficha não se perdem.
-function applySecondaryStatsDelta(sheet, attrsBefore, percBefore) {
+// defBaseBefore: "DEF base em N" das habilidades antes da mudança (subclasse que dá Defensivo soma +1 na DEF)
+function applySecondaryStatsDelta(sheet, attrsBefore, percBefore, defBaseBefore = null) {
   const a0 = attrsBefore || {};
   const a1 = sheet.attributes || {};
   const md = (a, k) => calcBitsWorldModifier(Number(a[k]) || 0);
   const spd = (a) => Math.floor((Number(a.FOR) || 0) / 6) + Math.floor((Number(a.AGI) || 0) / 5);
   const v = sheet.vitals;
-  const dDef = md(a1, 'VIT') - md(a0, 'VIT');
+  const dDef = md(a1, 'VIT') - md(a0, 'VIT') + (defBaseBefore === null ? 0 : sheetSkillDefBase(sheet) - defBaseBefore);
   const dEsq = md(a1, 'AGI') - md(a0, 'AGI');
   const dPP = md(a1, 'MEN') - md(a0, 'MEN') + 0.5 * (getSheetCompLevel(sheet, 'Percepção') - (Number(percBefore) || 0));
   const dSpd = spd(a1) - spd(a0);
@@ -21693,34 +21706,34 @@ function renderSidebar() {
   const nav = document.getElementById('sections-nav');
   const filtro = BW.shell.filtroCapitulos();
   const grupos = filtro || [null];
+  const { html, cru } = BW.ui;
   const linha = sec => {
     const isActive = currentView === 'GRIMOIRE' && sec.id === currentSectionId && !searchQuery;
     const isLocked = sec.restricted && !isGMMode;
-    return `
-      <div role="button" tabindex="0" data-acao="capitulo.abrir" data-arg="${esc(sec.id)}" class="capitulo ${isActive ? 'is-ativo' : ''} ${isLocked ? 'is-trancado' : ''}" ${isActive ? 'aria-current="page"' : ''}>
+    return html`
+      <div role="button" tabindex="0" data-acao="capitulo.abrir" data-arg="${sec.id}" class="capitulo ${isActive ? 'is-ativo' : ''} ${isLocked ? 'is-trancado' : ''}" ${isActive ? cru('aria-current="page"') : ''}>
         <span class="capitulo__nome">
-          <span>${renderIconHTML(sec.icon, '📜', 20)}</span>
-          <span>${esc(sec.title)}</span>
-          ${sec.restricted ? `<span aria-label="${isGMMode ? 'Trancado para jogadores' : 'Trancado'}">${isGMMode ? '🔓' : '🔒'}</span>` : ''}
+          <span>${cru(renderIconHTML(sec.icon, '📜', 20))}</span>
+          <span>${sec.title}</span>
+          ${sec.restricted ? html`<span aria-label="${isGMMode ? 'Trancado para jogadores' : 'Trancado'}">${isGMMode ? '🔓' : '🔒'}</span>` : ''}
         </span>
         <span class="capitulo__fim">
-          <span class="capitulo__conta">${isLocked ? '•••' : sec.items.length}</span>
-          ${isGMMode ? `
+          <span class="capitulo__conta">${isLocked ? '•••' : String(sec.items.length)}</span>
+          ${isGMMode ? html`
             <span class="capitulo__acoes">
-              <button type="button" data-acao="capitulo.trancar" data-arg="${esc(sec.id)}" title="${sec.restricted ? 'Destrancar capítulo (liberar para jogadores)' : 'Trancar capítulo (só Modo Mestre)'}">${sec.restricted ? '🔒' : '🔓'}</button>
-              <button type="button" data-acao="capitulo.editar" data-arg="${esc(sec.id)}" title="Editar capítulo (nome, ícone, onde aparece, trancar)">✏️</button>
-              ${sec.id !== 'introducao' ? `<button type="button" data-acao="capitulo.remover" data-arg="${esc(sec.id)}" title="Remover capítulo">✕</button>` : ''}
+              <button type="button" data-acao="capitulo.trancar" data-arg="${sec.id}" title="${sec.restricted ? 'Destrancar capítulo (liberar para jogadores)' : 'Trancar capítulo (só Modo Mestre)'}">${sec.restricted ? '🔒' : '🔓'}</button>
+              <button type="button" data-acao="capitulo.editar" data-arg="${sec.id}" title="Editar capítulo (nome, ícone, onde aparece, trancar)">✏️</button>
+              ${sec.id !== 'introducao' ? html`<button type="button" data-acao="capitulo.remover" data-arg="${sec.id}" title="Remover capítulo">✕</button>` : ''}
             </span>
           ` : ''}
         </span>
       </div>
     `;
   };
-  nav.innerHTML = grupos.map(tipo => {
+  nav.innerHTML = String(html`${grupos.map(tipo => {
     const lista = appData.sections.filter(sec => !tipo || BW.shell.layoutDoCapitulo(sec) === tipo);
-    const titulo = grupos.length > 1 ? `<span class="gaveta__bloco-titulo">${esc(BW.shell.LAYOUTS[tipo])}</span>` : '';
-    return titulo + (lista.map(linha).join('') || '<p class="mestre-estado__texto">Nenhum capítulo aqui ainda.</p>');
-  }).join('');
+    return html`${grupos.length > 1 ? html`<span class="gaveta__bloco-titulo">${BW.shell.LAYOUTS[tipo]}</span>` : ''}${lista.length ? lista.map(linha) : html`<p class="mestre-estado__texto">Nenhum capítulo aqui ainda.</p>`}`;
+  })}`);
 
   BW.shell.sincronizar();
 }
@@ -21850,9 +21863,8 @@ let currentEditingImageFocus = null;
 function populateSectionSelect(selectId, selectedId) {
   const sel = document.getElementById(selectId);
   if (!sel) return;
-  sel.innerHTML = appData.sections.map(s =>
-    `<option value="${esc(s.id)}" ${s.id === selectedId ? 'selected' : ''}>${esc(iconText(s.icon, '📜'))} ${esc(s.title)}${s.restricted ? ' 🔒' : ''}</option>`
-  ).join('');
+  sel.innerHTML = String(BW.ui.html`${appData.sections.map(s =>
+    BW.ui.html`<option value="${s.id}" ${s.id === selectedId ? 'selected' : ''}>${iconText(s.icon, '📜')} ${s.title}${s.restricted ? ' 🔒' : ''}</option>`)}`);
 }
 
 function openEditorImageFramer() {
@@ -22074,7 +22086,7 @@ function openMoveItemModal(sectionId, itemId) {
   if (!item) return;
   pendingMoveItem = { sectionId, itemId };
   document.getElementById('move-item-desc').innerHTML =
-    `Mover <strong>${esc(item.title)}</strong> do capítulo <strong>${esc(section.title)}</strong> para:`;
+    String(BW.ui.html`Mover <strong>${item.title}</strong> do capítulo <strong>${section.title}</strong> para:`);
   populateSectionSelect('move-item-target', sectionId);
   document.getElementById('move-item-category').value = item.category || '';
   const modal = document.getElementById('move-item-modal');
@@ -22282,7 +22294,6 @@ function importJSON(event) {
         await migrateObjectImagesToIDB(livro);
         appData = livro;
         ensureTimelineData(appData);
-        applyRulesPatches(appData);
         saveDataToLocal();
         renderSidebar();
         refreshCurrentView();
@@ -23260,20 +23271,6 @@ function clearSheetSkillIcon(listKey, idx) {
   }
 }
 
-function autoCalculateSheetDerivedStats() {
-  const a = playerSheet.attributes;
-  const rawPaMax = 8 + Math.floor((Number(a.VIT) || 0) / 3) + Math.floor((Number(a.MEN) || 0) / 5);
-  playerSheet.vitals.paMax = Math.min(20, Math.max(8, rawPaMax));
-  const rawPaInit = Math.floor(((Number(a.DES) || 0) + (Number(a.CON) || 0)) / 2);
-  playerSheet.vitals.paInit = Math.max(6, rawPaInit);
-  const rawPaRegen = Math.floor(((Number(a.AGI) || 0) + (Number(a.INT) || 0)) / 3);
-  playerSheet.vitals.paRegen = Math.max(4, rawPaRegen);
-
-  savePlayerSheet();
-  renderCharacterSheetView();
-  showToast(`⚡ PA recalculado! Máx: ${playerSheet.vitals.paMax} | Inicial: ${playerSheet.vitals.paInit} | Regen: ${playerSheet.vitals.paRegen}`, 'success');
-}
-
 const SHEET_GIF_MAX_BYTES = 6 * 1024 * 1024;
 
 // GIF é salvo como está (redimensionar no canvas mataria a animação)
@@ -23731,6 +23728,13 @@ function updateItemMech(ref, idx, prop, value) {
   if (prop.startsWith('use.')) {
     if (!it.use || typeof it.use !== 'object') it.use = {};
     it.use[prop.slice(4)] = value;
+  } else if (prop.startsWith('bonus.')) {
+    // Bônus enquanto equipado: número (vazio apaga; vírgula vale como ponto)
+    if (!it.bonus || typeof it.bonus !== 'object') it.bonus = {};
+    const n = Number(String(value).replace(',', '.'));
+    if (String(value).trim() === '' || !Number.isFinite(n) || !n) delete it.bonus[prop.slice(6)];
+    else it.bonus[prop.slice(6)] = n;
+    if (!Object.keys(it.bonus).length) delete it.bonus;
   } else it[prop] = value;
   savePlayerSheet();
 }
@@ -23844,142 +23848,154 @@ const VALIDATOR_SEV = {
 let validatorSlotId = '';
 let validatorFixes = [];
 
+// Regras do validador, uma por área, na ordem em que aparecem. Cada uma recebe
+// (ficha, add, { v: vitais, n: número seguro, lvl: nível }) e chama add(sev, área, msg, ir para, correção).
+const VALIDATOR_RULES = {
+  // Identidade
+  identidade(s, add, { v, n, lvl }) {
+    if (!String(s.info?.name || '').trim()) add('warn', 'Identidade', 'Personagem sem nome.', 'sheet-sec-identity');
+    if (!String(s.info?.race || '').trim()) add('warn', 'Identidade', 'Raça não definida.', 'sheet-sec-identity');
+    if (!String(s.info?.mainClass || '').trim()) add('warn', 'Identidade', 'Classe principal não definida.', 'sheet-sec-identity');
+  },
+  // Progressão
+  progressao(s, add, { v, n, lvl }) {
+    const p = s.progression || {};
+    if (n(s.info?.exp) >= EXP_PER_LEVEL && lvl < MAX_CHAR_LEVEL) {
+      add('info', 'Progressão', `EXP ${n(s.info.exp)}: dá para subir para o Nível ${lvl + 1} (botão ⬆️ Subir de Nível).`, 'sheet-sec-progress');
+    }
+    if (typeof p.subclassValue === 'number' && subclassesInReach(s, p.subclassValue).length) {
+      add('info', 'Progressão', `Valor de Subclasse ${p.subclassValue}: já paga ${subclassesInReach(s, p.subclassValue).length} subclasse(s) no próximo Level Up.`, 'sheet-sec-progress');
+    }
+    const pts = p.points || {};
+    const ptsLeft = ['tech', 'spell', 'free'].filter(k => n(pts[k]) > 0).map(k => `${n(pts[k])} de ${k === 'tech' ? 'Técnica' : k === 'spell' ? 'Magia' : 'escolha livre'}`);
+    if (ptsLeft.length) add('info', 'Progressão', `Pontos de habilidade sem gastar: ${ptsLeft.join(', ')}.`, 'sheet-sec-slots');
+    if (n(p.masteryPoints) > 0) add('info', 'Maestrias', `${n(p.masteryPoints)} Pontos de Maestria livres para alocar.`, 'sheet-sec-skills');
+  },
+  // Vitais
+  vitais(s, add, { v, n, lvl }) {
+    const clampFix = (label, path, maxPath) => ({ label, run: sh => { const [a, b] = path.split('.'); const [c, d] = maxPath.split('.'); sh[a][b] = Math.min(n(sh[c][d]), Math.max(0, n(sh[a][b]))); } });
+    if (n(v.hpMax) <= 0) add('error', 'Vitais', 'HP máximo é 0 ou negativo.', 'sheet-sec-vitals');
+    if (n(v.hpCur) > n(v.hpMax)) add('error', 'Vitais', `HP atual (${v.hpCur}) acima do máximo (${v.hpMax}).`, 'sheet-sec-vitals', clampFix('Limitar ao máximo', 'vitals.hpCur', 'vitals.hpMax'));
+    if (n(v.hpCur) < 0) add('error', 'Vitais', 'HP atual negativo.', 'sheet-sec-vitals', { label: 'Zerar', run: sh => { sh.vitals.hpCur = 0; } });
+    if (n(v.mpCur) > n(v.mpMax)) add('error', 'Vitais', `MP atual (${v.mpCur}) acima do máximo (${v.mpMax}).`, 'sheet-sec-vitals', clampFix('Limitar ao máximo', 'vitals.mpCur', 'vitals.mpMax'));
+    if (n(v.mpCur) < 0) add('error', 'Vitais', 'MP atual negativo.', 'sheet-sec-vitals', { label: 'Zerar', run: sh => { sh.vitals.mpCur = 0; } });
+    if (n(v.paCur) > n(v.paMax)) add('error', 'Vitais', `PA atual (${v.paCur}) acima do máximo (${v.paMax}).`, 'sheet-sec-vitals', clampFix('Limitar ao máximo', 'vitals.paCur', 'vitals.paMax'));
+    // PA: o mesmo cálculo do botão 🧮 Calcular (fórmula + Bônus de 1ª Classe + itens equipados + habilidades)
+    const calc = computeSheetAutoStats(s);
+    const diffs = [['paMax', 'PA Máx'], ['paInit', 'PA Inicial'], ['paRegen', 'PA Regen']].filter(([k]) => n(v[k]) !== calc[k].total);
+    if (diffs.length) {
+      add('info', 'Vitais', `${diffs.map(([k, l]) => `${l} ${v[k]} (calculado: ${calc[k].total})`).join(' • ')} — confira se é bônus que a ficha não conhece.`, 'sheet-sec-vitals',
+        { label: 'Usar o calculado', run: sh => { applySheetAutoStats(sh, ['paMax', 'paInit', 'paRegen']); } });
+    }
+    const hasIncap = (s.effects || []).some(e => e.id === 'incapacitado');
+    if (n(v.hpCur) === 0 && n(v.hpMax) > 0 && !hasIncap) {
+      add('info', 'Efeitos', 'HP em 0 sem o efeito Incapacitado.', 'sheet-sec-vitals', { label: 'Aplicar Incapacitado', run: sh => addEffectToSheet(sh, 'incapacitado', {}) });
+    }
+    if (n(v.hpCur) > 0 && hasIncap) {
+      add('info', 'Efeitos', 'Incapacitado ativo mas o HP está acima de 0.', 'sheet-sec-vitals', { label: 'Remover Incapacitado', run: sh => { sh.effects = (sh.effects || []).filter(e => e.id !== 'incapacitado'); } });
+    }
+    if (n(v.deathFail) >= 5) add('warn', 'Vitais', 'Porta da Morte com 5 falhas: o personagem morreu pela regra.', 'sheet-sec-vitals');
+    if (n(v.deathSuccess) > 5 || n(v.deathFail) > 5) add('error', 'Vitais', 'Porta da Morte acima de 5.', 'sheet-sec-vitals', { label: 'Limitar a 5', run: sh => { sh.vitals.deathSuccess = Math.min(5, n(sh.vitals.deathSuccess)); sh.vitals.deathFail = Math.min(5, n(sh.vitals.deathFail)); } });
+    (s.effects || []).forEach(e => {
+      if (e.rounds !== null && e.rounds !== undefined && e.rounds !== '' && n(e.rounds) <= 0) {
+        add('warn', 'Efeitos', `Efeito "${e.name || e.id}" com duração 0 ainda ativo.`, 'sheet-sec-vitals', { label: 'Remover', run: sh => { sh.effects = (sh.effects || []).filter(x => x.uid !== e.uid); } });
+      }
+    });
+  },
+  // Atributos
+  atributos(s, add, { v, n, lvl }) {
+    Object.entries(s.attributes || {}).forEach(([k, val]) => {
+      if (!Number.isFinite(Number(val))) add('error', 'Atributos', `${k} não é um número.`, 'sheet-sec-attrs');
+      else if (Number(val) < 1) add('error', 'Atributos', `${k} abaixo de 1 (${val}).`, 'sheet-sec-attrs');
+      else if (!Number.isInteger(Number(val))) add('warn', 'Atributos', `${k} com valor quebrado (${val}).`, 'sheet-sec-attrs');
+    });
+  },
+  // Elementos
+  elementos(s, add, { v, n, lvl }) {
+    // Controle Elemental pode ser negativo (fraquezas de raça/nascença): só confere o teto dos cristais (+4)
+    Object.entries(s.elements || {}).forEach(([id, el]) => {
+      const c = n(el?.control);
+      if (c > 4) {
+        const name = (BASE_ELEMENTS_LIST.find(x => x.id === id) || {}).name || id;
+        add('info', 'Elementos', `Controle de ${name} = ${formatMod(c)} (acima do +4 dos cristais): confira se é bônus de raça/classe.`, 'sheet-sec-elements');
+      }
+    });
+  },
+  // Competências (0 a +4)
+  competencias(s, add, { v, n, lvl }) {
+    const compNames = {};
+    (s.competencies || []).forEach((c, i) => {
+      const nm = String(c.name || '').trim();
+      if (!nm) { add('info', 'Competências', `Competência #${i + 1} sem nome.`, 'sheet-sec-comp'); return; }
+      const lv = n(c.level);
+      // Controle Elemental é espelho da tabela de Elementos: o teto dele é conferido lá (seção Elementos)
+      if (lv > 4 && !/controle elemental/i.test(nm)) add('error', 'Competências', `${nm} com +${lv}: o máximo é Avançado (+4).`, 'sheet-sec-comp', { label: 'Limitar a +4', run: sh => { const x = sh.competencies[i]; if (x) x.level = 4; } });
+      if (lv < 0 && !/controle elemental/i.test(nm)) add('error', 'Competências', `${nm} com nível negativo.`, 'sheet-sec-comp', { label: 'Zerar', run: sh => { const x = sh.competencies[i]; if (x) x.level = 0; } });
+      const key = nm.toLowerCase();
+      compNames[key] = (compNames[key] || 0) + 1;
+    });
+    Object.entries(compNames).filter(([, c]) => c > 1).forEach(([k, c]) => add('warn', 'Competências', `"${k}" aparece ${c} vezes.`, 'sheet-sec-comp'));
+  },
+  // Slots de Técnica / Magia
+  slots(s, add, { v, n, lvl }) {
+    try {
+      const exp = computeExpectedSlots(s);
+      const anyN = exp.any.length;
+      [['tech', 'techniques', 'Técnicas'], ['spell', 'spells', 'Magias']].forEach(([k, list, label]) => {
+        const filled = countFilledSlots(s[list]);
+        const total = exp[k].length;
+        if (filled > total + anyN) {
+          add('error', 'Slots', `${label}: ${filled} preenchidas para ${total}${anyN ? ` (+${anyN} livre)` : ''} slot(s). Confira os slots manuais ou as subclasses.`, 'sheet-sec-slots');
+        }
+      });
+    } catch (e) { /* catálogo incompleto: ignora */ }
+    (s.spells || []).forEach((sp, i) => {
+      if (String(sp.name || '').trim() && !String(sp.element || '').trim()) add('info', 'Slots', `Magia "${sp.name}" sem elemento.`, 'sheet-sec-slots');
+    });
+    const advNames = {};
+    (s.advantages || []).forEach(a => { const k = String(a.name || '').trim().toLowerCase(); if (k) advNames[k] = (advNames[k] || 0) + 1; });
+    Object.entries(advNames).filter(([, c]) => c > 1).forEach(([k, c]) => add('warn', 'Vantagens', `Vantagem "${k}" repetida ${c} vezes.`, 'sheet-sec-skills'));
+  },
+  // Maestrias
+  maestrias(s, add, { v, n, lvl }) {
+    (s.masteries || []).forEach((m, i) => {
+      const lv = n(m.level);
+      if (lv < 0 || lv > 4) add('error', 'Maestrias', `${m.name || 'Maestria'} no nível ${lv} (vai de 0 a 4).`, 'sheet-sec-skills', { label: 'Ajustar', run: sh => { const x = sh.masteries[i]; if (x) x.level = Math.max(0, Math.min(4, n(x.level))); } });
+      const max = n(m.maxExp) || MASTERY_DEFAULT_MAX_EXP[lv] || 0;
+      if (lv < 4 && max > 0 && n(m.exp) >= max) add('info', 'Maestrias', `${m.name || 'Maestria'} pronta para subir (${n(m.exp)}/${max} EXP).`, 'sheet-sec-skills');
+    });
+  },
+  // Inventário
+  inventario(s, add, { v, n, lvl }) {
+    const c = calcCarryCapacityKg(s);
+    if (c.overloaded) add('warn', 'Inventário', `Carga ${c.usedKg} / ${c.maxKg} kg: sobrecarregado.`, 'sheet-sec-inventory');
+    const inv = s.inventoryData || {};
+    const lists = [['freeItems', 'Inventário livre'], ['weightedItems', 'Equipamentos']];
+    (inv.extraBags || []).forEach((b, bi) => lists.push([`bag:${bi}`, b.name || `Mochila ${bi + 1}`]));
+    lists.forEach(([key, label]) => {
+      const arr = key.startsWith('bag:') ? (inv.extraBags[Number(key.slice(4))]?.items || []) : (inv[key] || []);
+      arr.forEach((it, i) => {
+        if (!String(it.name || '').trim()) return;
+        if (n(it.qty) <= 0) add('warn', 'Inventário', `${label}: "${it.name}" com quantidade ${it.qty}.`, 'sheet-sec-inventory', {
+          label: 'Tirar do inventário', run: sh => {
+            const L = key.startsWith('bag:') ? sh.inventoryData.extraBags[Number(key.slice(4))]?.items : sh.inventoryData[key];
+            if (L && L[i] === it) L.splice(i, 1);
+          }
+        });
+        const d = parseDurability(it.durability);
+        if (d && d.cur <= 0) add(it.equipped ? 'warn' : 'info', 'Inventário', `"${it.name}" está quebrado (durabilidade 0)${it.equipped ? ' e equipado' : ''}.`, 'sheet-sec-inventory');
+      });
+    });
+    if (String(inv.coins || '').trim() && parseCoins(inv.coins).value < 0) add('error', 'Inventário', 'Moedas negativas.', 'sheet-sec-inventory');
+  }
+};
+
 function validateSheet(s) {
   const out = [];
   const add = (sev, area, msg, goto = '', fix = null) => out.push({ sev, area, msg, goto, fix });
-  const v = s.vitals || {};
   const n = x => Number(x) || 0;
-  const lvl = Math.max(1, n(s.info?.level) || 1);
-
-  // ---------- Identidade ----------
-  if (!String(s.info?.name || '').trim()) add('warn', 'Identidade', 'Personagem sem nome.', 'sheet-sec-identity');
-  if (!String(s.info?.race || '').trim()) add('warn', 'Identidade', 'Raça não definida.', 'sheet-sec-identity');
-  if (!String(s.info?.mainClass || '').trim()) add('warn', 'Identidade', 'Classe principal não definida.', 'sheet-sec-identity');
-
-  // ---------- Progressão ----------
-  const p = s.progression || {};
-  if (n(s.info?.exp) >= (typeof EXP_PER_LEVEL !== 'undefined' ? EXP_PER_LEVEL : 100) && lvl < (typeof MAX_CHAR_LEVEL !== 'undefined' ? MAX_CHAR_LEVEL : 20)) {
-    add('info', 'Progressão', `EXP ${n(s.info.exp)}: dá para subir para o Nível ${lvl + 1} (botão ⬆️ Subir de Nível).`, 'sheet-sec-progress');
-  }
-  if (typeof p.subclassValue === 'number' && subclassesInReach(s, p.subclassValue).length) {
-    add('info', 'Progressão', `Valor de Subclasse ${p.subclassValue}: já paga ${subclassesInReach(s, p.subclassValue).length} subclasse(s) no próximo Level Up.`, 'sheet-sec-progress');
-  }
-  const pts = p.points || {};
-  const ptsLeft = ['tech', 'spell', 'free'].filter(k => n(pts[k]) > 0).map(k => `${n(pts[k])} de ${k === 'tech' ? 'Técnica' : k === 'spell' ? 'Magia' : 'escolha livre'}`);
-  if (ptsLeft.length) add('info', 'Progressão', `Pontos de habilidade sem gastar: ${ptsLeft.join(', ')}.`, 'sheet-sec-slots');
-  if (n(p.masteryPoints) > 0) add('info', 'Maestrias', `${n(p.masteryPoints)} Pontos de Maestria livres para alocar.`, 'sheet-sec-skills');
-
-  // ---------- Vitais ----------
-  const clampFix = (label, path, maxPath) => ({ label, run: sh => { const [a, b] = path.split('.'); const [c, d] = maxPath.split('.'); sh[a][b] = Math.min(n(sh[c][d]), Math.max(0, n(sh[a][b]))); } });
-  if (n(v.hpMax) <= 0) add('error', 'Vitais', 'HP máximo é 0 ou negativo.', 'sheet-sec-vitals');
-  if (n(v.hpCur) > n(v.hpMax)) add('error', 'Vitais', `HP atual (${v.hpCur}) acima do máximo (${v.hpMax}).`, 'sheet-sec-vitals', clampFix('Limitar ao máximo', 'vitals.hpCur', 'vitals.hpMax'));
-  if (n(v.hpCur) < 0) add('error', 'Vitais', 'HP atual negativo.', 'sheet-sec-vitals', { label: 'Zerar', run: sh => { sh.vitals.hpCur = 0; } });
-  if (n(v.mpCur) > n(v.mpMax)) add('error', 'Vitais', `MP atual (${v.mpCur}) acima do máximo (${v.mpMax}).`, 'sheet-sec-vitals', clampFix('Limitar ao máximo', 'vitals.mpCur', 'vitals.mpMax'));
-  if (n(v.mpCur) < 0) add('error', 'Vitais', 'MP atual negativo.', 'sheet-sec-vitals', { label: 'Zerar', run: sh => { sh.vitals.mpCur = 0; } });
-  if (n(v.paCur) > n(v.paMax)) add('error', 'Vitais', `PA atual (${v.paCur}) acima do máximo (${v.paMax}).`, 'sheet-sec-vitals', clampFix('Limitar ao máximo', 'vitals.paCur', 'vitals.paMax'));
-  const f = paFormulas(s.attributes || {});
-  const fcPA = getSheetFirstClassBonus(s).paMax; // ex.: Antimago +1 PA Máx
-  if (fcPA) f.paMax += fcPA;
-  const diffs = [['paMax', 'PA Máx'], ['paInit', 'PA Inicial'], ['paRegen', 'PA Regen']].filter(([k]) => n(v[k]) !== f[k]);
-  if (diffs.length) {
-    add('info', 'Vitais', `${diffs.map(([k, l]) => `${l} ${v[k]} (fórmula: ${f[k]})`).join(' • ')} — confira se é bônus de raça/classe.`, 'sheet-sec-vitals',
-      { label: 'Usar a fórmula', run: sh => { const g = paFormulas(sh.attributes || {}); Object.assign(sh.vitals, { paMax: g.paMax + fcPA, paInit: g.paInit, paRegen: g.paRegen }); } });
-  }
-  const hasIncap = (s.effects || []).some(e => e.id === 'incapacitado');
-  if (n(v.hpCur) === 0 && n(v.hpMax) > 0 && !hasIncap) {
-    add('info', 'Efeitos', 'HP em 0 sem o efeito Incapacitado.', 'sheet-sec-vitals', { label: 'Aplicar Incapacitado', run: sh => addEffectToSheet(sh, 'incapacitado', {}) });
-  }
-  if (n(v.hpCur) > 0 && hasIncap) {
-    add('info', 'Efeitos', 'Incapacitado ativo mas o HP está acima de 0.', 'sheet-sec-vitals', { label: 'Remover Incapacitado', run: sh => { sh.effects = (sh.effects || []).filter(e => e.id !== 'incapacitado'); } });
-  }
-  if (n(v.deathFail) >= 5) add('warn', 'Vitais', 'Porta da Morte com 5 falhas: o personagem morreu pela regra.', 'sheet-sec-vitals');
-  if (n(v.deathSuccess) > 5 || n(v.deathFail) > 5) add('error', 'Vitais', 'Porta da Morte acima de 5.', 'sheet-sec-vitals', { label: 'Limitar a 5', run: sh => { sh.vitals.deathSuccess = Math.min(5, n(sh.vitals.deathSuccess)); sh.vitals.deathFail = Math.min(5, n(sh.vitals.deathFail)); } });
-  (s.effects || []).forEach(e => {
-    if (e.rounds !== null && e.rounds !== undefined && e.rounds !== '' && n(e.rounds) <= 0) {
-      add('warn', 'Efeitos', `Efeito "${e.name || e.id}" com duração 0 ainda ativo.`, 'sheet-sec-vitals', { label: 'Remover', run: sh => { sh.effects = (sh.effects || []).filter(x => x.uid !== e.uid); } });
-    }
-  });
-
-  // ---------- Atributos ----------
-  Object.entries(s.attributes || {}).forEach(([k, val]) => {
-    if (!Number.isFinite(Number(val))) add('error', 'Atributos', `${k} não é um número.`, 'sheet-sec-attrs');
-    else if (Number(val) < 1) add('error', 'Atributos', `${k} abaixo de 1 (${val}).`, 'sheet-sec-attrs');
-    else if (!Number.isInteger(Number(val))) add('warn', 'Atributos', `${k} com valor quebrado (${val}).`, 'sheet-sec-attrs');
-  });
-
-  // ---------- Elementos ----------
-  // Controle Elemental pode ser negativo (fraquezas de raça/nascença): só confere o teto dos cristais (+4)
-  Object.entries(s.elements || {}).forEach(([id, el]) => {
-    const c = n(el?.control);
-    if (c > 4) {
-      const name = (BASE_ELEMENTS_LIST.find(x => x.id === id) || {}).name || id;
-      add('info', 'Elementos', `Controle de ${name} = ${formatMod(c)} (acima do +4 dos cristais): confira se é bônus de raça/classe.`, 'sheet-sec-elements');
-    }
-  });
-
-  // ---------- Competências (0 a +4) ----------
-  const compNames = {};
-  (s.competencies || []).forEach((c, i) => {
-    const nm = String(c.name || '').trim();
-    if (!nm) { add('info', 'Competências', `Competência #${i + 1} sem nome.`, 'sheet-sec-comp'); return; }
-    const lv = n(c.level);
-    // Controle Elemental é espelho da tabela de Elementos: o teto dele é conferido lá (seção Elementos)
-    if (lv > 4 && !/controle elemental/i.test(nm)) add('error', 'Competências', `${nm} com +${lv}: o máximo é Avançado (+4).`, 'sheet-sec-comp', { label: 'Limitar a +4', run: sh => { const x = sh.competencies[i]; if (x) x.level = 4; } });
-    if (lv < 0 && !/controle elemental/i.test(nm)) add('error', 'Competências', `${nm} com nível negativo.`, 'sheet-sec-comp', { label: 'Zerar', run: sh => { const x = sh.competencies[i]; if (x) x.level = 0; } });
-    const key = nm.toLowerCase();
-    compNames[key] = (compNames[key] || 0) + 1;
-  });
-  Object.entries(compNames).filter(([, c]) => c > 1).forEach(([k, c]) => add('warn', 'Competências', `"${k}" aparece ${c} vezes.`, 'sheet-sec-comp'));
-
-  // ---------- Slots de Técnica / Magia ----------
-  try {
-    const exp = computeExpectedSlots(s);
-    const anyN = exp.any.length;
-    [['tech', 'techniques', 'Técnicas'], ['spell', 'spells', 'Magias']].forEach(([k, list, label]) => {
-      const filled = countFilledSlots(s[list]);
-      const total = exp[k].length;
-      if (filled > total + anyN) {
-        add('error', 'Slots', `${label}: ${filled} preenchidas para ${total}${anyN ? ` (+${anyN} livre)` : ''} slot(s). Confira os slots manuais ou as subclasses.`, 'sheet-sec-slots');
-      }
-    });
-  } catch (e) { /* catálogo incompleto: ignora */ }
-  (s.spells || []).forEach((sp, i) => {
-    if (String(sp.name || '').trim() && !String(sp.element || '').trim()) add('info', 'Slots', `Magia "${sp.name}" sem elemento.`, 'sheet-sec-slots');
-  });
-  const advNames = {};
-  (s.advantages || []).forEach(a => { const k = String(a.name || '').trim().toLowerCase(); if (k) advNames[k] = (advNames[k] || 0) + 1; });
-  Object.entries(advNames).filter(([, c]) => c > 1).forEach(([k, c]) => add('warn', 'Vantagens', `Vantagem "${k}" repetida ${c} vezes.`, 'sheet-sec-skills'));
-
-  // ---------- Maestrias ----------
-  (s.masteries || []).forEach((m, i) => {
-    const lv = n(m.level);
-    if (lv < 0 || lv > 4) add('error', 'Maestrias', `${m.name || 'Maestria'} no nível ${lv} (vai de 0 a 4).`, 'sheet-sec-skills', { label: 'Ajustar', run: sh => { const x = sh.masteries[i]; if (x) x.level = Math.max(0, Math.min(4, n(x.level))); } });
-    const max = n(m.maxExp) || (typeof MASTERY_DEFAULT_MAX_EXP !== 'undefined' ? MASTERY_DEFAULT_MAX_EXP[lv] : 0) || 0;
-    if (lv < 4 && max > 0 && n(m.exp) >= max) add('info', 'Maestrias', `${m.name || 'Maestria'} pronta para subir (${n(m.exp)}/${max} EXP).`, 'sheet-sec-skills');
-  });
-
-  // ---------- Inventário ----------
-  const c = calcCarryCapacityKg(s);
-  if (c.overloaded) add('warn', 'Inventário', `Carga ${c.usedKg} / ${c.maxKg} kg: sobrecarregado.`, 'sheet-sec-inventory');
-  const inv = s.inventoryData || {};
-  const lists = [['freeItems', 'Inventário livre'], ['weightedItems', 'Equipamentos']];
-  (inv.extraBags || []).forEach((b, bi) => lists.push([`bag:${bi}`, b.name || `Mochila ${bi + 1}`]));
-  lists.forEach(([key, label]) => {
-    const arr = key.startsWith('bag:') ? (inv.extraBags[Number(key.slice(4))]?.items || []) : (inv[key] || []);
-    arr.forEach((it, i) => {
-      if (!String(it.name || '').trim()) return;
-      if (n(it.qty) <= 0) add('warn', 'Inventário', `${label}: "${it.name}" com quantidade ${it.qty}.`, 'sheet-sec-inventory', {
-        label: 'Tirar do inventário', run: sh => {
-          const L = key.startsWith('bag:') ? sh.inventoryData.extraBags[Number(key.slice(4))]?.items : sh.inventoryData[key];
-          if (L && L[i] === it) L.splice(i, 1);
-        }
-      });
-      const d = parseDurability(it.durability);
-      if (d && d.cur <= 0) add(it.equipped ? 'warn' : 'info', 'Inventário', `"${it.name}" está quebrado (durabilidade 0)${it.equipped ? ' e equipado' : ''}.`, 'sheet-sec-inventory');
-    });
-  });
-  if (String(inv.coins || '').trim() && parseCoins(inv.coins).value < 0) add('error', 'Inventário', 'Moedas negativas.', 'sheet-sec-inventory');
-
+  const ctx = { v: s.vitals || {}, n, lvl: Math.max(1, n(s.info?.level) || 1) };
+  Object.values(VALIDATOR_RULES).forEach(regra => regra(s, add, ctx));
   return out;
 }
 
@@ -24457,6 +24473,7 @@ function applySubclassAcquisition(sheet, obj, ch, L) {
   const notes = [];
   const attrsBefore = { ...sheet.attributes };
   const percBefore = getSheetCompLevel(sheet, 'Percepção');
+  const defBaseBefore = sheetSkillDefBase(sheet);
   const slotChoice = ch.slotChoice || '';
 
   // Slots bônus
@@ -24505,7 +24522,7 @@ function applySubclassAcquisition(sheet, obj, ch, L) {
   if ((ch.compPicks || []).some(k => String(k).startsWith('ctrl:'))) syncElementalControlCompetencies(sheet);
 
   // DEF/ESQ/PP/Deslocamento acompanham os atributos e a Percepção novos
-  const sec = applySecondaryStatsDelta(sheet, attrsBefore, percBefore);
+  const sec = applySecondaryStatsDelta(sheet, attrsBefore, percBefore, defBaseBefore);
   const secTxt = [['DEF', sec.def], ['ESQ', sec.esq], ['PP', sec.pp], ['Desl.', sec.speed]].filter(([, d]) => d).map(([l, d]) => `${l} ${d > 0 ? '+' : ''}${String(d).replace('.', ',')}${l === 'Desl.' ? 'm' : ''}`);
   if (secTxt.length) notes.push(secTxt.join(', '));
 
@@ -28389,9 +28406,9 @@ function consumeAtaquePoderoso() {
 // ---------------- Render ----------------
 function simElementOptions(selected) {
   const sups = (playerSheet.superiorElements || []).filter(x => x.name && x.name.trim());
-  return [`<option value="${SIM_PHYSICAL}" ${selected === SIM_PHYSICAL ? 'selected' : ''}>🗡️ ${SIM_PHYSICAL}</option>`,
-    ...BASE_ELEMENTS_LIST.map(el => `<option value="${esc(el.name)}" ${selected === el.name ? 'selected' : ''}>${el.icon} ${esc(el.name)}</option>`),
-    ...sups.map(x => `<option value="${esc(x.name)}" ${selected === x.name ? 'selected' : ''}>${esc(iconText(x.icon, '💠'))} ${esc(x.name)}</option>`)].join('');
+  const { html } = BW.ui;
+  const opcao = (valor, icone) => html`<option value="${valor}" ${selected === valor ? 'selected' : ''}>${icone} ${valor}</option>`;
+  return String(html`${opcao(SIM_PHYSICAL, '🗡️')}${BASE_ELEMENTS_LIST.map(el => opcao(el.name, el.icon))}${sups.map(x => opcao(x.name, iconText(x.icon, '💠')))}`);
 }
 
 function simProfileSummary(src, pr) {
@@ -28407,7 +28424,7 @@ function simProfileSummary(src, pr) {
   if (pr.dmgMultPct) bits.push(`×${+(1 + pr.dmgMultPct / 100).toFixed(3)} dano total`);
   if (pr.costPA || pr.costMP) bits.push(`⚡ ${pr.costPA} PA${pr.costMP ? ` • ${pr.costMP} MP` : ''}`);
   if (pr.links.length) bits.push(`🔗 ${pr.links.length}`);
-  return bits.map(b => esc(b)).join('  ·  ') || '<em>sem perfil — clique em ✏️</em>';
+  return bits.length ? String(BW.ui.html`${bits.join('  ·  ')}`) : '<em>sem perfil — clique em ✏️</em>';
 }
 
 
@@ -29845,7 +29862,7 @@ function deleteTimelineEntryFromModal() {
 // =========================================================================
 // MENU: painel inicial com Primeiros Passos, busca, atalhos e o personagem ativo.
 // O desenho da tela é de screens/menu.js; aqui fica a busca.
-// (O Quadro de Avisos saiu em dez/2026; avisos antigos continuam em appData.notices, só não aparecem.)
+// (O Quadro de Avisos saiu em dez/2026. Livros salvos antes podem ter appData.notices: nada lê, não faz mal.)
 // =========================================================================
 let menuSearchQuery = '';
 
@@ -30082,7 +30099,6 @@ function importFullBackup(event) {
           if (data.book && Array.isArray(data.book.sections)) {
             appData = data.book;
             ensureTimelineData(appData);
-            applyRulesPatches(appData);
             await migrateObjectImagesToIDB(appData);
             saveDataToLocal();
           }

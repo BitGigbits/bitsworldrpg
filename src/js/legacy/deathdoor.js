@@ -104,6 +104,24 @@ function bwDeathAfterHpChange(sheet, before, amount, opts = {}) {
   return msg;
 }
 
+// Congelado a 0 HP: o Mestre escolhe. 'membro' anota a Sequela e segue a Porta da Morte; 'morte' = morto na hora.
+function bwFrozenAtZero(sheet, escolha, efeito = 'Congelado') {
+  const v = sheet && sheet.vitals;
+  if (!v || (Number(v.hpCur) || 0) > 0) return '';
+  if (escolha === 'morte') {
+    v.deathFail = DEATH_DOOR_MAX;
+    v.deathState = 'dead';
+    v.deathCanChoose = false;
+    return `☠️ ${efeito} a 0 HP: morte instantânea.`;
+  }
+  if (escolha === 'membro') {
+    const nota = `Sequela: perdeu um membro (${efeito} a 0 HP, nível ${Number(sheet.info?.level) || 1}).`;
+    sheet.notes = (String(sheet.notes || '').trim() ? String(sheet.notes).replace(/\s+$/, '') + '\n' : '') + nota;
+    return `🦴 ${efeito} a 0 HP: perdeu um membro (anotado em Sequelas). Segue na Porta da Morte.`;
+  }
+  return '';
+}
+
 // Continuar Lutando a 0 HP: devolve as falhas que o golpe da queda somou
 function bwDeathKeepFighting(sheet) {
   const v = sheet && sheet.vitals;
