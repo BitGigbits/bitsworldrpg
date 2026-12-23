@@ -61,21 +61,6 @@ const BUILTIN_SUBCLASS_RULES = {
     ],
     extraNote: s => getClassTypeLabel(getLastAcquiredClassObj(s)) === 'Mágica' ? 'Veio de classe Mágica: +1 maestria de categoria de arma (adicione na seção Maestrias).' : ''
   },
-  // Pitcher: "+1 Slot de técnica Rank D" / "+1 ponto de Técnica no momento de aquisição.
-  //  Depois, +1 ponto livre no segundo nível e quarto nível após adquirir" (o de aquisição é o 1º)
-  'pitcher': {
-    points: [
-      { rel: 1, kind: 'tech', amount: 1, note: 'Ao adquirir' },
-      { rel: 2, kind: 'free', amount: 1, note: '2º nível da subclasse' },
-      { rel: 4, kind: 'free', amount: 1, note: '4º nível da subclasse' }
-    ],
-    slots: [{ kind: 'tech', rank: 'D' }],
-    prereqChecks: [
-      { label: 'Maestria em Armas de Arremesso nível 1 ou mais', test: s => sheetMasteryLevel(s, 'Armas de Arremesso') >= 1 },
-      { label: 'FOR 10 ou mais', test: s => (Number(s.attributes.FOR) || 0) >= 10 },
-      { label: 'DES 10 ou mais', test: s => (Number(s.attributes.DES) || 0) >= 10 }
-    ]
-  },
   // Paladin: Punição do Inquisidor é inata e sobe +1 Rank a cada nova aquisição (até A);
   // escolha +1 entre Divine Resistance e Evangelize. Slot pela linhagem.
   'paladin': {
@@ -314,15 +299,97 @@ function getSubclassSkillMode(obj) {
   return { mode: (obj?.skills || []).length ? 'choose' : 'none', count: 1 };
 }
 
+// ---------- subclasse nova sem regra no código: lê do texto do livro ----------
+// As subclasses de BUILTIN_SUBCLASS_RULES (e mechanicalData.progression) continuam valendo primeiro.
+const SUB_ORDINAIS = { primeiro: 1, segundo: 2, terceiro: 3, quarto: 4, quinto: 5, sexto: 6, setimo: 7, oitavo: 8, nono: 9, decimo: 10 };
+const SUB_ATTR = '(?:FOR|VIT|AGI|DES|INT|MEN|CON|SOR)';
+const subLinha = (obj, re) => statLines(obj).map(l => l.replace(/^[•\-\s]*/, '')).find(l => re.test(l)) || '';
+const subCorpo = l => l.slice(l.indexOf(':') + 1).trim();
+
+// "Slots: +1 slot de Técnica Rank D" | "+1 Slot de Magia Rank D" | "+1 slot de Técnica ou de Magia de Rank D"
+// | "Se veio de linhagem Física ganha +1 Slot de Magia (e vice-versa)" / "caso a classe anterior seja…" → pela linhagem
+function parseSubclassSlots(obj) {
+  const linha = subLinha(obj, /^(Slots|Espa[çc]os)/i);
+  if (!linha) return [];
+  const corpo = subCorpo(linha);
+  const out = [];
+  const re = /(\d+)\s*slots?\s*de\s*(t[ée]cnica\s*ou\s*(?:de\s*)?magia|magia\s*ou\s*(?:de\s*)?t[ée]cnica|t[ée]cnica|magia)\s*(?:de\s*)?(?:Rank\s*)?([FEDCBAS])\b/gi;
+  const pelaLinhagem = /linhagem|classe anterior|vice-?versa/i.test(corpo);
+  let m;
+  while ((m = re.exec(corpo))) {
+    const kind = pelaLinhagem ? 'lineage' : (/ou/i.test(m[2]) ? 'choice' : (/magia/i.test(m[2]) ? 'spell' : 'tech'));
+    for (let i = 0; i < Number(m[1]); i++) out.push({ kind, rank: m[3].toUpperCase() });
+    if (pelaLinhagem) break; // "e vice-versa" descreve o mesmo slot
+  }
+  return out;
+}
+
+// "Pontos de Habilidade: +1 ponto de Técnica no momento de aquisição. Depois, +1 ponto livre no segundo
+// nível e quarto nível após adquirir" → rel 1 (aquisição), rel 2 e rel 4. "N níveis depois" → rel 1+N.
+function parseSubclassPoints(obj) {
+  const linha = subLinha(obj, /^Pontos\b/i) || subLinha(obj, /^Slots\s*&\s*Pontos/i);
+  if (!linha) return [];
+  const out = [];
+  subCorpo(linha).split(/(?=\+\s*\d+\s*pontos?)/i).forEach(trecho => {
+    const q = trecho.match(/^\+\s*(\d+)\s*pontos?\b(.*)$/is);
+    if (!q) return;
+    const amount = Number(q[1]);
+    const resto = q[2];
+    const kind = /t[ée]cnica/i.test(resto) ? 'tech' : (/magia/i.test(resto) ? 'spell' : 'free');
+    const rels = [];
+    if (/aquisi|adquirir|imediat/i.test(resto) && !/(ap[óo]s|depois de)\s+adquirir/i.test(resto)) rels.push(1);
+    const norm = BW.core.texto.norm(resto);
+    Object.entries(SUB_ORDINAIS).forEach(([w, n]) => { if (new RegExp(`\\b${w}\\s+n[ií]vel`).test(norm)) rels.push(n); });
+    (resto.match(/(\d+)\s*[ºo°]\s*n[ií]vel/gi) || []).forEach(x => rels.push(Number(x.match(/\d+/)[0])));
+    const depois = resto.match(/(\d+)\s*n[ií]veis\s*depois/i);
+    if (depois) rels.push(1 + Number(depois[1]));
+    [...new Set(rels)].filter(r => r >= 1 && r <= MAX_CHAR_LEVEL).sort((a, b) => a - b)
+      .forEach(rel => out.push({ rel, kind, amount, note: rel === 1 ? 'Ao adquirir' : `${rel}º nível da subclasse` }));
+  });
+  return out;
+}
+
+// "Pré-requisitos: Maestria em Armas de Arremesso nível 1 ou mais e 10 de FOR e DES" | "INT e MEN de valor 9 ou mais"
+// | "FOR 10 ou mais". O que não dá para conferir sozinho fica como lembrete (manualPrereq).
+function parseSubclassPrereqs(obj) {
+  const linha = subLinha(obj, /^Pr[ée]-?requisitos?/i);
+  if (!linha) return { checks: [], manual: '' };
+  const corpo = subCorpo(linha).replace(/\.$/, '');
+  const checks = [];
+  const minimos = {}; // atributo → { min, pos }: pos = onde aparece no texto (os checks seguem a ordem do livro)
+  const addAttrs = (lista, min, pos) => (lista.match(new RegExp(SUB_ATTR, 'gi')) || []).forEach((k, i) => {
+    k = k.toUpperCase();
+    minimos[k] = { min: Math.max(minimos[k]?.min || 0, min), pos: Math.min(minimos[k]?.pos ?? Infinity, pos + i / 100) };
+  });
+  const grupo = `(${SUB_ATTR}(?:\\s*(?:,|e|/)\\s*${SUB_ATTR}\\b)*)`;
+  let m;
+  const reNumDe = new RegExp(`(\\d+)\\s*(?:de|em)\\s*${grupo}`, 'gi');
+  while ((m = reNumDe.exec(corpo))) addAttrs(m[2], Number(m[1]), m.index);
+  const reOuMais = new RegExp(`${grupo}\\s*(?:de\\s*valor\\s*)?(\\d+)\\s*ou\\s*mais`, 'gi');
+  while ((m = reOuMais.exec(corpo))) addAttrs(m[1], Number(m[2]), m.index);
+  Object.entries(minimos).forEach(([k, { min, pos }]) => checks.push({ pos, label: `${k} ${min} ou mais`, test: s => (Number(s.attributes[k]) || 0) >= min }));
+  const reMae = /Maestria\s+(?:em|de)\s+(.+?)\s+n[íi]vel\s+(\d+)/gi;
+  while ((m = reMae.exec(corpo))) {
+    const nome = m[1].trim(), min = Number(m[2]);
+    checks.push({ pos: m.index, label: `Maestria em ${nome} nível ${min} ou mais`, test: s => sheetMasteryLevel(s, nome) >= min });
+  }
+  checks.sort((a, b) => a.pos - b.pos).forEach(c => delete c.pos);
+  // Lembrete só quando sobra algo que não virou conferência automática
+  const sobra = [reNumDe, reOuMais, reMae].reduce((t, re) => t.replace(new RegExp(re.source, 'gi'), ' '), corpo)
+    .replace(/\b(ter|ou mais|de valor|e|ou|em|de)\b|[,.;:()]/gi, ' ').trim();
+  return { checks, manual: /[a-zà-ú]{3,}/i.test(sobra) ? corpo : '' };
+}
+
 function getSubclassRules(obj) {
   const builtin = getBuiltinSubclassRules(obj) || {};
   const md = obj?.mechanicalData?.progression || {};
+  const texto = getBuiltinSubclassRules(obj) ? null : parseSubclassPrereqs(obj);
   return {
-    points: Array.isArray(md.points) ? md.points.filter(p => p.rel) : (builtin.points || []),
-    slots: Array.isArray(md.slots) ? md.slots : (builtin.slots || []),
+    points: Array.isArray(md.points) ? md.points.filter(p => p.rel) : (builtin.points || parseSubclassPoints(obj)),
+    slots: Array.isArray(md.slots) ? md.slots : (builtin.slots || parseSubclassSlots(obj)),
     diceOptional: !!builtin.diceOptional,
-    prereqChecks: builtin.prereqChecks || [],
-    manualPrereq: builtin.manualPrereq || '',
+    prereqChecks: builtin.prereqChecks || (texto ? texto.checks : []),
+    manualPrereq: builtin.manualPrereq || (texto ? texto.manual : ''),
     skillsFromClass: builtin.skillsFromClass || '',
     requireBase: builtin.requireBase !== false,
     upgradeRanks: builtin.upgradeRanks || 0,

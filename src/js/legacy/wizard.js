@@ -69,7 +69,7 @@ function createWizardDefaults() {
     personality: '',
     raceId: catalog.races[0]?.id || '',
     subraceIdx: '',
-    baseRaceId: nonUndeadRaces[0]?.id || 'raca-humano',
+    baseRaceId: nonUndeadRaces[0]?.id || '',
     classId: catalog.classes[0]?.id || '',
     allocations: { FOR: 8, VIT: 5, AGI: 5, DES: 8, INT: 3, MEN: 3, CON: 1, SOR: 1 },
     socialDice: null,        // rolado no passo 2 (5x d4)

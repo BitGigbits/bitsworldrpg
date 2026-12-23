@@ -193,7 +193,7 @@ function renderGeneratorModal() {
 }
 
 // ---------------- escolhas automáticas (mesmo formato do Wizard) ----------------
-// Classes preferidas por arquétipo; se nenhuma existir no grimório, usa o tipo (física/mágica/mista).
+// Classes preferidas por arquétipo: as de id listado mais qualquer classe do livro do mesmo tipo (física/mágica/mista).
 const GENERATOR_ARCH_CLASSES = {
   melee: { ids: ['class-warrior', 'class-brawler'], kinds: ['fisica'] },
   agile: { ids: ['class-brawler', 'class-warrior', 'class-olhosmisticos'], kinds: ['fisica'] },
@@ -226,10 +226,9 @@ function pickGeneratorClass(catalog, arch, raceObj) {
   const pool = allowed.length ? allowed : catalog.classes;
   const pref = genAnyClass ? null : GENERATOR_ARCH_CLASSES[arch.id];
   if (!pref) return pickRandom(pool);
-  const byId = pool.filter(c => pref.ids.includes(c.id));
-  if (byId.length) return pickRandom(byId);
-  const byKind = pool.filter(c => pref.kinds.some(k => getClassKinds(c).has(k)));
-  return pickRandom(byKind.length ? byKind : pool);
+  // Preferidas pelo id OU pelo tipo (física/mágica/mista): uma classe nova do livro entra no sorteio pelo tipo
+  const prefer = pool.filter(c => pref.ids.includes(c.id) || pref.kinds.some(k => getClassKinds(c).has(k)));
+  return pickRandom(prefer.length ? prefer : pool);
 }
 
 // Altura e idade pelas faixas do livro ("Altura: 1,45m a 2,10m | Idade: 80–100 anos").
