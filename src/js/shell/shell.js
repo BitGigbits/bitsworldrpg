@@ -59,7 +59,7 @@
   };
   const BAIXO = [
     { id: 'gaveta-mestre', nome: 'Mestre', icone: 'mestre', titulo: 'Modo Mestre: senha, edição do livro e exportações' },
-    { id: 'gaveta-dados', nome: 'Dados', icone: 'salvar', titulo: 'Backup, carregar JSON e guia de estilo' }
+    { id: 'gaveta-dados', nome: 'Exportar', icone: 'salvar', titulo: 'Exportar e importar o livro (homebrew e atualizações) e guia de estilo' }
   ];
   const VIEW_PARA_ROTA = { MENU: 'menu', SHEET: 'ficha', TIMELINE: 'tempo', TRAINING: 'treino', ESTILO: 'estilo' };
 
@@ -86,7 +86,7 @@
     const g = $('sidebar');
     g.dataset.modo = modo;
     g.querySelectorAll('[data-gaveta]').forEach(b => { b.hidden = !b.dataset.gaveta.split(' ').includes(modo); });
-    $('gaveta-titulo').textContent = NOME_GAVETA[modo] || (modo === 'mestre' ? 'Modo Mestre' : 'Dados & Backup');
+    $('gaveta-titulo').textContent = NOME_GAVETA[modo] || (modo === 'mestre' ? 'Modo Mestre' : 'Exportar / Importar');
     g.dataset.capitulos = LAYOUTS_DO_MEDALHAO[modo] ? '1' : '';
     if (LAYOUTS_DO_MEDALHAO[modo]) renderSidebar();
     g.classList.add('is-aberta');

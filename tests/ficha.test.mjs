@@ -410,39 +410,6 @@ check('ficha A4: 10 elementos + superiores na tabela de afinidades', a4.afinidad
 check('ficha A4 em branco: sem os dados do personagem', a4.brancaSemNome && a4.brancaAfinidades === 13, a4);
 check('buildPrintableSheetHTML (Sala do Mestre) usa a ficha nova', a4.legado, a4);
 
-// Ficha antiga (2.1, sem campos novos) pelo "Carregar JSON" do livro: entra como ficha, não é recusada
-const antiga = await ev(`(async () => {
-  const velha = JSON.parse(${JSON.stringify(odinson)});
-  velha.sheetVersion = '2.1';
-  velha.info.name = 'Ficha Antiga';
-  ['basicAttacks', 'trainings', 'effects', 'storyImages', 'progression', 'token'].forEach(k => delete velha[k]);
-  const slots0 = sheetsStore.sheets.length, secoes0 = appData.sections.length;
-  const inp = document.getElementById('import-json-input');
-  const dt = new DataTransfer();
-  dt.items.add(new File([JSON.stringify(velha)], 'velha.json', { type: 'application/json' }));
-  inp.files = dt.files;
-  inp.dispatchEvent(new Event('change', { bubbles: true }));
-  for (let i = 0; i < 40 && sheetsStore.sheets.length === slots0; i++) await new Promise(r => setTimeout(r, 100));
-  return { slots: sheetsStore.sheets.length - slots0, livroIntacto: appData.sections.length === secoes0,
-    nome: playerSheet.info.name, versao: playerSheet.sheetVersion, view: currentView,
-    campos: Array.isArray(playerSheet.effects) && Array.isArray(playerSheet.trainings) && Array.isArray(playerSheet.storyImages) };
-})()`);
-check('ficha antiga (2.1) pelo Carregar JSON do livro: novo slot, versão atual, livro intacto', antiga.slots === 1 && antiga.nome === 'Ficha Antiga' && antiga.versao === '2.2' && antiga.campos && antiga.livroIntacto && antiga.view === 'SHEET', antiga);
-
-// Backup Completo pelo "Carregar JSON" do livro: carrega o livro de dentro dele, sem mexer nas fichas
-const completo = await ev(`(async () => {
-  const backup = JSON.parse(JSON.stringify(buildFullBackupObject()));
-  backup.book.sections[0].title = 'Capítulo do Backup';
-  const slots0 = sheetsStore.sheets.length;
-  const inp = document.getElementById('import-json-input');
-  const dt = new DataTransfer();
-  dt.items.add(new File([JSON.stringify(backup)], 'BitsWorld_Backup_Completo.json', { type: 'application/json' }));
-  inp.files = dt.files;
-  inp.dispatchEvent(new Event('change', { bubbles: true }));
-  for (let i = 0; i < 40 && appData.sections[0].title !== 'Capítulo do Backup'; i++) await new Promise(r => setTimeout(r, 100));
-  return { titulo: appData.sections[0].title, fichasIguais: sheetsStore.sheets.length === slots0,
-    recusou: [...document.querySelectorAll('.aviso-rapido')].some(a => a.textContent.includes('incompatível')) };
-})()`);
-check('Backup Completo pelo Carregar JSON do livro: carrega o livro dele, fichas intactas, sem "incompatível"', completo.titulo === 'Capítulo do Backup' && completo.fichasIguais && !completo.recusou, completo);
+// Exportar / Importar (livro e ficha): tests/exportar-importar.test.mjs
 
 await app.finish();

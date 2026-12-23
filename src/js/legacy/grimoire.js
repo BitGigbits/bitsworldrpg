@@ -714,20 +714,34 @@ function exportUpdatedAppHTML(forPlayers = false) {
   }
 }
 
+// O arquivo do livro (Exportar → Exportar livro / Importar livro) leva SÓ o livro: os capítulos
+// (classes, subclasses, raças, regras, elementos, homebrew…), os ícones de elemento, a Linha do
+// Tempo, a Loja e o Guia de Treino, mais a identificação e a impressão digital do padrão (bookBase,
+// para o aviso de atualização). Fichas, preferências do aparelho e restos antigos ficam de fora,
+// tanto ao exportar quanto ao importar.
+const BOOK_FILE_KEYS = ['version', 'systemName', 'author', 'bookRevision', 'bookBase', 'layoutV53', 'effectsV54',
+  'sections', 'elementIcons', 'timeline', 'shop', 'trainingGuide'];
+
+function bookFileData(data) {
+  const out = {};
+  BOOK_FILE_KEYS.forEach(k => { if (data && data[k] !== undefined) out[k] = data[k]; });
+  return out;
+}
+
 function exportJSON(forPlayers = false) {
   if (forPlayers && !isGMMode) return;
-  // Backup normal continua sempre completo (como antes); só a versão "Jogadores" filtra
-  const portableData = inlineMediaRefsForExport(forPlayers ? buildPlayerSafeData(appData) : appData);
+  // Versão "jogadores" tira os capítulos trancados e a Linha do Tempo secreta
+  const portableData = inlineMediaRefsForExport(bookFileData(forPlayers ? buildPlayerSafeData(appData) : appData));
   const blob = new Blob([JSON.stringify(portableData, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = forPlayers ? 'bits_world_rpg_jogadores.json' : 'bits_world_rpg_backup.json';
+  a.download = forPlayers ? 'bits_world_livro_jogadores.json' : 'bits_world_livro.json';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast(forPlayers ? '👥 JSON dos jogadores exportado (sem conteúdo trancado)!' : '📤 Backup JSON exportado!', 'success');
+  showToast(forPlayers ? '👥 Livro dos jogadores exportado (sem conteúdo trancado)!' : '📤 Livro exportado!', 'success');
 }
 
 function importJSON(event) {
@@ -737,11 +751,18 @@ function importJSON(event) {
   reader.onload = async function(e) {
     try {
       const parsed = JSON.parse(e.target.result);
+      if (isPlayerSheetData(parsed)) {
+        // Este botão é só do livro: ficha entra pela própria Ficha (mesmo se vier com capítulos colados)
+        showToast('⚠️ Este arquivo é uma ficha, não o livro. Para trazê-la, use Importar ficha, na Ficha.', 'warning');
+        return;
+      }
       // Backup Completo (Menu → Backup): este botão é do livro, então usa só o livro de dentro dele
       const doBackup = parsed && parsed.type === 'bitsworld-full-backup' && parsed.book && Array.isArray(parsed.book.sections);
-      const livro = doBackup ? parsed.book : parsed;
-      if (livro && Array.isArray(livro.sections)) {
+      const livro = bookFileData(doBackup ? parsed.book : parsed);
+      if (Array.isArray(livro.sections)) {
         await migrateObjectImagesToIDB(livro);
+        // "Lembrar depois" do aviso de atualização é deste aparelho: continua o mesmo
+        if (appData && appData.bookUpdateSnooze !== undefined) livro.bookUpdateSnooze = appData.bookUpdateSnooze;
         appData = livro;
         ensureTimelineData(appData);
         saveDataToLocal();
@@ -749,10 +770,7 @@ function importJSON(event) {
         refreshCurrentView();
         showToast(doBackup
           ? '📥 Livro do Backup Completo carregado! As fichas não mudaram (para restaurá-las, use Restaurar backup no Menu).'
-          : '📥 Dados importados e sincronizados com a ficha!', 'success');
-      } else if (isPlayerSheetData(parsed)) {
-        // Ficha de personagem carregada pelo botão do livro: importa como ficha, num slot novo
-        await importPlayerSheetData(parsed);
+          : '📥 Livro importado!', 'success');
       } else {
         showToast('❌ Estrutura de JSON incompatível.', 'error');
       }

@@ -54,17 +54,18 @@
           <button id="export-html-btn" type="button" data-acao="gaveta.exportarHtml" data-arg="todos" class="btn btn--primario btn--bloco" title="Salva uma cópia completa deste aplicativo já com todas as edições e imagens embutidas"><i data-ico="salvar"></i> Salvar app atualizado (.html)</button>
           <div class="gaveta__grade">
             <button id="export-players-html-btn" type="button" data-acao="gaveta.exportarHtml" data-arg="jogadores" class="btn btn--pequeno" title="Gera um .html para os jogadores, sem capítulos trancados e campanhas secretas"><i data-ico="sala"></i> HTML jogadores</button>
-            <button id="export-players-json-btn" type="button" data-acao="gaveta.exportarJson" data-arg="jogadores" class="btn btn--pequeno" title="Gera um .json para os jogadores, sem capítulos trancados e campanhas secretas"><i data-ico="sala"></i> JSON jogadores</button>
+            <button id="export-players-json-btn" type="button" data-acao="gaveta.exportarJson" data-arg="jogadores" class="btn btn--pequeno" title="Exporta o livro (.json) para os jogadores, sem capítulos trancados e campanhas secretas"><i data-ico="sala"></i> Livro jogadores</button>
           </div>
         </div>
       </div>
 
-      <!-- Dados & Backup -->
+      <!-- Exportar / Importar (só o livro) -->
       <div class="gaveta__bloco" data-gaveta="dados">
-        <span class="gaveta__bloco-titulo">Backup do livro</span>
+        <span class="gaveta__bloco-titulo">Livro: homebrew e atualizações</span>
+        <p class="gaveta__dica">Só o livro: capítulos (classes, raças, regras, elementos…), Linha do Tempo, Loja e Guia de Treino. Fichas se exportam na própria Ficha.</p>
         <div class="gaveta__grade">
-          <button type="button" data-acao="gaveta.exportarJson" data-arg="todos" class="btn btn--pequeno"><i data-ico="exportar"></i> Backup JSON</button>
-          <label class="btn btn--pequeno"><i data-ico="importar"></i> Carregar JSON
+          <button type="button" data-acao="gaveta.exportarJson" data-arg="todos" class="btn btn--pequeno" title="Salva o livro num arquivo .json"><i data-ico="exportar"></i> Exportar livro</button>
+          <label class="btn btn--pequeno" title="Traz um livro (.json) exportado: substitui o livro deste navegador"><i data-ico="importar"></i> Importar livro
             <input type="file" id="import-json-input" accept=".json" class="hidden" data-acao-mudar="gaveta.importar" />
           </label>
         </div>

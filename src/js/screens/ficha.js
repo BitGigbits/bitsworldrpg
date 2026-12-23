@@ -94,8 +94,8 @@
             <span class="ficha-mais__secao">Criar e arquivos</span>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.wizard">${BW.ui.icone('personagem')} Wizard de Criação</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.gerar">${BW.ui.icone('dados')} Gerar Personagem</button>
-            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.exportar">${BW.ui.icone('exportar')} Exportar (.json)</button>
-            <label class="btn btn--pequeno btn--bloco">${BW.ui.icone('importar')} Importar (.json)<input type="file" accept=".json" hidden data-acao-mudar="ficha.importar"></label>
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.exportar" title="Salva só esta ficha num arquivo .json">${BW.ui.icone('exportar')} Exportar ficha</button>
+            <label class="btn btn--pequeno btn--bloco" title="Traz uma ficha (.json) exportada para um slot novo">${BW.ui.icone('importar')} Importar ficha<input type="file" accept=".json" hidden data-acao-mudar="ficha.importar"></label>
             <button type="button" class="btn btn--pequeno btn--bloco btn--perigo" data-acao="ficha.limpar">↺ Limpar ficha</button>
           </div>
         </details>

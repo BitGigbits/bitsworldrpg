@@ -7,7 +7,7 @@
   <meta name="description" content="Bit's World RPG v1.0: ficha de personagem, livro de regras, compêndio, grimório, rolagens 3d6 com dano e custos, linha do tempo e treino." />
   <title>Bit's World RPG v1.0</title>
   <!-- Etiqueta da versão publicada (const SITE_VER), gravada pelo build -->
-  <script>const SITE_VER = "e8d9cd8d8d87";</script>
+  <script>const SITE_VER = "8b46880567de";</script>
   <!-- Ícone BW (src/marca.svg), embutido pelo build -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctitle%3EBit%27s%20World%3C%2Ftitle%3E%3Cpath%20d%3D%22M12%201H52L63%2012V52L52%2063H12L1%2052V12Z%22%20fill%3D%22%230a0318%22%2F%3E%3Cpath%20d%3D%22M12%203.5H52L60.5%2012V52L52%2060.5H12L3.5%2052V12Z%22%20fill%3D%22%231f1140%22%20stroke%3D%22%23ffd23f%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M13%208H51L56%2013%22%20fill%3D%22none%22%20stroke%3D%22%236e52b0%22%20stroke-width%3D%221.5%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%225.5%22%20stroke-linejoin%3D%22miter%22%20stroke-miterlimit%3D%223%22%20stroke-linecap%3D%22square%22%3E%3Cg%20stroke%3D%22%230a0318%22%20transform%3D%22translate(0%202.5)%22%3E%3Cpath%20d%3D%22M12%2017H24L28%2021V27L25%2031L29%2035V43L25%2047H12ZM12%2031H24%22%2F%3E%3Cpath%20d%3D%22M33.5%2017L38%2046L44%2029L50%2046L54.5%2017%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23ffd23f%22%3E%3Cpath%20d%3D%22M12%2017H24L28%2021V27L25%2031L29%2035V43L25%2047H12ZM12%2031H24%22%2F%3E%3Cpath%20d%3D%22M33.5%2017L38%2046L44%2029L50%2046L54.5%2017%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <meta name="theme-color" content="#1f1140" />
@@ -842,6 +842,7 @@ button.cristais__item:hover { opacity: .9; }
      .gaveta__topo       título + fechar
      .gaveta__corpo      conteúdo com rolagem própria
      .gaveta__bloco      grupo com título
+     .gaveta__dica       explicação curta de um bloco
    .gaveta-fundo         escurece a página atrás (aberto com .is-aberta)
    .capitulo             linha de capítulo do livro dentro da gaveta
    ========================================================================= */
@@ -896,6 +897,7 @@ button.cristais__item:hover { opacity: .9; }
   letter-spacing: .06em;
   text-transform: uppercase;
 }
+.gaveta__dica { margin: 0; font-size: var(--t-rotulo); line-height: 1.4; color: var(--tinta-3); }
 .gaveta__grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-2); }
 
 .gaveta-fundo {
@@ -4783,17 +4785,18 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           <button id="export-html-btn" type="button" data-acao="gaveta.exportarHtml" data-arg="todos" class="btn btn--primario btn--bloco" title="Salva uma cópia completa deste aplicativo já com todas as edições e imagens embutidas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg> Salvar app atualizado (.html)</button>
           <div class="gaveta__grade">
             <button id="export-players-html-btn" type="button" data-acao="gaveta.exportarHtml" data-arg="jogadores" class="btn btn--pequeno" title="Gera um .html para os jogadores, sem capítulos trancados e campanhas secretas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M10 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/></svg> HTML jogadores</button>
-            <button id="export-players-json-btn" type="button" data-acao="gaveta.exportarJson" data-arg="jogadores" class="btn btn--pequeno" title="Gera um .json para os jogadores, sem capítulos trancados e campanhas secretas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M10 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/></svg> JSON jogadores</button>
+            <button id="export-players-json-btn" type="button" data-acao="gaveta.exportarJson" data-arg="jogadores" class="btn btn--pequeno" title="Exporta o livro (.json) para os jogadores, sem capítulos trancados e campanhas secretas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M10 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/></svg> Livro jogadores</button>
           </div>
         </div>
       </div>
 
-      <!-- Dados & Backup -->
+      <!-- Exportar / Importar (só o livro) -->
       <div class="gaveta__bloco" data-gaveta="dados">
-        <span class="gaveta__bloco-titulo">Backup do livro</span>
+        <span class="gaveta__bloco-titulo">Livro: homebrew e atualizações</span>
+        <p class="gaveta__dica">Só o livro: capítulos (classes, raças, regras, elementos…), Linha do Tempo, Loja e Guia de Treino. Fichas se exportam na própria Ficha.</p>
         <div class="gaveta__grade">
-          <button type="button" data-acao="gaveta.exportarJson" data-arg="todos" class="btn btn--pequeno"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 14V4M8 8l4-4 4 4"/><path d="M4 15v4h16v-4"/></svg> Backup JSON</button>
-          <label class="btn btn--pequeno"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M4 15v4h16v-4"/></svg> Carregar JSON
+          <button type="button" data-acao="gaveta.exportarJson" data-arg="todos" class="btn btn--pequeno" title="Salva o livro num arquivo .json"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 14V4M8 8l4-4 4 4"/><path d="M4 15v4h16v-4"/></svg> Exportar livro</button>
+          <label class="btn btn--pequeno" title="Traz um livro (.json) exportado: substitui o livro deste navegador"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M4 15v4h16v-4"/></svg> Importar livro
             <input type="file" id="import-json-input" accept=".json" class="hidden" data-acao-mudar="gaveta.importar" />
           </label>
         </div>
@@ -11256,7 +11259,7 @@ window.BW = {
   };
   const BAIXO = [
     { id: 'gaveta-mestre', nome: 'Mestre', icone: 'mestre', titulo: 'Modo Mestre: senha, edição do livro e exportações' },
-    { id: 'gaveta-dados', nome: 'Dados', icone: 'salvar', titulo: 'Backup, carregar JSON e guia de estilo' }
+    { id: 'gaveta-dados', nome: 'Exportar', icone: 'salvar', titulo: 'Exportar e importar o livro (homebrew e atualizações) e guia de estilo' }
   ];
   const VIEW_PARA_ROTA = { MENU: 'menu', SHEET: 'ficha', TIMELINE: 'tempo', TRAINING: 'treino', ESTILO: 'estilo' };
 
@@ -11283,7 +11286,7 @@ window.BW = {
     const g = $('sidebar');
     g.dataset.modo = modo;
     g.querySelectorAll('[data-gaveta]').forEach(b => { b.hidden = !b.dataset.gaveta.split(' ').includes(modo); });
-    $('gaveta-titulo').textContent = NOME_GAVETA[modo] || (modo === 'mestre' ? 'Modo Mestre' : 'Dados & Backup');
+    $('gaveta-titulo').textContent = NOME_GAVETA[modo] || (modo === 'mestre' ? 'Modo Mestre' : 'Exportar / Importar');
     g.dataset.capitulos = LAYOUTS_DO_MEDALHAO[modo] ? '1' : '';
     if (LAYOUTS_DO_MEDALHAO[modo]) renderSidebar();
     g.classList.add('is-aberta');
@@ -11699,8 +11702,8 @@ window.BW = {
             <span class="ficha-mais__secao">Criar e arquivos</span>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.wizard">${BW.ui.icone('personagem')} Wizard de Criação</button>
             <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.gerar">${BW.ui.icone('dados')} Gerar Personagem</button>
-            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.exportar">${BW.ui.icone('exportar')} Exportar (.json)</button>
-            <label class="btn btn--pequeno btn--bloco">${BW.ui.icone('importar')} Importar (.json)<input type="file" accept=".json" hidden data-acao-mudar="ficha.importar"></label>
+            <button type="button" class="btn btn--pequeno btn--bloco" data-acao="ficha.exportar" title="Salva só esta ficha num arquivo .json">${BW.ui.icone('exportar')} Exportar ficha</button>
+            <label class="btn btn--pequeno btn--bloco" title="Traz uma ficha (.json) exportada para um slot novo">${BW.ui.icone('importar')} Importar ficha<input type="file" accept=".json" hidden data-acao-mudar="ficha.importar"></label>
             <button type="button" class="btn btn--pequeno btn--bloco btn--perigo" data-acao="ficha.limpar">↺ Limpar ficha</button>
           </div>
         </details>
@@ -22094,20 +22097,34 @@ function exportUpdatedAppHTML(forPlayers = false) {
   }
 }
 
+// O arquivo do livro (Exportar → Exportar livro / Importar livro) leva SÓ o livro: os capítulos
+// (classes, subclasses, raças, regras, elementos, homebrew…), os ícones de elemento, a Linha do
+// Tempo, a Loja e o Guia de Treino, mais a identificação e a impressão digital do padrão (bookBase,
+// para o aviso de atualização). Fichas, preferências do aparelho e restos antigos ficam de fora,
+// tanto ao exportar quanto ao importar.
+const BOOK_FILE_KEYS = ['version', 'systemName', 'author', 'bookRevision', 'bookBase', 'layoutV53', 'effectsV54',
+  'sections', 'elementIcons', 'timeline', 'shop', 'trainingGuide'];
+
+function bookFileData(data) {
+  const out = {};
+  BOOK_FILE_KEYS.forEach(k => { if (data && data[k] !== undefined) out[k] = data[k]; });
+  return out;
+}
+
 function exportJSON(forPlayers = false) {
   if (forPlayers && !isGMMode) return;
-  // Backup normal continua sempre completo (como antes); só a versão "Jogadores" filtra
-  const portableData = inlineMediaRefsForExport(forPlayers ? buildPlayerSafeData(appData) : appData);
+  // Versão "jogadores" tira os capítulos trancados e a Linha do Tempo secreta
+  const portableData = inlineMediaRefsForExport(bookFileData(forPlayers ? buildPlayerSafeData(appData) : appData));
   const blob = new Blob([JSON.stringify(portableData, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = forPlayers ? 'bits_world_rpg_jogadores.json' : 'bits_world_rpg_backup.json';
+  a.download = forPlayers ? 'bits_world_livro_jogadores.json' : 'bits_world_livro.json';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast(forPlayers ? '👥 JSON dos jogadores exportado (sem conteúdo trancado)!' : '📤 Backup JSON exportado!', 'success');
+  showToast(forPlayers ? '👥 Livro dos jogadores exportado (sem conteúdo trancado)!' : '📤 Livro exportado!', 'success');
 }
 
 function importJSON(event) {
@@ -22117,11 +22134,18 @@ function importJSON(event) {
   reader.onload = async function(e) {
     try {
       const parsed = JSON.parse(e.target.result);
+      if (isPlayerSheetData(parsed)) {
+        // Este botão é só do livro: ficha entra pela própria Ficha (mesmo se vier com capítulos colados)
+        showToast('⚠️ Este arquivo é uma ficha, não o livro. Para trazê-la, use Importar ficha, na Ficha.', 'warning');
+        return;
+      }
       // Backup Completo (Menu → Backup): este botão é do livro, então usa só o livro de dentro dele
       const doBackup = parsed && parsed.type === 'bitsworld-full-backup' && parsed.book && Array.isArray(parsed.book.sections);
-      const livro = doBackup ? parsed.book : parsed;
-      if (livro && Array.isArray(livro.sections)) {
+      const livro = bookFileData(doBackup ? parsed.book : parsed);
+      if (Array.isArray(livro.sections)) {
         await migrateObjectImagesToIDB(livro);
+        // "Lembrar depois" do aviso de atualização é deste aparelho: continua o mesmo
+        if (appData && appData.bookUpdateSnooze !== undefined) livro.bookUpdateSnooze = appData.bookUpdateSnooze;
         appData = livro;
         ensureTimelineData(appData);
         saveDataToLocal();
@@ -22129,10 +22153,7 @@ function importJSON(event) {
         refreshCurrentView();
         showToast(doBackup
           ? '📥 Livro do Backup Completo carregado! As fichas não mudaram (para restaurá-las, use Restaurar backup no Menu).'
-          : '📥 Dados importados e sincronizados com a ficha!', 'success');
-      } else if (isPlayerSheetData(parsed)) {
-        // Ficha de personagem carregada pelo botão do livro: importa como ficha, num slot novo
-        await importPlayerSheetData(parsed);
+          : '📥 Livro importado!', 'success');
       } else {
         showToast('❌ Estrutura de JSON incompatível.', 'error');
       }
@@ -23323,9 +23344,20 @@ function clearSheetToken() {
   renderCharacterSheetView();
 }
 
+// O arquivo da ficha (Exportar ficha / Importar ficha) leva SÓ a ficha. Se um arquivo trouxer
+// partes do livro ou de um backup junto, elas são tiradas ao exportar e ao importar.
+const SHEET_FILE_DROP = ['version', 'systemName', 'author', 'bookRevision', 'bookBase', 'bookUpdateSnooze', 'layoutV53', 'effectsV54',
+  'sections', 'elementIcons', 'timeline', 'shop', 'trainingGuide', 'notices', 'type', 'book', 'sheets', 'activeSheetId'];
+
+function sheetFileData(sheet) {
+  const out = { ...sheet };
+  SHEET_FILE_DROP.forEach(k => delete out[k]);
+  return out;
+}
+
 function exportPlayerSheetJSON() {
   const charName = (playerSheet.info.name || 'personagem').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
-  const portableSheet = inlineMediaRefsForExport(playerSheet);
+  const portableSheet = inlineMediaRefsForExport(sheetFileData(playerSheet));
   const blob = new Blob([JSON.stringify(portableSheet, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -23338,14 +23370,15 @@ function exportPlayerSheetJSON() {
   showToast('📤 Ficha exportada com sucesso!', 'success');
 }
 
-// Ficha exportada (qualquer versão): tem info e atributos, e não é backup do livro
+// Ficha exportada (qualquer versão): tem info e atributos. Se vier com partes do livro coladas,
+// continua sendo ficha (sheetFileData tira o resto); o livro e o Backup Completo não têm os dois.
 function isPlayerSheetData(parsed) {
-  return !!(parsed && typeof parsed === 'object' && !Array.isArray(parsed.sections) && parsed.info && parsed.attributes);
+  return !!(parsed && typeof parsed === 'object' && parsed.type !== 'bitsworld-full-backup' && parsed.info && parsed.attributes);
 }
 
 // Fichas antigas (2.1, 2.2...) passam por ensureSheetStructure, que completa os campos novos e roda as migrações
 async function importPlayerSheetData(parsed) {
-  const structured = ensureSheetStructure(parsed);
+  const structured = ensureSheetStructure(sheetFileData(parsed));
   structured.sheetVersion = createDefaultPlayerSheet().sheetVersion;
   await migrateObjectImagesToIDB(structured);
   addNewSheetSlot(structured, true);
@@ -23362,7 +23395,12 @@ function importPlayerSheetJSON(event) {
     try {
       const parsed = JSON.parse(e.target.result);
       if (isPlayerSheetData(parsed)) await importPlayerSheetData(parsed);
-      else showToast('❌ Arquivo não é uma ficha válida de Bit\'s World RPG.', 'error');
+      else if (parsed && (Array.isArray(parsed.sections) || parsed.type === 'bitsworld-full-backup')) {
+        // Este botão é só da ficha: livro entra pelo Exportar → Importar livro; Backup Completo, pelo Menu
+        showToast(parsed.type === 'bitsworld-full-backup'
+          ? '⚠️ Este arquivo é um Backup Completo. Para restaurá-lo, use Restaurar backup, no Menu.'
+          : '⚠️ Este arquivo é o livro, não uma ficha. Para trazê-lo, use Exportar → Importar livro.', 'warning');
+      } else showToast('❌ Arquivo não é uma ficha válida de Bit\'s World RPG.', 'error');
     } catch (err) {
       showToast('❌ Erro ao ler o arquivo JSON da ficha.', 'error');
     }

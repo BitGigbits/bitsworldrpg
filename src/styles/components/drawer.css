@@ -4,6 +4,7 @@
      .gaveta__topo       título + fechar
      .gaveta__corpo      conteúdo com rolagem própria
      .gaveta__bloco      grupo com título
+     .gaveta__dica       explicação curta de um bloco
    .gaveta-fundo         escurece a página atrás (aberto com .is-aberta)
    .capitulo             linha de capítulo do livro dentro da gaveta
    ========================================================================= */
@@ -58,6 +59,7 @@
   letter-spacing: .06em;
   text-transform: uppercase;
 }
+.gaveta__dica { margin: 0; font-size: var(--t-rotulo); line-height: 1.4; color: var(--tinta-3); }
 .gaveta__grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-2); }
 
 .gaveta-fundo {

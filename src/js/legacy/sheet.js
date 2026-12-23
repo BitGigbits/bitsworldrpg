@@ -1016,9 +1016,20 @@ function clearSheetToken() {
   renderCharacterSheetView();
 }
 
+// O arquivo da ficha (Exportar ficha / Importar ficha) leva SÓ a ficha. Se um arquivo trouxer
+// partes do livro ou de um backup junto, elas são tiradas ao exportar e ao importar.
+const SHEET_FILE_DROP = ['version', 'systemName', 'author', 'bookRevision', 'bookBase', 'bookUpdateSnooze', 'layoutV53', 'effectsV54',
+  'sections', 'elementIcons', 'timeline', 'shop', 'trainingGuide', 'notices', 'type', 'book', 'sheets', 'activeSheetId'];
+
+function sheetFileData(sheet) {
+  const out = { ...sheet };
+  SHEET_FILE_DROP.forEach(k => delete out[k]);
+  return out;
+}
+
 function exportPlayerSheetJSON() {
   const charName = (playerSheet.info.name || 'personagem').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
-  const portableSheet = inlineMediaRefsForExport(playerSheet);
+  const portableSheet = inlineMediaRefsForExport(sheetFileData(playerSheet));
   const blob = new Blob([JSON.stringify(portableSheet, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1031,14 +1042,15 @@ function exportPlayerSheetJSON() {
   showToast('📤 Ficha exportada com sucesso!', 'success');
 }
 
-// Ficha exportada (qualquer versão): tem info e atributos, e não é backup do livro
+// Ficha exportada (qualquer versão): tem info e atributos. Se vier com partes do livro coladas,
+// continua sendo ficha (sheetFileData tira o resto); o livro e o Backup Completo não têm os dois.
 function isPlayerSheetData(parsed) {
-  return !!(parsed && typeof parsed === 'object' && !Array.isArray(parsed.sections) && parsed.info && parsed.attributes);
+  return !!(parsed && typeof parsed === 'object' && parsed.type !== 'bitsworld-full-backup' && parsed.info && parsed.attributes);
 }
 
 // Fichas antigas (2.1, 2.2...) passam por ensureSheetStructure, que completa os campos novos e roda as migrações
 async function importPlayerSheetData(parsed) {
-  const structured = ensureSheetStructure(parsed);
+  const structured = ensureSheetStructure(sheetFileData(parsed));
   structured.sheetVersion = createDefaultPlayerSheet().sheetVersion;
   await migrateObjectImagesToIDB(structured);
   addNewSheetSlot(structured, true);
@@ -1055,7 +1067,12 @@ function importPlayerSheetJSON(event) {
     try {
       const parsed = JSON.parse(e.target.result);
       if (isPlayerSheetData(parsed)) await importPlayerSheetData(parsed);
-      else showToast('❌ Arquivo não é uma ficha válida de Bit\'s World RPG.', 'error');
+      else if (parsed && (Array.isArray(parsed.sections) || parsed.type === 'bitsworld-full-backup')) {
+        // Este botão é só da ficha: livro entra pelo Exportar → Importar livro; Backup Completo, pelo Menu
+        showToast(parsed.type === 'bitsworld-full-backup'
+          ? '⚠️ Este arquivo é um Backup Completo. Para restaurá-lo, use Restaurar backup, no Menu.'
+          : '⚠️ Este arquivo é o livro, não uma ficha. Para trazê-lo, use Exportar → Importar livro.', 'warning');
+      } else showToast('❌ Arquivo não é uma ficha válida de Bit\'s World RPG.', 'error');
     } catch (err) {
       showToast('❌ Erro ao ler o arquivo JSON da ficha.', 'error');
     }
