@@ -604,24 +604,7 @@ function deleteSection(sectionId) {
 // =========================================================================
 // EXPORTAÇÃO SEGURA DO APP ATUALIZADO (.HTML) & BACKUP JSON
 // =========================================================================
-// Cópia dos dados SEM capítulos trancados e SEM campanhas secretas (para distribuir aos jogadores)
-function buildPlayerSafeData(data) {
-  const clone = JSON.parse(JSON.stringify(data));
-  clone.sections = (clone.sections || []).filter(s => !s.restricted);
-  if (clone.timeline) {
-    if (clone.timeline.restricted) {
-      clone.timeline = { restricted: true, entries: [] };
-    } else {
-      const visible = (clone.timeline.entries || []).filter(e => !e.hidden);
-      const ids = new Set(visible.map(e => e.id));
-      visible.forEach(e => { e.links = (e.links || []).filter(l => ids.has(l.to)); });
-      clone.timeline.entries = visible;
-    }
-  }
-  return clone;
-}
-
-function exportUpdatedAppHTML(forPlayers = false) {
+function exportUpdatedAppHTML() {
   if (!isGMMode) {
     showToast('🔒 Apenas o Modo Mestre pode salvar um novo arquivo HTML padrão.', 'error');
     return;
@@ -672,14 +655,8 @@ function exportUpdatedAppHTML(forPlayers = false) {
     const searchEl = docClone.querySelector('#global-search');
     if (searchEl) searchEl.setAttribute('value', '');
 
-    // Versão dos jogadores: sem botões/área do Mestre visíveis no arquivo
-    if (forPlayers) {
-      docClone.querySelectorAll('#export-players-html-btn, #export-players-json-btn').forEach(el => el.classList.add('hidden'));
-    }
-
     // Embutir imagens do IndexedDB em Base64 no JSON exportado para portabilidade total
-    const sourceData = forPlayers ? buildPlayerSafeData(appData) : appData;
-    const portableData = inlineMediaRefsForExport(sourceData);
+    const portableData = inlineMediaRefsForExport(appData);
     const dbScript = docClone.querySelector('#bits-world-database');
     if (dbScript) {
       // Escapa "<" + "/" para que um texto com a tag de fechamento de script não quebre o arquivo
@@ -700,15 +677,13 @@ function exportUpdatedAppHTML(forPlayers = false) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    const fileName = forPlayers ? 'Bits_World_RPG_Jogadores.html' : 'Bits_World_RPG_Atualizado.html';
+    const fileName = 'Bits_World_RPG_Atualizado.html';
     a.download = fileName;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast(forPlayers
-      ? `👥 "${fileName}" gerado SEM capítulos trancados e campanhas secretas!`
-      : `💾 Arquivo "${fileName}" salvo sem vazamentos de DOM!`, 'success');
+    showToast(`💾 Arquivo "${fileName}" salvo sem vazamentos de DOM!`, 'success');
   } catch (err) {
     showToast('❌ Erro ao exportar HTML.', 'error');
   }
@@ -728,20 +703,18 @@ function bookFileData(data) {
   return out;
 }
 
-function exportJSON(forPlayers = false) {
-  if (forPlayers && !isGMMode) return;
-  // Versão "jogadores" tira os capítulos trancados e a Linha do Tempo secreta
-  const portableData = inlineMediaRefsForExport(bookFileData(forPlayers ? buildPlayerSafeData(appData) : appData));
+function exportJSON() {
+  const portableData = inlineMediaRefsForExport(bookFileData(appData));
   const blob = new Blob([JSON.stringify(portableData, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = forPlayers ? 'bits_world_livro_jogadores.json' : 'bits_world_livro.json';
+  a.download = 'bits_world_livro.json';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast(forPlayers ? '👥 Livro dos jogadores exportado (sem conteúdo trancado)!' : '📤 Livro exportado!', 'success');
+  showToast('📤 Livro exportado!', 'success');
 }
 
 function importJSON(event) {

@@ -7,7 +7,7 @@
   <meta name="description" content="Bit's World RPG v1.0: ficha de personagem, livro de regras, compêndio, grimório, rolagens 3d6 com dano e custos, linha do tempo e treino." />
   <title>Bit's World RPG v1.0</title>
   <!-- Etiqueta da versão publicada (const SITE_VER), gravada pelo build -->
-  <script>const SITE_VER = "8b46880567de";</script>
+  <script>const SITE_VER = "a7907e51d934";</script>
   <!-- Ícone BW (src/marca.svg), embutido pelo build -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ctitle%3EBit%27s%20World%3C%2Ftitle%3E%3Cpath%20d%3D%22M12%201H52L63%2012V52L52%2063H12L1%2052V12Z%22%20fill%3D%22%230a0318%22%2F%3E%3Cpath%20d%3D%22M12%203.5H52L60.5%2012V52L52%2060.5H12L3.5%2052V12Z%22%20fill%3D%22%231f1140%22%20stroke%3D%22%23ffd23f%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M13%208H51L56%2013%22%20fill%3D%22none%22%20stroke%3D%22%236e52b0%22%20stroke-width%3D%221.5%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke-width%3D%225.5%22%20stroke-linejoin%3D%22miter%22%20stroke-miterlimit%3D%223%22%20stroke-linecap%3D%22square%22%3E%3Cg%20stroke%3D%22%230a0318%22%20transform%3D%22translate(0%202.5)%22%3E%3Cpath%20d%3D%22M12%2017H24L28%2021V27L25%2031L29%2035V43L25%2047H12ZM12%2031H24%22%2F%3E%3Cpath%20d%3D%22M33.5%2017L38%2046L44%2029L50%2046L54.5%2017%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23ffd23f%22%3E%3Cpath%20d%3D%22M12%2017H24L28%2021V27L25%2031L29%2035V43L25%2047H12ZM12%2031H24%22%2F%3E%3Cpath%20d%3D%22M33.5%2017L38%2046L44%2029L50%2046L54.5%2017%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <meta name="theme-color" content="#1f1140" />
@@ -4782,11 +4782,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           <button id="add-section-btn" type="button" data-acao="gaveta.novoCapitulo" class="btn btn--bloco">✦ Novo capítulo</button>
           <button id="set-default-book-btn" type="button" data-acao="gaveta.padrao" class="btn btn--bloco" title="Salva suas edições atuais como o novo padrão do livro neste navegador"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 12v8"/></svg> Tornar novo padrão do livro</button>
           <span class="gaveta__bloco-titulo">Exportar</span>
-          <button id="export-html-btn" type="button" data-acao="gaveta.exportarHtml" data-arg="todos" class="btn btn--primario btn--bloco" title="Salva uma cópia completa deste aplicativo já com todas as edições e imagens embutidas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg> Salvar app atualizado (.html)</button>
-          <div class="gaveta__grade">
-            <button id="export-players-html-btn" type="button" data-acao="gaveta.exportarHtml" data-arg="jogadores" class="btn btn--pequeno" title="Gera um .html para os jogadores, sem capítulos trancados e campanhas secretas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M10 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/></svg> HTML jogadores</button>
-            <button id="export-players-json-btn" type="button" data-acao="gaveta.exportarJson" data-arg="jogadores" class="btn btn--pequeno" title="Exporta o livro (.json) para os jogadores, sem capítulos trancados e campanhas secretas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M10 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/></svg> Livro jogadores</button>
-          </div>
+          <button id="export-html-btn" type="button" data-acao="gaveta.exportarHtml" class="btn btn--primario btn--bloco" title="Salva uma cópia completa deste aplicativo já com todas as edições e imagens embutidas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg> Salvar app atualizado (.html)</button>
         </div>
       </div>
 
@@ -4795,7 +4791,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
         <span class="gaveta__bloco-titulo">Livro: homebrew e atualizações</span>
         <p class="gaveta__dica">Só o livro: capítulos (classes, raças, regras, elementos…), Linha do Tempo, Loja e Guia de Treino. Fichas se exportam na própria Ficha.</p>
         <div class="gaveta__grade">
-          <button type="button" data-acao="gaveta.exportarJson" data-arg="todos" class="btn btn--pequeno" title="Salva o livro num arquivo .json"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 14V4M8 8l4-4 4 4"/><path d="M4 15v4h16v-4"/></svg> Exportar livro</button>
+          <button type="button" data-acao="gaveta.exportarJson" class="btn btn--pequeno" title="Salva o livro num arquivo .json"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 14V4M8 8l4-4 4 4"/><path d="M4 15v4h16v-4"/></svg> Exportar livro</button>
           <label class="btn btn--pequeno" title="Traz um livro (.json) exportado: substitui o livro deste navegador"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M4 15v4h16v-4"/></svg> Importar livro
             <input type="file" id="import-json-input" accept=".json" class="hidden" data-acao-mudar="gaveta.importar" />
           </label>
@@ -5134,7 +5130,7 @@ body.tl-arrastando, body.tl-arrastando * { cursor: grabbing; -webkit-user-select
           <legend class="campo__rotulo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg> Conexões com outras campanhas</legend>
           <div id="tl-links-editor" class="tl-form-lista"></div>
         </fieldset>
-        <label class="marca"><input type="checkbox" id="tl-hidden" /> 🔒 Secreta: só o Modo Mestre vê (não vai na versão dos jogadores)</label>
+        <label class="marca"><input type="checkbox" id="tl-hidden" /> 🔒 Secreta: só o Modo Mestre vê</label>
         <div class="modal__rodape modal__rodape--solto tl-form-rodape">
           <button type="button" id="tl-delete-btn" class="btn btn--perigo" data-acao="tempo.excluir"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg> Excluir</button>
           <span class="tl-form-rodape__fim">
@@ -11438,8 +11434,8 @@ window.BW = {
   BW.ui.acao('gaveta.mestre', () => handleGMButtonClick());
   BW.ui.acao('gaveta.novoCapitulo', () => openSectionModal());
   BW.ui.acao('gaveta.padrao', () => requestSetAsDefaultBook());
-  BW.ui.acao('gaveta.exportarHtml', quem => exportUpdatedAppHTML(quem === 'jogadores'));
-  BW.ui.acao('gaveta.exportarJson', quem => (quem === 'jogadores' ? exportJSON(true) : exportJSON()));
+  BW.ui.acao('gaveta.exportarHtml', () => exportUpdatedAppHTML());
+  BW.ui.acao('gaveta.exportarJson', () => exportJSON());
   BW.ui.acao('gaveta.importar', (_, el, ev) => importJSON(ev));
   BW.ui.acao('gaveta.restaurar', () => confirmResetDatabase());
   BW.ui.acao('livro.novoRegistro', () => openEditorModal(currentSectionId));
@@ -21987,24 +21983,7 @@ function deleteSection(sectionId) {
 // =========================================================================
 // EXPORTAÇÃO SEGURA DO APP ATUALIZADO (.HTML) & BACKUP JSON
 // =========================================================================
-// Cópia dos dados SEM capítulos trancados e SEM campanhas secretas (para distribuir aos jogadores)
-function buildPlayerSafeData(data) {
-  const clone = JSON.parse(JSON.stringify(data));
-  clone.sections = (clone.sections || []).filter(s => !s.restricted);
-  if (clone.timeline) {
-    if (clone.timeline.restricted) {
-      clone.timeline = { restricted: true, entries: [] };
-    } else {
-      const visible = (clone.timeline.entries || []).filter(e => !e.hidden);
-      const ids = new Set(visible.map(e => e.id));
-      visible.forEach(e => { e.links = (e.links || []).filter(l => ids.has(l.to)); });
-      clone.timeline.entries = visible;
-    }
-  }
-  return clone;
-}
-
-function exportUpdatedAppHTML(forPlayers = false) {
+function exportUpdatedAppHTML() {
   if (!isGMMode) {
     showToast('🔒 Apenas o Modo Mestre pode salvar um novo arquivo HTML padrão.', 'error');
     return;
@@ -22055,14 +22034,8 @@ function exportUpdatedAppHTML(forPlayers = false) {
     const searchEl = docClone.querySelector('#global-search');
     if (searchEl) searchEl.setAttribute('value', '');
 
-    // Versão dos jogadores: sem botões/área do Mestre visíveis no arquivo
-    if (forPlayers) {
-      docClone.querySelectorAll('#export-players-html-btn, #export-players-json-btn').forEach(el => el.classList.add('hidden'));
-    }
-
     // Embutir imagens do IndexedDB em Base64 no JSON exportado para portabilidade total
-    const sourceData = forPlayers ? buildPlayerSafeData(appData) : appData;
-    const portableData = inlineMediaRefsForExport(sourceData);
+    const portableData = inlineMediaRefsForExport(appData);
     const dbScript = docClone.querySelector('#bits-world-database');
     if (dbScript) {
       // Escapa "<" + "/" para que um texto com a tag de fechamento de script não quebre o arquivo
@@ -22083,15 +22056,13 @@ function exportUpdatedAppHTML(forPlayers = false) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    const fileName = forPlayers ? 'Bits_World_RPG_Jogadores.html' : 'Bits_World_RPG_Atualizado.html';
+    const fileName = 'Bits_World_RPG_Atualizado.html';
     a.download = fileName;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast(forPlayers
-      ? `👥 "${fileName}" gerado SEM capítulos trancados e campanhas secretas!`
-      : `💾 Arquivo "${fileName}" salvo sem vazamentos de DOM!`, 'success');
+    showToast(`💾 Arquivo "${fileName}" salvo sem vazamentos de DOM!`, 'success');
   } catch (err) {
     showToast('❌ Erro ao exportar HTML.', 'error');
   }
@@ -22111,20 +22082,18 @@ function bookFileData(data) {
   return out;
 }
 
-function exportJSON(forPlayers = false) {
-  if (forPlayers && !isGMMode) return;
-  // Versão "jogadores" tira os capítulos trancados e a Linha do Tempo secreta
-  const portableData = inlineMediaRefsForExport(bookFileData(forPlayers ? buildPlayerSafeData(appData) : appData));
+function exportJSON() {
+  const portableData = inlineMediaRefsForExport(bookFileData(appData));
   const blob = new Blob([JSON.stringify(portableData, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = forPlayers ? 'bits_world_livro_jogadores.json' : 'bits_world_livro.json';
+  a.download = 'bits_world_livro.json';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast(forPlayers ? '👥 Livro dos jogadores exportado (sem conteúdo trancado)!' : '📤 Livro exportado!', 'success');
+  showToast('📤 Livro exportado!', 'success');
 }
 
 function importJSON(event) {

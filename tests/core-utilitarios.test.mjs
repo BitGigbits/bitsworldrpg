@@ -109,7 +109,7 @@ const exp = await ev(`(async () => {
   let blob = null;
   const orig = URL.createObjectURL; URL.createObjectURL = b => { blob = b; return 'blob:teste'; };
   const origClick = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { };
-  try { exportUpdatedAppHTML(false); } finally { URL.createObjectURL = orig; HTMLAnchorElement.prototype.click = origClick; isGMMode = salvoGM; }
+  try { exportUpdatedAppHTML(); } finally { URL.createObjectURL = orig; HTMLAnchorElement.prototype.click = origClick; isGMMode = salvoGM; }
   const txt = blob ? await blob.text() : '';
   const doc = new DOMParser().parseFromString(txt, 'text/html');
   return { tam: txt.length, chave: doc.querySelector('meta[name="bw-storage-key"]')?.content || '', site: STORAGE_KEY,

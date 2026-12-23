@@ -51,11 +51,7 @@
           <button id="add-section-btn" type="button" data-acao="gaveta.novoCapitulo" class="btn btn--bloco">✦ Novo capítulo</button>
           <button id="set-default-book-btn" type="button" data-acao="gaveta.padrao" class="btn btn--bloco" title="Salva suas edições atuais como o novo padrão do livro neste navegador"><i data-ico="alfinete"></i> Tornar novo padrão do livro</button>
           <span class="gaveta__bloco-titulo">Exportar</span>
-          <button id="export-html-btn" type="button" data-acao="gaveta.exportarHtml" data-arg="todos" class="btn btn--primario btn--bloco" title="Salva uma cópia completa deste aplicativo já com todas as edições e imagens embutidas"><i data-ico="salvar"></i> Salvar app atualizado (.html)</button>
-          <div class="gaveta__grade">
-            <button id="export-players-html-btn" type="button" data-acao="gaveta.exportarHtml" data-arg="jogadores" class="btn btn--pequeno" title="Gera um .html para os jogadores, sem capítulos trancados e campanhas secretas"><i data-ico="sala"></i> HTML jogadores</button>
-            <button id="export-players-json-btn" type="button" data-acao="gaveta.exportarJson" data-arg="jogadores" class="btn btn--pequeno" title="Exporta o livro (.json) para os jogadores, sem capítulos trancados e campanhas secretas"><i data-ico="sala"></i> Livro jogadores</button>
-          </div>
+          <button id="export-html-btn" type="button" data-acao="gaveta.exportarHtml" class="btn btn--primario btn--bloco" title="Salva uma cópia completa deste aplicativo já com todas as edições e imagens embutidas"><i data-ico="salvar"></i> Salvar app atualizado (.html)</button>
         </div>
       </div>
 
@@ -64,7 +60,7 @@
         <span class="gaveta__bloco-titulo">Livro: homebrew e atualizações</span>
         <p class="gaveta__dica">Só o livro: capítulos (classes, raças, regras, elementos…), Linha do Tempo, Loja e Guia de Treino. Fichas se exportam na própria Ficha.</p>
         <div class="gaveta__grade">
-          <button type="button" data-acao="gaveta.exportarJson" data-arg="todos" class="btn btn--pequeno" title="Salva o livro num arquivo .json"><i data-ico="exportar"></i> Exportar livro</button>
+          <button type="button" data-acao="gaveta.exportarJson" class="btn btn--pequeno" title="Salva o livro num arquivo .json"><i data-ico="exportar"></i> Exportar livro</button>
           <label class="btn btn--pequeno" title="Traz um livro (.json) exportado: substitui o livro deste navegador"><i data-ico="importar"></i> Importar livro
             <input type="file" id="import-json-input" accept=".json" class="hidden" data-acao-mudar="gaveta.importar" />
           </label>
@@ -403,7 +399,7 @@
           <legend class="campo__rotulo"><i data-ico="link"></i> Conexões com outras campanhas</legend>
           <div id="tl-links-editor" class="tl-form-lista"></div>
         </fieldset>
-        <label class="marca"><input type="checkbox" id="tl-hidden" /> 🔒 Secreta: só o Modo Mestre vê (não vai na versão dos jogadores)</label>
+        <label class="marca"><input type="checkbox" id="tl-hidden" /> 🔒 Secreta: só o Modo Mestre vê</label>
         <div class="modal__rodape modal__rodape--solto tl-form-rodape">
           <button type="button" id="tl-delete-btn" class="btn btn--perigo" data-acao="tempo.excluir"><i data-ico="lixo"></i> Excluir</button>
           <span class="tl-form-rodape__fim">

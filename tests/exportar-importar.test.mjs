@@ -45,14 +45,17 @@ const nomes = await ev(`(async () => {
   await new Promise(r => setTimeout(r, 200));
   const ficha = document.querySelector('[data-acao="ficha.exportar"]')?.textContent.trim();
   const fichaImp = document.querySelector('[data-acao-mudar="ficha.importar"]')?.closest('label')?.textContent.trim();
-  const mestre = document.getElementById('export-players-json-btn').textContent.trim();
+  const mestre = !document.getElementById('export-players-html-btn') && !document.getElementById('export-players-json-btn')
+    && !!document.getElementById('export-html-btn');
   return { txt, visivel, medalhao, titulo, ficha, fichaImp, mestre,
-    velhos: /Backup JSON|Carregar JSON|Dados & Backup|JSON jogadores/.test(document.body.innerHTML) };
+    velhos: /Backup JSON|Carregar JSON|Dados & Backup|jogadores<\\/button>|HTML jogadores|JSON jogadores|Livro jogadores|vers[aã]o dos jogadores/.test(document.documentElement.outerHTML),
+    funcoes: typeof buildPlayerSafeData === 'undefined' && exportJSON.length === 0 && exportUpdatedAppHTML.length === 0 };
 })()`);
 check('medalhão "Exportar" abre a gaveta "Exportar / Importar" com o bloco do livro', nomes.medalhao === 'Exportar' && nomes.titulo === 'Exportar / Importar' && nomes.visivel, nomes);
 check('gaveta: "Exportar livro" e "Importar livro", com a explicação do que vai', nomes.txt.includes('Exportar livro') && nomes.txt.includes('Importar livro') && nomes.txt.includes('Só o livro'), nomes.txt);
-check('Ficha: "Exportar ficha" e "Importar ficha"; Mestre: "Livro jogadores"', nomes.ficha === 'Exportar ficha' && nomes.fichaImp === 'Importar ficha' && nomes.mestre === 'Livro jogadores', nomes);
-check('nenhum nome antigo (Backup JSON, Carregar JSON, Dados & Backup, JSON jogadores)', !nomes.velhos);
+check('Ficha: "Exportar ficha" e "Importar ficha"', nomes.ficha === 'Exportar ficha' && nomes.fichaImp === 'Importar ficha', nomes);
+check('Mestre: só "Salvar app atualizado"; HTML/JSON jogadores não existem mais (botões nem funções)', nomes.mestre && nomes.funcoes, nomes);
+check('nenhum nome antigo (Backup JSON, Carregar JSON, Dados & Backup, versão dos jogadores)', !nomes.velhos);
 
 // ---- Exportar livro ----
 const exp = await ev(`(async () => {
@@ -70,17 +73,6 @@ check('Exportar livro: só chaves do livro', exp.chaves.every(k => LIVRO_OK.incl
 check('Exportar livro: capítulos, Linha do Tempo, Loja, Guia de Treino e ícones de elemento', exp.secoes && exp.tempo && exp.loja && exp.guia === 'Guia do Mestre' && exp.icones, exp);
 check('Exportar livro: sem preferência do aparelho nem restos (lembrar depois, avisos antigos)', !exp.chaves.includes('bookUpdateSnooze') && !exp.chaves.includes('notices') && !exp.chaves.includes('lixoDoAparelho'), exp.chaves);
 check('Exportar livro: arquivo bits_world_livro.json', exp.nome === 'bits_world_livro.json', exp.nome);
-
-const jog = await ev(`(async () => {
-  isGMMode = true;
-  appData.sections[1].restricted = true;
-  exportJSON(true);
-  const d = await __ultimoBaixado();
-  delete appData.sections[1].restricted;
-  isGMMode = false;
-  return { chaves: Object.keys(d), sem: !d.sections.some(s => s.id === appData.sections[1].id), nome: __nomeBaixado };
-})()`);
-check('Livro jogadores: só chaves do livro, sem o capítulo trancado', jog.chaves.every(k => LIVRO_OK.includes(k)) && jog.sem && jog.nome === 'bits_world_livro_jogadores.json', jog);
 
 // ---- Importar livro ----
 const imp = await ev(`(async () => {

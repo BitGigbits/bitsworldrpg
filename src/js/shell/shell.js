@@ -238,8 +238,8 @@
   BW.ui.acao('gaveta.mestre', () => handleGMButtonClick());
   BW.ui.acao('gaveta.novoCapitulo', () => openSectionModal());
   BW.ui.acao('gaveta.padrao', () => requestSetAsDefaultBook());
-  BW.ui.acao('gaveta.exportarHtml', quem => exportUpdatedAppHTML(quem === 'jogadores'));
-  BW.ui.acao('gaveta.exportarJson', quem => (quem === 'jogadores' ? exportJSON(true) : exportJSON()));
+  BW.ui.acao('gaveta.exportarHtml', () => exportUpdatedAppHTML());
+  BW.ui.acao('gaveta.exportarJson', () => exportJSON());
   BW.ui.acao('gaveta.importar', (_, el, ev) => importJSON(ev));
   BW.ui.acao('gaveta.restaurar', () => confirmResetDatabase());
   BW.ui.acao('livro.novoRegistro', () => openEditorModal(currentSectionId));
