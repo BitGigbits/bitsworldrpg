@@ -142,10 +142,7 @@ function r20Height(info) {
 
 // ---------------------------------------------------------------- regras do livro
 function r20FindClass(s) {
-  const cat = getGrimoireCatalog();
-  const n = r20Norm(s.info.mainClass);
-  if (!n) return null;
-  return cat.classes.find(c => r20Norm(c.title) === n) || null;
+  return findBookMainClass(s.info.mainClass);
 }
 
 // Deslocamento base da raça (a sub-raça vale, se tiver o dela). { value, why }

@@ -485,9 +485,21 @@ function parseFixedStatBonuses(text) {
 //   base (classe principal, raça, atributos, Percepção) • Bônus de 1ª Classe (PA Máx)
 //   • itens EQUIPADOS (campos de bônus do item) • bônus fixos escritos nas habilidades e vantagens
 // → { def: { total, partes } | null, esq, pp, speed, paMax, paInit, paRegen }
+// Classe principal do livro pelo nome da ficha. Ignora o que está entre parênteses, para que
+// uma ficha antiga com "Brawler (Lutador)" ainda ache a classe renomeada para "Brawler".
+function findBookMainClass(title) {
+  const chave = BW.core.texto.chave;
+  const semParenteses = t => chave(String(t || '').replace(/\(.*?\)/g, ' '));
+  const t = chave(title);
+  if (!t) return null;
+  const classes = getGrimoireCatalog().classes;
+  return classes.find(c => chave(c.title) === t)
+    || classes.find(c => semParenteses(c.title) === semParenteses(title))
+    || null;
+}
+
 function computeSheetAutoStats(sheet) {
-  const norm = BW.core.texto.chave;
-  const cls = getGrimoireCatalog().classes.find(c => norm(c.title) === norm(sheet?.info?.mainClass)) || null;
+  const cls = findBookMainClass(sheet?.info?.mainClass);
   const r = findSheetRaces(sheet);
   const base = secondaryStatsParts(sheet, { classObj: cls, raceObj: r.effectiveRace, subraceObj: r.undead ? null : r.subraceObj });
   const extra = { def: [], esq: [], pp: [], speed: [], paMax: [] };
@@ -547,11 +559,7 @@ function getFirstClassBonus(classObj) {
 }
 
 function getSheetFirstClassBonus(sheet) {
-  const norm = BW.core.texto.chave;
-  const t = norm(sheet?.info?.mainClass);
-  if (!t) return getFirstClassBonus(null);
-  const cls = getGrimoireCatalog().classes.find(c => norm(c.title) === t) || null;
-  return getFirstClassBonus(cls);
+  return getFirstClassBonus(findBookMainClass(sheet?.info?.mainClass));
 }
 
 // Level Up / subclasse: soma só a DIFERENÇA que os atributos novos (e a Percepção) fazem em

@@ -387,7 +387,7 @@
       : '';
 
     const pickerClasse = renderSearchPicker('sheet-class',
-      catalog.classes.map(c => ({ value: c.id, label: c.title, icon: c.icon || '⚔️', group: c.category || 'Classe', owned: c.title.toLowerCase() === (s.info.mainClass || '').toLowerCase() })),
+      catalog.classes.map(c => ({ value: c.id, label: c.title, icon: c.icon || '⚔️', group: c.category || 'Classe', owned: c.id === findBookMainClass(s.info.mainClass)?.id })),
       id => pullClassToSheet(id),
       { placeholder: '⚔️ Puxar Classe do Grimório' });
 

@@ -35,6 +35,13 @@ await ev(`(() => { const g = document.getElementById('global-search'); g.value =
 
 check('texto do registro é escapado no verbete', await ev(`(() => { const sec = appData.sections.find(s => s.id === 'racas'); sec.items.push({ id: 'x-teste', title: '<img src=x onerror=alert(1)>', category: 'Teste', summary: '<b>oi</b>', skills: [], subraces: [] }); renderMainContent(); const ok = !document.querySelector('#content-area img[src="x"]') && document.body.innerHTML.includes('&lt;b&gt;oi&lt;/b&gt;'); sec.items.pop(); renderMainContent(); return ok; })()`));
 
+// Ficha técnica: "Base de DEF: 10 | Base de ESQ: 11" vira duas linhas com rótulo próprio
+await ev(`selectSection('classes')`); await sleep(300);
+await ev(`document.querySelector('[data-acao="livro.abrir"][data-arg="classes|class-warrior"]').click()`); await sleep(300);
+const defEsq = await ev(`[...document.querySelectorAll('#modal-body .ficha-tecnica__linha')].map(l => [l.querySelector('dt').textContent.trim(), l.querySelector('dd').textContent.trim()]).filter(([r]) => /^Base de/.test(r))`);
+check('ficha técnica mostra Base de DEF e Base de ESQ em linhas separadas', JSON.stringify(defEsq) === JSON.stringify([['Base de DEF', '10'], ['Base de ESQ', '11']]), defEsq);
+await ev(`document.querySelector('#detail-modal [data-acao="modal.leituraFechar"]').click()`); await sleep(150);
+
 // Janela da senha do Mestre: o formulário envia pelo listener novo (senha errada não libera)
 await ev(`openGMPasswordModal()`); await sleep(200);
 check('janela da senha abre', await ev(`!document.getElementById('gm-password-modal').classList.contains('hidden')`));

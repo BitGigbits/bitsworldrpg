@@ -244,8 +244,14 @@
       <h4 class="janela__titulo">${BW.ui.icone('lista')} Ficha técnica</h4>
       <dl class="janela__corpo ficha-tecnica">${tecnicas.map(l => {
         const corpo = l.texto.slice(l.marca.length);
+        const linha = (rot, val) => html`<div class="ficha-tecnica__linha"><dt>${rot}</dt><dd>${val}</dd></div>`;
+        // DEF e ESQ dividem a mesma linha do texto, mas cada uma tem o seu rótulo na ficha
+        if (l.chave === 'defesa') {
+          const { def: d, esq: e } = MO.lerDefesa(corpo);
+          if (d || e) return html`${d ? linha('Base de DEF', d) : ''}${e ? linha('Base de ESQ', e) : ''}`;
+        }
         const i = corpo.indexOf(':');
-        return html`<div class="ficha-tecnica__linha"><dt>${corpo.slice(0, i)}</dt><dd>${corpo.slice(i + 1).trim()}</dd></div>`;
+        return linha(corpo.slice(0, i), corpo.slice(i + 1).trim());
       })}</dl>
     </section>` : '';
     return html`
